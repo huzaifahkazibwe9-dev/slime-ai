@@ -108,16 +108,30 @@ class ColorComponentsTests(unittest.TestCase):
         self.assertEqual(result["red"][0]["size"], 20)
         self.assertEqual(len(result["red"][0]["sample_cells"]), 8)
 
-    def test_none_and_empty_string_treated_as_distinct_colours(self):
-        board = [
-            [None, ""],
-            ["", None],
-        ]
+    def test_rejects_none_colour(self):
+        with self.assertRaises(ValueError):
+            find_components([[None]])
+
+    def test_rejects_empty_string_colour(self):
+        with self.assertRaises(ValueError):
+            find_components([[""]])
+
+    def test_rejects_whitespace_only_colour(self):
+        with self.assertRaises(ValueError):
+            find_components([["   "]])
+
+    def test_rejects_non_string_colour(self):
+        with self.assertRaises(ValueError):
+            find_components([[42]])
+
+    def test_rejects_ragged_board(self):
+        with self.assertRaises(ValueError):
+            find_components([["a", "b"], ["c"]])
+
+    def test_preserves_labels_with_internal_whitespace(self):
+        board = [["red blue", "red blue"]]
         result = find_components(board)
-        self.assertIn(None, result)
-        self.assertIn("", result)
-        self.assertEqual(len(result[None]), 2)
-        self.assertEqual(len(result[""]), 2)
+        self.assertEqual(result["red blue"][0]["size"], 2)
 
     def test_rectangular_non_square_board(self):
         board = [

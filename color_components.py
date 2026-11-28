@@ -44,6 +44,13 @@ def find_components(board):
 
     height = len(board)
     width = len(board[0])
+    if any(not isinstance(row, list) or len(row) != width for row in board):
+        raise ValueError("Board must be rectangular.")
+    if any(
+        not isinstance(colour, str) or not colour.strip()
+        for row in board for colour in row
+    ):
+        raise ValueError("Every board cell must contain a non-empty colour label.")
 
     visited = [[False] * width for _ in range(height)]
     components = defaultdict(list)

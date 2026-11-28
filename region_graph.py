@@ -20,8 +20,8 @@ def build_region_graph(board):
         for value in row:
             if value is None:
                 empty_cells += 1
-            elif not isinstance(value, str) or not value:
-                raise ValueError("Every cell must have a colour label.")
+            elif not isinstance(value, str) or not value.strip():
+                raise ValueError("Every cell must have a non-empty colour label.")
             else:
                 occupied_cells += 1
 
