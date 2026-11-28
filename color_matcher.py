@@ -1,3 +1,4 @@
+import math
 import json
 import numpy as np
 from pathlib import Path
@@ -9,6 +10,15 @@ OUTPUT_FILE = Path("data/color_match_candidates.json")
 THRESHOLD = 55.0
 
 def rgb_distance(a, b):
+    """Return Euclidean RGB distance. Fail closed on invalid or non-finite inputs."""
+    for name, value in (("a", a), ("b", b)):
+        if not isinstance(value, (list, tuple)) or len(value) != 3:
+            raise ValueError(f"{name} must be a length-3 sequence")
+        for i, channel in enumerate(value):
+            if type(channel) is bool or not isinstance(channel, (int, float)):
+                raise ValueError(f"{name}[{i}] must be a finite number")
+            if not math.isfinite(channel):
+                raise ValueError(f"{name}[{i}] must be finite")
     return float(np.linalg.norm(
         np.array(a, dtype=float) -
         np.array(b, dtype=float)
