@@ -107,6 +107,20 @@ class GeometryValidationTests(unittest.TestCase):
             validate_calibration(data)
         self.assertIn("unexpected calculated lane", str(ctx.exception))
 
+    def test_non_true_verified_flag_rejected(self):
+        data = _base_calibration()
+        data["verified_by_user"] = "yes"
+        with self.assertRaises(ValueError) as ctx:
+            validate_calibration(data)
+        self.assertIn("not user-confirmed", str(ctx.exception))
+
+    def test_missing_directions_rejected(self):
+        data = _base_calibration()
+        del data["directions"]
+        with self.assertRaises((KeyError, ValueError)):
+            validate_calibration(data)
+
 
 if __name__ == "__main__":
     unittest.main()
+
