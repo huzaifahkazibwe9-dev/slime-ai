@@ -13,6 +13,12 @@ def analyze_board(board):
         raise ValueError("Board must be rectangular")
 
     height = len(board)
+    if any(
+        not isinstance(colour, str) or not colour.strip()
+        for row in board for colour in row
+    ):
+        raise ValueError("Every board cell must contain a non-empty colour label.")
+
     cells = []
     boundary_count = 0
     interior_count = 0

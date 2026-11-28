@@ -79,7 +79,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Added regression tests for non-true verified_by_user flag and missing directions key in geometry calibration validation.
 - Public unit tests now 928 tests ran / 0 failures / 17 skipped (local verification after adding edge_change_guard empty-board, dimension, single-edge, 1x1, None-value, and replacement-count regression tests)
 - Hardened color_matcher.rgb_distance to fail closed on wrong-length sequences, non-numeric/boolean channels, and non-finite values. Added 8 regression tests covering zero distance, known Euclidean cases, type acceptance, and all rejection paths.
-- Public unit tests now 936 tests ran / 0 failures / 17 skipped (local verification after color_matcher hardening)
+- Hardened edge_confidence.analyze_board to reject non-string, empty, or whitespace-only colour labels. Added 6 regression tests covering type rejection, empty/whitespace/None, single-cell boundary, and 1x2 all-boundary cases.
+- Public unit tests now 942 tests ran / 0 failures / 17 skipped (local verification after edge_confidence colour-label hardening)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -105,7 +106,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~94.9%**
+Approximate offline-completable progress: **~95.1%**
 
 (Slight upward pressure from color_matcher fail-closed hardening and edge_change_guard regressions; still held near 94-95% until broader remaining modules and end-to-end fixture gaps are closed.)
 
