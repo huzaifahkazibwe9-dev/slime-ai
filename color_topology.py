@@ -9,8 +9,11 @@ def analyze_board(board):
     width = len(board[0])
     if width == 0 or any(not isinstance(row, list) or len(row) != width for row in board):
         raise ValueError("Board must be rectangular.")
-    if any(not isinstance(colour, str) or not colour for row in board for colour in row):
-        raise ValueError("Every board cell must contain a colour label.")
+    if any(
+        not isinstance(colour, str) or not colour.strip()
+        for row in board for colour in row
+    ):
+        raise ValueError("Every board cell must contain a non-empty colour label.")
 
     height = len(board)
     visited = set()

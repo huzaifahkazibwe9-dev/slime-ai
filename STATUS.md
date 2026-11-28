@@ -81,6 +81,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Hardened color_matcher.rgb_distance to fail closed on wrong-length sequences, non-numeric/boolean channels, and non-finite values. Added 8 regression tests covering zero distance, known Euclidean cases, type acceptance, and all rejection paths.
 - Hardened edge_confidence.analyze_board to reject non-string, empty, or whitespace-only colour labels. Added 6 regression tests covering type rejection, empty/whitespace/None, single-cell boundary, and 1x2 all-boundary cases.
 - Public unit tests now 942 tests ran / 0 failures / 17 skipped (local verification after edge_confidence colour-label hardening)
+- Hardened color_topology.analyze_board to reject whitespace-only, empty, None, and non-string colour labels (matching edge_confidence fail-closed rules). Added 8 regression tests covering rejection paths, empty board/row, single-cell component, and preservation of labels containing non-whitespace characters.
+- Public unit tests now 950 tests ran / 0 failures / 17 skipped (local verification after color_topology colour-label hardening)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -106,8 +108,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~95.1%**
+Approximate offline-completable progress: **~95.2%**
 
-(Slight upward pressure from color_matcher fail-closed hardening and edge_change_guard regressions; still held near 94-95% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from consistent colour-label fail-closed hardening across board analyzers; still held near 95% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
