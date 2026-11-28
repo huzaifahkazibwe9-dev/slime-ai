@@ -60,3 +60,56 @@ class EdgeChangeGuardTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class EdgeChangeGuardAdditionalTests(unittest.TestCase):
+    def test_empty_board_raises(self):
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([], [])
+
+    def test_different_row_counts_raise(self):
+        old = [["white"] * 3 for _ in range(3)]
+        new = [["white"] * 3 for _ in range(2)]
+        with self.assertRaises(ValueError):
+            inspect_edge_changes(old, new)
+
+    def test_empty_rows_raise(self):
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([[]], [[]])
+
+    def test_single_edge_change_requires_validation(self):
+        old = [["white"] * 4 for _ in range(4)]
+        new = [row[:] for row in old]
+        new[0][1] = "green"
+        result = inspect_edge_changes(old, new)
+        self.assertEqual(result["status"], "EDGE_CHANGE_REQUIRES_VALIDATION")
+        self.assertEqual(result["edge_changes"], 1)
+        self.assertEqual(result["interior_changes"], 0)
+        self.assertTrue(result["uniform_edge_replacement"])
+
+    def test_one_by_one_unchanged(self):
+        result = inspect_edge_changes([["white"]], [["white"]])
+        self.assertEqual(result["status"], "UNCHANGED")
+
+    def test_one_by_one_change_is_edge(self):
+        result = inspect_edge_changes([["white"]], [["green"]])
+        self.assertEqual(result["status"], "EDGE_CHANGE_REQUIRES_VALIDATION")
+        self.assertEqual(result["edge_changes"], 1)
+        self.assertEqual(result["interior_changes"], 0)
+
+    def test_none_values_are_compared_directly(self):
+        old = [[None, "white", "white"], ["white", "white", "white"], ["white", "white", "white"]]
+        new = [[None, "white", "white"], ["white", "green", "white"], ["white", "white", "white"]]
+        result = inspect_edge_changes(old, new)
+        self.assertEqual(result["changed_cells"], 1)
+        self.assertEqual(result["status"], "INTERIOR_CHANGE_REQUIRES_VALIDATION")
+
+    def test_replacement_counts_recorded(self):
+        old = [["white"] * 5 for _ in range(5)]
+        new = [row[:] for row in old]
+        new[0][0] = "green"
+        new[0][1] = "blue"
+        new[4][4] = "green"
+        result = inspect_edge_changes(old, new)
+        self.assertEqual(result["replacement_counts"], {"green": 2, "blue": 1})
+        self.assertFalse(result["uniform_edge_replacement"])

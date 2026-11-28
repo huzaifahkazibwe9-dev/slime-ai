@@ -77,7 +77,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Added unit tests for the Learner observation recorder (isolated temporary database): success calculation, invalid-source rejection, confidence limited to gameplay source, history filtering, source counts, empty-database behaviour, and close safety.
 - Public unit tests now 918 tests ran / 0 failures / 17 skipped (local verification after Learner unit tests)
 - Added regression tests for non-true verified_by_user flag and missing directions key in geometry calibration validation.
-- Public unit tests now 920 tests ran / 0 failures / 17 skipped (local verification after additional geometry validation edge cases)
+- Public unit tests now 928 tests ran / 0 failures / 17 skipped (local verification after adding edge_change_guard empty-board, dimension, single-edge, 1x1, None-value, and replacement-count regression tests)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -103,8 +103,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~94.7%**
+Approximate offline-completable progress: **~94.8%**
 
-(Slight upward pressure from additional pure-offline geometry validation edge cases; still held near 94-95% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from additional pure-offline edge_change_guard regression tests; still held near 94-95% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
