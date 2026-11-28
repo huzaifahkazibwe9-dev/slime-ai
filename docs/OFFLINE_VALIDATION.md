@@ -66,6 +66,8 @@ Local verification after adding unit tests for geometry_adapter.apply_geometry (
 
 Local verification after adding unit tests for screenshot_diff pure offline helpers (board_geometry scaling, colour_difference, cell_sample median, compare change detection above threshold, size-mismatch rejection, and safety flags): **913 tests ran, 0 failures, 17 skipped**.
 
+Local verification after adding unit tests for the Learner observation recorder (isolated temporary database; success calculation, invalid-source rejection, confidence limited to gameplay observations, history filtering, source counts, empty-database behaviour, and close safety): **918 tests ran, 0 failures, 17 skipped**.
+
 The evidence coordinator stages the observation and report JSON files before replacing either published file. Regression tests verify that a failure while staging either the observation or the report leaves both prior outputs unchanged and cleans the temporary files.
 
 ## Diagnostic / dry-run path (when fixtures exist)
