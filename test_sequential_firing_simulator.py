@@ -165,5 +165,26 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
         self.assertEqual(board, original)
 
 
+    def test_boolean_board_cell_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_board([[True]])
+        with self.assertRaises(ValueError):
+            validate_board([["cyan", False]])
+
+    def test_empty_and_whitespace_board_cells_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_board([[""]])
+        with self.assertRaises(ValueError):
+            validate_board([["   "]])
+        with self.assertRaises(ValueError):
+            validate_board([["cyan"], ["\t"]])
+
+    def test_non_string_board_cell_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_board([[123]])
+        with self.assertRaises(ValueError):
+            validate_board([["cyan", 1.5]])
+
+
 if __name__ == "__main__":
     unittest.main()

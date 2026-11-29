@@ -106,7 +106,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Hardened screenshot_observation_loader._require_grid to reject boolean, empty-string, and whitespace-only board colour labels (consistent with other board analyzers). Added a regression test covering rejection of empty, whitespace-only, None, bool, and non-string labels.
 - Public unit tests now 1013 tests ran / 0 failures / 17 skipped (local verification after screenshot observation colour-label hardening)
 - Converted test_ammo_boundary.py ad-hoc ammunition-boundary checks into proper unittest coverage for final-shot exhaustion at the board edge, empty cells after the last shot, next-cell identification on exhaustion, unused ammunition reporting lane-cleared, and zero-ammunition empty-lane behaviour.
-- Public unit tests now 1018 tests ran / 0 failures / 17 skipped (local verification after converting ammunition-boundary tests)
+- Public unit tests now 1021 tests ran / 0 failures / 17 skipped (local verification after adding sequential_firing_simulator board-cell type/empty/whitespace rejection regression tests)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -132,8 +132,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~97.1%**
+Approximate offline-completable progress: **~97.2%**
 
-(Slight upward pressure from converting remaining ad-hoc ammunition-boundary checks into the unit-test suite; still held near 97.1% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from additional board-cell rejection regressions in sequential_firing_simulator; still held near 97.2% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

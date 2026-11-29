@@ -23,7 +23,7 @@ python -m unittest discover -v
 ```
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-11-29):
-- 1018 tests ran
+- 1021 tests ran
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
@@ -52,6 +52,7 @@ Local verification after hardening firing_simulator.validate_board against empty
 Local verification after hardening reachability_confidence.observation_confidence and region_lane_mapper.build_observation_confidence against non-string/boolean/empty/whitespace-only/None colour labels and adding 5 regression tests: **1012 tests ran, 0 failures, 17 skipped**.
 Local verification after hardening screenshot_observation_loader._require_grid against boolean/empty/whitespace-only colour labels and adding regression tests: **1013 tests ran, 0 failures, 17 skipped**.
 Local verification after converting test_ammo_boundary.py ad-hoc ammunition-boundary checks into proper unittest coverage: **1018 tests ran, 0 failures, 17 skipped**.
+Local verification after adding sequential_firing_simulator regression tests for boolean, empty-string, whitespace-only, and non-string board cells: **1021 tests ran, 0 failures, 17 skipped**.
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 - The 17 skipped tests are not counted as passing, and their private fixtures are not represented as public evidence.
