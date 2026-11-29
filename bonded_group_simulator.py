@@ -9,6 +9,8 @@ def simulate_bonded_group(state, shooter_id, *, consume_state=False):
     """Dry-run one complete legal bonded group on an isolated state copy."""
     if not isinstance(state, GameState):
         raise TypeError("Expected a GameState")
+    if type(shooter_id) is bool or not isinstance(shooter_id, str) or not shooter_id.strip():
+        raise TypeError("shooter_id must be a non-empty string")
 
     errors = state.validate()
     if errors:
