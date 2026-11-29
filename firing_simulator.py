@@ -25,8 +25,12 @@ def validate_board(board):
         if not isinstance(row, list) or len(row) != 35:
             raise ValueError("Every board row must contain 35 cells.")
 
-    if any(not isinstance(cell, str) for row in board for cell in row):
-        raise ValueError("Every board cell must contain a colour string.")
+    for r, row in enumerate(board):
+        for c, cell in enumerate(row):
+            if not isinstance(cell, str) or not cell.strip() or isinstance(cell, bool):
+                raise ValueError(
+                    f"Invalid board colour label at ({c},{r}): {cell!r}"
+                )
 
 
 def simulate(board, direction, lane, colour, ammo):

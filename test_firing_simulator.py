@@ -143,5 +143,32 @@ class FiringSimulatorTests(unittest.TestCase):
         self.assertEqual(board[0][0], "cyan")
 
 
+    def test_whitespace_only_board_cell_rejected(self):
+        board = _board()
+        board[0][0] = "   "
+        with self.assertRaises(ValueError) as cm:
+            simulate(board, "top_down", 0, "red", 1)
+        self.assertIn("Invalid board colour label", str(cm.exception))
+
+    def test_empty_string_board_cell_rejected(self):
+        board = _board()
+        board[5][10] = ""
+        with self.assertRaises(ValueError) as cm:
+            simulate(board, "top_down", 0, "red", 1)
+        self.assertIn("Invalid board colour label", str(cm.exception))
+
+    def test_none_board_cell_rejected(self):
+        board = _board()
+        board[1][1] = None
+        with self.assertRaises(ValueError) as cm:
+            simulate(board, "top_down", 0, "red", 1)
+        self.assertIn("Invalid board colour label", str(cm.exception))
+
+    def test_internal_whitespace_board_cell_accepted(self):
+        board = _board()
+        board[0][0] = "red blue"
+        result = simulate(board, "top_down", 0, "red", 1)
+        self.assertIsInstance(result, dict)
+
 if __name__ == "__main__":
     unittest.main()
