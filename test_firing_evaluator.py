@@ -173,5 +173,38 @@ class EvaluateFiringTargetTests(unittest.TestCase):
             evaluate_firing_target(state, (0, 0), "sideways", shooter_colour="red")
 
 
+
+
+class FiringEvaluatorTypeHardeningTests(unittest.TestCase):
+    def test_trace_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError):
+            trace_firing_path(None, (0, 0), "right")
+        with self.assertRaises(TypeError):
+            trace_firing_path({"width": 1}, (0, 0), "right")
+
+    def test_trace_rejects_invalid_entry_cell(self):
+        state = _board([["red"]])
+        for bad in (None, (0,), (0, 0, 0), (0, True), (1.5, 0), ["a", 0]):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    trace_firing_path(state, bad, "right")
+
+    def test_evaluate_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError):
+            evaluate_firing_target(object(), (0, 0), "right")
+
+    def test_evaluate_rejects_invalid_shooter_colour(self):
+        state = _board([["red"]])
+        for bad in (True, False, "", "   ", 1, []):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    evaluate_firing_target(state, (0, 0), "right", shooter_colour=bad)
+
+    def test_evaluate_accepts_none_shooter_colour(self):
+        state = _board([["red"]])
+        result = evaluate_firing_target(state, (0, 0), "right", shooter_colour=None)
+        self.assertEqual(result["status"], "TARGET_FOUND_COLOUR_UNVERIFIED")
+
 if __name__ == "__main__":
     unittest.main()
+
