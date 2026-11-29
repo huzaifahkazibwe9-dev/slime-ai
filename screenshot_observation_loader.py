@@ -61,7 +61,7 @@ def _require_grid(data):
         for x in range(width):
             label = board[y][x]
             sample = rgb[y][x]
-            if not isinstance(label, str) or not label:
+            if type(label) is bool or not isinstance(label, str) or not label.strip():
                 raise ValueError(f"Invalid colour label at ({x},{y})")
             if (not isinstance(sample, list) or len(sample) != 3
                     or any(type(v) is not int or v < 0 or v > 255

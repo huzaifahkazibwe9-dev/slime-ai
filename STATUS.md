@@ -103,6 +103,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Public unit tests now 1007 tests ran / 0 failures / 17 skipped (local verification after firing_simulator board-colour hardening)
 - Hardened reachability_confidence.observation_confidence and region_lane_mapper.build_observation_confidence to reject non-string, boolean, empty-string, whitespace-only, and None colour labels on screenshot boards (provisional confidence is never derived from invalid cell content). Added 5 regression tests covering rejection paths, internal-whitespace acceptance, and boundary/interior labelling.
 - Public unit tests now 1012 tests ran / 0 failures / 17 skipped (local verification after observation-confidence colour-label hardening)
+- Hardened screenshot_observation_loader._require_grid to reject boolean, empty-string, and whitespace-only board colour labels (consistent with other board analyzers). Added a regression test covering rejection of empty, whitespace-only, None, bool, and non-string labels.
+- Public unit tests now 1013 tests ran / 0 failures / 17 skipped (local verification after screenshot observation colour-label hardening)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -128,8 +130,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~96.8%**
+Approximate offline-completable progress: **~97.0%**
 
-(Slight upward pressure from observation-confidence colour-label fail-closed hardening; still held near 96.8% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from screenshot observation colour-label fail-closed hardening; still held near 97.0% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

@@ -226,6 +226,33 @@ class ScreenshotObservationLoaderTests(unittest.TestCase):
                         self.observation_path, self.shooter_path
                     )
 
+    def test_rejects_invalid_colour_labels(self):
+        """Reject empty, whitespace-only, None, bool, and non-string colour labels."""
+        cases = [
+            ("", "empty"),
+            ("   ", "whitespace"),
+            ("\t", "tab"),
+            (None, "None"),
+            (True, "bool"),
+            (42, "int"),
+            (["cyan"], "list"),
+        ]
+        for bad_label, name in cases:
+            with self.subTest(case=name):
+                self.observation["board"][0][0] = bad_label
+                # Keep counts consistent so we hit the label check first
+                self.observation["counts"] = {"white": 2, "orange": 1, "pink": 1}
+                if isinstance(bad_label, str) and bad_label.strip():
+                    self.observation["counts"][bad_label.strip()] = 1
+                self.write()
+                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                    load_observed_level(self.observation_path, self.shooter_path)
+                # restore for next iteration
+                self.observation["board"][0][0] = "cyan"
+                self.observation["counts"] = {
+                    "cyan": 2, "white": 2, "orange": 1, "pink": 1
+                }
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
