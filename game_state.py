@@ -305,6 +305,16 @@ class GameState:
             errors.append("Board is empty")
         elif any(len(row) != self.width for row in self.board):
             errors.append("Board rows have different widths")
+        else:
+            # Fail closed on invalid board colour labels (None remains a valid empty-cell marker).
+            for r, row in enumerate(self.board):
+                for c, cell in enumerate(row):
+                    if cell is None:
+                        continue
+                    if not isinstance(cell, str) or not cell.strip() or isinstance(cell, bool):
+                        errors.append(
+                            f"Invalid board colour label at ({c},{r}): {cell!r}"
+                        )
 
         if len(self.conveyor) > CONVEYOR_LIMIT:
             errors.append("Conveyor capacity exceeded")

@@ -256,5 +256,30 @@ class GameStateValidationTests(unittest.TestCase):
         self.assertEqual(life.lives, 3)
         self.assertEqual(life.last_regeneration, 500.0)
 
+    def test_invalid_board_colour_labels_rejected(self):
+        # Non-string, empty, whitespace-only, and boolean labels must be reported.
+        for bad in (123, "", "   ", True, False):
+            state = GameState(board=[[bad]], shooters={})
+            errors = state.validate()
+            self.assertTrue(
+                any("Invalid board colour label" in e for e in errors),
+                f"Expected rejection for {bad!r}, got {errors}"
+            )
+
+    def test_none_empty_cell_accepted(self):
+        state = GameState(board=[[None, "red"]], shooters={})
+        errors = state.validate()
+        self.assertFalse(any("Invalid board colour label" in e for e in errors))
+
+    def test_internal_whitespace_label_accepted(self):
+        state = GameState(board=[["red blue"]], shooters={})
+        errors = state.validate()
+        self.assertFalse(any("Invalid board colour label" in e for e in errors))
+
+    def test_valid_string_labels_accepted(self):
+        state = GameState(board=[["red", "blue"], ["green", None]], shooters={})
+        errors = state.validate()
+        self.assertFalse(any("Invalid board colour label" in e for e in errors))
+
 if __name__ == "__main__":
     unittest.main()
