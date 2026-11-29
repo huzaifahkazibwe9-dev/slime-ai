@@ -46,11 +46,12 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1053 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1056 tests ran, 0 failures, 17 skipped**
 - Hardened planner.plan_next_move to require a GameState and to accept only dict or None for the four evidence reports (planning_report, identity_audit, candidate_report, snapshot_report). Non-matching types raise TypeError (fail-closed). Added three regression tests and updated the legacy boolean-report case to expect TypeError.
 - Hardened firing_evaluator.trace_firing_path and evaluate_firing_target to require a GameState, a pair of integer entry coordinates, and a non-empty string (or None) shooter_colour. Invalid inputs raise TypeError (fail-closed). Added five regression tests.
 - Hardened solver.simulate_shot to require a GameState and a non-empty string shooter_id. Invalid inputs raise TypeError (fail-closed). Added five regression tests.
 - Hardened dynamic_board_simulator.inspect_lane to require a GameState and a non-empty string shooter_id. Invalid inputs raise TypeError (fail-closed). Added two regression tests.
+- Hardened decision_planner.plan_next_decision to require a GameState and to accept only dict or None for the four evidence reports (planning_report, identity_audit, candidate_report, snapshot_report). Non-matching types raise TypeError (fail-closed, consistent with plan_next_move and other entry points). Added three regression tests.
 - Hardened bonded_group_simulator.simulate_bonded_group to require a GameState and a non-empty string shooter_id. Invalid inputs raise TypeError (fail-closed). Added three regression tests covering non-GameState, non-string, empty, and whitespace shooter_id values.
 - Hardened accessibility_auditor.audit_accessibility to require a GameState instance and a dict (or None) for observations; reject other types with TypeError (fail-closed, consistent with planners and dynamic board simulator). Added two regression tests covering non-GameState and non-dict observations.
 - Prior work included extensive colour-label, ammunition, lane, command-dispatcher, and board-cell fail-closed hardening across solvers, simulators, auditors, loaders, and planners (see commit history).
@@ -79,8 +80,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~98.0%**
+Approximate offline-completable progress: **~98.1%**
 
-(Slight upward pressure from bonded_group_simulator type hardening and prior solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held near 97.9% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from decision_planner type hardening and prior bonded_group_simulator / solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held near 98.0% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
