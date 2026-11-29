@@ -233,6 +233,34 @@ class ReachabilityConfidenceTests(unittest.TestCase):
         self.assertFalse(report["confidence_audit"]["gameplay_verified"])
         self.assertFalse(report["confidence_audit"]["game_taps_enabled"])
 
+    def test_observation_confidence_rejects_invalid_colour_labels(self):
+        cases = [
+            [["red", True]],          # boolean
+            [["red", ""]],            # empty string
+            [["red", "   "]],         # whitespace-only
+            [["red", None]],          # None (not a colour label)
+            [["red", 1]],             # non-string
+        ]
+        for board in cases:
+            with self.subTest(board=board):
+                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                    observation_confidence(board)
+
+    def test_observation_confidence_accepts_internal_whitespace_labels(self):
+        # Internal whitespace is preserved; only empty/whitespace-only are rejected.
+        matrix = observation_confidence([["red blue", "cyan"]])
+        self.assertEqual(matrix, [["requires_confirmation", "requires_confirmation"]])
+
+    def test_observation_confidence_marks_boundary_vs_interior(self):
+        matrix = observation_confidence([
+            ["a", "b", "c"],
+            ["d", "e", "f"],
+            ["g", "h", "i"],
+        ])
+        self.assertEqual(matrix[0], ["requires_confirmation"] * 3)
+        self.assertEqual(matrix[1], ["requires_confirmation", "provisional", "requires_confirmation"])
+        self.assertEqual(matrix[2], ["requires_confirmation"] * 3)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

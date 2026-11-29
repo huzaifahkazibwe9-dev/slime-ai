@@ -143,7 +143,13 @@ def map_lane_regions(board, graph, reachability, confidence=None):
 
 
 def build_observation_confidence(board):
-    """Mark screenshot-derived cells provisional; never mark them confirmed."""
+    """Mark screenshot-derived cells provisional; never mark them confirmed.
+
+    Screenshot boards are expected to contain non-empty colour labels.
+    Non-string, boolean, empty-string, whitespace-only, and None values
+    are rejected so provisional confidence is never derived from invalid
+    cell content.
+    """
     if not isinstance(board, list) or not board:
         raise ValueError("Board must be a non-empty list")
     height = len(board)
@@ -152,6 +158,13 @@ def build_observation_confidence(board):
         not isinstance(row, list) or len(row) != width for row in board
     ):
         raise ValueError("Board must be rectangular")
+    for row_index, row in enumerate(board):
+        for col_index, colour in enumerate(row):
+            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected non-empty string."
+                )
     return [
         [
             "requires_confirmation"

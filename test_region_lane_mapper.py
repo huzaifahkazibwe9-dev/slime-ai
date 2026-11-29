@@ -1,7 +1,7 @@
 
 import unittest
 from region_graph import build_region_graph
-from region_lane_mapper import map_lane_regions, audit_observation
+from region_lane_mapper import map_lane_regions, audit_observation, build_observation_confidence
 
 
 class RegionLaneMapperTests(unittest.TestCase):
@@ -156,6 +156,23 @@ class RegionLaneMapperTests(unittest.TestCase):
         self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["planning_authorized"])
         self.assertFalse(report["game_taps_enabled"])
+
+    def test_build_observation_confidence_rejects_invalid_colour_labels(self):
+        cases = [
+            [["red", True]],
+            [["red", ""]],
+            [["red", "   "]],
+            [["red", None]],
+            [["red", 1]],
+        ]
+        for board in cases:
+            with self.subTest(board=board):
+                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                    build_observation_confidence(board)
+
+    def test_build_observation_confidence_accepts_internal_whitespace(self):
+        matrix = build_observation_confidence([["red blue", "cyan"]])
+        self.assertEqual(matrix, [["requires_confirmation", "requires_confirmation"]])
 
 
 if __name__ == "__main__":
