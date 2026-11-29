@@ -11,6 +11,11 @@ class ShotResult:
 
 
 def simulate_shot(state, shooter_id):
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    if type(shooter_id) is bool or not isinstance(shooter_id, str) or not shooter_id.strip():
+        raise TypeError("shooter_id must be a non-empty string")
+
     shooter = state.shooters.get(shooter_id)
 
     if shooter is None:

@@ -145,5 +145,33 @@ class ShotSimulatorTests(unittest.TestCase):
         self.assertEqual(state.shooters["R1"].ammo, 5)
 
 
+
+
+    def test_non_gamestate_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            simulate_shot("not a state", "R1")
+        self.assertIn("GameState", str(cm.exception))
+
+    def test_non_string_shooter_id_raises_type_error(self):
+        state = GameState(board=[["red"]])
+        with self.assertRaises(TypeError) as cm:
+            simulate_shot(state, 123)
+        self.assertIn("shooter_id", str(cm.exception))
+
+    def test_empty_shooter_id_raises_type_error(self):
+        state = GameState(board=[["red"]])
+        with self.assertRaises(TypeError):
+            simulate_shot(state, "")
+
+    def test_whitespace_shooter_id_raises_type_error(self):
+        state = GameState(board=[["red"]])
+        with self.assertRaises(TypeError):
+            simulate_shot(state, "   ")
+
+    def test_bool_shooter_id_raises_type_error(self):
+        state = GameState(board=[["red"]])
+        with self.assertRaises(TypeError):
+            simulate_shot(state, True)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

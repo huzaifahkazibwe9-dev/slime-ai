@@ -23,11 +23,13 @@ python -m unittest discover -v
 ```
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-11-29):
-- **1043 tests ran**
+- **1048 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-Local verification after hardening firing_evaluator to require a GameState, integer entry_cell pairs, and non-empty string (or None) shooter_colour (TypeError on other types) and adding five regression tests: **1043 tests ran, 0 failures, 17 skipped**.
+Local verification after hardening solver.simulate_shot to require a GameState and non-empty string shooter_id (TypeError on other types) and adding five regression tests: **1048 tests ran, 0 failures, 17 skipped**.
+
+Prior local verification after firing_evaluator type hardening: 1043 tests.*.
 
 Prior local verification after planner.plan_next_move type hardening: 1038 tests.
 
