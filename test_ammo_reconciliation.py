@@ -75,6 +75,46 @@ class AmmoReconciliationTests(unittest.TestCase):
         result = reconcile_simulated_ammo(3, -1, 4)
         self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
 
+    def test_float_ammo_is_rejected(self):
+        evidence = validate_ammo_observation(
+            "bottom_1",
+            12.0,
+            {"position_id": "bottom_1", "ammo_verified_by_user": True},
+        )
+        self.assertFalse(evidence["checks"]["ammo_is_non_negative_integer"])
+        self.assertIsNone(evidence["ammo"])
+
+    def test_whitespace_only_capture_fields_rejected(self):
+        evidence = validate_ammo_observation(
+            "bottom_1",
+            5,
+            {
+                "position_id": "bottom_1",
+                "capture_session_id": "   ",
+                "board_snapshot_id": "",
+                "observed_at": "\t\n",
+                "ammo_verified_by_user": True,
+            },
+        )
+        self.assertFalse(evidence["verified"])
+        self.assertFalse(evidence["checks"]["capture_session_present"])
+        self.assertFalse(evidence["checks"]["board_snapshot_present"])
+        self.assertFalse(evidence["checks"]["observation_timestamp_present"])
+
+    def test_non_dict_observations_treated_as_empty(self):
+        evidence = validate_ammo_observation("bottom_1", 5, None)
+        self.assertFalse(evidence["verified"])
+        self.assertFalse(evidence["checks"]["explicit_user_confirmation"])
+
+    def test_non_integer_simulation_counts_rejected(self):
+        for bad in (12.5, True, None, "3"):
+            result = reconcile_simulated_ammo(bad, 1, 0)
+            self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
+            result = reconcile_simulated_ammo(10, bad, 9)
+            self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
+            result = reconcile_simulated_ammo(10, 1, bad)
+            self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

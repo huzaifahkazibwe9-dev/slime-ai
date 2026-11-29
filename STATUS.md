@@ -98,7 +98,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Hardened colour_mapping_auditor.audit to reject non-string, boolean, empty-string, and whitespace-only board colour labels while preserving None as a valid empty-cell marker. Added 6 regression tests covering rejection paths, None tolerance, and internal-whitespace label acceptance.
 - Public unit tests now 995 tests ran / 0 failures / 17 skipped (local verification after colour_mapping_auditor colour-label hardening)
 - Hardened GameState.validate() to reject non-string, boolean, empty-string, and whitespace-only board colour labels while preserving None as a valid empty-cell marker. Added 4 regression tests covering rejection paths, None tolerance, internal-whitespace acceptance, and valid labels.
-- Public unit tests now 999 tests ran / 0 failures / 17 skipped (local verification after GameState board-colour hardening)
+- Public unit tests now 1003 tests ran / 0 failures / 17 skipped (local verification after ammo_reconciliation edge-case regression tests)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -124,8 +124,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~96.5%**
+Approximate offline-completable progress: **~96.6%**
 
-(Slight upward pressure from GameState board-colour fail-closed hardening; still held near 96% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from additional ammo_reconciliation fail-closed regressions; still held near 96% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
