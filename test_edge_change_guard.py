@@ -113,3 +113,35 @@ class EdgeChangeGuardAdditionalTests(unittest.TestCase):
         result = inspect_edge_changes(old, new)
         self.assertEqual(result["replacement_counts"], {"green": 2, "blue": 1})
         self.assertFalse(result["uniform_edge_replacement"])
+
+    def test_rejects_non_string_colour(self):
+        old = [["white", "white"], ["white", "white"]]
+        new = [["white", 1], ["white", "white"]]
+        with self.assertRaises(ValueError):
+            inspect_edge_changes(old, new)
+
+    def test_rejects_boolean_colour(self):
+        old = [["white", "white"], ["white", "white"]]
+        new = [["white", True], ["white", "white"]]
+        with self.assertRaises(ValueError):
+            inspect_edge_changes(old, new)
+
+    def test_rejects_empty_string_colour(self):
+        old = [["white", "white"], ["white", "white"]]
+        new = [["white", ""], ["white", "white"]]
+        with self.assertRaises(ValueError):
+            inspect_edge_changes(old, new)
+
+    def test_rejects_whitespace_only_colour(self):
+        old = [["white", "white"], ["white", "white"]]
+        new = [["white", "   "], ["white", "white"]]
+        with self.assertRaises(ValueError):
+            inspect_edge_changes(old, new)
+
+    def test_allows_none_as_empty_cell(self):
+        # Existing None comparison behaviour is preserved
+        old = [[None, "white"], ["white", "white"]]
+        new = [[None, "green"], ["white", "white"]]
+        result = inspect_edge_changes(old, new)
+        self.assertEqual(result["changed_cells"], 1)
+        self.assertEqual(result["edge_changes"], 1)

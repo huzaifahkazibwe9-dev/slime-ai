@@ -85,6 +85,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Public unit tests now 950 tests ran / 0 failures / 17 skipped (local verification after color_topology colour-label hardening)
 - Hardened color_components.find_components and region_graph.build_region_graph to reject non-string, empty, and whitespace-only colour labels (consistent with color_topology and edge_confidence fail-closed rules). region_graph continues to treat None as empty cells. Added 10 regression tests covering rejection paths, ragged boards, internal-whitespace label preservation, and None-as-empty accounting.
 - Public unit tests now 960 tests ran / 0 failures / 17 skipped (local verification after colour-label hardening in color_components and region_graph)
+- Hardened edge_change_guard.inspect_edge_changes to reject non-string, boolean, empty-string, and whitespace-only cell values while preserving None as a valid empty-cell marker. Added 5 regression tests for the new rejection paths and None tolerance.
+- Public unit tests now 965 tests ran / 0 failures / 17 skipped (local verification after edge_change_guard colour-label hardening)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -110,8 +112,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~95.5%**
+Approximate offline-completable progress: **~95.6%**
 
-(Slight upward pressure from consistent colour-label fail-closed hardening across board analyzers including color_components and region_graph; still held near 95% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from consistent colour-label fail-closed hardening across board analyzers including edge_change_guard; still held near 95% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
