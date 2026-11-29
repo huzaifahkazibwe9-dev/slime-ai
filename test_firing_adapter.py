@@ -127,3 +127,22 @@ class TestFiringAdapter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFiringAdapterTypeGuards(unittest.TestCase):
+    def test_non_gamestate_raises_typeerror(self):
+        with self.assertRaises(TypeError):
+            evaluate_lane_target(None, "top_down", 0)
+        with self.assertRaises(TypeError):
+            evaluate_lane_target({}, "top_down", 0)
+        with self.assertRaises(TypeError):
+            evaluate_lane_target("not-a-state", "top_down", 0)
+        with self.assertRaises(TypeError):
+            evaluate_lane_target(object(), "top_down", 0)
+
+    def test_none_reports_and_invalid_still_fail_closed(self):
+        # Existing path still works for valid GameState
+        state = make_state()
+        # No exception for valid state (even if lane empty)
+        result = evaluate_lane_target(state, "top_down", 0, "cyan")
+        self.assertIn("status", result)

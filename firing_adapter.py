@@ -15,6 +15,8 @@ DIRECTION_MAP = {
 
 def evaluate_lane_target(state, simulator_direction, lane, shooter_colour=None):
     """Evaluate the first occupied cell in a simulator-style lane."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     if simulator_direction not in DIRECTION_MAP:
         raise ValueError(f"Unsupported simulator direction: {simulator_direction}")
 
