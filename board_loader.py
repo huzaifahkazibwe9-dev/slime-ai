@@ -56,9 +56,9 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
         for x in range(width):
             colour = source_board[y][x]
 
-            if not isinstance(colour, str) or not colour:
+            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
                 raise ValueError(
-                    f"Invalid tile colour at ({x},{y})"
+                    f"Invalid tile colour at ({x},{y}): must be a non-empty colour label"
                 )
 
             row.append(colour)

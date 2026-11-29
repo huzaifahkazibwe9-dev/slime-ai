@@ -91,6 +91,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Public unit tests now 972 tests ran / 0 failures / 17 skipped (local verification after board_transition_auditor colour-label hardening)
 - Hardened reachability_auditor.trace_lane to reject non-string, boolean, empty, and whitespace-only colour labels on board cells and target_colour while preserving None as a valid empty-cell (blocker) marker. Added 6 regression tests covering rejection paths, None tolerance, and internal-whitespace label preservation.
 - Public unit tests now 978 tests ran / 0 failures / 17 skipped (local verification after reachability_auditor colour-label hardening)
+- Hardened board_loader.load_board to reject boolean, empty-string, and whitespace-only tile colours (consistent with other board analyzers). Added 5 regression tests covering rejection paths and internal-whitespace label acceptance.
+- Public unit tests now 983 tests ran / 0 failures / 17 skipped (local verification after board_loader colour-label hardening)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -116,8 +118,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~95.8%**
+Approximate offline-completable progress: **~96.0%**
 
-(Slight upward pressure from consistent colour-label fail-closed hardening across board analyzers including reachability_auditor.trace_lane; still held near 95% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from consistent colour-label fail-closed hardening including board_loader; still held near 96% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
