@@ -128,3 +128,51 @@ class PowerUpPlannerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PowerUpPlannerColourValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.inventory = PowerUpInventory(
+            gold=100,
+            prices={name: 10 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+            charges={name: 1 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+        )
+
+    def test_invalid_non_string_colour_rejected(self):
+        state = GameState(board=[[123]])
+        with self.assertRaises(ValueError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_boolean_colour_rejected(self):
+        state = GameState(board=[[True]])
+        with self.assertRaises(ValueError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_empty_string_colour_rejected(self):
+        state = GameState(board=[[""]])
+        with self.assertRaises(ValueError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_whitespace_only_colour_rejected(self):
+        state = GameState(board=[["   "]])
+        with self.assertRaises(ValueError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_none_empty_cell_accepted(self):
+        state = GameState(board=[[None, "red"], [None, None]])
+        result = evaluate_powerup_candidates(state, self.inventory)
+        # Should not raise; None cells are ignored for counting.
+        self.assertIsInstance(result, dict)
+
+    def test_internal_whitespace_label_accepted(self):
+        state = GameState(board=[["red blue"]])
+        result = evaluate_powerup_candidates(state, self.inventory)
+        self.assertIsInstance(result, dict)

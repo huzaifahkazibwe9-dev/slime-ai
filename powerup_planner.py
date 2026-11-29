@@ -7,11 +7,27 @@ from powerups import POWER_UPS, PowerUpInventory, describe_power_up_use
 
 
 def _colour_counts(board):
+    """Count non-None colour labels. Fail closed on invalid labels.
+
+    None is treated as an empty cell. Non-string, boolean, empty-string,
+    and whitespace-only values are rejected to match the fail-closed rule
+    used by other board analyzers.
+    """
+    if not isinstance(board, list):
+        raise ValueError("Board must be a list of rows")
     counts = {}
-    for row in board:
-        for colour in row:
-            if colour is not None:
-                counts[colour] = counts.get(colour, 0) + 1
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise ValueError(f"Board row {row_index} must be a list")
+        for col_index, colour in enumerate(row):
+            if colour is None:
+                continue
+            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected non-empty string or None."
+                )
+            counts[colour] = counts.get(colour, 0) + 1
     return counts
 
 

@@ -40,6 +40,8 @@ Local verification after hardening board_transition_auditor.audit_transition aga
 Local verification after hardening reachability_auditor.trace_lane against non-string/boolean/empty/whitespace-only colour labels (None remains a valid empty-cell/blocker marker) and adding 6 regression tests: **978 tests ran, 0 failures, 17 skipped**.
 
 Local verification after hardening board_loader.load_board against boolean/empty-string/whitespace-only tile colours and adding 5 regression tests: **983 tests ran, 0 failures, 17 skipped**.
+
+Local verification after hardening powerup_planner._colour_counts against non-string/boolean/empty/whitespace-only colour labels (None remains a valid empty-cell marker) and adding 6 regression tests: **989 tests ran, 0 failures, 17 skipped**.
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 - The 17 skipped tests are not counted as passing, and their private fixtures are not represented as public evidence.
