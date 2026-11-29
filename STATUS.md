@@ -111,6 +111,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Public unit tests now 1029 tests ran / 0 failures / 17 skipped (local verification after solver ammunition and colour fail-closed regressions)
 - Hardened command_dispatcher.send_command to reject non-string inputs and empty/whitespace-only commands (fail-closed, consistent with other input validators). Added two regression tests covering None/int/list commands and empty/whitespace commands. Game-tap blocking remains enforced.
 - Public unit tests now 1031 tests ran / 0 failures / 17 skipped (local verification after command dispatcher input hardening)
+- Hardened SlimeController.execute to reject non-string and empty/whitespace-only commands (fail-closed, consistent with command_dispatcher). Added two regression tests covering None/int/bool/list/dict commands and empty/whitespace commands. Game-tap blocking and plan-only behaviour remain enforced.
+- Public unit tests now 1033 tests ran / 0 failures / 17 skipped (local verification after controller input hardening)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -138,6 +140,6 @@ Priority order for offline-verifiable work:
 
 Approximate offline-completable progress: **~97.5%**
 
-(Slight upward pressure from command-dispatcher input hardening and prior solver checks; still held near 97.5% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from command-dispatcher and controller input hardening plus prior solver checks; still held near 97.5% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

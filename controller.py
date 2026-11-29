@@ -111,7 +111,22 @@ class SlimeController:
             }
 
     def execute(self, command):
-        command = str(command).strip().upper()
+        # Fail closed on non-string or empty commands (consistent with command_dispatcher).
+        if not isinstance(command, str):
+            return {
+                "accepted": False,
+                "reason": "Command must be a string.",
+                "touch_events_sent": False,
+                "live_execution_allowed": False,
+            }
+        command = command.strip().upper()
+        if not command:
+            return {
+                "accepted": False,
+                "reason": "Empty command.",
+                "touch_events_sent": False,
+                "live_execution_allowed": False,
+            }
 
         if command == "STATUS":
             return self.status()
