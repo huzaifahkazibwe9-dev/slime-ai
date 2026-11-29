@@ -59,5 +59,40 @@ class CommandDispatcherTests(unittest.TestCase):
         self.assertFalse(command_dispatcher.TAP_ENABLED)
 
 
+
+    def test_non_string_command_is_rejected(self):
+        result = command_dispatcher.send_command(None)
+        self.assertFalse(result)
+        self.assertIn("REJECTED: Command must be a string.", self.stdout.getvalue())
+
+        self.stdout.truncate(0)
+        self.stdout.seek(0)
+        result = command_dispatcher.send_command(123)
+        self.assertFalse(result)
+        self.assertIn("REJECTED: Command must be a string.", self.stdout.getvalue())
+
+        self.stdout.truncate(0)
+        self.stdout.seek(0)
+        result = command_dispatcher.send_command(["PING"])
+        self.assertFalse(result)
+        self.assertIn("REJECTED: Command must be a string.", self.stdout.getvalue())
+
+    def test_empty_and_whitespace_only_command_rejected(self):
+        result = command_dispatcher.send_command("")
+        self.assertFalse(result)
+        self.assertIn("REJECTED: Empty command.", self.stdout.getvalue())
+
+        self.stdout.truncate(0)
+        self.stdout.seek(0)
+        result = command_dispatcher.send_command("   ")
+        self.assertFalse(result)
+        self.assertIn("REJECTED: Empty command.", self.stdout.getvalue())
+
+        self.stdout.truncate(0)
+        self.stdout.seek(0)
+        result = command_dispatcher.send_command("\t\n")
+        self.assertFalse(result)
+        self.assertIn("REJECTED: Empty command.", self.stdout.getvalue())
+
 if __name__ == "__main__":
     unittest.main()
