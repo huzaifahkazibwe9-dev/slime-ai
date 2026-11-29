@@ -91,6 +91,23 @@ class AccessibilityAuditorTests(unittest.TestCase):
         self.assertFalse(report["game_taps_enabled"])
         self.assertFalse(report["live_execution_allowed"])
 
+    def test_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError):
+            audit_accessibility(None)
+        with self.assertRaises(TypeError):
+            audit_accessibility({"shooters": {}})
+        with self.assertRaises(TypeError):
+            audit_accessibility("not-a-state")
+
+    def test_rejects_non_dict_observations(self):
+        state = make_state()
+        with self.assertRaises(TypeError):
+            audit_accessibility(state, observations=[])
+        with self.assertRaises(TypeError):
+            audit_accessibility(state, observations="bad")
+        with self.assertRaises(TypeError):
+            audit_accessibility(state, observations=42)
+
 
 if __name__ == "__main__":
     unittest.main()
