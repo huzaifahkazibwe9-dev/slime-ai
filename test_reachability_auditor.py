@@ -338,5 +338,46 @@ class ReachabilityAuditorTests(unittest.TestCase):
                 for item in zero_ammo)
         )
 
+    def test_rejects_non_string_colour_labels(self):
+        board = [["white"], [1], ["red"]]
+        with self.assertRaises(ValueError) as ctx:
+            trace_lane(board, (0, 0), "down", "white")
+        self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_rejects_boolean_colour_labels(self):
+        board = [["white"], [True], ["red"]]
+        with self.assertRaises(ValueError) as ctx:
+            trace_lane(board, (0, 0), "down", "white")
+        self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_rejects_empty_and_whitespace_colour_labels(self):
+        for bad in ["", "   ", "\t"]:
+            board = [["white"], [bad], ["red"]]
+            with self.assertRaises(ValueError) as ctx:
+                trace_lane(board, (0, 0), "down", "white")
+            self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_rejects_invalid_target_colour(self):
+        board = [["white"], ["red"]]
+        for bad in ["", "   ", None, 1, True]:
+            with self.assertRaises(ValueError) as ctx:
+                trace_lane(board, (0, 0), "down", bad)
+            self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_none_empty_cells_are_tolerated_as_blockers(self):
+        board = [["white"], [None], ["white"]]
+        result = trace_lane(board, (0, 0), "down", "white")
+        self.assertEqual(result["status"], "MATCHING_RUN_THEN_BLOCKED")
+        self.assertEqual(result["exposed_matching_count"], 1)
+        self.assertEqual(result["first_blocker"]["colour"], None)
+        self.assertEqual(result["matching_tiles_behind_blocker_count"], 1)
+
+    def test_internal_whitespace_colour_labels_are_preserved(self):
+        board = [["white"], ["blue green"], ["red"]]
+        result = trace_lane(board, (0, 0), "down", "white")
+        self.assertEqual(result["status"], "MATCHING_RUN_THEN_BLOCKED")
+        self.assertEqual(result["first_blocker"]["colour"], "blue green")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

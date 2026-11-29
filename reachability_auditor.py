@@ -24,6 +24,19 @@ def trace_lane(board, first_cell, direction, target_colour):
     if not board or any(len(row) != width for row in board):
         raise ValueError("Board must be a non-empty rectangular grid")
 
+    if not isinstance(target_colour, str) or not target_colour.strip():
+        raise ValueError("target_colour must be a non-empty colour label")
+
+    # Fail closed on invalid cell labels while preserving None as an empty-cell marker.
+    for row in board:
+        for colour in row:
+            if colour is None:
+                continue
+            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
+                raise ValueError(
+                    "Every board cell must be None or a non-empty colour label"
+                )
+
     x, y = first_cell
 
     if not (0 <= x < width and 0 <= y < height):
