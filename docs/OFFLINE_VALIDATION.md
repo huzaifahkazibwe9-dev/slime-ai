@@ -23,11 +23,13 @@ python -m unittest discover -v
 ```
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-11-29):
-- **1033 tests ran**
+- **1038 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-Local verification after hardening accessibility_auditor.audit_accessibility to require a GameState and dict/None observations (TypeError on other types) and adding two regression tests: **1033 tests ran, 0 failures, 17 skipped**.
+Local verification after hardening planner.plan_next_move to require a GameState and dict/None evidence reports (TypeError on other types) and adding three regression tests: **1038 tests ran, 0 failures, 17 skipped**.
+
+Prior local verification after accessibility_auditor type hardening: 1035 tests (baseline before this planner change).
 
 Prior local baselines (selected):
 - After command_dispatcher input hardening: 1031 tests

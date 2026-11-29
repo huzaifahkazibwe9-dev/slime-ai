@@ -217,6 +217,16 @@ def plan_next_move(
     snapshot_report=None,
 ):
     """Return a group only when independent, synchronized evidence agrees."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    for name, value in (
+        ("planning_report", planning_report),
+        ("identity_audit", identity_audit),
+        ("candidate_report", candidate_report),
+        ("snapshot_report", snapshot_report),
+    ):
+        if value is not None and not isinstance(value, dict):
+            raise TypeError(f"{name} must be a dict or None")
     if state.validate():
         return None
     if getattr(state, "shooter_capture_provenance_verified", False) is not True:
