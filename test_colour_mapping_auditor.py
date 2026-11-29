@@ -166,5 +166,59 @@ class ColourMappingAuditorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit(bad_board, self.shooters, self.mappings)
 
+
+class ColourMappingAuditorLabelValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.shooters = {
+            "visible_shooters": [
+                {"id": "top_1", "color": {"name": "white", "rgb": [240, 240, 240]}}
+            ]
+        }
+        self.mappings = {"mappings": {}}
+
+    def _board_with(self, label):
+        return {
+            "grid_size": [1, 1],
+            "board": [[label]],
+            "raw_rgb": [[[255, 255, 255]]]
+        }
+
+    def test_invalid_non_string_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with(123), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_boolean_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with(True), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_empty_string_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with(""), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_whitespace_only_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with("   "), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_none_empty_cell_accepted(self):
+        board = {
+            "grid_size": [1, 2],
+            "board": [[None, "white"]],
+            "raw_rgb": [[[0, 0, 0], [255, 255, 255]]]
+        }
+        result = audit(board, self.shooters, self.mappings)
+        self.assertIsInstance(result, dict)
+        self.assertIn("white", result["board_colour_profiles"])
+        self.assertNotIn(None, result["board_colour_profiles"])
+
+    def test_internal_whitespace_label_accepted(self):
+        result = audit(self._board_with("red blue"), self.shooters, self.mappings)
+        self.assertIsInstance(result, dict)
+        self.assertIn("red blue", result["board_colour_profiles"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
