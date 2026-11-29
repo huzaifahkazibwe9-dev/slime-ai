@@ -91,5 +91,25 @@ class DynamicBoardTests(unittest.TestCase):
             simulate_dynamic_board(self.make_state([["red"]]), "S1", max_shots=0)
 
 
+    def test_inspect_lane_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError):
+            inspect_lane(None, "S1")
+        with self.assertRaises(TypeError):
+            inspect_lane("not a state", "S1")
+
+    def test_inspect_lane_rejects_invalid_shooter_id(self):
+        state = self.make_state([["red"]])
+        with self.assertRaises(TypeError):
+            inspect_lane(state, None)
+        with self.assertRaises(TypeError):
+            inspect_lane(state, "")
+        with self.assertRaises(TypeError):
+            inspect_lane(state, "   ")
+        with self.assertRaises(TypeError):
+            inspect_lane(state, 123)
+        with self.assertRaises(TypeError):
+            inspect_lane(state, True)
+
 if __name__ == "__main__":
     unittest.main()
+
