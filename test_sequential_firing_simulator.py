@@ -186,5 +186,22 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
             validate_board([["cyan", 1.5]])
 
 
+
+    def test_negative_lane_rejected_by_simulation(self):
+        with self.assertRaises(ValueError):
+            simulate_shooter([["cyan"]], _shooter(lane=-1), 1)
+
+    def test_non_integer_lane_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_shooter(_shooter(lane=1.0))
+        with self.assertRaises(ValueError):
+            validate_shooter(_shooter(lane="0"))
+
+    def test_whitespace_only_shooter_colour_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_shooter(_shooter(colour="   "))
+        with self.assertRaises(ValueError):
+            validate_shooter(_shooter(colour="\t"))
+
 if __name__ == "__main__":
     unittest.main()
