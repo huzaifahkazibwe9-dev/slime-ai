@@ -16,14 +16,21 @@ def simulate_shot(state, shooter_id):
     if shooter is None:
         return ShotResult(False, False, reason="Unknown shooter")
 
+    # Fail closed on malformed ammunition (bool is a subclass of int).
     if shooter.ammo is None:
         return ShotResult(False, False, reason="Ammunition is unknown")
-
+    if type(shooter.ammo) is not int or shooter.ammo < 0:
+        return ShotResult(False, False, reason="Invalid ammunition")
     if shooter.ammo <= 0:
         return ShotResult(False, False, reason="No ammunition")
 
     if shooter.direction not in DIRECTIONS:
         return ShotResult(False, False, reason="Invalid direction")
+
+    # Colour must be a non-empty string when the shooter is revealed.
+    if shooter.revealed:
+        if not isinstance(shooter.color, str) or not shooter.color.strip():
+            return ShotResult(False, False, reason="Invalid colour")
 
     dx, dy = DIRECTIONS[shooter.direction]
 

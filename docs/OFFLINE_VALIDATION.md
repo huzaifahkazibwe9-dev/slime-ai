@@ -23,11 +23,13 @@ python -m unittest discover -v
 ```
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-11-29):
-- 1024 tests ran
+- 1029 tests ran
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
 Local verification after adding sequential_firing_simulator negative-lane, non-integer-lane and whitespace-only shooter-colour rejection regressions: **1024 tests ran, 0 failures, 17 skipped**.
+
+Local verification after hardening solver.simulate_shot against boolean/float/negative ammunition and whitespace-only revealed colours, and adding regression tests for invalid ammunition, invalid colour, empty paths, and out-of-bounds starts: **1029 tests ran, 0 failures, 17 skipped**.
 
 Local verification after hardening edge_confidence.analyze_board against non-empty string colour labels and adding 6 regression tests: 942 tests ran, 0 failures, 17 skipped.
 

@@ -107,6 +107,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Public unit tests now 1013 tests ran / 0 failures / 17 skipped (local verification after screenshot observation colour-label hardening)
 - Converted test_ammo_boundary.py ad-hoc ammunition-boundary checks into proper unittest coverage for final-shot exhaustion at the board edge, empty cells after the last shot, next-cell identification on exhaustion, unused ammunition reporting lane-cleared, and zero-ammunition empty-lane behaviour.
 - Public unit tests now 1024 tests ran / 0 failures / 17 skipped (local verification after adding sequential_firing_simulator negative-lane, non-integer-lane, and whitespace-only shooter-colour rejection regression tests)
+- Hardened solver.simulate_shot to reject boolean, float, and negative ammunition and whitespace-only revealed colours before any board mutation. Added five regression tests covering invalid ammunition, invalid colour, empty paths, and out-of-bounds starts.
+- Public unit tests now 1029 tests ran / 0 failures / 17 skipped (local verification after solver ammunition and colour fail-closed regressions)
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
@@ -132,8 +134,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~97.3%**
+Approximate offline-completable progress: **~97.4%**
 
-(Slight upward pressure from additional lane and shooter-colour rejection regressions in sequential_firing_simulator; still held near 97.3% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from additional fail-closed ammunition and colour checks in the solver; still held near 97.4% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

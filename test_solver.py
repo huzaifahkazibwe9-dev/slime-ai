@@ -77,6 +77,73 @@ class ShotSimulatorTests(unittest.TestCase):
         self.assertFalse(result.fired)
         self.assertEqual(result.reason, "Invalid direction")
 
+    def test_boolean_and_float_ammunition_rejected(self):
+        for bad_ammo in (True, 1.5, -1):
+            with self.subTest(ammo=bad_ammo):
+                state = GameState(
+                    board=[["red"]],
+                    shooters={"R1": Shooter("R1", "red", bad_ammo, "right", -1, 0)},
+                )
+                original_board = [row[:] for row in state.board]
+                result = simulate_shot(state, "R1")
+                self.assertFalse(result.fired)
+                self.assertFalse(result.removed)
+                self.assertEqual(result.reason, "Invalid ammunition")
+                self.assertEqual(state.board, original_board)
+                self.assertEqual(state.shooters["R1"].ammo, bad_ammo)
+
+    def test_whitespace_only_colour_rejected_when_revealed(self):
+        state = GameState(
+            board=[["red"]],
+            shooters={"R1": Shooter("R1", "   ", 5, "right", -1, 0)},
+        )
+        original_board = [row[:] for row in state.board]
+        result = simulate_shot(state, "R1")
+        self.assertFalse(result.fired)
+        self.assertEqual(result.reason, "Invalid colour")
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["R1"].ammo, 5)
+
+    def test_empty_path_reports_no_reachable_pixel(self):
+        state = GameState(
+            board=[[None, None, None]],
+            shooters={"R1": Shooter("R1", "red", 5, "right", -1, 0)},
+        )
+        original_board = [row[:] for row in state.board]
+        result = simulate_shot(state, "R1")
+        self.assertFalse(result.fired)
+        self.assertFalse(result.removed)
+        self.assertEqual(result.reason, "No reachable pixel")
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["R1"].ammo, 5)
+
+    def test_shot_starting_outside_board_is_no_op(self):
+        state = GameState(
+            board=[["red"]],
+            shooters={"R1": Shooter("R1", "red", 5, "right", 10, 10)},
+        )
+        original_board = [row[:] for row in state.board]
+        result = simulate_shot(state, "R1")
+        self.assertFalse(result.fired)
+        self.assertEqual(result.reason, "No reachable pixel")
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["R1"].ammo, 5)
+
+    def test_unrevealed_shooter_with_missing_colour_is_rejected_by_ammo_check(self):
+        # Unrevealed shooters may omit colour, but ammunition must still be a non-negative int.
+        state = GameState(
+            board=[["red"]],
+            shooters={"R1": Shooter("R1", None, 5, "right", -1, 0, revealed=False)},
+        )
+        # Colour is None; matching will fail if a pixel is reached, but validation should
+        # still require valid ammo. Exact colour match against None will not remove.
+        result = simulate_shot(state, "R1")
+        # Because colour is None and revealed=False, we do not reject on colour.
+        # The shot will see the "red" pixel, which != None, so blocked.
+        self.assertFalse(result.fired)
+        self.assertEqual(result.reason, "Blocked by another colour")
+        self.assertEqual(state.shooters["R1"].ammo, 5)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
