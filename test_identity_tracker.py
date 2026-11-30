@@ -166,6 +166,19 @@ class IdentityTrackerValidationTests(unittest.TestCase):
         )
         self.assertEqual(errors, [])
 
+    def test_rejects_non_list_observations(self):
+        for bad in (None, {}, "not a list", 42, True):
+            with self.assertRaises(TypeError):
+                validate_observations(bad, self.shooters, self.positions)
+
+    def test_rejects_non_dict_shooters(self):
+        with self.assertRaises(TypeError):
+            validate_observations([], shooters="not a dict", positions=self.positions)
+
+    def test_rejects_non_dict_positions(self):
+        with self.assertRaises(TypeError):
+            validate_observations([], shooters=self.shooters, positions=["not a dict"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
