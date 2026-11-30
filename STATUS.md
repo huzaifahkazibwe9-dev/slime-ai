@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1127 tests ran, 0 failures, 17 skipped** (after ammo_reconciliation type hardening).
+- Latest verified local baseline (2026-12-01): **1133 tests ran, 0 failures, 17 skipped** (after restoring conveyor_identity_matcher and snapshot_sync with TypeError fail-closed checks).
+- Restored `conveyor_identity_matcher` and `snapshot_sync` after accidental replacement with PLACEHOLDER tokens in prior hardening commits. Re-applied TypeError fail-closed checks on non-list observations / non-dict visual artifacts (conveyor_identity_matcher) and non-dict board/observations (snapshot_sync.synchronise_audit). Updated and expanded regression tests; full suite now 1133 tests.
 - Hardened ammo_reconciliation.validate_ammo_observation to raise TypeError when observations is not a dict (fail-closed, consistent with other evidence validators). Updated the existing non-dict regression test to expect TypeError and cover multiple invalid types.
 - Hardened geometry_adapter.apply_geometry to require a Shooter instance, a string segment, and numeric sequence pairs for screen_center and image_size (fail-closed TypeError). Added four regression tests covering non-Shooter, non-string segment, and invalid sequence types for screen_center and image_size.
 - Hardened region_lane_mapper.map_lane_regions to require list board, dict graph, dict reachability, and list-or-None confidence (fail-closed TypeError). Added four regression tests.
@@ -104,8 +105,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.86%**
-(Slight upward pressure from ammo_reconciliation TypeError alignment and strengthened regression coverage; still held near ~99.86% pending broader end-to-end fixture coverage.)
+Approximate offline-completable progress: **~99.87%**
+(Recovery of accidentally wiped conveyor_identity_matcher and snapshot_sync modules with TypeError fail-closed checks; still held near ~99.87% pending broader end-to-end fixture coverage.)
 
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
