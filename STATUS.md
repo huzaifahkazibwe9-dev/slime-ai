@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1067 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1070 tests ran, 0 failures, 17 skipped**
+- Hardened orchestration diagnostic functions (run_multi_batch_diagnostic, run_evolving_board_diagnostic, run_capacity_aware_evolving_diagnostic) to require a GameState. Invalid inputs raise TypeError (fail-closed). Added three regression tests covering non-GameState inputs.
 - Hardened powerup_planner.evaluate_powerup_candidates and score_powerup_candidates to require a GameState. Invalid inputs raise TypeError (fail-closed, consistent with other planners). Added two regression tests covering non-GameState inputs.
 - Hardened planner.plan_next_move to require a GameState and to accept only dict or None for the four evidence reports (planning_report, identity_audit, candidate_report, snapshot_report). Non-matching types raise TypeError (fail-closed). Added three regression tests and updated the legacy boolean-report case to expect TypeError.
 - Hardened firing_evaluator.trace_firing_path and evaluate_firing_target to require a GameState, a pair of integer entry coordinates, and a non-empty string (or None) shooter_colour. Invalid inputs raise TypeError (fail-closed). Added five regression tests.

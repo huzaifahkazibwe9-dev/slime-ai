@@ -587,6 +587,33 @@ class OrchestrationTests(unittest.TestCase):
         self.assertFalse(result["full_level_complete"])
         self.assertFalse(result["game_taps_enabled"])
 
+    def test_multi_batch_diagnostic_rejects_non_gamestate(self):
+        from orchestration import run_multi_batch_diagnostic
+        with self.assertRaises(TypeError):
+            run_multi_batch_diagnostic(None)
+        with self.assertRaises(TypeError):
+            run_multi_batch_diagnostic("not a state")
+        with self.assertRaises(TypeError):
+            run_multi_batch_diagnostic({})
+
+    def test_evolving_board_diagnostic_rejects_non_gamestate(self):
+        from orchestration import run_evolving_board_diagnostic
+        with self.assertRaises(TypeError):
+            run_evolving_board_diagnostic(None)
+        with self.assertRaises(TypeError):
+            run_evolving_board_diagnostic(42)
+        with self.assertRaises(TypeError):
+            run_evolving_board_diagnostic([])
+
+    def test_capacity_aware_diagnostic_rejects_non_gamestate(self):
+        from orchestration import run_capacity_aware_evolving_diagnostic
+        with self.assertRaises(TypeError):
+            run_capacity_aware_evolving_diagnostic(None)
+        with self.assertRaises(TypeError):
+            run_capacity_aware_evolving_diagnostic("bad")
+        with self.assertRaises(TypeError):
+            run_capacity_aware_evolving_diagnostic(object())
+
 
 if __name__ == "__main__":
     unittest.main()
