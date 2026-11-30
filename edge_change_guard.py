@@ -8,6 +8,8 @@ def _valid_cell(value):
 
 
 def inspect_edge_changes(previous, current):
+    if not isinstance(previous, list) or not isinstance(current, list):
+        raise TypeError("Boards must be lists of rows")
     if not previous or not current:
         raise ValueError("Boards cannot be empty")
 

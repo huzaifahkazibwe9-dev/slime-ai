@@ -145,3 +145,21 @@ class EdgeChangeGuardAdditionalTests(unittest.TestCase):
         result = inspect_edge_changes(old, new)
         self.assertEqual(result["changed_cells"], 1)
         self.assertEqual(result["edge_changes"], 1)
+
+
+class EdgeChangeGuardTypeTests(unittest.TestCase):
+    def test_rejects_non_list_previous(self):
+        with self.assertRaises(TypeError):
+            inspect_edge_changes(None, [["white"]])
+
+    def test_rejects_non_list_current(self):
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([["white"]], None)
+
+    def test_rejects_string_as_board(self):
+        with self.assertRaises(TypeError):
+            inspect_edge_changes("white", [["white"]])
+
+    def test_rejects_dict_as_board(self):
+        with self.assertRaises(TypeError):
+            inspect_edge_changes({"board": [["white"]]}, [["white"]])
