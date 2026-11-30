@@ -24,7 +24,9 @@ DIRECTIONS = {
 
 
 def validate_board(board):
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list of rows")
+    if not board:
         raise ValueError("Board must be a non-empty list.")
 
     if not isinstance(board[0], list) or not board[0]:
@@ -47,7 +49,7 @@ def validate_board(board):
 
 def validate_shooter(shooter):
     if not isinstance(shooter, dict):
-        raise ValueError("Every shooter must be a dictionary.")
+        raise TypeError("Every shooter must be a dictionary.")
 
     required = ("direction", "lane", "colour", "ammo")
     missing = [key for key in required if key not in shooter]
@@ -170,10 +172,12 @@ def simulate_sequence(original_board, shooters):
     The caller's original board is never modified.
     """
 
-    validate_board(original_board)
-
+    if not isinstance(original_board, list):
+        raise TypeError("original_board must be a list of rows")
     if not isinstance(shooters, list):
-        raise ValueError("Shooters must be supplied as a list.")
+        raise TypeError("shooters must be a list of shooter dicts")
+
+    validate_board(original_board)
 
     working_board = copy.deepcopy(original_board)
     original_copy = copy.deepcopy(original_board)

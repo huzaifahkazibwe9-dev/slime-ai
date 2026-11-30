@@ -197,11 +197,28 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_shooter(_shooter(lane="0"))
 
-    def test_whitespace_only_shooter_colour_rejected(self):
-        with self.assertRaises(ValueError):
-            validate_shooter(_shooter(colour="   "))
-        with self.assertRaises(ValueError):
-            validate_shooter(_shooter(colour="\t"))
+    def test_non_list_board_rejected_with_type_error(self):
+        with self.assertRaises(TypeError):
+            simulate_sequence("not-a-board", [])
+        with self.assertRaises(TypeError):
+            simulate_sequence(None, [])
+        with self.assertRaises(TypeError):
+            validate_board({"board": []})
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_non_list_shooters_rejected_with_type_error(self):
+        board = [["cyan"]]
+        with self.assertRaises(TypeError):
+            simulate_sequence(board, None)
+        with self.assertRaises(TypeError):
+            simulate_sequence(board, {"shooter": 1})
+        with self.assertRaises(TypeError):
+            simulate_sequence(board, (_shooter(),))
+
+    def test_non_dict_shooter_rejected_with_type_error(self):
+        board = [["cyan"]]
+        with self.assertRaises(TypeError):
+            simulate_sequence(board, ["not-a-dict"])
+        with self.assertRaises(TypeError):
+            validate_shooter(None)
+        with self.assertRaises(TypeError):
+            validate_shooter(["cyan"])

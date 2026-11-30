@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1084 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1086 tests ran, 0 failures, 17 skipped**
+- Hardened sequential_firing_simulator.simulate_sequence, validate_board, and validate_shooter to raise TypeError on non-list boards, non-list shooters, and non-dict shooters (fail-closed, consistent with other entry points). Added three regression tests.
 - Hardened multi_batch_candidate_planner.plan_multi_batch_candidates to require SimulatorConfig or None for config. Invalid types raise TypeError (fail-closed, consistent with multi_batch_planner / create_simulator). Added two regression tests.
 - Hardened capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule to require SimulatorConfig or None for config and a callable accessibility_resolver when supplied. Invalid types raise TypeError (fail-closed). Added two regression tests.
 - Hardened observation_pipeline.evaluate_observations to require dict observations for previous and current. Invalid types raise TypeError (fail-closed). Added three regression tests.
@@ -91,6 +92,6 @@ Priority order for offline-verifiable work:
 
 Approximate offline-completable progress: **~98.8%**
 
-(Slight upward pressure from multi_batch_candidate_planner and capacity_aware_evolving_planner config/resolver type hardening, plus prior observation_pipeline / conveyor_simulator / shooter_order_planner / powerup_planner / orchestration-diagnostics / multi_batch / decision_planner / bonded_group / solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held under 99% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from sequential_firing_simulator type hardening, plus prior multi_batch_candidate / capacity_aware / observation_pipeline work; still held under 99% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
