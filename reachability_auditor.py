@@ -18,6 +18,9 @@ COLOUR_CANDIDATES = {
 
 
 def trace_lane(board, first_cell, direction, target_colour):
+    if not isinstance(board, list):
+        raise TypeError("board must be a list")
+
     height = len(board)
     width = len(board[0]) if height else 0
 
@@ -37,6 +40,9 @@ def trace_lane(board, first_cell, direction, target_colour):
                     "Every board cell must be None or a non-empty colour label"
                 )
 
+    if not isinstance(first_cell, (list, tuple)) or len(first_cell) != 2 or not all(isinstance(coord, int) and not isinstance(coord, bool) for coord in first_cell):
+        raise TypeError("first_cell must be a sequence of two integers")
+
     x, y = first_cell
 
     if not (0 <= x < width and 0 <= y < height):
@@ -49,7 +55,7 @@ def trace_lane(board, first_cell, direction, target_colour):
         "right": (1, 0),
     }
 
-    if direction not in vectors:
+    if not isinstance(direction, str) or direction not in vectors:
         raise ValueError(f"Invalid direction: {direction}")
 
     dx, dy = vectors[direction]

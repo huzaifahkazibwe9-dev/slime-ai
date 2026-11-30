@@ -78,6 +78,27 @@ class ReachabilityAuditorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trace_lane([["white"]], (0, 0), "diagonal", "white")
 
+    def test_non_list_board_rejected(self):
+        with self.assertRaises(TypeError):
+            trace_lane(None, (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane("not a board", (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane({"board": [["white"]]}, (0, 0), "down", "white")
+
+    def test_invalid_first_cell_type_rejected(self):
+        board = [["white"]]
+        with self.assertRaises(TypeError):
+            trace_lane(board, None, "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, "0,0", "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, (0,), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, (0, 0.5), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, (True, 0), "down", "white")
+
     def test_screenshot_observation_can_feed_lane_analysis(self):
         board = [["white"] * 35 for _ in range(35)]
         board[2][15] = "red"
