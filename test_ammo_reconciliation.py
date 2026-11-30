@@ -101,10 +101,10 @@ class AmmoReconciliationTests(unittest.TestCase):
         self.assertFalse(evidence["checks"]["board_snapshot_present"])
         self.assertFalse(evidence["checks"]["observation_timestamp_present"])
 
-    def test_non_dict_observations_treated_as_empty(self):
-        evidence = validate_ammo_observation("bottom_1", 5, None)
-        self.assertFalse(evidence["verified"])
-        self.assertFalse(evidence["checks"]["explicit_user_confirmation"])
+    def test_non_dict_observations_raise_type_error(self):
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                validate_ammo_observation("bottom_1", 5, bad)
 
     def test_non_integer_simulation_counts_rejected(self):
         for bad in (12.5, True, None, "3"):

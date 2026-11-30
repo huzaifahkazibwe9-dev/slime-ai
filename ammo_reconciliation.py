@@ -13,7 +13,7 @@ def _valid_count(value):
 def validate_ammo_observation(position_id, ammo, observations):
     """Validate one conveyor ammo reading against its capture provenance."""
     if not isinstance(observations, dict):
-        observations = {}
+        raise TypeError("observations must be a dict")
 
     capture_id = observations.get("capture_session_id")
     snapshot_id = observations.get("board_snapshot_id")
