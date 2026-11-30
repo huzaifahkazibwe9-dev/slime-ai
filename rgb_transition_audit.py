@@ -23,6 +23,13 @@ def _valid_rgb(value):
 
 
 def audit_rgb(previous, current, threshold=THRESHOLD):
+    if not isinstance(previous, dict):
+        raise TypeError("previous must be a dict")
+    if not isinstance(current, dict):
+        raise TypeError("current must be a dict")
+    if not isinstance(threshold, (int, float)) or isinstance(threshold, bool):
+        raise TypeError("threshold must be a number")
+
     if previous.get("image_size") != current.get("image_size"):
         raise ValueError("Screenshot dimensions differ")
 

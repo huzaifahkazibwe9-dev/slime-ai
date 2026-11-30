@@ -91,6 +91,24 @@ class RGBTransitionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit_rgb(observation(self.board), observation(bad))
 
+    def test_non_dict_previous_raises_type_error(self):
+        valid = observation(self.board)
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                audit_rgb(bad, valid)
+
+    def test_non_dict_current_raises_type_error(self):
+        valid = observation(self.board)
+        for bad in (None, [], "not-a-dict", 42, False):
+            with self.assertRaises(TypeError):
+                audit_rgb(valid, bad)
+
+    def test_non_numeric_threshold_raises_type_error(self):
+        valid = observation(self.board)
+        for bad in (None, "35", [], {}, True):
+            with self.assertRaises(TypeError):
+                audit_rgb(valid, valid, threshold=bad)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
