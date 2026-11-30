@@ -29,7 +29,7 @@ def is_edge(row, col, rows, cols, width=EDGE_WIDTH):
 
 def audit_transition(previous, current):
     if not isinstance(previous, list) or not isinstance(current, list):
-        raise ValueError("Boards must be lists")
+        raise TypeError("Boards must be lists")
 
     if not previous or len(previous) != len(current):
         raise ValueError("Board dimensions do not match")

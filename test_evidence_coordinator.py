@@ -511,5 +511,24 @@ class EvidenceCoordinatorTests(unittest.TestCase):
                     else:
                         path.write_bytes(old_content)
 
+
+    def test_non_list_previous_raises_type_error(self):
+        """Non-list previous board must raise TypeError (fail-closed)."""
+        for bad in (None, {}, "board", 42, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_transition(bad, [["a"]])
+
+    def test_non_list_current_raises_type_error(self):
+        """Non-list current board must raise TypeError (fail-closed)."""
+        for bad in (None, {}, "board", 42, False):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_transition([["a"]], bad)
+
+    def test_both_non_list_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition(None, None)
+
 if __name__ == "__main__":
     unittest.main()
