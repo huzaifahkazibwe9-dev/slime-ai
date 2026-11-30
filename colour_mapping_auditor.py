@@ -25,6 +25,12 @@ def _valid_rgb(value):
 
 
 def audit(board_data, shooter_data, mapping_data):
+    if not isinstance(board_data, dict):
+        raise TypeError("board_data must be a dict")
+    if not isinstance(shooter_data, dict):
+        raise TypeError("shooter_data must be a dict")
+    if not isinstance(mapping_data, dict):
+        raise TypeError("mapping_data must be a dict")
     board = board_data["board"]
     rgb = board_data["raw_rgb"]
     if not isinstance(board, list) or not isinstance(rgb, list) or len(board) != len(rgb):

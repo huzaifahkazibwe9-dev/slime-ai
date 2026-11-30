@@ -46,8 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1097 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1100 tests ran, 0 failures, 17 skipped**
 - Hardened board_transition_auditor.audit_transition to raise TypeError when before or after is not a list (fail-closed). Added three regression tests.
+- Hardened colour_mapping_auditor.audit to raise TypeError when board_data, shooter_data, or mapping_data is not a dict (fail-closed, consistent with other evidence validators). Added three regression tests.
 - Hardened reachability_auditor.trace_lane to raise TypeError on non-list boards and on first_cell values that are not a sequence of exactly two integers (fail-closed, consistent with other board analyzers). Added two regression tests covering non-list boards and invalid first_cell types (None, string, wrong length, float, bool).
 - Hardened edge_confidence.analyze_board to raise TypeError on non-list boards (fail-closed, consistent with sequential_firing_simulator and edge_change_guard). Added two regression tests covering non-list inputs and empty boards.
 - Hardened sequential_firing_simulator.simulate_sequence, validate_board, and validate_shooter to raise TypeError on non-list boards, non-list shooters, and non-dict shooters (fail-closed, consistent with other entry points). Added three regression tests.
@@ -94,8 +95,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.2%**
+Approximate offline-completable progress: **~99.3%**
 
-(Slight upward pressure from board_transition_auditor type hardening; still held at or under 99.2% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from colour_mapping_auditor type hardening; still held at or under 99.3% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

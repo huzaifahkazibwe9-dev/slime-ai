@@ -167,6 +167,32 @@ class ColourMappingAuditorTests(unittest.TestCase):
                 audit(bad_board, self.shooters, self.mappings)
 
 
+
+    def test_non_dict_board_data_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            audit(None, self.shooters, self.mappings)
+        self.assertIn("board_data must be a dict", str(cm.exception))
+        with self.assertRaises(TypeError):
+            audit([], self.shooters, self.mappings)
+        with self.assertRaises(TypeError):
+            audit("not a dict", self.shooters, self.mappings)
+
+    def test_non_dict_shooter_data_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            audit(self.board, None, self.mappings)
+        self.assertIn("shooter_data must be a dict", str(cm.exception))
+        with self.assertRaises(TypeError):
+            audit(self.board, [], self.mappings)
+
+    def test_non_dict_mapping_data_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            audit(self.board, self.shooters, None)
+        self.assertIn("mapping_data must be a dict", str(cm.exception))
+        with self.assertRaises(TypeError):
+            audit(self.board, self.shooters, "bad")
+
+
+
 class ColourMappingAuditorLabelValidationTests(unittest.TestCase):
     def setUp(self):
         self.shooters = {
