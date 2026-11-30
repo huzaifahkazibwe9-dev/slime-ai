@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1090 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1092 tests ran, 0 failures, 17 skipped**
+- Hardened edge_confidence.analyze_board to raise TypeError on non-list boards (fail-closed, consistent with sequential_firing_simulator and edge_change_guard). Added two regression tests covering non-list inputs and empty boards.
 - Hardened sequential_firing_simulator.simulate_sequence, validate_board, and validate_shooter to raise TypeError on non-list boards, non-list shooters, and non-dict shooters (fail-closed, consistent with other entry points). Added three regression tests.
 - Hardened edge_change_guard.inspect_edge_changes to raise TypeError on non-list boards (fail-closed, consistent with other board analyzers). Added four regression tests.
 - Hardened multi_batch_candidate_planner.plan_multi_batch_candidates to require SimulatorConfig or None for config. Invalid types raise TypeError (fail-closed, consistent with multi_batch_planner / create_simulator). Added two regression tests.
@@ -91,8 +92,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~98.9%**
+Approximate offline-completable progress: **~99.0%**
 
-(Slight upward pressure from sequential_firing_simulator type hardening, plus prior multi_batch_candidate / capacity_aware / observation_pipeline work; still held under 99% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from edge_confidence type hardening; still held at or under 99% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

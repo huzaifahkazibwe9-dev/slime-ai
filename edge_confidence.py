@@ -2,7 +2,9 @@ import json
 from pathlib import Path
 
 def analyze_board(board):
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list of rows")
+    if not board:
         raise ValueError("Board must be a non-empty list")
 
     if not all(isinstance(row, list) and row for row in board):

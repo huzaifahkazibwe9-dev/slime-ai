@@ -46,6 +46,20 @@ class EdgeConfidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyze_board([["a", "b"], ["c"]])
 
+    def test_non_list_board_rejected_with_type_error(self):
+        with self.assertRaises(TypeError):
+            analyze_board("not-a-board")
+        with self.assertRaises(TypeError):
+            analyze_board(None)
+        with self.assertRaises(TypeError):
+            analyze_board({"rows": []})
+        with self.assertRaises(TypeError):
+            analyze_board((["a"], ["b"]))
+
+    def test_empty_board_rejected_with_value_error(self):
+        with self.assertRaises(ValueError):
+            analyze_board([])
+
     def test_safety_flags_remain_false(self):
         self.assertTrue(self.report["all_cells_preserved"])
         self.assertFalse(self.report["tile_removals_verified"])
