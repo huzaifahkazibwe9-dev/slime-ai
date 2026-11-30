@@ -118,6 +118,22 @@ class ShooterOrderPlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare_groups([shooter])
 
+    def test_plan_orders_rejects_non_list_board(self):
+        shooters = [_shooter("s1")]
+        with self.assertRaises(TypeError):
+            plan_orders("not a board", shooters)
+
+    def test_plan_orders_rejects_non_list_shooters(self):
+        board = [["cyan"]]
+        with self.assertRaises(TypeError):
+            plan_orders(board, "not a list")
+
+    def test_plan_orders_rejects_invalid_capacity_type(self):
+        board = [["cyan"]]
+        shooters = [_shooter("s1")]
+        with self.assertRaises(TypeError):
+            plan_orders(board, shooters, conveyor_capacity="five")
+
 
 if __name__ == "__main__":
     unittest.main()

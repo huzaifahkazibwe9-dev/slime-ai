@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1070 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1073 tests ran, 0 failures, 17 skipped**
+- Hardened shooter_order_planner.plan_orders to require a list board, list of shooter dicts, and positive integer conveyor_capacity. Invalid types raise TypeError (fail-closed). Added three regression tests.
 - Hardened orchestration diagnostic functions (run_multi_batch_diagnostic, run_evolving_board_diagnostic, run_capacity_aware_evolving_diagnostic) to require a GameState. Invalid inputs raise TypeError (fail-closed). Added three regression tests covering non-GameState inputs.
 - Hardened powerup_planner.evaluate_powerup_candidates and score_powerup_candidates to require a GameState. Invalid inputs raise TypeError (fail-closed, consistent with other planners). Added two regression tests covering non-GameState inputs.
 - Hardened planner.plan_next_move to require a GameState and to accept only dict or None for the four evidence reports (planning_report, identity_audit, candidate_report, snapshot_report). Non-matching types raise TypeError (fail-closed). Added three regression tests and updated the legacy boolean-report case to expect TypeError.
@@ -84,7 +85,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~98.4%**
+Approximate offline-completable progress: **~98.5%**
 
 (Slight upward pressure from powerup_planner type hardening and prior multi_batch / decision_planner / bonded_group / solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held near 98.3% until broader remaining modules and end-to-end fixture gaps are closed.)
 
