@@ -87,6 +87,6 @@ Priority order for offline-verifiable work:
 
 Approximate offline-completable progress: **~98.5%**
 
-(Slight upward pressure from powerup_planner type hardening and prior multi_batch / decision_planner / bonded_group / solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held near 98.3% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from shooter_order_planner type hardening and prior powerup_planner / orchestration-diagnostics / multi_batch / decision_planner / bonded_group / solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held near 98.4% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
