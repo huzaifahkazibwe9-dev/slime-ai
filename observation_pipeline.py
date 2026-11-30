@@ -12,6 +12,8 @@ REPORT = Path("data/observation_transition_latest.json")
 
 
 def evaluate_observations(previous, current):
+    if not isinstance(previous, dict) or not isinstance(current, dict):
+        raise TypeError("previous and current must be observation dicts")
     errors = []
 
     for key in ("image_size", "grid_size", "bounds"):
