@@ -322,6 +322,18 @@ class ConveyorSimulator:
 
 def create_simulator(shooter_records, storage_occupied=0, config=None):
     """Build from records; optionally restore already-active conveyor state."""
+    if not isinstance(shooter_records, list):
+        raise TypeError("shooter_records must be a list of shooter dicts")
+    if not all(isinstance(item, dict) for item in shooter_records):
+        raise TypeError("shooter_records must contain only dicts")
+    if (
+        not isinstance(storage_occupied, int)
+        or isinstance(storage_occupied, bool)
+        or storage_occupied < 0
+    ):
+        raise TypeError("storage_occupied must be a non-negative integer")
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
     shooters = []
     for item in shooter_records:
         shooters.append(

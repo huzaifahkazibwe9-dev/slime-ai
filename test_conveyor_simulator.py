@@ -238,3 +238,40 @@ class ConveyorSimulatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConveyorSimulatorInputValidationTests(unittest.TestCase):
+    def test_create_simulator_rejects_non_list_records(self):
+        with self.assertRaises(TypeError):
+            create_simulator("not-a-list")
+        with self.assertRaises(TypeError):
+            create_simulator(None)
+        with self.assertRaises(TypeError):
+            create_simulator({"id": "x"})
+
+    def test_create_simulator_rejects_non_dict_items(self):
+        with self.assertRaises(TypeError):
+            create_simulator([{"id": "a", "ammo": 1}, "bad"])
+        with self.assertRaises(TypeError):
+            create_simulator([1, 2, 3])
+
+    def test_create_simulator_rejects_bad_storage_occupied(self):
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied=-1)
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied=1.5)
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied=True)
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied="0")
+
+    def test_create_simulator_rejects_bad_config(self):
+        with self.assertRaises(TypeError):
+            create_simulator([], config="not-config")
+        with self.assertRaises(TypeError):
+            create_simulator([], config=123)
+        # None and real SimulatorConfig are accepted
+        sim = create_simulator([], config=None)
+        self.assertIsInstance(sim, ConveyorSimulator)
+        sim = create_simulator([], config=SimulatorConfig())
+        self.assertIsInstance(sim, ConveyorSimulator)
