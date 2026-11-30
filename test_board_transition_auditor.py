@@ -88,5 +88,20 @@ class BoardTransitionTests(unittest.TestCase):
         self.assertTrue(any("after" in e for e in result["errors"]))
 
 
+
+    def test_non_list_before_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition(None, [["cyan"]])
+
+    def test_non_list_after_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition([["cyan"]], "not a board")
+
+    def test_non_list_both_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition({}, 42)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

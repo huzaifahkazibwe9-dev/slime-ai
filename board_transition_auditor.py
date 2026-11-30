@@ -27,8 +27,7 @@ def audit_transition(before, after):
     }
 
     if not isinstance(before, list) or not isinstance(after, list):
-        empty["errors"].append("Boards must be lists")
-        return empty
+        raise TypeError("Boards must be lists of rows")
 
     if not before or len(before) != len(after):
         empty["errors"].append("Board row counts differ or are empty")
