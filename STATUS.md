@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1065 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1067 tests ran, 0 failures, 17 skipped**
+- Hardened powerup_planner.evaluate_powerup_candidates and score_powerup_candidates to require a GameState. Invalid inputs raise TypeError (fail-closed, consistent with other planners). Added two regression tests covering non-GameState inputs.
 - Hardened planner.plan_next_move to require a GameState and to accept only dict or None for the four evidence reports (planning_report, identity_audit, candidate_report, snapshot_report). Non-matching types raise TypeError (fail-closed). Added three regression tests and updated the legacy boolean-report case to expect TypeError.
 - Hardened firing_evaluator.trace_firing_path and evaluate_firing_target to require a GameState, a pair of integer entry coordinates, and a non-empty string (or None) shooter_colour. Invalid inputs raise TypeError (fail-closed). Added five regression tests.
 - Hardened solver.simulate_shot to require a GameState and a non-empty string shooter_id. Invalid inputs raise TypeError (fail-closed). Added five regression tests.
@@ -82,8 +83,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~98.3%**
+Approximate offline-completable progress: **~98.4%**
 
-(Slight upward pressure from decision_planner type hardening and prior bonded_group_simulator / solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held near 98.2% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from powerup_planner type hardening and prior multi_batch / decision_planner / bonded_group / solver / firing_evaluator / planner / dynamic-board / accessibility-auditor input-validation work; still held near 98.3% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

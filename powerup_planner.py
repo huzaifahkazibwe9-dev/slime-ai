@@ -3,6 +3,7 @@
 All outputs are advisory. This module does not purchase, select, destroy,
 modify a GameState, or issue device input. Unknown stock/prices remain unknown.
 """
+from game_state import GameState
 from powerups import POWER_UPS, PowerUpInventory, describe_power_up_use
 
 
@@ -41,6 +42,8 @@ def score_powerup_candidates(state, inventory, result, *,
     Use and purchase are scored separately so an owned charge is not confused
     with an affordable shop purchase. Unknown evidence never becomes a score.
     """
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     if not isinstance(inventory, PowerUpInventory) or inventory.validate():
         return {"eligible": False, "reason": "INVALID_RESOURCE_STATE", "candidates": []}
     if not isinstance(result, dict) or result.get("eligible") is not True:
@@ -118,6 +121,8 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
     column, colour, and visibility fields. A hidden circle's colour is never
     inferred from unseen pixels.
     """
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     if not isinstance(inventory, PowerUpInventory) or inventory.validate():
         return {"eligible": False, "reason": "INVALID_RESOURCE_STATE",
                 "candidates": [], "game_action_performed": False}

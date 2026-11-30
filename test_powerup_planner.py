@@ -176,3 +176,38 @@ class PowerUpPlannerColourValidationTests(unittest.TestCase):
         state = GameState(board=[["red blue"]])
         result = evaluate_powerup_candidates(state, self.inventory)
         self.assertIsInstance(result, dict)
+
+
+class PowerUpPlannerTypeHardeningTests(unittest.TestCase):
+    def setUp(self):
+        self.inventory = PowerUpInventory(
+            gold=100,
+            prices={name: 10 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+            charges={name: 1 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+        )
+        self.valid_state = GameState(board=[["red"]])
+        self.valid_result = {"eligible": True, "candidates": []}
+
+    def test_evaluate_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError) as cm:
+            evaluate_powerup_candidates(None, self.inventory)
+        self.assertIn("Expected a GameState", str(cm.exception))
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates({}, self.inventory)
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates("board", self.inventory)
+
+    def test_score_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError) as cm:
+            score_powerup_candidates(None, self.inventory, self.valid_result)
+        self.assertIn("Expected a GameState", str(cm.exception))
+        with self.assertRaises(TypeError):
+            score_powerup_candidates(object(), self.inventory, self.valid_result)
+
+
+if __name__ == "__main__":
+    unittest.main()
