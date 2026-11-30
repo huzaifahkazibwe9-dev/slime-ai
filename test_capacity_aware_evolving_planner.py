@@ -166,6 +166,25 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         self.assertFalse(report["full_level_complete"])
         self.assertFalse(report["game_taps_enabled"])
 
+    def test_invalid_config_type_is_rejected(self):
+        for bad in ("not-config", 1, [], {}, object()):
+            with self.assertRaises(TypeError) as cm:
+                plan_capacity_aware_evolving_schedule(
+                    make_state(), config=bad, max_nodes=5, beam_width=5
+                )
+            self.assertIn("SimulatorConfig", str(cm.exception))
+
+    def test_non_callable_accessibility_resolver_is_rejected(self):
+        for bad in ("resolver", 123, [], {}, object()):
+            with self.assertRaises(TypeError) as cm:
+                plan_capacity_aware_evolving_schedule(
+                    make_state(),
+                    accessibility_resolver=bad,
+                    max_nodes=5,
+                    beam_width=5,
+                )
+            self.assertIn("callable", str(cm.exception))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
