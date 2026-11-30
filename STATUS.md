@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1120 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1124 tests ran, 0 failures, 17 skipped** (after geometry_adapter type hardening).
+- Hardened geometry_adapter.apply_geometry to require a Shooter instance, a string segment, and numeric sequence pairs for screen_center and image_size (fail-closed TypeError). Added four regression tests covering non-Shooter, non-string segment, and invalid sequence types for screen_center and image_size.
 - Hardened region_lane_mapper.map_lane_regions to require list board, dict graph, dict reachability, and list-or-None confidence (fail-closed TypeError). Added four regression tests.
 
 - Hardened level_loader.load_level to require a positive integer level and string/Path observation_path and shooter_path (fail-closed). Added four regression tests for non-integer, negative, zero, and non-path inputs.

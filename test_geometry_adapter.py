@@ -63,6 +63,57 @@ class TestGeometryAdapter(unittest.TestCase):
                     position_verified=bad,
                 )
 
+    def test_rejects_non_shooter(self):
+        for bad in (None, {}, "not a shooter", 1, []):
+            with self.assertRaises(TypeError) as cm:
+                apply_geometry(
+                    bad,
+                    self.screen_center,
+                    self.segment,
+                    self.image_size,
+                    position_verified=True,
+                )
+            self.assertIn("Shooter", str(cm.exception))
+
+    def test_rejects_non_string_segment(self):
+        shooter = make_shooter()
+        for bad in (None, 1, [], {}):
+            with self.assertRaises(TypeError) as cm:
+                apply_geometry(
+                    shooter,
+                    self.screen_center,
+                    bad,
+                    self.image_size,
+                    position_verified=True,
+                )
+            self.assertIn("segment", str(cm.exception).lower())
+
+    def test_rejects_invalid_screen_center_type(self):
+        shooter = make_shooter()
+        for bad in (None, "540,1800", 540, [], [540], [540, 1800, 0], [True, 1800]):
+            with self.assertRaises(TypeError) as cm:
+                apply_geometry(
+                    shooter,
+                    bad,
+                    self.segment,
+                    self.image_size,
+                    position_verified=True,
+                )
+            self.assertIn("screen_center", str(cm.exception))
+
+    def test_rejects_invalid_image_size_type(self):
+        shooter = make_shooter()
+        for bad in (None, "1080x2220", 1080, [], [1080], [1080, 2220, 0], [True, 2220]):
+            with self.assertRaises(TypeError) as cm:
+                apply_geometry(
+                    shooter,
+                    self.screen_center,
+                    self.segment,
+                    bad,
+                    position_verified=True,
+                )
+            self.assertIn("image_size", str(cm.exception))
+
     def test_all_segments_set_correct_direction(self):
         expected = {
             "bottom": "up",
