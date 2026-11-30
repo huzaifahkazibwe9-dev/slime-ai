@@ -49,6 +49,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Latest verified local baseline (2026-11-30): **1103 tests ran, 0 failures, 17 skipped**
 - Hardened board_transition_auditor.audit_transition to raise TypeError when before or after is not a list (fail-closed). Added three regression tests.
 - Hardened colour_mapping_auditor.audit to raise TypeError when board_data, shooter_data, or mapping_data is not a dict (fail-closed, consistent with other evidence validators). Added three regression tests.
+- Hardened geometry_validation.validate_calibration to raise TypeError when data is not a dict (fail-closed, consistent with other evidence validators). Added four regression tests covering None, string, list, and int inputs.
 - Hardened rgb_transition_audit.audit_rgb to raise TypeError when previous or current is not a dict, or when threshold is not a number (fail-closed, consistent with other auditors). Added three regression tests covering non-dict previous/current and non-numeric threshold.
 - Hardened reachability_auditor.trace_lane to raise TypeError on non-list boards and on first_cell values that are not a sequence of exactly two integers (fail-closed, consistent with other board analyzers). Added two regression tests covering non-list boards and invalid first_cell types (None, string, wrong length, float, bool).
 - Hardened edge_confidence.analyze_board to raise TypeError on non-list boards (fail-closed, consistent with sequential_firing_simulator and edge_change_guard). Added two regression tests covering non-list inputs and empty boards.
@@ -96,8 +97,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.4%**
+Approximate offline-completable progress: **~99.5%**
 
-(Slight upward pressure from rgb_transition_audit type hardening; still held at or under 99.4% until broader remaining modules and end-to-end fixture gaps are closed.)
+(Slight upward pressure from geometry_validation type hardening; still held at or under 99.5% until broader remaining modules and end-to-end fixture gaps are closed.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

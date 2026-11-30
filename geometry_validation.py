@@ -23,6 +23,8 @@ EXPECTED = {
 
 
 def validate_calibration(data):
+    if not isinstance(data, dict):
+        raise TypeError("calibration data must be a dict")
     if data.get("verified_by_user") is not True:
         raise ValueError("Calibration is not user-confirmed.")
 

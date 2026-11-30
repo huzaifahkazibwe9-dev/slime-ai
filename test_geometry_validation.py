@@ -120,6 +120,26 @@ class GeometryValidationTests(unittest.TestCase):
         with self.assertRaises((KeyError, ValueError)):
             validate_calibration(data)
 
+    def test_none_calibration_raises_type_error(self):
+        with self.assertRaises(TypeError) as ctx:
+            validate_calibration(None)
+        self.assertIn("must be a dict", str(ctx.exception))
+
+    def test_string_calibration_raises_type_error(self):
+        with self.assertRaises(TypeError) as ctx:
+            validate_calibration("not a dict")
+        self.assertIn("must be a dict", str(ctx.exception))
+
+    def test_list_calibration_raises_type_error(self):
+        with self.assertRaises(TypeError) as ctx:
+            validate_calibration(["list"])
+        self.assertIn("must be a dict", str(ctx.exception))
+
+    def test_int_calibration_raises_type_error(self):
+        with self.assertRaises(TypeError) as ctx:
+            validate_calibration(42)
+        self.assertIn("must be a dict", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
