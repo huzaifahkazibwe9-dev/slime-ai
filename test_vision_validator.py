@@ -78,5 +78,12 @@ class VisionValidatorTests(unittest.TestCase):
         self.assertEqual(result["classification_mismatch_count"], 0)
         self.assertTrue(result["saved_counts_match"])
 
+    def test_rejects_non_dict_data(self):
+        for bad in (None, [], "string", 42, 3.14, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_data(bad)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

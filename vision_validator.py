@@ -32,6 +32,8 @@ def classify_rgb(rgb):
     return "pink"
 
 def audit_data(data):
+    if not isinstance(data, dict):
+        raise TypeError("data must be a dict")
     errors = []
     warnings = []
 

@@ -23,9 +23,11 @@ python -m unittest discover -v
 ```
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-11-30):
-- **1103 tests ran**
+- **1109 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
+
+Local verification after hardening vision_validator.audit_data to raise TypeError on non-dict data (fail-closed) and adding one regression test: **1109 tests ran, 0 failures, 17 skipped**.
 
 Local verification after hardening geometry_validation.validate_calibration to raise TypeError on non-dict data (fail-closed) and adding four regression tests: **1107 tests ran, 0 failures, 17 skipped**.
 

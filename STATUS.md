@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1108 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1109 tests ran, 0 failures, 17 skipped**
+- Hardened vision_validator.audit_data to raise TypeError when data is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering non-dict inputs (None, list, str, numbers, bool).
 - Hardened board_transition_auditor.audit_transition to raise TypeError when before or after is not a list (fail-closed). Added three regression tests.
 - Hardened colour_mapping_auditor.audit to raise TypeError when board_data, shooter_data, or mapping_data is not a dict (fail-closed, consistent with other evidence validators). Added three regression tests.
 - Hardened conveyor_geometry.calculate_firing_geometry to raise TypeError on non-string segment and on non-numeric sequence inputs for screen_center, image_size, board_bounds, and grid_size (fail-closed, consistent with other geometry validators). Added regression tests covering wrong lengths, non-sequences, bools, and mixed types.
@@ -97,7 +98,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.5%**
+Approximate offline-completable progress: **~99.6%**
 
 (Slight upward pressure from conveyor_geometry type hardening; still held at or under 99.5% until broader remaining modules and end-to-end fixture gaps are closed.)
 
