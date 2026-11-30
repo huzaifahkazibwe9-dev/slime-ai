@@ -42,10 +42,34 @@ class ConveyorGeometryTests(unittest.TestCase):
         self.assertIn("Unknown conveyor segment", str(ctx.exception))
 
     def test_non_two_dimensional_coordinates_rejected(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             calculate_firing_geometry((500,), "bottom", self.image_size)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             calculate_firing_geometry((500, 500, 0), "bottom", self.image_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry("not-a-pair", "bottom", self.image_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(None, "bottom", self.image_size)
+
+    def test_invalid_types_rejected(self):
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((500, 500), 123, self.image_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((500, "bad"), "bottom", self.image_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((500, True), "bottom", self.image_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((500, 500), "bottom", (1080, "bad"))
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(
+                (500, 500), "bottom", self.image_size,
+                board_bounds=(201, 431, "bad", 1113),
+            )
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(
+                (500, 500), "bottom", self.image_size,
+                grid_size=(35, False),
+            )
 
     def test_invalid_image_dimensions_rejected(self):
         with self.assertRaises(ValueError):
