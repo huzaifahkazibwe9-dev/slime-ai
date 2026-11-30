@@ -28,7 +28,11 @@ def plan_capacity_aware_evolving_schedule(
     errors = state.validate()
     if errors:
         raise ValueError("Invalid GameState: " + "; ".join(errors))
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
     config = config or SimulatorConfig()
+    if accessibility_resolver is not None and not callable(accessibility_resolver):
+        raise TypeError("accessibility_resolver must be callable")
     original = copy.deepcopy(state)
 
     if board_plan is None:
