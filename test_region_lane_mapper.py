@@ -175,5 +175,30 @@ class RegionLaneMapperTests(unittest.TestCase):
         self.assertEqual(matrix, [["requires_confirmation", "requires_confirmation"]])
 
 
+    def test_map_lane_regions_rejects_non_list_board(self):
+        for bad in (None, "board", {}, 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(bad, self.graph, {"results": []})
+
+    def test_map_lane_regions_rejects_non_dict_graph(self):
+        for bad in (None, "graph", [], 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(self.board, bad, {"results": []})
+
+    def test_map_lane_regions_rejects_non_dict_reachability(self):
+        for bad in (None, "reach", [], 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(self.board, self.graph, bad)
+
+    def test_map_lane_regions_rejects_non_list_confidence(self):
+        for bad in ("conf", {}, 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(self.board, self.graph, {"results": []}, bad)
+
+
 if __name__ == "__main__":
     unittest.main()

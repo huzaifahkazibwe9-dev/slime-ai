@@ -34,6 +34,16 @@ def map_cell(cell, region_grid, confidence=None):
 
 
 def map_lane_regions(board, graph, reachability, confidence=None):
+    if not isinstance(board, list):
+        raise TypeError("board must be a list")
+    if not isinstance(graph, dict):
+        raise TypeError("graph must be a dict")
+    if not isinstance(reachability, dict):
+        raise TypeError("reachability must be a dict")
+    if confidence is not None and not isinstance(confidence, list):
+        raise TypeError("confidence must be a list or None")
+    if not board or not isinstance(board[0], list):
+        raise ValueError("board must be a non-empty rectangular list of lists")
     h, w = len(board), len(board[0])
     region_grid = graph.get("cell_region_ids")
 

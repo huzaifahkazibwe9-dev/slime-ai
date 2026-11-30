@@ -46,7 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-11-30): **1116 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-11-30): **1120 tests ran, 0 failures, 17 skipped**
+- Hardened region_lane_mapper.map_lane_regions to require list board, dict graph, dict reachability, and list-or-None confidence (fail-closed TypeError). Added four regression tests.
+
 - Hardened level_loader.load_level to require a positive integer level and string/Path observation_path and shooter_path (fail-closed). Added four regression tests for non-integer, negative, zero, and non-path inputs.
 - Hardened identity_tracker.validate_observations to raise TypeError when observations is not a list or when shooters/positions (when supplied) are not dicts (fail-closed, consistent with other evidence validators). Added three regression tests covering non-list observations and non-dict shooters/positions.
 - Hardened vision_validator.audit_data to raise TypeError when data is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering non-dict inputs (None, list, str, numbers, bool).
@@ -100,8 +102,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.7%**
-(Slight upward pressure from level_loader type/value hardening and four new regression tests; still held at ~99.7% pending broader end-to-end fixture coverage.)
+Approximate offline-completable progress: **~99.8%**
+(Slight upward pressure from region_lane_mapper type hardening and four new regression tests; still held at ~99.8% pending broader end-to-end fixture coverage.)
 
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
