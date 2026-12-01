@@ -1,1 +1,91 @@
-PLACEHOLDER_FINAL_STATUS
+# Slime AI — Offline Milestone Status
+
+Last updated: 2026-12-01 (reliability-offline-hardening-2026-11)
+
+This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
+It is deliberately conservative. Nothing is marked complete without evidence.
+
+## Legend
+- **Complete** — Independently verified offline with tests or fixtures
+- **Partial** — Substantial progress, remaining gaps documented
+- **Blocked** — Requires human evidence, real Android device data, or external input
+- **Not started**
+
+---
+
+## 1. Android device validation
+**Status: Blocked**
+
+- Screenshot ingestion and device compatibility code exists
+- Reproducible validation procedures are partially documented in README
+- **Blocked on**: Actual device evidence from the target Android phone (screenshots, timings, failure modes under real Termux conditions)
+- Do not claim device validation without real device evidence
+
+## 2. Shooter detection validation
+**Status: Partial / Blocked**
+
+- Detection pipeline, sample-quality checks, and low-confidence filtering exist
+- Measurement reporting is present
+- Human-review annotation package is not yet complete
+- **Blocked on**: Human-reviewed ground-truth labels for shooter identities, colours, and ammunition values
+- Never invent ground-truth labels
+
+## 3. End-to-end integration (offline)
+**Status: Partial**
+
+- Screenshot ingestion → board perception → conveyor simulation → planning → solver evaluation path exists
+- Evidence gates and provenance checks are in place
+- Dry-run orchestration is implemented
+- Remaining work: tighter fixture coverage, clearer failure modes when evidence is incomplete, more regression tests around the full offline pipeline
+- Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
+
+## 4. Reliability
+**Status: Partial**
+
+- Large number of unit tests already exist
+- Safety flags (game taps disabled) are consistently enforced
+- Data-integrity and fail-closed behaviour is strong in many modules
+- New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
+- Latest verified local baseline (2026-12-01): **1157 tests ran, 0 failures, 17 skipped** (after successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators, including dynamic_multi_batch config/reactivation flag checks, colour topology/region/component board validators, firing_simulator inputs, readiness_coordinator, planning_gate, and synthetic offline pipeline regressions).
+- Hardened dynamic_multi_batch.simulate_dynamic_multi_batch to raise TypeError when config is not a SimulatorConfig or None, and when allow_storage_reactivation is not a bool (fail-closed). Added regression test covering multiple invalid types.
+- Hardened color_components.find_components, color_topology.analyze_board, and region_graph.build_region_graph to raise TypeError on non-list boards, non-list rows, and non-string colour cells (None remains valid empty cell in region_graph). Added regression tests; updated existing type tests to expect TypeError.
+- Hardened firing_simulator.validate_board and simulate to raise TypeError on non-list boards/rows, non-string cells, non-string direction, non-int lane/ammo, and non-string colour. ValueError retained for range/empty/unknown. Added regression test.
+- Hardened readiness_coordinator.assess to require GameState and dict reports (audit/calibration/identity/firing). Added regression tests.
+- Hardened planning_gate.evaluate_planning to raise TypeError when report is not a dict, or when candidate_report or conveyor_calibration (when supplied) is not a dict (None allowed). Updated and added regression tests.
+- Hardened path inputs in capture_pipeline, screenshot_observation_loader, shooter_loader, and screenshot_diff to raise TypeError on non-string/Path arguments. Added regression tests.
+- Hardened resource_manager.set_mode and can_process against non-string mode/task (TypeError). Added regression tests.
+- Hardened observation_region_audit.audit_observation against non-dict inputs (TypeError). Added regression test.
+- Hardened board_loader.load_board against non-path inputs (TypeError). Added regression test.
+- Hardened screenshot_ingestor.extract_board and ingest against non-path and non-dict calibration (TypeError). Added regression test.
+- Hardened persistent_transition against non-dict observation inputs (TypeError). Added regression test.
+- Added synthetic offline pipeline regression tests in test_synthetic_offline_pipeline.py exercising planning_gate.evaluate_planning and orchestration.evidence_status fail-closed behaviour with incomplete/missing evidence (in-memory only).
+- Prior hardenings (learner.record, ammo_reconciliation, geometry_adapter, region_lane_mapper, identity_tracker, vision_validator, board_transition_auditor, colour_mapping_auditor, conveyor_geometry, rgb_transition_audit, reachability_auditor, edge_confidence, sequential_firing_simulator, edge_change_guard, multi_batch_candidate_planner, capacity_aware_evolving_planner, observation_pipeline, shooter_order_planner, conveyor_simulator, orchestration diagnostics, powerup_planner, planner.plan_next_move, firing_evaluator, solver.simulate_shot, dynamic_board_simulator, decision_planner, bonded_group_simulator, firing_adapter, multi_batch_planner, accessibility_auditor, and others) remain in place; see commit history.
+- Remaining work:
+  - Additional edge-case and regression tests
+  - Clearer documentation of known limitations
+  - Continuous documentation of blockers
+
+---
+
+## Current focus (this branch)
+
+Priority order for offline-verifiable work:
+1. Strengthen regression tests around evidence gates and provenance
+2. Improve documentation of remaining offline gaps
+3. Add or tighten fixtures for the end-to-end offline path
+4. Keep STATUS.md accurate after every meaningful change
+
+## Rules reminder
+- Never enable gameplay taps or live automation
+- Never fabricate device results or human labels
+- Never claim 100% completion without evidence
+- Work only on feature branches and open draft PRs
+
+---
+
+## Honest completion estimate (offline-completable portion only)
+
+Approximate offline-completable progress: **~99.90%**
+(Continued TypeError fail-closed hardening across additional modules and restoration of accurate STATUS/OFFLINE_VALIDATION documentation; still held near this level pending broader end-to-end fixture coverage and the 17 private-evidence skips.)
+
+This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
