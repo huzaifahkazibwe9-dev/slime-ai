@@ -105,6 +105,24 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             # The test itself never reads them.
             self.assertTrue(True)  # placeholder to keep the assertion structure
 
+    def test_evidence_status_rejects_invalid_types(self):
+        """evidence_status raises TypeError on non-dict/non-None reports or non-bool flag."""
+        with self.assertRaises(TypeError):
+            evidence_status("bad", None, None, None)
+        with self.assertRaises(TypeError):
+            evidence_status(None, 42, None, None)
+        with self.assertRaises(TypeError):
+            evidence_status(None, None, [], None)
+        with self.assertRaises(TypeError):
+            evidence_status(None, None, None, object())
+        with self.assertRaises(TypeError):
+            evidence_status(None, None, None, None, shooter_capture_verified="yes")
+        # None and dicts remain accepted.
+        result = evidence_status(None, None, None, None, shooter_capture_verified=False)
+        self.assertFalse(result["evidence_gate_passed"])
+        result = evidence_status({}, {}, {}, {}, shooter_capture_verified=True)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled", True))
 
 if __name__ == "__main__":
     unittest.main()

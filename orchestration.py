@@ -86,6 +86,17 @@ def _capture_metadata_matches(planning, identity, snapshot, candidates):
     return True
 
 def evidence_status(planning, identity, snapshot, candidates, shooter_capture_verified=False):
+    """Return evidence-gate status. Fail closed on invalid types."""
+    for name, value in (
+        ("planning", planning),
+        ("identity", identity),
+        ("snapshot", snapshot),
+        ("candidates", candidates),
+    ):
+        if value is not None and not isinstance(value, dict):
+            raise TypeError(f"{name} must be a dict or None")
+    if not isinstance(shooter_capture_verified, bool):
+        raise TypeError("shooter_capture_verified must be a bool")
     checks = {
         "shooter_capture_provenance_verified": shooter_capture_verified is True,
         "planning_report_present": isinstance(planning, dict),
