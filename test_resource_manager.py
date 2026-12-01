@@ -107,6 +107,26 @@ class ResourceManagerTests(unittest.TestCase):
         self.assertFalse(self.manager.can_process("UNKNOWN"))
         self.assertFalse(self.manager.can_process(""))
 
+    def test_set_mode_rejects_non_string_inputs(self):
+        invalid_modes = [None, 1, 1.5, True, False, [], {}, object()]
+        for invalid in invalid_modes:
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(TypeError) as ctx:
+                    self.manager.set_mode(invalid)
+                self.assertIn("mode must be a string", str(ctx.exception))
+                self.assertEqual(self.manager.mode, Mode.IDLE)
+
+    def test_can_process_rejects_non_string_inputs(self):
+        self.manager.set_mode("ANALYSE")
+        invalid_tasks = [None, 1, 1.5, True, False, [], {}, object()]
+        for invalid in invalid_tasks:
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(TypeError) as ctx:
+                    self.manager.can_process(invalid)
+                self.assertIn("task must be a string", str(ctx.exception))
+                # Mode remains unchanged
+                self.assertEqual(self.manager.mode, Mode.ANALYSE)
+
 
 if __name__ == "__main__":
     unittest.main()
