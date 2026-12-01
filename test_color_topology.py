@@ -47,12 +47,17 @@ class ColourTopologyTests(unittest.TestCase):
             analyze_board([["a", ""], ["b", "c"]])
 
     def test_rejects_none_colour(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             analyze_board([["a", None], ["b", "c"]])
 
     def test_rejects_non_string_colour(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             analyze_board([["a", 42], ["b", "c"]])
+
+    def test_rejects_non_list_board(self):
+        for bad in (None, "board", 42, {"a": 1}, True):
+            with self.assertRaises(TypeError):
+                analyze_board(bad)
 
     def test_rejects_empty_board(self):
         with self.assertRaises(ValueError):

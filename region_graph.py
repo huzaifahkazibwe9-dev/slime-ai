@@ -4,23 +4,31 @@ from pathlib import Path
 
 
 def build_region_graph(board):
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list")
+    if not board:
         raise ValueError("Board must be non-empty.")
 
     h = len(board)
-    if not isinstance(board[0], list) or not board[0]:
+    if not isinstance(board[0], list):
+        raise TypeError("Board rows must be lists")
+    if not board[0]:
         raise ValueError("Board rows must be non-empty.")
 
     w = len(board[0])
     occupied_cells = 0
     empty_cells = 0
     for row in board:
-        if not isinstance(row, list) or len(row) != w:
+        if not isinstance(row, list):
+            raise TypeError("Board rows must be lists")
+        if len(row) != w:
             raise ValueError("Board must be rectangular.")
         for value in row:
             if value is None:
                 empty_cells += 1
-            elif not isinstance(value, str) or not value.strip():
+            elif not isinstance(value, str):
+                raise TypeError("Every occupied cell must have a string colour label")
+            elif not value.strip():
                 raise ValueError("Every cell must have a non-empty colour label.")
             else:
                 occupied_cells += 1

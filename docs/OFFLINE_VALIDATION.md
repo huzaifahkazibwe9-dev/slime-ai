@@ -1,5 +1,8 @@
 # Offline Validation Guide
 
+Local verification after hardening color_topology.analyze_board and region_graph.build_region_graph with TypeError fail-closed checks on board/row/cell types and adding two regression tests: **1155 tests ran, 0 failures, 17 skipped**.
+
+
 This document describes the supported offline validation path for Slime AI.
 It does **not** claim device validation or gameplay verification.
 
@@ -26,7 +29,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-Local verification after adding synthetic offline pipeline regression tests (planning gate incomplete evidence, orchestration evidence status, TypeError on non-dict reports, minimal GameState validity) using only in-memory data: **1153 tests ran, 0 failures, 17 skipped**.
+Local verification after adding synthetic offline pipeline regression tests (planning gate incomplete evidence, orchestration evidence status, TypeError on non-dict reports, minimal GameState validity) using only in-memory data: **1155 tests ran, 0 failures, 17 skipped**.
 
 Local verification after hardening firing_simulator.validate_board and simulate with TypeError fail-closed checks on board structure, direction, lane, colour, and ammo types and adding one regression test: **1148 tests ran, 0 failures, 17 skipped**.
 

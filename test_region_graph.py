@@ -72,8 +72,13 @@ class RegionGraphTests(unittest.TestCase):
             build_region_graph([[""]])
 
     def test_rejects_non_string_colour(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             build_region_graph([[42]])
+
+    def test_rejects_non_list_board(self):
+        for bad in (None, "board", 42, {"a": 1}, True):
+            with self.assertRaises(TypeError):
+                build_region_graph(bad)
 
     def test_allows_none_as_empty_cell(self):
         report = build_region_graph([[None, "a"], ["a", None]])
