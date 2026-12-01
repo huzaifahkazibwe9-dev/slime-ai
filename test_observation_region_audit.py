@@ -64,6 +64,14 @@ class ObservationRegionAuditTests(unittest.TestCase):
         self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["game_taps_enabled"])
 
+    def test_rejects_non_dict_data_with_typeerror(self):
+        for invalid in (None, [], "string", 42, True, 3.14):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(TypeError):
+                    audit_observation(invalid)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+

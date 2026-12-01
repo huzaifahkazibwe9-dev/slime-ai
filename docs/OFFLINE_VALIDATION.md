@@ -21,11 +21,13 @@ python -m compileall -q .
 # Run the full unit test suite
 python -m unittest discover -v
 ```
-
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-01):
-- **1137 tests ran**
+- **1138 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
+
+
+Local verification after hardening observation_region_audit.audit_observation to raise TypeError on non-dict data (fail-closed) and adding one regression test: **1138 tests ran, 0 failures, 17 skipped**.
 
 Local verification after hardening board_loader.load_board to raise TypeError on non-path inputs for path and confidence_path (fail-closed) and adding one regression test: **1137 tests ran, 0 failures, 17 skipped**.
 
