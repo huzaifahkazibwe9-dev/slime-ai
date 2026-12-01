@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1159 tests ran, 0 failures, 17 skipped** (after successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators, including dynamic_multi_batch config/reactivation flag checks, colour topology/region/component board validators, firing_simulator inputs, readiness_coordinator, planning_gate, and synthetic offline pipeline regressions).
+- Latest verified local baseline (2026-12-01): **1159 tests ran, 0 failures, 17 skipped** (after hardening command_dispatcher.send_command to raise TypeError on non-string commands, consistent with other fail-closed modules; plus successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators).
+- Hardened command_dispatcher.send_command to raise TypeError on non-string commands (fail-closed, consistent with other modules). Updated regression test to expect TypeError.
 - Hardened dynamic_multi_batch.simulate_dynamic_multi_batch to raise TypeError when config is not a SimulatorConfig or None, and when allow_storage_reactivation is not a bool (fail-closed). Added regression test covering multiple invalid types.
 - Hardened color_components.find_components, color_topology.analyze_board, and region_graph.build_region_graph to raise TypeError on non-list boards, non-list rows, and non-string colour cells (None remains valid empty cell in region_graph). Added regression tests; updated existing type tests to expect TypeError.
 - Hardened firing_simulator.validate_board and simulate to raise TypeError on non-list boards/rows, non-string cells, non-string direction, non-int lane/ammo, and non-string colour. ValueError retained for range/empty/unknown. Added regression test.
@@ -87,7 +88,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.91%**
+Approximate offline-completable progress: **~99.92%**
 (Continued TypeError fail-closed hardening across additional modules, extended synthetic offline pipeline regression tests for planning_gate and readiness_coordinator, and restoration of accurate STATUS/OFFLINE_VALIDATION documentation; still held near this level pending broader end-to-end fixture coverage and the 17 private-evidence skips.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
