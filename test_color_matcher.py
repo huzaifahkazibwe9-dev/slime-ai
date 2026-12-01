@@ -23,21 +23,21 @@ class RgbDistanceTests(unittest.TestCase):
             rgb_distance([1, 2, 3, 4], [1, 2, 3])
 
     def test_rejects_non_sequence(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             rgb_distance("abc", [1, 2, 3])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             rgb_distance(None, [1, 2, 3])
 
     def test_rejects_boolean_channels(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             rgb_distance([True, 0, 0], [0, 0, 0])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             rgb_distance([1, False, 0], [1, 0, 0])
 
     def test_rejects_non_numeric(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             rgb_distance(["a", 0, 0], [0, 0, 0])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             rgb_distance([1, None, 0], [1, 0, 0])
 
     def test_rejects_non_finite(self):
