@@ -46,8 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-02): **1164 tests ran, 0 failures, 17 skipped** (after hardening capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string inputs, consistent with other fail-closed modules; plus successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-02): **1165 tests ran, 0 failures, 17 skipped** (after hardening capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string inputs, consistent with other fail-closed modules; plus successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
+- Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
 - Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
 - Hardened firing_adapter.evaluate_lane_target to raise TypeError on non-string simulator_direction and non-int (including bool) lane (fail-closed consistency with firing_simulator). ValueError retained for unsupported string directions and out-of-range lanes. Updated existing type tests and added one regression covering multiple invalid direction types.
 - Hardened ammo_reconciliation.validate_ammo_observation to raise TypeError on non-string or empty position_id (fail-closed consistency). Added regression test.
@@ -93,7 +94,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.5%**
-(Continued TypeError fail-closed hardening of capture_provenance timestamp/session-id validators, firing_adapter.evaluate_lane_target, color_matcher.rgb_distance, and ammo_reconciliation.validate_ammo_observation, synthetic offline pipeline tests, and synchronized documentation of the 1164-test baseline. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
+Approximate offline-completable progress: **~99.6%**
+(Continued TypeError fail-closed hardening including powerups.record_level_gold_reward and describe_power_up_use, capture_provenance timestamp/session-id validators, firing_adapter.evaluate_lane_target, color_matcher.rgb_distance, and ammo_reconciliation.validate_ammo_observation, synthetic offline pipeline tests, and synchronized documentation of the 1165-test baseline. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
