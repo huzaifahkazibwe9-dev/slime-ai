@@ -33,7 +33,9 @@ def parse_aware_capture_timestamp(value):
     """Validate an explicitly supplied ISO-8601 capture time with an offset."""
     if value is None:
         return None
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str):
+        raise TypeError("Capture timestamp must be a string or None")
+    if not value.strip():
         raise ValueError("Capture timestamp must be a non-empty ISO-8601 value")
     try:
         parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
@@ -48,7 +50,9 @@ def validate_capture_session_id(value):
     """Accept an explicit, bounded session token; never invent one."""
     if value is None:
         return None
-    if not isinstance(value, str) or not re.fullmatch(
+    if not isinstance(value, str):
+        raise TypeError("Capture session ID must be a string or None")
+    if not re.fullmatch(
         r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", value
     ):
         raise ValueError("Invalid capture session ID")
