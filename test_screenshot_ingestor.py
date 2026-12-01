@@ -242,8 +242,12 @@ class ScreenshotIngestorTests(unittest.TestCase):
         path.parent.mkdir(exist_ok=True)
         Image.new("RGB", (30, 30)).save(path)
         try:
+            # Non-dict raises TypeError (fail-closed type check)
+            with self.assertRaises(TypeError):
+                extract_board(path, [])
+            # Dicts with bad shapes raise ValueError
             for calibration in (
-                [], {"grid_size": [3], "bounds": [3, 3, 27, 27]},
+                {"grid_size": [3], "bounds": [3, 3, 27, 27]},
                 {"grid_size": [3, 3], "bounds": [3, 3, 27]},
             ):
                 with self.subTest(calibration=calibration):
@@ -312,7 +316,29 @@ class ScreenshotIngestorTests(unittest.TestCase):
             self.assertFalse(output_path.exists())
 
 
+    def test_rejects_non_path_image_and_non_dict_calibration(self):
+        """TypeError fail-closed on invalid argument types, consistent with other evidence validators."""
+        valid_path = Path("data/test_ingestor_type.png")
+        valid_path.parent.mkdir(exist_ok=True)
+        Image.new("RGB", (30, 30), (245, 245, 245)).save(valid_path)
+        valid_cal = {"grid_size": [3, 3], "bounds": [3, 3, 27, 27]}
+        try:
+            for bad_path in (None, 123, [], {}, True):
+                with self.assertRaises(TypeError):
+                    extract_board(bad_path, valid_cal)
+            for bad_cal in (None, "string", 123, [], True):
+                with self.assertRaises(TypeError):
+                    extract_board(valid_path, bad_cal)
+            # Also cover ingest path types
+            with self.assertRaises(TypeError):
+                ingest(None, "dummy.json", "out.json")
+            with self.assertRaises(TypeError):
+                ingest(valid_path, None, "out.json")
+            with self.assertRaises(TypeError):
+                ingest(valid_path, "dummy.json", None)
+        finally:
+            valid_path.unlink(missing_ok=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-
-

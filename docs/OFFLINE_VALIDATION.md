@@ -23,9 +23,11 @@ python -m unittest discover -v
 ```
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-01):
-- **1135 tests ran**
+- **1136 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
+
+Local verification after hardening screenshot_ingestor.extract_board and ingest to raise TypeError on non-path inputs and non-dict calibration (fail-closed) and adding one regression test: **1136 tests ran, 0 failures, 17 skipped**.
 
 Local verification after hardening persistent_transition.persistent_transition to raise TypeError on non-dict baseline/first/second observations (fail-closed) and adding one regression test: **1135 tests ran, 0 failures, 17 skipped**.
 
