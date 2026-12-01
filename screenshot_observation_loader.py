@@ -103,6 +103,14 @@ def load_observed_level(
     shooter_path=DEFAULT_SHOOTERS,
     level=39,
 ):
+    if type(level) is not int:
+        raise TypeError("level must be an integer")
+    if level < 1:
+        raise ValueError("level must be a positive integer")
+    if not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path")
+    if not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path")
     observation_path = Path(observation_path)
     shooter_path = Path(shooter_path)
     data = json.loads(observation_path.read_text())

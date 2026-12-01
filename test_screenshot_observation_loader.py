@@ -253,6 +253,23 @@ class ScreenshotObservationLoaderTests(unittest.TestCase):
                     "cyan": 2, "white": 2, "orange": 1, "pink": 1
                 }
 
+    def test_rejects_non_path_and_invalid_level_inputs(self):
+        invalid_paths = [None, 42, 3.14, True, False, [], {}, object()]
+        for bad in invalid_paths:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(TypeError, "observation_path must be a string or Path"):
+                    load_observed_level(bad, self.shooter_path)
+                with self.assertRaisesRegex(TypeError, "shooter_path must be a string or Path"):
+                    load_observed_level(self.observation_path, bad)
+        for bad_level in [None, "39", 39.0, True, False, [], {}]:
+            with self.subTest(level=type(bad_level).__name__):
+                with self.assertRaisesRegex(TypeError, "level must be an integer"):
+                    load_observed_level(self.observation_path, self.shooter_path, level=bad_level)
+        with self.assertRaisesRegex(ValueError, "level must be a positive integer"):
+            load_observed_level(self.observation_path, self.shooter_path, level=0)
+        with self.assertRaisesRegex(ValueError, "level must be a positive integer"):
+            load_observed_level(self.observation_path, self.shooter_path, level=-5)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

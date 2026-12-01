@@ -69,6 +69,10 @@ def colour_difference(a, b):
 
 
 def compare(before_path, after_path):
+    if not isinstance(before_path, (str, Path)):
+        raise TypeError("before_path must be a string or Path")
+    if not isinstance(after_path, (str, Path)):
+        raise TypeError("after_path must be a string or Path")
     before = Image.open(before_path).convert("RGB")
     after = Image.open(after_path).convert("RGB")
 

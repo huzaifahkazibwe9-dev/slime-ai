@@ -125,6 +125,15 @@ class CompareTests(unittest.TestCase):
             self.assertGreater(report["changed_cell_count"], 0)
             self.assertFalse(report["actual_firing_verified"])
 
+    def test_rejects_non_path_inputs(self):
+        invalid = [None, 42, 3.14, True, False, [], {}, object()]
+        for bad in invalid:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(TypeError, "before_path must be a string or Path"):
+                    screenshot_diff.compare(bad, "dummy.png")
+                with self.assertRaisesRegex(TypeError, "after_path must be a string or Path"):
+                    screenshot_diff.compare("dummy.png", bad)
+
 
 if __name__ == "__main__":
     unittest.main()
