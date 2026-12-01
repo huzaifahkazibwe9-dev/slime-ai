@@ -46,8 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1160 tests ran, 0 failures, 17 skipped** (after hardening color_matcher.rgb_distance to raise TypeError on non-sequence and non-numeric channels, consistent with other fail-closed modules; plus successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-01): **1161 tests ran, 0 failures, 17 skipped** (after hardening color_matcher.rgb_distance to raise TypeError on non-sequence and non-numeric channels, consistent with other fail-closed modules; plus successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
+- Hardened ammo_reconciliation.validate_ammo_observation to raise TypeError on non-string or empty position_id (fail-closed consistency). Added regression test.
 - Hardened orchestration.evidence_status to raise TypeError on non-dict/non-None report arguments and non-bool shooter_capture_verified (fail-closed consistency). Added synthetic regression test; None remains accepted for missing reports.
 - Hardened command_dispatcher.send_command to raise TypeError on non-string commands (fail-closed, consistent with other modules). Updated regression test to expect TypeError.
 - Hardened dynamic_multi_batch.simulate_dynamic_multi_batch to raise TypeError when config is not a SimulatorConfig or None, and when allow_storage_reactivation is not a bool (fail-closed). Added regression test covering multiple invalid types.
@@ -91,6 +92,6 @@ Priority order for offline-verifiable work:
 ## Honest completion estimate (offline-completable portion only)
 
 Approximate offline-completable progress: **~99.5%**
-(Continued TypeError fail-closed hardening of color_matcher.rgb_distance, synthetic offline pipeline tests, and synchronized documentation of the 1160-test baseline. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
+(Continued TypeError fail-closed hardening of color_matcher.rgb_distance and ammo_reconciliation.validate_ammo_observation, synthetic offline pipeline tests, and synchronized documentation of the 1161-test baseline. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

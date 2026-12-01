@@ -115,6 +115,11 @@ class AmmoReconciliationTests(unittest.TestCase):
             result = reconcile_simulated_ammo(10, 1, bad)
             self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
 
+    def test_non_string_position_id_raises_type_error(self):
+        for bad in (None, 1, True, [], {}):
+            with self.assertRaises(TypeError):
+                validate_ammo_observation(bad, 5, {"position_id": "bottom_1"})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

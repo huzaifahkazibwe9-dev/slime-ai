@@ -12,6 +12,8 @@ def _valid_count(value):
 
 def validate_ammo_observation(position_id, ammo, observations):
     """Validate one conveyor ammo reading against its capture provenance."""
+    if not isinstance(position_id, str) or not position_id.strip():
+        raise TypeError("position_id must be a non-empty string")
     if not isinstance(observations, dict):
         raise TypeError("observations must be a dict")
 
