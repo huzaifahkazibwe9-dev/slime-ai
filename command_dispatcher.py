@@ -17,8 +17,7 @@ TAP_ENABLED = False
 def send_command(command):
     # Fail closed on non-string or empty commands.
     if not isinstance(command, str):
-        print("REJECTED: Command must be a string.")
-        return False
+        raise TypeError("Command must be a string")
     command = command.strip().upper()
     if not command:
         print("REJECTED: Empty command.")
