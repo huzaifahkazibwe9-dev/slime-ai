@@ -80,17 +80,23 @@ class TestFiringAdapter(unittest.TestCase):
 
     def test_non_integer_lane(self):
         state = make_state()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             evaluate_lane_target(state, "top_down", 4.0)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             evaluate_lane_target(state, "top_down", "4")
 
     def test_boolean_lane_rejected(self):
         state = make_state()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             evaluate_lane_target(state, "top_down", True)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             evaluate_lane_target(state, "top_down", False)
+
+    def test_non_string_direction_rejected(self):
+        state = make_state()
+        for bad in (None, 123, ["top_down"], True, 4.0):
+            with self.assertRaises(TypeError):
+                evaluate_lane_target(state, bad, 0)
 
     def test_lane_out_of_range(self):
         state = make_state()

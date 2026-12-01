@@ -17,11 +17,13 @@ def evaluate_lane_target(state, simulator_direction, lane, shooter_colour=None):
     """Evaluate the first occupied cell in a simulator-style lane."""
     if not isinstance(state, GameState):
         raise TypeError("Expected a GameState")
+    if not isinstance(simulator_direction, str):
+        raise TypeError("simulator_direction must be a string")
     if simulator_direction not in DIRECTION_MAP:
         raise ValueError(f"Unsupported simulator direction: {simulator_direction}")
 
     if not isinstance(lane, int) or isinstance(lane, bool):
-        raise ValueError("Lane must be an integer.")
+        raise TypeError("Lane must be an integer.")
 
     game_direction, entry_function = DIRECTION_MAP[simulator_direction]
 
