@@ -109,7 +109,7 @@ class ColorComponentsTests(unittest.TestCase):
         self.assertEqual(len(result["red"][0]["sample_cells"]), 8)
 
     def test_rejects_none_colour(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             find_components([[None]])
 
     def test_rejects_empty_string_colour(self):
@@ -121,7 +121,7 @@ class ColorComponentsTests(unittest.TestCase):
             find_components([["   "]])
 
     def test_rejects_non_string_colour(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             find_components([[42]])
 
     def test_rejects_ragged_board(self):
@@ -132,6 +132,20 @@ class ColorComponentsTests(unittest.TestCase):
         board = [["red blue", "red blue"]]
         result = find_components(board)
         self.assertEqual(result["red blue"][0]["size"], 2)
+
+    def test_rejects_invalid_board_types_fail_closed(self):
+        # Non-list board
+        for bad in (None, "board", 42, 3.14, True, {"a": 1}):
+            with self.assertRaises(TypeError):
+                find_components(bad)
+        # Non-list row
+        for bad_row in (None, "row", 42, True):
+            with self.assertRaises(TypeError):
+                find_components([bad_row])
+        # Non-string cell (already covered partially, reinforce)
+        for bad_cell in (None, 42, 1.5, True, ["red"], {"c": "red"}):
+            with self.assertRaises(TypeError):
+                find_components([[bad_cell]])
 
     def test_rectangular_non_square_board(self):
         board = [

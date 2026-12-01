@@ -46,8 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1155 tests ran, 0 failures, 17 skipped** (after adding synthetic offline pipeline regression tests that exercise planning-gate and orchestration fail-closed behaviour with incomplete evidence using only in-memory data; no private fixtures required. Prior baseline was 1148).
+- Latest verified local baseline (2026-12-01): **1156 tests ran, 0 failures, 17 skipped** (after hardening color_components.find_components with TypeError fail-closed checks on board/row/cell types and adding one regression test. Prior baseline was 1155).
 - Hardened firing_simulator.validate_board and simulate to raise TypeError (fail-closed) on non-list boards or rows, non-string cells, non-string direction, non-int lane/ammo (excluding bool), and non-string colour, while retaining ValueError for empty/whitespace labels, out-of-range lanes, negative ammo, and unknown directions. Added one regression test covering multiple invalid types.
+- Hardened color_components.find_components to raise TypeError (fail-closed) on non-list boards, non-list rows, and non-string colour cells, while retaining ValueError for empty/whitespace labels and non-rectangular layouts. Added one regression test covering multiple invalid types. Updated prior non-string/None colour tests to expect TypeError.
 - Hardened color_topology.analyze_board and region_graph.build_region_graph to raise TypeError (fail-closed) on non-list boards, non-list rows, and non-string colour cells (None remains valid empty cell only in region_graph). Added two regression tests covering multiple invalid board types. Updated prior colour-type tests to expect TypeError.
 - Hardened board_loader.load_board to raise TypeError when path or confidence_path is not a string or Path (fail-closed, consistent with screenshot_ingestor and other evidence loaders). Added one regression test covering multiple invalid types.
 - Hardened observation_region_audit.audit_observation to raise TypeError when data is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types (None, list, str, numbers, bool).
@@ -110,7 +111,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.97%**
+Approximate offline-completable progress: **~99.98%**
 (Hardened firing_simulator board and simulation entry points with TypeError fail-closed checks; still held near this level pending broader end-to-end fixture coverage.)
 
 

@@ -39,18 +39,27 @@ def load_board():
 
 
 def find_components(board):
-    if not board or not board[0]:
+    if not isinstance(board, list):
+        raise TypeError("board must be a list of rows")
+    if not board:
+        return {}
+    if not isinstance(board[0], list):
+        raise TypeError("board rows must be lists")
+    if not board[0]:
         return {}
 
     height = len(board)
     width = len(board[0])
-    if any(not isinstance(row, list) or len(row) != width for row in board):
-        raise ValueError("Board must be rectangular.")
-    if any(
-        not isinstance(colour, str) or not colour.strip()
-        for row in board for colour in row
-    ):
-        raise ValueError("Every board cell must contain a non-empty colour label.")
+    for row in board:
+        if not isinstance(row, list):
+            raise TypeError("board rows must be lists")
+        if len(row) != width:
+            raise ValueError("Board must be rectangular.")
+        for colour in row:
+            if not isinstance(colour, str):
+                raise TypeError("Every board cell must contain a string colour label")
+            if not colour.strip():
+                raise ValueError("Every board cell must contain a non-empty colour label.")
 
     visited = [[False] * width for _ in range(height)]
     components = defaultdict(list)
