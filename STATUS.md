@@ -46,8 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1136 tests ran, 0 failures, 17 skipped** (after hardening screenshot_ingestor.extract_board and ingest to raise TypeError on non-path image/paths and non-dict calibration, and prior persistent_transition hardening).
-- Hardened screenshot_ingestor.extract_board and ingest to raise TypeError when image_path, baseline_path, or output_path is not a string or Path, and when calibration is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types.
+- Latest verified local baseline (2026-12-01): **1137 tests ran, 0 failures, 17 skipped** (after hardening board_loader.load_board to raise TypeError on non-path inputs for path and confidence_path, and prior screenshot_ingestor hardening).
+- Hardened board_loader.load_board to raise TypeError when path or confidence_path is not a string or Path (fail-closed, consistent with screenshot_ingestor and other evidence loaders). Added one regression test covering multiple invalid types.
 - Hardened persistent_transition.persistent_transition to raise TypeError when baseline, first, or second is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types for each argument.
 - Hardened learner.record to raise TypeError when board_hash, rule, predicted, actual, or source is not a string (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types.
 - Hardened ammo_reconciliation.validate_ammo_observation to raise TypeError when observations is not a dict (fail-closed, consistent with other evidence validators). Updated the existing non-dict regression test to expect TypeError and cover multiple invalid types.

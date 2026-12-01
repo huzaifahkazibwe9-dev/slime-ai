@@ -158,6 +158,15 @@ class BoardLoaderConfidenceTests(unittest.TestCase):
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["verified"])
 
+    def test_rejects_non_path_inputs(self):
+        invalid_paths = [None, 42, [], {}, True, 3.14]
+        for bad_path in invalid_paths:
+            with self.subTest(path=bad_path):
+                with self.assertRaises(TypeError):
+                    load_board(bad_path, self.confidence_path)
+                with self.assertRaises(TypeError):
+                    load_board(self.vision_path, bad_path)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

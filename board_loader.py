@@ -7,6 +7,10 @@ CONFIDENCE_FILE = Path("data/edge_confidence_latest.json")
 
 
 def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
+    if not isinstance(confidence_path, (str, Path)):
+        raise TypeError("confidence_path must be a string or Path")
     data = json.loads(Path(path).read_text())
 
     grid_size = data.get("grid_size")
