@@ -81,5 +81,17 @@ class PersistentTransitionTests(unittest.TestCase):
         self.assertFalse(result["game_taps_enabled"])
 
 
+    def test_rejects_non_dict_observations(self):
+        valid = obs(board())
+        for bad in (None, [], "string", 42, True, 3.14):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    persistent_transition(bad, valid, valid)
+                with self.assertRaises(TypeError):
+                    persistent_transition(valid, bad, valid)
+                with self.assertRaises(TypeError):
+                    persistent_transition(valid, valid, bad)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

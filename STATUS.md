@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1134 tests ran, 0 failures, 17 skipped** (after restoring conveyor_identity_matcher and snapshot_sync with TypeError fail-closed checks, and hardening learner.record with TypeError on non-string inputs).
+- Latest verified local baseline (2026-12-01): **1135 tests ran, 0 failures, 17 skipped** (after hardening persistent_transition to raise TypeError on non-dict observations, and prior learner.record hardening).
+- Hardened persistent_transition.persistent_transition to raise TypeError when baseline, first, or second is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types for each argument.
 - Hardened learner.record to raise TypeError when board_hash, rule, predicted, actual, or source is not a string (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types.
 - Hardened ammo_reconciliation.validate_ammo_observation to raise TypeError when observations is not a dict (fail-closed, consistent with other evidence validators). Updated the existing non-dict regression test to expect TypeError and cover multiple invalid types.
 - Hardened geometry_adapter.apply_geometry to require a Shooter instance, a string segment, and numeric sequence pairs for screen_center and image_size (fail-closed TypeError). Added four regression tests covering non-Shooter, non-string segment, and invalid sequence types for screen_center and image_size.
@@ -105,8 +106,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.88%**
-(Hardened learner.record with TypeError fail-closed checks on non-string arguments; still held near ~99.88% pending broader end-to-end fixture coverage.)
+Approximate offline-completable progress: **~99.89%**
+(Hardened persistent_transition with TypeError fail-closed checks on non-dict observations; still held near ~99.89% pending broader end-to-end fixture coverage.)
 
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

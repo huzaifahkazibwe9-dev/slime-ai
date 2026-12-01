@@ -27,7 +27,7 @@ def persistent_transition(baseline, first, second,
                           threshold=THRESHOLD,
                           stability=STABILITY_THRESHOLD):
     if any(not isinstance(item, dict) for item in (baseline, first, second)):
-        raise ValueError("Each observation must be a JSON object")
+        raise TypeError("Each observation must be a dict")
 
     for key in ("image_size", "grid_size", "bounds"):
         if baseline.get(key) != first.get(key) or baseline.get(key) != second.get(key):
