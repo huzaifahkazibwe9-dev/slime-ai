@@ -23,11 +23,11 @@ python -m unittest discover -v
 ```
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-01):
-- **1133 tests ran**
+- **1134 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-Local verification after restoring conveyor_identity_matcher and snapshot_sync (previously wiped to PLACEHOLDER) with TypeError fail-closed checks on invalid input types, and updating regression tests: **1133 tests ran, 0 failures, 17 skipped**.
+Local verification after hardening learner.record to raise TypeError on non-string board_hash/rule/predicted/actual/source (fail-closed) and adding one regression test: **1134 tests ran, 0 failures, 17 skipped**.
 
 Local verification after hardening ammo_reconciliation.validate_ammo_observation to raise TypeError on non-dict observations (fail-closed) and strengthening the regression test: **1127 tests ran, 0 failures, 17 skipped**.
 
