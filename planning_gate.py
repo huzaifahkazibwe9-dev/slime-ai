@@ -117,10 +117,13 @@ def _candidate_capture_provenance(candidate_report, board_provenance):
 
 
 def evaluate_planning(report, candidate_report=None, conveyor_calibration=None):
-    input_validation_errors = []
     if not isinstance(report, dict):
-        input_validation_errors.append("report must be an object")
-        report = {}
+        raise TypeError("report must be a dict")
+    if candidate_report is not None and not isinstance(candidate_report, dict):
+        raise TypeError("candidate_report must be a dict or None")
+    if conveyor_calibration is not None and not isinstance(conveyor_calibration, dict):
+        raise TypeError("conveyor_calibration must be a dict or None")
+    input_validation_errors = []
 
     raw_positions = report.get("results", [])
     if not isinstance(raw_positions, list):

@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1144 tests ran, 0 failures, 17 skipped** (after hardening path inputs in capture_pipeline, screenshot_observation_loader, shooter_loader, and screenshot_diff to raise TypeError on non-string/Path values, and level to positive integer in load_observed_level, plus prior resource_manager hardening).
+- Latest verified local baseline (2026-12-01): **1145 tests ran, 0 failures, 17 skipped** (after hardening planning_gate.evaluate_planning to raise TypeError on non-dict report, non-dict-or-None candidate_report, and non-dict-or-None conveyor_calibration (fail-closed). Added regression tests covering multiple invalid types. Prior baseline was 1144).
 - Hardened capture_pipeline.load_capture_config and run_capture_pipeline, screenshot_observation_loader.load_observed_level, shooter_loader.load_shooters/load_panel_slots, and screenshot_diff.compare to raise TypeError when path arguments are not a string or Path (fail-closed, consistent with board_loader and screenshot_ingestor). Also require a positive integer level in load_observed_level. Added four regression tests covering multiple invalid types.
 - Hardened board_loader.load_board to raise TypeError when path or confidence_path is not a string or Path (fail-closed, consistent with screenshot_ingestor and other evidence loaders). Added one regression test covering multiple invalid types.
 - Hardened observation_region_audit.audit_observation to raise TypeError when data is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types (None, list, str, numbers, bool).
@@ -109,7 +109,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.93%**
+Approximate offline-completable progress: **~99.94%**
 (Hardened remaining path-based evidence loaders with TypeError fail-closed checks; still held near this level pending broader end-to-end fixture coverage.)
 
 

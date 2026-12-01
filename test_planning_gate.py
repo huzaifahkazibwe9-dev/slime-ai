@@ -601,14 +601,13 @@ class PlanningGateTests(unittest.TestCase):
         self.assertFalse(result["actions_performed"])
 
 
-    def test_non_object_report_is_reported_without_exception(self):
-        result = evaluate_planning(None)
-        self.assertEqual(
-            result["input_validation_errors"],
-            ["report must be an object"],
-        )
-        self.assertFalse(result["planning_evidence_verified"])
-        self.assertFalse(result["game_taps_enabled"])
+    def test_non_object_report_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            evaluate_planning(None)
+        with self.assertRaises(TypeError):
+            evaluate_planning([])
+        with self.assertRaises(TypeError):
+            evaluate_planning("not-a-dict")
 
     def test_non_list_results_container_is_reported(self):
         report = make_report()
@@ -659,6 +658,26 @@ class PlanningGateTests(unittest.TestCase):
             result["results"][0]["blockers"],
         )
         self.assertFalse(result["planning_evidence_verified"])
+
+    def test_evaluate_planning_raises_type_error_on_invalid_top_level_types(self):
+        invalid_reports = [None, [], "str", 1, 1.5, True, object()]
+        for bad in invalid_reports:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    evaluate_planning(bad)
+        report = make_report()
+        invalid_candidates = [[], "str", 1, object()]
+        for bad in invalid_candidates:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    evaluate_planning(report, candidate_report=bad)
+        invalid_calibrations = [[], "str", 1, object()]
+        for bad in invalid_calibrations:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    evaluate_planning(report, conveyor_calibration=bad)
+        # None is allowed for the optional arguments
+        evaluate_planning(report, candidate_report=None, conveyor_calibration=None)
 
 
 if __name__ == "__main__":
