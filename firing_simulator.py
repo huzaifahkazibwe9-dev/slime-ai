@@ -18,16 +18,24 @@ DIRECTIONS = {
 
 
 def validate_board(board):
-    if not isinstance(board, list) or len(board) != 35:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list.")
+    if len(board) != 35:
         raise ValueError("Board must contain exactly 35 rows.")
 
     for row in board:
-        if not isinstance(row, list) or len(row) != 35:
+        if not isinstance(row, list):
+            raise TypeError("Every board row must be a list.")
+        if len(row) != 35:
             raise ValueError("Every board row must contain 35 cells.")
 
     for r, row in enumerate(board):
         for c, cell in enumerate(row):
-            if not isinstance(cell, str) or not cell.strip() or isinstance(cell, bool):
+            if not isinstance(cell, str) or isinstance(cell, bool):
+                raise TypeError(
+                    f"Invalid board colour label type at ({c},{r}): {cell!r}"
+                )
+            if not cell.strip():
                 raise ValueError(
                     f"Invalid board colour label at ({c},{r}): {cell!r}"
                 )
@@ -36,16 +44,24 @@ def validate_board(board):
 def simulate(board, direction, lane, colour, ammo):
     validate_board(board)
 
+    if not isinstance(direction, str):
+        raise TypeError("Direction must be a string.")
     if direction not in DIRECTIONS:
         raise ValueError(f"Unknown direction: {direction}")
 
-    if type(lane) is not int or not 0 <= lane < 35:
+    if not isinstance(lane, int) or isinstance(lane, bool):
+        raise TypeError("Lane must be an integer.")
+    if not 0 <= lane < 35:
         raise ValueError("Lane must be an integer from 0 to 34.")
 
-    if type(ammo) is not int or ammo < 0:
+    if not isinstance(ammo, int) or isinstance(ammo, bool):
+        raise TypeError("Ammo must be an integer.")
+    if ammo < 0:
         raise ValueError("Ammo must be a non-negative integer.")
 
-    if not isinstance(colour, str) or not colour:
+    if not isinstance(colour, str):
+        raise TypeError("Shooter colour must be a string.")
+    if not colour:
         raise ValueError("Shooter colour must be a non-empty string.")
 
     # Work only on a private copy.

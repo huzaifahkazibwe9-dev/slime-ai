@@ -46,8 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1147 tests ran, 0 failures, 17 skipped** (after hardening readiness_coordinator.assess to require GameState and dict reports with TypeError fail-closed checks. Added regression tests. Prior baseline was 1145).
-- Hardened capture_pipeline.load_capture_config and run_capture_pipeline, screenshot_observation_loader.load_observed_level, shooter_loader.load_shooters/load_panel_slots, and screenshot_diff.compare to raise TypeError when path arguments are not a string or Path (fail-closed, consistent with board_loader and screenshot_ingestor). Also require a positive integer level in load_observed_level. Added four regression tests covering multiple invalid types.
+- Latest verified local baseline (2026-12-01): **1148 tests ran, 0 failures, 17 skipped** (after hardening firing_simulator.validate_board and simulate to raise TypeError on non-list boards/rows, non-string cells, non-string direction, non-int lane/ammo, and non-string colour, with ValueError retained for range/empty/value issues. Added regression test covering multiple invalid types. Prior baseline was 1147).
+- Hardened firing_simulator.validate_board and simulate to raise TypeError (fail-closed) on non-list boards or rows, non-string cells, non-string direction, non-int lane/ammo (excluding bool), and non-string colour, while retaining ValueError for empty/whitespace labels, out-of-range lanes, negative ammo, and unknown directions. Added one regression test covering multiple invalid types.
 - Hardened board_loader.load_board to raise TypeError when path or confidence_path is not a string or Path (fail-closed, consistent with screenshot_ingestor and other evidence loaders). Added one regression test covering multiple invalid types.
 - Hardened observation_region_audit.audit_observation to raise TypeError when data is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types (None, list, str, numbers, bool).
 - Hardened persistent_transition.persistent_transition to raise TypeError when baseline, first, or second is not a dict (fail-closed, consistent with other evidence validators). Added one regression test covering multiple invalid types for each argument.
@@ -109,8 +109,8 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.95%**
-(Hardened remaining path-based evidence loaders with TypeError fail-closed checks; still held near this level pending broader end-to-end fixture coverage.)
+Approximate offline-completable progress: **~99.96%**
+(Hardened firing_simulator board and simulation entry points with TypeError fail-closed checks; still held near this level pending broader end-to-end fixture coverage.)
 
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

@@ -109,7 +109,7 @@ class FiringSimulatorTests(unittest.TestCase):
 
     def test_boolean_ammo_rejected(self):
         board = _board()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             simulate(board, "top_down", 0, "cyan", True)
 
     def test_lane_out_of_range_rejected(self):
@@ -129,8 +129,12 @@ class FiringSimulatorTests(unittest.TestCase):
             validate_board([["cyan"] * 35])  # too few rows
         with self.assertRaises(ValueError):
             validate_board([["cyan"] * 34 for _ in range(35)])  # short row
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_board([[1] * 35 for _ in range(35)])  # non-string cell
+        with self.assertRaises(TypeError):
+            validate_board("not a board")  # non-list board
+        with self.assertRaises(TypeError):
+            validate_board([["cyan"] * 35 for _ in range(34)] + ["not a row"])  # non-list row
 
     def test_simulated_board_has_none_for_removed_cells(self):
         board = _board()
@@ -160,15 +164,47 @@ class FiringSimulatorTests(unittest.TestCase):
     def test_none_board_cell_rejected(self):
         board = _board()
         board[1][1] = None
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(TypeError) as cm:
             simulate(board, "top_down", 0, "red", 1)
-        self.assertIn("Invalid board colour label", str(cm.exception))
+        self.assertIn("Invalid board colour label type", str(cm.exception))
 
     def test_internal_whitespace_board_cell_accepted(self):
         board = _board()
         board[0][0] = "red blue"
         result = simulate(board, "top_down", 0, "red", 1)
         self.assertIsInstance(result, dict)
+
+    def test_simulate_rejects_invalid_types(self):
+        board = _board()
+        invalid_boards = [None, "board", 35, True, {"a": 1}]
+        for bad in invalid_boards:
+            with self.subTest(board=bad):
+                with self.assertRaises(TypeError):
+                    simulate(bad, "top_down", 0, "cyan", 1)
+
+        invalid_dirs = [None, 1, True, ["top_down"]]
+        for bad in invalid_dirs:
+            with self.subTest(direction=bad):
+                with self.assertRaises(TypeError):
+                    simulate(board, bad, 0, "cyan", 1)
+
+        invalid_lanes = [None, 0.5, "0", True, [0]]
+        for bad in invalid_lanes:
+            with self.subTest(lane=bad):
+                with self.assertRaises(TypeError):
+                    simulate(board, "top_down", bad, "cyan", 1)
+
+        invalid_colours = [None, 1, True, ["cyan"]]
+        for bad in invalid_colours:
+            with self.subTest(colour=bad):
+                with self.assertRaises(TypeError):
+                    simulate(board, "top_down", 0, bad, 1)
+
+        invalid_ammos = [None, 1.5, "1", True, [1]]
+        for bad in invalid_ammos:
+            with self.subTest(ammo=bad):
+                with self.assertRaises(TypeError):
+                    simulate(board, "top_down", 0, "cyan", bad)
 
 if __name__ == "__main__":
     unittest.main()
