@@ -60,22 +60,13 @@ class CommandDispatcherTests(unittest.TestCase):
 
 
 
-    def test_non_string_command_is_rejected(self):
-        result = command_dispatcher.send_command(None)
-        self.assertFalse(result)
-        self.assertIn("REJECTED: Command must be a string.", self.stdout.getvalue())
-
-        self.stdout.truncate(0)
-        self.stdout.seek(0)
-        result = command_dispatcher.send_command(123)
-        self.assertFalse(result)
-        self.assertIn("REJECTED: Command must be a string.", self.stdout.getvalue())
-
-        self.stdout.truncate(0)
-        self.stdout.seek(0)
-        result = command_dispatcher.send_command(["PING"])
-        self.assertFalse(result)
-        self.assertIn("REJECTED: Command must be a string.", self.stdout.getvalue())
+    def test_non_string_command_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(None)
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(123)
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(["PING"])
 
     def test_empty_and_whitespace_only_command_rejected(self):
         result = command_dispatcher.send_command("")
