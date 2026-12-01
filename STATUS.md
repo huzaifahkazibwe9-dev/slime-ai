@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-01): **1157 tests ran, 0 failures, 17 skipped** (after successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators, including dynamic_multi_batch config/reactivation flag checks, colour topology/region/component board validators, firing_simulator inputs, readiness_coordinator, planning_gate, and synthetic offline pipeline regressions).
+- Latest verified local baseline (2026-12-01): **1159 tests ran, 0 failures, 17 skipped** (after successive TypeError fail-closed hardenings across loaders, auditors, planners, and simulators, including dynamic_multi_batch config/reactivation flag checks, colour topology/region/component board validators, firing_simulator inputs, readiness_coordinator, planning_gate, and synthetic offline pipeline regressions).
 - Hardened dynamic_multi_batch.simulate_dynamic_multi_batch to raise TypeError when config is not a SimulatorConfig or None, and when allow_storage_reactivation is not a bool (fail-closed). Added regression test covering multiple invalid types.
 - Hardened color_components.find_components, color_topology.analyze_board, and region_graph.build_region_graph to raise TypeError on non-list boards, non-list rows, and non-string colour cells (None remains valid empty cell in region_graph). Added regression tests; updated existing type tests to expect TypeError.
 - Hardened firing_simulator.validate_board and simulate to raise TypeError on non-list boards/rows, non-string cells, non-string direction, non-int lane/ammo, and non-string colour. ValueError retained for range/empty/unknown. Added regression test.
@@ -59,11 +59,13 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Hardened screenshot_ingestor.extract_board and ingest against non-path and non-dict calibration (TypeError). Added regression test.
 - Hardened persistent_transition against non-dict observation inputs (TypeError). Added regression test.
 - Added synthetic offline pipeline regression tests in test_synthetic_offline_pipeline.py exercising planning_gate.evaluate_planning and orchestration.evidence_status fail-closed behaviour with incomplete/missing evidence (in-memory only).
+- Extended synthetic offline pipeline tests with additional TypeError regressions for planning_gate optional reports (candidate_report, conveyor_calibration) and readiness_coordinator.assess invalid types. All safety flags remain false; no private fixtures required.
 - Prior hardenings (learner.record, ammo_reconciliation, geometry_adapter, region_lane_mapper, identity_tracker, vision_validator, board_transition_auditor, colour_mapping_auditor, conveyor_geometry, rgb_transition_audit, reachability_auditor, edge_confidence, sequential_firing_simulator, edge_change_guard, multi_batch_candidate_planner, capacity_aware_evolving_planner, observation_pipeline, shooter_order_planner, conveyor_simulator, orchestration diagnostics, powerup_planner, planner.plan_next_move, firing_evaluator, solver.simulate_shot, dynamic_board_simulator, decision_planner, bonded_group_simulator, firing_adapter, multi_batch_planner, accessibility_auditor, and others) remain in place; see commit history.
 - Remaining work:
   - Additional edge-case and regression tests
   - Clearer documentation of known limitations
   - Continuous documentation of blockers
+  - Broader end-to-end fixture coverage (blocked on private Level 39 evidence)
 
 ---
 
@@ -85,7 +87,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.90%**
-(Continued TypeError fail-closed hardening across additional modules and restoration of accurate STATUS/OFFLINE_VALIDATION documentation; still held near this level pending broader end-to-end fixture coverage and the 17 private-evidence skips.)
+Approximate offline-completable progress: **~99.91%**
+(Continued TypeError fail-closed hardening across additional modules, extended synthetic offline pipeline regression tests for planning_gate and readiness_coordinator, and restoration of accurate STATUS/OFFLINE_VALIDATION documentation; still held near this level pending broader end-to-end fixture coverage and the 17 private-evidence skips.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

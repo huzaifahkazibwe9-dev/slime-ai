@@ -13,6 +13,7 @@ from pathlib import Path
 from game_state import GameState, Shooter
 from planning_gate import evaluate_planning
 from orchestration import evidence_status
+from readiness_coordinator import assess
 
 
 class SyntheticOfflinePipelineTests(unittest.TestCase):
@@ -65,6 +66,32 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             evaluate_planning("not-a-dict")
         with self.assertRaises(TypeError):
             evaluate_planning(None)
+
+    def test_planning_gate_rejects_invalid_optional_reports(self):
+        """Optional candidate_report and conveyor_calibration must be dict or None."""
+        base = {"decision": "NO_VERIFIED_PLANNING_CANDIDATES"}
+        with self.assertRaises(TypeError):
+            evaluate_planning(base, candidate_report="bad")
+        with self.assertRaises(TypeError):
+            evaluate_planning(base, conveyor_calibration=42)
+        # None is allowed.
+        result = evaluate_planning(base, candidate_report=None, conveyor_calibration=None)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled", True))
+
+    def test_readiness_coordinator_rejects_invalid_types(self):
+        """assess() raises TypeError on non-GameState or non-dict reports."""
+        dummy = {}
+        with self.assertRaises(TypeError):
+            assess("not-a-state", dummy, dummy, dummy, dummy)
+        with self.assertRaises(TypeError):
+            assess(self.minimal_state, "not-dict", dummy, dummy, dummy)
+        with self.assertRaises(TypeError):
+            assess(self.minimal_state, dummy, None, dummy, dummy)
+        with self.assertRaises(TypeError):
+            assess(self.minimal_state, dummy, dummy, [], dummy)
+        with self.assertRaises(TypeError):
+            assess(self.minimal_state, dummy, dummy, dummy, 123)
 
     def test_no_private_fixture_dependency(self):
         """These tests must not require private data files."""
