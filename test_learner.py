@@ -61,6 +61,22 @@ class LearnerTests(unittest.TestCase):
         # Second close should not raise
         ai.close()
 
+    def test_record_rejects_non_string_inputs(self):
+        ai = learner.Learner()
+        for bad in (None, 42, [], {}, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    ai.record(bad, "shooting", "red", "red", "gameplay")
+                with self.assertRaises(TypeError):
+                    ai.record("board", bad, "red", "red", "gameplay")
+                with self.assertRaises(TypeError):
+                    ai.record("board", "shooting", bad, "red", "gameplay")
+                with self.assertRaises(TypeError):
+                    ai.record("board", "shooting", "red", bad, "gameplay")
+                with self.assertRaises(TypeError):
+                    ai.record("board", "shooting", "red", "red", bad)
+        ai.close()
+
 
 if __name__ == "__main__":
     unittest.main()

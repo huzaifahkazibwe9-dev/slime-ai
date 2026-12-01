@@ -58,6 +58,9 @@ class Learner:
     ):
         allowed_sources = {"gameplay", "test"}
 
+        if not all(isinstance(value, str) for value in (board_hash, rule, predicted, actual, source)):
+            raise TypeError("board_hash, rule, predicted, actual, and source must be strings")
+
         if source not in allowed_sources:
             raise ValueError("Invalid observation source")
 
