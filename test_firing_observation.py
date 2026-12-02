@@ -50,17 +50,17 @@ class FiringObservationValidationTests(unittest.TestCase):
         self.assertIn("not confirmed", msg)
 
     def test_unconfirmed_none_rejected(self):
-        ok, msg = validate_observation(
-            "bottom_1", "up", [10, 20], 40, 39, None
-        )
-        self.assertFalse(ok)
+        with self.assertRaises(TypeError):
+            validate_observation(
+                "bottom_1", "up", [10, 20], 40, 39, None
+            )
 
     def test_unconfirmed_string_yes_rejected(self):
         # Strict boolean True required
-        ok, _ = validate_observation(
-            "bottom_1", "up", [10, 20], 40, 39, "yes"
-        )
-        self.assertFalse(ok)
+        with self.assertRaises(TypeError):
+            validate_observation(
+                "bottom_1", "up", [10, 20], 40, 39, "yes"
+            )
 
     def test_wrong_direction_rejected(self):
         ok, msg = validate_observation(
@@ -144,17 +144,16 @@ class FiringObservationValidationTests(unittest.TestCase):
         self.assertFalse(ok)
 
     def test_boolean_ammo_rejected(self):
-        ok, msg = validate_observation(
-            "bottom_1", "up", [10, 20], True, False, True
-        )
-        self.assertFalse(ok)
-        self.assertIn("integer", msg.lower())
+        with self.assertRaises(TypeError):
+            validate_observation(
+                "bottom_1", "up", [10, 20], True, False, True
+            )
 
     def test_float_ammo_rejected(self):
-        ok, msg = validate_observation(
-            "bottom_1", "up", [10, 20], 40.0, 39.0, True
-        )
-        self.assertFalse(ok)
+        with self.assertRaises(TypeError):
+            validate_observation(
+                "bottom_1", "up", [10, 20], 40.0, 39.0, True
+            )
 
     def test_all_eight_expected_positions_have_direction_and_lane(self):
         self.assertEqual(len(EXPECTED), 8)
@@ -163,6 +162,19 @@ class FiringObservationValidationTests(unittest.TestCase):
             self.assertIsInstance(info["lane"], int)
             self.assertGreaterEqual(info["lane"], 0)
             self.assertLess(info["lane"], 35)
+
+
+
+    def test_invalid_types_raise_typeerror(self):
+        # Non-string position_id / direction, non-sequence cell, non-bool observed
+        with self.assertRaises(TypeError):
+            validate_observation(123, "up", [10, 20], 40, 39, True)
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", 42, [10, 20], 40, 39, True)
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", "up", "not-a-cell", 40, 39, True)
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", "up", [10, 20], 40, 39, 1)
 
 
 if __name__ == "__main__":
