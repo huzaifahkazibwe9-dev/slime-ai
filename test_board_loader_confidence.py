@@ -136,19 +136,19 @@ class BoardLoaderConfidenceTests(unittest.TestCase):
     def test_non_list_board_row_rejected(self):
         self.vision["board"][1] = 7
         self.write_files()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             load_board(self.vision_path, self.confidence_path)
 
     def test_non_dict_occupancy_metadata_rejected(self):
         self.vision["occupancy"] = []
         self.write_files()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             load_board(self.vision_path, self.confidence_path)
 
     def test_non_dict_confidence_cell_rejected(self):
         self.confidence["cells"][1][1] = "invalid"
         self.write_files()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             load_board(self.vision_path, self.confidence_path)
 
     def test_safety_flags_remain_disabled(self):
@@ -226,12 +226,12 @@ class BoardLoaderColourLabelTests(unittest.TestCase):
 
     def test_none_colour_rejected(self):
         self._write([["red", None], ["green", "yellow"]])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             load_board(self.vision_path, self.confidence_path)
 
     def test_boolean_colour_rejected(self):
         self._write([["red", True], ["green", "yellow"]])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             load_board(self.vision_path, self.confidence_path)
 
     def test_internal_whitespace_label_accepted(self):
@@ -242,4 +242,51 @@ class BoardLoaderColourLabelTests(unittest.TestCase):
         self.confidence_path.write_text(json.dumps(conf))
         result = load_board(self.vision_path, self.confidence_path)
         self.assertEqual(result["board"][0][1], "light blue")
+
+    def test_multi_type_structural_failures_raise_typeerror(self):
+        """Non-list/dict structural mismatches raise TypeError (fail-closed)."""
+        # Ensure both files exist as baseline
+        self.vision_path.write_text(json.dumps(self.base_vision))
+        self.confidence_path.write_text(json.dumps(self.base_confidence))
+
+        # Non-list board
+        bad = dict(self.base_vision)
+        bad["board"] = "not-a-list"
+        self.vision_path.write_text(json.dumps(bad))
+        with self.assertRaises(TypeError):
+            load_board(self.vision_path, self.confidence_path)
+
+        # Non-list grid_size
+        bad = dict(self.base_vision)
+        bad["grid_size"] = "not-a-list"
+        self.vision_path.write_text(json.dumps(bad))
+        with self.assertRaises(TypeError):
+            load_board(self.vision_path, self.confidence_path)
+
+        # Non-int grid element
+        bad = dict(self.base_vision)
+        bad["grid_size"] = [2, True]
+        self.vision_path.write_text(json.dumps(bad))
+        with self.assertRaises(TypeError):
+            load_board(self.vision_path, self.confidence_path)
+
+        # Non-dict occupancy
+        bad = dict(self.base_vision)
+        bad["occupancy"] = "bad"
+        self.vision_path.write_text(json.dumps(bad))
+        with self.assertRaises(TypeError):
+            load_board(self.vision_path, self.confidence_path)
+
+        # Non-list mask
+        bad = dict(self.base_vision)
+        bad["occupancy"] = {"mask": "not-list"}
+        self.vision_path.write_text(json.dumps(bad))
+        with self.assertRaises(TypeError):
+            load_board(self.vision_path, self.confidence_path)
+
+        # Restore valid vision, non-dict confidence report
+        self.vision_path.write_text(json.dumps(self.base_vision))
+        self.confidence_path.write_text("[]")
+        with self.assertRaises(TypeError):
+            load_board(self.vision_path, self.confidence_path)
 
