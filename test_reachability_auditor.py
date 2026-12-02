@@ -78,6 +78,23 @@ class ReachabilityAuditorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trace_lane([["white"]], (0, 0), "diagonal", "white")
 
+    def test_invalid_direction_and_colour_types_rejected(self):
+        board = [["white"]]
+        for bad in (None, 1, 1.5, True, ["down"], {"down": 1}):
+            with self.assertRaises(TypeError):
+                trace_lane(board, (0, 0), bad, "white")
+        for bad in (None, 1, 1.5, True, ["white"], {"white": 1}):
+            with self.assertRaises(TypeError):
+                trace_lane(board, (0, 0), "down", bad)
+        with self.assertRaises(ValueError):
+            trace_lane(board, (0, 0), "down", "   ")
+        with self.assertRaises(TypeError):
+            trace_lane([[True]], (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane([[1]], (0, 0), "down", "white")
+        with self.assertRaises(ValueError):
+            trace_lane([["   "]], (0, 0), "down", "white")
+
     def test_non_list_board_rejected(self):
         with self.assertRaises(TypeError):
             trace_lane(None, (0, 0), "down", "white")
@@ -361,13 +378,13 @@ class ReachabilityAuditorTests(unittest.TestCase):
 
     def test_rejects_non_string_colour_labels(self):
         board = [["white"], [1], ["red"]]
-        with self.assertRaises(ValueError) as ctx:
+        with self.assertRaises(TypeError) as ctx:
             trace_lane(board, (0, 0), "down", "white")
         self.assertIn("non-empty colour label", str(ctx.exception))
 
     def test_rejects_boolean_colour_labels(self):
         board = [["white"], [True], ["red"]]
-        with self.assertRaises(ValueError) as ctx:
+        with self.assertRaises(TypeError) as ctx:
             trace_lane(board, (0, 0), "down", "white")
         self.assertIn("non-empty colour label", str(ctx.exception))
 
@@ -380,10 +397,14 @@ class ReachabilityAuditorTests(unittest.TestCase):
 
     def test_rejects_invalid_target_colour(self):
         board = [["white"], ["red"]]
-        for bad in ["", "   ", None, 1, True]:
+        for bad in ["", "   "]:
             with self.assertRaises(ValueError) as ctx:
                 trace_lane(board, (0, 0), "down", bad)
             self.assertIn("non-empty colour label", str(ctx.exception))
+        for bad in [None, 1, True]:
+            with self.assertRaises(TypeError) as ctx:
+                trace_lane(board, (0, 0), "down", bad)
+            self.assertIn("must be a string", str(ctx.exception))
 
     def test_none_empty_cells_are_tolerated_as_blockers(self):
         board = [["white"], [None], ["white"]]

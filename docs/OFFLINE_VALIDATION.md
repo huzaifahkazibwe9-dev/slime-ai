@@ -25,11 +25,11 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-02):
-- **1169 tests ran**
+- **1170 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-This baseline follows successive TypeError fail-closed hardenings (most recently `conveyor_simulator` Shooter/SimulatorConfig/ConveyorSimulator constructors raising TypeError on type mismatches while retaining ValueError for value/range issues, plus `sequential_firing_simulator.validate_shooter` and `validate_board` on non-string direction/colour/board cells and non-int lane/ammo, plus `firing_observation.validate_observation` on non-string position_id/direction, non-list/tuple cell, non-int ammo, and non-bool directly_observed, plus earlier changes). All safety flags remain disabled.
+This baseline follows successive TypeError fail-closed hardenings (most recently `reachability_auditor.trace_lane` raising TypeError on non-string target_colour, direction, and board cells while retaining ValueError for empty/whitespace labels and unsupported direction strings, plus prior `conveyor_simulator` constructor TypeError checks, `sequential_firing_simulator`, and `firing_observation` hardenings). All safety flags remain disabled.
 
 Historical incremental baselines from earlier commits on this branch are preserved in git history; they are not repeated here to avoid drift.
 

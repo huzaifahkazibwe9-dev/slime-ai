@@ -27,7 +27,9 @@ def trace_lane(board, first_cell, direction, target_colour):
     if not board or any(len(row) != width for row in board):
         raise ValueError("Board must be a non-empty rectangular grid")
 
-    if not isinstance(target_colour, str) or not target_colour.strip():
+    if not isinstance(target_colour, str):
+        raise TypeError("target_colour must be a string")
+    if not target_colour.strip():
         raise ValueError("target_colour must be a non-empty colour label")
 
     # Fail closed on invalid cell labels while preserving None as an empty-cell marker.
@@ -35,7 +37,11 @@ def trace_lane(board, first_cell, direction, target_colour):
         for colour in row:
             if colour is None:
                 continue
-            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
+            if not isinstance(colour, str) or isinstance(colour, bool):
+                raise TypeError(
+                    "Every board cell must be None or a non-empty colour label"
+                )
+            if not colour.strip():
                 raise ValueError(
                     "Every board cell must be None or a non-empty colour label"
                 )
@@ -55,7 +61,9 @@ def trace_lane(board, first_cell, direction, target_colour):
         "right": (1, 0),
     }
 
-    if not isinstance(direction, str) or direction not in vectors:
+    if not isinstance(direction, str):
+        raise TypeError("direction must be a string")
+    if direction not in vectors:
         raise ValueError(f"Invalid direction: {direction}")
 
     dx, dy = vectors[direction]
