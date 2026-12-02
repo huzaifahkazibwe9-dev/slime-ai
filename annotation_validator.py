@@ -41,6 +41,8 @@ def validate_annotation(data):
     Accepts a dict (already parsed) or a path-like object.
     """
     errors = []
+    if not isinstance(data, (dict, str, Path)):
+        raise TypeError("annotation must be a dict, string path, or Path")
     if isinstance(data, (str, Path)):
         try:
             data = json.loads(Path(data).read_text())
@@ -158,33 +160,27 @@ def validate_annotation(data):
                 for bond in bonds:
                     if isinstance(bond, str) and bond in all_ids and bond != sid:
                         adj[sid].add(bond)
-                        adj[bond].add(sid)
+
         visited = set()
-        for start in list(adj.keys()):
-            if start in visited:
-                continue
-            component = set()
-            stack = [start]
-            while stack:
-                node = stack.pop()
-                if node in visited:
-                    continue
-                visited.add(node)
-                component.add(node)
-                for neigh in adj[node]:
-                    if neigh not in visited:
-                        stack.append(neigh)
-            if len(component) > 3:
-                errors.append(
-                    f"bonded component {sorted(component)} has size {len(component)} (maximum 3)"
-                )
+        def dfs(node, component):
+            visited.add(node)
+            component.append(node)
+            for neighbor in adj[node]:
+                if neighbor not in visited:
+                    dfs(neighbor, component)
+
+        for sid in list(adj.keys()):
+            if sid not in visited:
+                component = []
+                dfs(sid, component)
+                if len(component) > 3:
+                    errors.append(
+                        f"bonded component exceeds size 3: {sorted(component)}"
+                    )
 
     return len(errors) == 0, errors
 
 
 def load_and_validate(path):
-    """Convenience wrapper. Raises ValueError on failure."""
-    ok, errors = validate_annotation(path)
-    if not ok:
-        raise ValueError("Invalid annotation:\n" + "\n".join(errors))
-    return json.loads(Path(path).read_text())
+    """Convenience wrapper that loads a path and validates."""
+    return validate_annotation(path)
