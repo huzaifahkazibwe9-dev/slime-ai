@@ -25,11 +25,11 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-02):
-- **1176 tests ran**
+- **1177 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-This baseline follows successive TypeError fail-closed hardenings (most recently shooter_detector dimension, sample coordinate, and panel bounds checks) and the addition of synthetic end-to-end regressions for solver.simulate_shot, planner.plan_next_move, and decision_planner.plan_next_decision on minimal in-memory GameState. All safety flags remain disabled.
+This baseline follows successive TypeError fail-closed hardenings (most recently shooter_detector dimension, sample coordinate, and panel bounds checks) and the addition of synthetic end-to-end regressions for powerup_planner.evaluate_powerup_candidates, solver.simulate_shot, planner.plan_next_move, and decision_planner.plan_next_decision on minimal in-memory GameState. All safety flags remain disabled.
 
 Historical incremental baselines from earlier commits on this branch are preserved in git history; they are not repeated here to avoid drift.
 
