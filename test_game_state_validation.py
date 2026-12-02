@@ -283,3 +283,55 @@ class GameStateValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GameStateTypeErrorTests(unittest.TestCase):
+    def test_non_list_board_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board="not a list", shooters={})
+        self.assertIn("board must be a list", str(cm.exception))
+
+    def test_non_list_board_row_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=["not a list"], shooters={})
+        self.assertIn("must be a list", str(cm.exception))
+
+    def test_non_dict_shooters_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=[[]], shooters=["bad"])
+        self.assertIn("shooters must be a dict", str(cm.exception))
+
+    def test_non_string_shooter_key_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=[[]], shooters={1: Shooter("S1", "red", 1)})
+        self.assertIn("shooter keys must be strings", str(cm.exception))
+
+    def test_non_shooter_value_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=[[]], shooters={"S1": "not a shooter"})
+        self.assertIn("must be a Shooter instance", str(cm.exception))
+
+    def test_non_list_conveyor_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=[[]], shooters={}, conveyor="bad")
+        self.assertIn("conveyor must be a list", str(cm.exception))
+
+    def test_non_list_storage_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=[[]], shooters={}, storage=None)
+        self.assertIn("storage must be a list", str(cm.exception))
+
+    def test_non_string_conveyor_entry_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=[[]], shooters={}, conveyor=[123])
+        self.assertIn("must be strings", str(cm.exception))
+
+    def test_valid_construction_succeeds(self):
+        state = GameState(
+            board=[["red", None], ["blue"]],
+            shooters={"S1": Shooter("S1", "red", 5)},
+            conveyor=["S1"],
+            storage=[],
+        )
+        self.assertEqual(state.width, 2)
+        self.assertIsInstance(state.shooters["S1"], Shooter)

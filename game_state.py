@@ -133,6 +133,27 @@ class GameState:
     rotation_speed: Optional[float] = None
     observed_remaining_shooters: Optional[int] = None
 
+    def __post_init__(self):
+        if not isinstance(self.board, list):
+            raise TypeError("board must be a list of rows")
+        for i, row in enumerate(self.board):
+            if not isinstance(row, list):
+                raise TypeError(f"board row {i} must be a list")
+        if not isinstance(self.shooters, dict):
+            raise TypeError("shooters must be a dict")
+        for sid, shooter in self.shooters.items():
+            if not isinstance(sid, str):
+                raise TypeError("shooter keys must be strings")
+            if not isinstance(shooter, Shooter):
+                raise TypeError(f"shooter {sid} must be a Shooter instance")
+        if not isinstance(self.conveyor, list):
+            raise TypeError("conveyor must be a list")
+        if not isinstance(self.storage, list):
+            raise TypeError("storage must be a list")
+        for item in self.conveyor + self.storage:
+            if not isinstance(item, str):
+                raise TypeError("conveyor and storage entries must be strings")
+
     @property
     def height(self):
         return len(self.board)

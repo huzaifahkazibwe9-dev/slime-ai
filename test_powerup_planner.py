@@ -180,15 +180,15 @@ class PowerUpPlannerColourValidationTests(unittest.TestCase):
 
 
     def test_multi_type_regression_for_board_and_colours(self):
-        # Non-list board
-        state = GameState(board="not-a-list")
-        with self.assertRaises(TypeError):
-            evaluate_powerup_candidates(state, self.inventory)
-        # Non-list row
-        state = GameState(board=["not-a-row"])
-        with self.assertRaises(TypeError):
-            evaluate_powerup_candidates(state, self.inventory)
-        # Multiple invalid colour types
+        # Non-list board is now rejected at GameState construction
+        with self.assertRaises(TypeError) as cm:
+            GameState(board="not-a-list")
+        self.assertIn("board must be a list", str(cm.exception))
+        # Non-list row is now rejected at GameState construction
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=["not-a-row"])
+        self.assertIn("must be a list", str(cm.exception))
+        # Multiple invalid colour types still rejected by the planner
         for bad in (123, 3.14, True, False, b"red", ["red"], {"c": "red"}):
             state = GameState(board=[[bad]])
             with self.assertRaises(TypeError) as cm:
