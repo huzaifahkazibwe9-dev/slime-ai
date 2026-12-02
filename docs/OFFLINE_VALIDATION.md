@@ -25,11 +25,11 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-03):
-- **1176 tests ran**
+- **1181 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-This baseline follows successive TypeError fail-closed hardenings and the addition of synthetic end-to-end regressions (most recently board_transition_auditor.audit_transition and ammo_reconciliation.reconcile_simulated_ammo / validate_ammo_observation fail-closed coverage in the offline pipeline suite, plus previous resource_manager TypeError regression, annotation_validator.validate_annotation type checks, calibrate_shooter_panel.create_preview, board_loader.load_board, geometry_validation.validate_calibration, reachability_confidence, GameState.__post_init__, shooter_order_planner.prepare_groups, capacity_aware_evolving_planner, powerup_planner.evaluate_powerup_candidates, solver.simulate_shot, planner.plan_next_move, decision_planner.plan_next_decision, and evolving_board_planner.plan_evolving_board on minimal in-memory GameState). All safety flags remain disabled.
+This baseline follows successive TypeError fail-closed hardenings and the addition of synthetic end-to-end regressions (most recently a pure build_occupancy_mask function with TypeError/ValueError fail-closed checks and 5 synthetic tests requiring no private fixtures; previous board-transition / ammo-reconciliation and resource_manager coverage remain). All safety flags remain disabled.
 
 Historical incremental baselines from earlier commits on this branch are preserved in git history; they are not repeated here to avoid drift.
 
