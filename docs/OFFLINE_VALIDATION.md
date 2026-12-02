@@ -25,11 +25,11 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-03):
-- **1175 tests ran**
+- **1176 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-This baseline follows successive TypeError fail-closed hardenings (most recently a resource_manager TypeError regression in the synthetic offline pipeline, plus previous annotation_validator.validate_annotation type checks for non-dict/non-path inputs, plus previous calibrate_shooter_panel.create_preview type checks for step, max_width, source and output, board_loader.load_board type checks for structural containers and nested fields, geometry_validation.validate_calibration, reachability_confidence.annotate_report and observation_confidence type checks for report/board/matrix containers, GameState.__post_init__ type checks for board/shooters/conveyor/storage, shooter_order_planner.prepare_groups and capacity_aware_evolving_planner type checks) and the addition of synthetic end-to-end regressions for powerup_planner.evaluate_powerup_candidates, solver.simulate_shot, planner.plan_next_move, decision_planner.plan_next_decision, and evolving_board_planner.plan_evolving_board on minimal in-memory GameState. All safety flags remain disabled.
+This baseline follows successive TypeError fail-closed hardenings and the addition of synthetic end-to-end regressions (most recently board_transition_auditor.audit_transition and ammo_reconciliation.reconcile_simulated_ammo / validate_ammo_observation fail-closed coverage in the offline pipeline suite, plus previous resource_manager TypeError regression, annotation_validator.validate_annotation type checks, calibrate_shooter_panel.create_preview, board_loader.load_board, geometry_validation.validate_calibration, reachability_confidence, GameState.__post_init__, shooter_order_planner.prepare_groups, capacity_aware_evolving_planner, powerup_planner.evaluate_powerup_candidates, solver.simulate_shot, planner.plan_next_move, decision_planner.plan_next_decision, and evolving_board_planner.plan_evolving_board on minimal in-memory GameState). All safety flags remain disabled.
 
 Historical incremental baselines from earlier commits on this branch are preserved in git history; they are not repeated here to avoid drift.
 

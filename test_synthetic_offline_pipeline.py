@@ -264,5 +264,46 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(status.get("game_taps_enabled", True))
         self.assertFalse(rm.can_process("ANALYSE"))
 
+    def test_board_transition_and_ammo_reconciliation_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for board transitions and ammo reconciliation.
+
+        Confirms TypeError / soft-invalid behaviour on bad inputs, that valid
+        synthetic cases stay consistent without private fixtures, and that no
+        safety flags are flipped or game actions performed.
+        """
+        from board_transition_auditor import audit_transition
+        from ammo_reconciliation import reconcile_simulated_ammo, validate_ammo_observation
+
+        # Board transition: TypeError on non-lists
+        with self.assertRaises(TypeError):
+            audit_transition("not-a-board", [["red"]])
+        with self.assertRaises(TypeError):
+            audit_transition([["red"]], None)
+
+        # Valid synthetic transition (one removal)
+        before = [["red", None], [None, "blue"]]
+        after = [[None, None], [None, "blue"]]
+        report = audit_transition(before, after)
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["removed"], 1)
+        self.assertFalse(report.get("game_taps_enabled", False))
+
+        # Ammo reconciliation: soft fail on non-integers (including bool)
+        bad = reconcile_simulated_ammo(True, 1, 0)
+        self.assertFalse(bad["consistent"])
+        self.assertEqual(bad["status"], "INVALID_AMMUNITION_COUNTS")
+
+        good = reconcile_simulated_ammo(10, 3, 7)
+        self.assertTrue(good["consistent"])
+        self.assertEqual(good["status"], "RECONCILED")
+
+        # Observation validation raises on bad types
+        with self.assertRaises(TypeError):
+            validate_ammo_observation(None, 5, {})
+        with self.assertRaises(TypeError):
+            validate_ammo_observation("pos", 5, "not-dict")
+
+
+
 if __name__ == "__main__":
     unittest.main()
