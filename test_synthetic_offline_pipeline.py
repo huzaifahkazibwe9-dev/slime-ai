@@ -124,5 +124,55 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertIsInstance(result, dict)
         self.assertFalse(result.get("game_taps_enabled", True))
 
+    def test_synthetic_solver_and_planner_fail_closed(self):
+        """Minimal synthetic state exercises solver and planner without private fixtures.
+
+        Verifies that simulate_shot and plan_next_move remain fail-closed,
+        never enable taps, and do not require external evidence files.
+        """
+        from solver import simulate_shot
+        from planner import plan_next_move
+
+        # Valid minimal state already set up in setUp.
+        result = simulate_shot(self.minimal_state, "s1")
+        self.assertIsNotNone(result)
+        self.assertIsInstance(result.fired, bool)
+        # Planner requires provenance; synthetic state has none.
+        plan = plan_next_move(self.minimal_state)
+        self.assertIsNone(plan)
+        # Safety remains absolute.
+        self.assertFalse(getattr(self.minimal_state, "game_taps_enabled", False))
+
+    def test_solver_rejects_invalid_shooter_id_types(self):
+        """simulate_shot raises TypeError on non-string or empty shooter_id."""
+        from solver import simulate_shot
+
+        with self.assertRaises(TypeError):
+            simulate_shot(self.minimal_state, 123)
+        with self.assertRaises(TypeError):
+            simulate_shot(self.minimal_state, True)
+        with self.assertRaises(TypeError):
+            simulate_shot(self.minimal_state, "")
+        with self.assertRaises(TypeError):
+            simulate_shot(self.minimal_state, "   ")
+        # Unknown string shooter is a soft failure, not TypeError.
+        soft = simulate_shot(self.minimal_state, "unknown")
+        self.assertFalse(soft.fired)
+
+    def test_planner_rejects_invalid_report_types(self):
+        """plan_next_move raises TypeError on non-dict optional reports."""
+        from planner import plan_next_move
+
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, planning_report="bad")
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, identity_audit=42)
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, candidate_report=[])
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, snapshot_report=True)
+        # None remains accepted and returns None (no provenance).
+        self.assertIsNone(plan_next_move(self.minimal_state, None, None, None, None))
+
 if __name__ == "__main__":
     unittest.main()
