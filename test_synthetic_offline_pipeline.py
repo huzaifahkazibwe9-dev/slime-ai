@@ -174,5 +174,26 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # None remains accepted and returns None (no provenance).
         self.assertIsNone(plan_next_move(self.minimal_state, None, None, None, None))
 
+    def test_decision_planner_synthetic_fail_closed(self):
+        """plan_next_decision on minimal synthetic state fails closed and never enables taps.
+
+        Confirms TypeError on invalid inputs and that the returned decision
+        keeps all safety flags false without requiring private fixtures.
+        """
+        from decision_planner import plan_next_decision
+
+        with self.assertRaises(TypeError):
+            plan_next_decision("not-a-state")
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.minimal_state, planning_report="bad")
+
+        decision = plan_next_decision(self.minimal_state)
+        self.assertIsInstance(decision, dict)
+        self.assertIsNone(decision["ordinary_move"])
+        self.assertFalse(decision["gameplay_verified"])
+        self.assertFalse(decision["game_taps_enabled"])
+        self.assertFalse(decision["actions_performed"])
+        self.assertTrue(decision["ordinary_move_evidence_gated"])
+
 if __name__ == "__main__":
     unittest.main()
