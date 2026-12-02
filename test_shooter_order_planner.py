@@ -93,12 +93,18 @@ class ShooterOrderPlannerTests(unittest.TestCase):
             prepare_groups([])
 
     def test_prepare_groups_rejects_non_list(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             prepare_groups(None)
 
-    def test_prepare_groups_rejects_invalid_capacity(self):
+    def test_prepare_groups_rejects_invalid_capacity_type(self):
         shooter = _shooter("s1")
-        for bad in (0, -1, True, 1.5, "5"):
+        for bad in (True, 1.5, "5", None):
+            with self.assertRaises(TypeError):
+                prepare_groups([shooter], conveyor_capacity=bad)
+
+    def test_prepare_groups_rejects_invalid_capacity_value(self):
+        shooter = _shooter("s1")
+        for bad in (0, -1):
             with self.assertRaises(ValueError):
                 prepare_groups([shooter], conveyor_capacity=bad)
 
