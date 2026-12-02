@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-02): **1180 tests ran, 0 failures, 17 skipped** (after hardening capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule to raise TypeError on non-integer search limits including bool, retaining ValueError for non-positive values; previous evolving_board_planner, powerup/decision-planner/solver/planner and shooter_detector hardenings remain). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-02): **1181 tests ran, 0 failures, 17 skipped** (after hardening capacity_aware_evolving_planner precomputed board_plan type checks to raise TypeError on non-dict plans and non-list sequences, retaining ValueError for semantic mismatches; previous search-limit TypeError hardenings and evolving_board_planner remain). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
 - Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
 - Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
@@ -94,7 +94,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.89%**
-(Continued TypeError fail-closed hardening of capacity_aware_evolving_planner search limits, matching the evolving_board_planner pattern, plus regression coverage. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
+Approximate offline-completable progress: **~99.90%**
+(Continued TypeError fail-closed hardening of capacity_aware_evolving_planner precomputed board_plan structural type checks, matching the search-limit pattern, plus regression coverage. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

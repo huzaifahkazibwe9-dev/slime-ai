@@ -53,8 +53,10 @@ def plan_capacity_aware_evolving_schedule(
             beam_width=beam_width,
             max_depth=max_depth,
         )
-    elif not isinstance(board_plan, dict) or not isinstance(board_plan.get("sequence"), list):
-        raise ValueError("Precomputed board_plan must be a valid evolving-board report")
+    elif not isinstance(board_plan, dict):
+        raise TypeError("Precomputed board_plan must be a dict or None")
+    elif not isinstance(board_plan.get("sequence"), list):
+        raise TypeError("Precomputed board_plan.sequence must be a list")
     elif board_plan.get("source_state_unchanged") is not True:
         raise ValueError("Precomputed board_plan must preserve its source state")
     elif board_plan.get("initial_pixels") != state.remaining_pixels:

@@ -126,6 +126,18 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid sequence"):
             plan_capacity_aware_evolving_schedule(state, board_plan=board_plan)
 
+    def test_precomputed_board_plan_rejects_non_dict_and_non_list_sequence(self):
+        """Non-dict board_plan and non-list sequence raise TypeError (fail-closed)."""
+        state = make_state()
+        for bad in (True, 1, "plan", [], (), object()):
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(state, board_plan=bad)
+        for bad_seq in (None, "seq", {}, 1, object()):
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(
+                    state, board_plan={"sequence": bad_seq}
+                )
+
     def test_resolver_string_result_is_rejected(self):
         with self.assertRaises(TypeError):
             plan_capacity_aware_evolving_schedule(
