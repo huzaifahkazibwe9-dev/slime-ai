@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-02): **1171 tests ran, 0 failures, 17 skipped** (after hardening powerup_planner._colour_counts and evaluate_powerup_candidates to raise TypeError on non-list boards/rows and non-string (including bool) colours, retaining ValueError for empty/whitespace labels, plus previous reachability_auditor.trace_lane TypeError hardening). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-02): **1172 tests ran, 0 failures, 17 skipped** (after hardening shooter_detector.validate_panel_image_size, assess_color_sample, build_panel_slot_inventory, and panel bounds checks to raise TypeError on non-integer types while retaining ValueError for range/aspect issues, plus previous powerup_planner TypeError hardening). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
 - Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
 - Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
@@ -94,7 +94,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.75%**
-(Continued TypeError fail-closed hardening including powerup_planner board/colour type checks, sequential_firing_simulator.validate_shooter/validate_board type checks, firing_observation.validate_observation type checks, snapshot_sync timestamp parsing, powerups.record_level_gold_reward and describe_power_up_use, capture_provenance timestamp/session-id validators, firing_adapter.evaluate_lane_target, color_matcher.rgb_distance, and ammo_reconciliation.validate_ammo_observation, synthetic offline pipeline tests, and synchronized documentation of the 1171-test baseline. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
+Approximate offline-completable progress: **~99.8%**
+(Continued TypeError fail-closed hardening including shooter_detector dimension/bounds/sample type checks, powerup_planner board/colour type checks, sequential_firing_simulator, firing_observation, snapshot_sync, powerups, capture_provenance, firing_adapter, color_matcher, and ammo_reconciliation, plus synthetic offline pipeline tests and synchronized documentation of the 1172-test baseline. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

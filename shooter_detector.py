@@ -22,7 +22,9 @@ SHOOTERS = [
 ]
 
 def validate_panel_image_size(width, height, tolerance=0.02):
-    if type(width) is not int or type(height) is not int or width < 1 or height < 1:
+    if type(width) is not int or type(height) is not int:
+        raise TypeError("Shooter panel image dimensions must be integers")
+    if width < 1 or height < 1:
         raise ValueError("Shooter panel image dimensions must be positive integers")
     expected_ratio = REF_W / REF_H
     actual_ratio = width / height
@@ -47,7 +49,7 @@ def assess_color_sample(image, x, y, patch_radius=4, context_radius=8,
     This is a quality flag, not a shooter identity or colour verification.
     """
     if any(type(v) is not int for v in (x, y, patch_radius, context_radius)):
-        raise ValueError("Sample coordinates and radii must be integers")
+        raise TypeError("Sample coordinates and radii must be integers")
     if patch_radius < 1 or context_radius <= patch_radius:
         raise ValueError("Sample radii are invalid")
     if not (context_radius <= x < image.width - context_radius
@@ -164,7 +166,7 @@ def verify_panel_crop(source_path, panel_path, bounds, mean_tolerance=14, percen
     """
     if (not isinstance(bounds, (list, tuple)) or len(bounds) != 4
             or any(type(v) is not int for v in bounds)):
-        raise ValueError("Panel bounds must be four integer coordinates")
+        raise TypeError("Panel bounds must be four integer coordinates")
     left, top, right, bottom = bounds
     with Image.open(source_path) as source, Image.open(panel_path) as panel:
         source = source.convert("RGB")
@@ -198,7 +200,7 @@ def extract_panel_crop(source_path, bounds, output_path=IMAGE):
     """Create the calibrated shooter panel image from a full screenshot."""
     if (not isinstance(bounds, (list, tuple)) or len(bounds) != 4
             or any(type(v) is not int for v in bounds)):
-        raise ValueError("Panel bounds must be four integer coordinates")
+        raise TypeError("Panel bounds must be four integer coordinates")
     left, top, right, bottom = bounds
     with Image.open(source_path) as source:
         source = source.convert("RGB")
@@ -266,8 +268,9 @@ def build_panel_slot_inventory(image_width, image_height):
     never promoted to selectable shooters until a dedicated detector verifies
     their contents.
     """
-    if (type(image_width) is not int or type(image_height) is not int
-            or image_width < 1 or image_height < 1):
+    if type(image_width) is not int or type(image_height) is not int:
+        raise TypeError("Panel dimensions must be integers")
+    if image_width < 1 or image_height < 1:
         raise ValueError("Panel dimensions must be positive integers")
 
     sx = image_width / REF_W
