@@ -144,15 +144,15 @@ class PowerUpPlannerColourValidationTests(unittest.TestCase):
 
     def test_invalid_non_string_colour_rejected(self):
         state = GameState(board=[[123]])
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(TypeError) as cm:
             evaluate_powerup_candidates(state, self.inventory)
-        self.assertIn("Invalid colour label", str(cm.exception))
+        self.assertIn("Invalid colour type", str(cm.exception))
 
     def test_boolean_colour_rejected(self):
         state = GameState(board=[[True]])
-        with self.assertRaises(ValueError) as cm:
+        with self.assertRaises(TypeError) as cm:
             evaluate_powerup_candidates(state, self.inventory)
-        self.assertIn("Invalid colour label", str(cm.exception))
+        self.assertIn("Invalid colour type", str(cm.exception))
 
     def test_empty_string_colour_rejected(self):
         state = GameState(board=[[""]])
@@ -177,6 +177,23 @@ class PowerUpPlannerColourValidationTests(unittest.TestCase):
         result = evaluate_powerup_candidates(state, self.inventory)
         self.assertIsInstance(result, dict)
 
+
+
+    def test_multi_type_regression_for_board_and_colours(self):
+        # Non-list board
+        state = GameState(board="not-a-list")
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(state, self.inventory)
+        # Non-list row
+        state = GameState(board=["not-a-row"])
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(state, self.inventory)
+        # Multiple invalid colour types
+        for bad in (123, 3.14, True, False, b"red", ["red"], {"c": "red"}):
+            state = GameState(board=[[bad]])
+            with self.assertRaises(TypeError) as cm:
+                evaluate_powerup_candidates(state, self.inventory)
+            self.assertIn("Invalid colour type", str(cm.exception))
 
 class PowerUpPlannerTypeHardeningTests(unittest.TestCase):
     def setUp(self):

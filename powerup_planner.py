@@ -10,20 +10,25 @@ from powerups import POWER_UPS, PowerUpInventory, describe_power_up_use
 def _colour_counts(board):
     """Count non-None colour labels. Fail closed on invalid labels.
 
-    None is treated as an empty cell. Non-string, boolean, empty-string,
-    and whitespace-only values are rejected to match the fail-closed rule
-    used by other board analyzers.
+    None is treated as an empty cell. Non-list boards/rows and non-string
+    (including bool) colours raise TypeError. Empty or whitespace-only
+    string labels raise ValueError, matching other board analyzers.
     """
     if not isinstance(board, list):
-        raise ValueError("Board must be a list of rows")
+        raise TypeError("Board must be a list of rows")
     counts = {}
     for row_index, row in enumerate(board):
         if not isinstance(row, list):
-            raise ValueError(f"Board row {row_index} must be a list")
+            raise TypeError(f"Board row {row_index} must be a list")
         for col_index, colour in enumerate(row):
             if colour is None:
                 continue
-            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
+            if type(colour) is bool or not isinstance(colour, str):
+                raise TypeError(
+                    f"Invalid colour type at ({row_index}, {col_index}): "
+                    f"{type(colour).__name__}. Expected str or None."
+                )
+            if not colour.strip():
                 raise ValueError(
                     f"Invalid colour label at ({row_index}, {col_index}): "
                     f"{colour!r}. Expected non-empty string or None."
@@ -127,8 +132,7 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
         return {"eligible": False, "reason": "INVALID_RESOURCE_STATE",
                 "candidates": [], "game_action_performed": False}
     if not hasattr(state, "board") or not isinstance(state.board, list):
-        return {"eligible": False, "reason": "INVALID_GAME_STATE",
-                "candidates": [], "game_action_performed": False}
+        raise TypeError("GameState.board must be a list of rows")
 
     counts = _colour_counts(state.board)
     candidates = []
