@@ -128,9 +128,9 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
             validate_shooter(_shooter(direction="diagonal"))
 
     def test_boolean_and_float_ammo_rejected(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_shooter(_shooter(ammo=True))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_shooter(_shooter(ammo=1.5))
 
     def test_lane_out_of_range_rejected(self):
@@ -166,9 +166,9 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
 
 
     def test_boolean_board_cell_rejected(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_board([[True]])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_board([["cyan", False]])
 
     def test_empty_and_whitespace_board_cells_rejected(self):
@@ -180,9 +180,9 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
             validate_board([["cyan"], ["\t"]])
 
     def test_non_string_board_cell_rejected(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_board([[123]])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_board([["cyan", 1.5]])
 
 
@@ -192,9 +192,9 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
             simulate_shooter([["cyan"]], _shooter(lane=-1), 1)
 
     def test_non_integer_lane_rejected(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_shooter(_shooter(lane=1.0))
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             validate_shooter(_shooter(lane="0"))
 
     def test_non_list_board_rejected_with_type_error(self):
@@ -222,3 +222,14 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
             validate_shooter(None)
         with self.assertRaises(TypeError):
             validate_shooter(["cyan"])
+
+    def test_invalid_types_raise_typeerror(self):
+        # Non-string direction, non-int lane/ammo, non-string colour
+        with self.assertRaises(TypeError):
+            validate_shooter(_shooter(direction=42))
+        with self.assertRaises(TypeError):
+            validate_shooter(_shooter(lane=True))
+        with self.assertRaises(TypeError):
+            validate_shooter(_shooter(colour=123))
+        with self.assertRaises(TypeError):
+            validate_shooter(_shooter(ammo=False))

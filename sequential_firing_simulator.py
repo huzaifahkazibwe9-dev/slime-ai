@@ -39,10 +39,11 @@ def validate_board(board):
             raise ValueError("Board must be rectangular.")
 
         for cell in row:
-            if cell is not None and (
-                not isinstance(cell, str) or not cell.strip()
-            ):
-                raise ValueError("Cells must contain colours or None.")
+            if cell is not None:
+                if not isinstance(cell, str):
+                    raise TypeError("Board cells must be strings or None")
+                if not cell.strip():
+                    raise ValueError("Cells must contain non-empty colour labels or None.")
 
     return len(board), width
 
@@ -62,16 +63,22 @@ def validate_shooter(shooter):
     colour = shooter["colour"]
     ammo = shooter["ammo"]
 
+    if not isinstance(direction, str):
+        raise TypeError("Shooter direction must be a string")
     if direction not in DIRECTIONS:
         raise ValueError(f"Unsupported direction: {direction}")
 
-    if not isinstance(lane, int) or isinstance(lane, bool):
-        raise ValueError("Shooter lane must be an integer.")
+    if type(lane) is not int:
+        raise TypeError("Shooter lane must be an integer (bool rejected)")
 
-    if not isinstance(colour, str) or not colour.strip():
+    if not isinstance(colour, str):
+        raise TypeError("Shooter colour must be a string")
+    if not colour.strip():
         raise ValueError("Shooter colour must be a non-empty string.")
 
-    if not isinstance(ammo, int) or isinstance(ammo, bool) or ammo < 0:
+    if type(ammo) is not int:
+        raise TypeError("Shooter ammo must be an integer (bool rejected)")
+    if ammo < 0:
         raise ValueError("Shooter ammo must be a non-negative integer.")
 
 
