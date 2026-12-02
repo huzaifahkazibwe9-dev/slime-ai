@@ -62,14 +62,14 @@ class GeometryValidationTests(unittest.TestCase):
         data["image_size"] = [0, 2220]
         with self.assertRaises(ValueError) as ctx:
             validate_calibration(data)
-        self.assertIn("Invalid image or board dimensions", str(ctx.exception))
+        self.assertIn("must be positive", str(ctx.exception))
 
     def test_invalid_board_grid_rejected(self):
         data = _base_calibration()
         data["board_grid"] = [35, -1]
         with self.assertRaises(ValueError) as ctx:
             validate_calibration(data)
-        self.assertIn("Invalid image or board dimensions", str(ctx.exception))
+        self.assertIn("must be positive", str(ctx.exception))
 
     def test_duplicate_shooter_ids_rejected(self):
         data = _base_calibration()
@@ -117,7 +117,7 @@ class GeometryValidationTests(unittest.TestCase):
     def test_missing_directions_rejected(self):
         data = _base_calibration()
         del data["directions"]
-        with self.assertRaises((KeyError, ValueError)):
+        with self.assertRaises(TypeError):
             validate_calibration(data)
 
     def test_none_calibration_raises_type_error(self):
@@ -141,6 +141,50 @@ class GeometryValidationTests(unittest.TestCase):
         self.assertIn("must be a dict", str(ctx.exception))
 
 
+
+    def test_image_size_rejects_non_sequence(self):
+        data = _base_calibration()
+        for bad in (None, {}, "size", 1080, True):
+            with self.subTest(bad=bad):
+                data["image_size"] = bad
+                with self.assertRaises(TypeError):
+                    validate_calibration(data)
+
+    def test_board_grid_rejects_non_sequence(self):
+        data = _base_calibration()
+        for bad in (None, {}, "grid", 35, True):
+            with self.subTest(bad=bad):
+                data["board_grid"] = bad
+                with self.assertRaises(TypeError):
+                    validate_calibration(data)
+
+    def test_shooters_rejects_non_list(self):
+        data = _base_calibration()
+        for bad in (None, {}, "shooters", 1, True):
+            with self.subTest(bad=bad):
+                data["shooters"] = bad
+                with self.assertRaises(TypeError):
+                    validate_calibration(data)
+
+    def test_shooter_item_rejects_non_dict(self):
+        data = _base_calibration()
+        data["shooters"][0] = "not a dict"
+        with self.assertRaises(TypeError):
+            validate_calibration(data)
+
+    def test_shooter_id_rejects_non_string(self):
+        data = _base_calibration()
+        data["shooters"][0]["id"] = 123
+        with self.assertRaises(TypeError):
+            validate_calibration(data)
+
+    def test_directions_rejects_non_dict(self):
+        data = _base_calibration()
+        for bad in (None, [], "dirs", 1, True):
+            with self.subTest(bad=bad):
+                data["directions"] = bad
+                with self.assertRaises(TypeError):
+                    validate_calibration(data)
+
 if __name__ == "__main__":
     unittest.main()
-

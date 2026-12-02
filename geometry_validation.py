@@ -28,14 +28,33 @@ def validate_calibration(data):
     if data.get("verified_by_user") is not True:
         raise ValueError("Calibration is not user-confirmed.")
 
-    width, height = data["image_size"]
-    cols, rows = data["board_grid"]
+    image_size = data.get("image_size")
+    if not isinstance(image_size, (list, tuple)) or len(image_size) != 2:
+        raise TypeError("image_size must be a length-2 sequence of numbers")
+    board_grid = data.get("board_grid")
+    if not isinstance(board_grid, (list, tuple)) or len(board_grid) != 2:
+        raise TypeError("board_grid must be a length-2 sequence of numbers")
+    for name, seq in (("image_size", image_size), ("board_grid", board_grid)):
+        for i, val in enumerate(seq):
+            if type(val) is bool or not isinstance(val, (int, float)) or not (isinstance(val, int) or val.is_integer()):
+                raise TypeError(f"{name}[{i}] must be a positive integer")
+            if val <= 0:
+                raise ValueError(f"{name}[{i}] must be positive")
+    width, height = int(image_size[0]), int(image_size[1])
+    cols, rows = int(board_grid[0]), int(board_grid[1])
 
-    if width <= 0 or height <= 0 or cols <= 0 or rows <= 0:
-        raise ValueError("Invalid image or board dimensions.")
+    shooters = data.get("shooters")
+    if not isinstance(shooters, list):
+        raise TypeError("shooters must be a list")
 
-    shooters = data["shooters"]
-    ids = [item["id"] for item in shooters]
+    ids = []
+    for item in shooters:
+        if not isinstance(item, dict):
+            raise TypeError("each shooter must be a dict")
+        sid = item.get("id")
+        if not isinstance(sid, str) or not sid.strip():
+            raise TypeError("shooter id must be a non-empty string")
+        ids.append(sid)
 
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate shooter IDs detected.")
@@ -43,12 +62,24 @@ def validate_calibration(data):
     if set(ids) != set(EXPECTED):
         raise ValueError("Shooter IDs do not match expected calibration.")
 
+    directions = data.get("directions")
+    if not isinstance(directions, dict):
+        raise TypeError("directions must be a dict")
+
     results = []
 
     for item in shooters:
         shooter_id = item["id"]
-        segment = item["segment"]
-        x, y = item["center"]
+        segment = item.get("segment")
+        if not isinstance(segment, str) or not segment.strip():
+            raise TypeError(f"{shooter_id}: segment must be a non-empty string")
+        center = item.get("center")
+        if not isinstance(center, (list, tuple)) or len(center) != 2:
+            raise TypeError(f"{shooter_id}: center must be a length-2 sequence of numbers")
+        for i, val in enumerate(center):
+            if type(val) is bool or not isinstance(val, (int, float)) or not (isinstance(val, int) or val.is_integer()):
+                raise TypeError(f"{shooter_id}: center[{i}] must be a number")
+        x, y = int(center[0]), int(center[1])
 
         if not (0 <= x < width and 0 <= y < height):
             raise ValueError(f"{shooter_id}: centre outside screenshot.")
@@ -62,7 +93,7 @@ def validate_calibration(data):
 
         direction = result["direction"]
 
-        if direction != data["directions"].get(segment):
+        if direction != directions.get(segment):
             raise ValueError(f"{shooter_id}: direction mapping mismatch.")
 
         if direction not in ("up", "down", "left", "right"):
