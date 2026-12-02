@@ -19,16 +19,17 @@ class Shooter:
     returned: bool = False
 
     def __post_init__(self):
-        if (not isinstance(self.shooter_id, str) or not self.shooter_id
-                or not isinstance(self.group_id, str) or not self.group_id):
-            raise ValueError("Shooter and group IDs must be non-empty strings")
+        if not isinstance(self.shooter_id, str) or not self.shooter_id.strip():
+            raise TypeError("Shooter ID must be a non-empty string")
+        if not isinstance(self.group_id, str) or not self.group_id.strip():
+            raise TypeError("Group ID must be a non-empty string")
         for name, value in (
             ("ammo", self.ammo),
             ("position", self.position),
             ("completed_laps", self.completed_laps),
         ):
-            if not isinstance(value, int) or isinstance(value, bool):
-                raise ValueError(f"{name} must be an integer")
+            if type(value) is not int:
+                raise TypeError(f"{name} must be an integer (bool rejected)")
         if self.ammo < 0:
             raise ValueError("Ammo cannot be negative")
         if self.position < 0:
@@ -36,7 +37,7 @@ class Shooter:
         if self.completed_laps < 0:
             raise ValueError("Completed laps cannot be negative")
         if not isinstance(self.selected, bool) or not isinstance(self.returned, bool):
-            raise ValueError("Selected and returned flags must be booleans")
+            raise TypeError("Selected and returned flags must be booleans")
 
 
 @dataclass
@@ -51,7 +52,9 @@ class SimulatorConfig:
             ("storage_capacity", self.storage_capacity),
             ("ticks_per_lap", self.ticks_per_lap),
         ):
-            if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            if type(value) is not int:
+                raise TypeError(f"{name} must be an integer (bool rejected)")
+            if value < 1:
                 raise ValueError(f"{name} must be a positive integer")
 
 
@@ -68,20 +71,21 @@ class ConveyorSimulator:
 
     def __post_init__(self):
         if not isinstance(self.config, SimulatorConfig):
-            raise ValueError("config must be a SimulatorConfig")
-        if (not isinstance(self.storage_occupied, int)
-                or isinstance(self.storage_occupied, bool)):
-            raise ValueError("Initial storage occupancy must be an integer")
+            raise TypeError("config must be a SimulatorConfig")
+        if type(self.storage_occupied) is not int:
+            raise TypeError("Initial storage occupancy must be an integer (bool rejected)")
         if not 0 <= self.storage_occupied <= self.config.storage_capacity:
             raise ValueError("Initial storage occupancy is out of range")
-        if not isinstance(self.tick_count, int) or isinstance(self.tick_count, bool) or self.tick_count < 0:
+        if type(self.tick_count) is not int:
+            raise TypeError("tick_count must be an integer (bool rejected)")
+        if self.tick_count < 0:
             raise ValueError("tick_count must be a non-negative integer")
         if not isinstance(self.failed, bool):
-            raise ValueError("failed must be a boolean")
+            raise TypeError("failed must be a boolean")
         if not isinstance(self.shooters, list) or any(
             not isinstance(shooter, Shooter) for shooter in self.shooters
         ):
-            raise ValueError("shooters must be a list of Shooter records")
+            raise TypeError("shooters must be a list of Shooter records")
         ids = [s.shooter_id for s in self.shooters]
         if len(ids) != len(set(ids)):
             raise ValueError("Shooter IDs must be unique")
