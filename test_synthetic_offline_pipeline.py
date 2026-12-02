@@ -221,5 +221,32 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         for cand in report.get("candidates", []):
             self.assertFalse(cand.get("game_action_performed", True))
 
+    def test_evolving_board_planner_synthetic_fail_closed(self):
+        """plan_evolving_board on minimal synthetic state fails closed on type errors.
+
+        Confirms TypeError on non-GameState and non-integer limits (including bool),
+        ValueError on non-positive integers, and that a valid call never enables taps.
+        Requires no private fixtures.
+        """
+        from evolving_board_planner import plan_evolving_board
+
+        with self.assertRaises(TypeError):
+            plan_evolving_board("not-a-state")
+        with self.assertRaises(TypeError):
+            plan_evolving_board(self.minimal_state, max_nodes=True)
+        with self.assertRaises(TypeError):
+            plan_evolving_board(self.minimal_state, beam_width="40")
+        with self.assertRaises(TypeError):
+            plan_evolving_board(self.minimal_state, max_depth=1.5)
+        with self.assertRaises(ValueError):
+            plan_evolving_board(self.minimal_state, max_nodes=0)
+        with self.assertRaises(ValueError):
+            plan_evolving_board(self.minimal_state, max_depth=-1)
+
+        report = plan_evolving_board(self.minimal_state, max_nodes=20, beam_width=10)
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertFalse(report.get("full_level_complete", True))
+
 if __name__ == "__main__":
     unittest.main()
