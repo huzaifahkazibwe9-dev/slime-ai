@@ -356,5 +356,16 @@ class SnapshotSyncTests(unittest.TestCase):
                 synchronise_audit(bad, bad)
 
 
+    def test_capture_freshness_rejects_non_string_timestamps(self):
+        from snapshot_sync import validate_capture_freshness
+        now = datetime.now(timezone.utc)
+        for bad in (123, 1.5, True, [], {}, object()):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    validate_capture_freshness(bad, None, now=now)
+                with self.assertRaises(TypeError):
+                    validate_capture_freshness(None, bad, now=now)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

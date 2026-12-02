@@ -9,10 +9,18 @@ OUTPUT = Path("data/snapshot_sync_report.json")
 
 
 def _parse_aware_timestamp(value):
-    if not isinstance(value, str) or not value.strip():
+    """Return a UTC datetime for a valid aware ISO timestamp, or None for missing/invalid.
+    
+    Raises TypeError on non-string, non-None inputs (fail-closed consistency).
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise TypeError("Capture timestamp must be a string or None")
+    if not value.strip():
         return None
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     except ValueError:
         return None
     if parsed.tzinfo is None or parsed.utcoffset() is None:
