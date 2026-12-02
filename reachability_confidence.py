@@ -21,7 +21,11 @@ def confidence_status(cell):
 
 
 def annotate_report(report, confidence_matrix):
-    if not isinstance(confidence_matrix, list) or not confidence_matrix:
+    if not isinstance(report, dict):
+        raise TypeError("report must be a dict")
+    if not isinstance(confidence_matrix, list):
+        raise TypeError("confidence_matrix must be a list")
+    if not confidence_matrix:
         raise ValueError("Confidence matrix must be a non-empty list")
 
     height = len(confidence_matrix)
@@ -122,7 +126,9 @@ def observation_confidence(board):
     are rejected so provisional confidence is never derived from invalid
     cell content.
     """
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list")
+    if not board:
         raise ValueError("Board must be a non-empty list")
     height = len(board)
     width = len(board[0]) if isinstance(board[0], list) else 0

@@ -261,6 +261,28 @@ class ReachabilityConfidenceTests(unittest.TestCase):
         self.assertEqual(matrix[1], ["requires_confirmation", "provisional", "requires_confirmation"])
         self.assertEqual(matrix[2], ["requires_confirmation"] * 3)
 
+    def test_annotate_report_rejects_non_dict_report(self):
+        for bad in (None, [], "report", 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    annotate_report(bad, [["confirmed"]])
+
+    def test_annotate_report_rejects_non_list_matrix(self):
+        for bad in (None, {}, "matrix", 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    annotate_report(sample_report(), bad)
+
+    def test_observation_confidence_rejects_non_list_board(self):
+        for bad in (None, {}, "board", 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence(bad)
+
+    def test_observation_confidence_rejects_empty_board(self):
+        with self.assertRaises(ValueError):
+            observation_confidence([])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
