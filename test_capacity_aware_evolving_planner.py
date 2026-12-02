@@ -186,5 +186,39 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
             self.assertIn("callable", str(cm.exception))
 
 
+    def test_search_limits_reject_non_integer_types(self):
+        """Non-integer (including bool) search limits raise TypeError; non-positive raise ValueError."""
+        state = make_state()
+        for bad in (True, False, 1.5, "10", [], None):
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=bad, beam_width=5
+                )
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=5, beam_width=bad
+                )
+            if bad is not None:
+                with self.assertRaises(TypeError):
+                    plan_capacity_aware_evolving_schedule(
+                        state, max_nodes=5, beam_width=5, max_depth=bad
+                    )
+        # None is valid for max_depth.
+        # Non-positive integers raise ValueError.
+        for bad_int in (0, -1):
+            with self.assertRaises(ValueError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=bad_int, beam_width=5
+                )
+            with self.assertRaises(ValueError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=5, beam_width=bad_int
+                )
+            with self.assertRaises(ValueError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=5, beam_width=5, max_depth=bad_int
+                )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -33,6 +33,16 @@ def plan_capacity_aware_evolving_schedule(
     config = config or SimulatorConfig()
     if accessibility_resolver is not None and not callable(accessibility_resolver):
         raise TypeError("accessibility_resolver must be callable")
+    for name, value in (("max_nodes", max_nodes), ("beam_width", beam_width)):
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise TypeError(name + " must be a positive integer")
+        if value < 1:
+            raise ValueError(name + " must be a positive integer")
+    if max_depth is not None:
+        if not isinstance(max_depth, int) or isinstance(max_depth, bool):
+            raise TypeError("max_depth must be a positive integer or None")
+        if max_depth < 1:
+            raise ValueError("max_depth must be a positive integer or None")
     original = copy.deepcopy(state)
 
     if board_plan is None:
