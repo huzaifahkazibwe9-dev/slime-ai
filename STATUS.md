@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-02): **1202 tests ran, 0 failures, 17 skipped** (after hardening board_loader.load_board with TypeError fail-closed checks for structural types on grid_size, board, rows, occupancy, mask, colours, confidence containers and cells; previous geometry_validation, reachability_confidence, GameState, shooter_order_planner and capacity_aware_evolving_planner hardenings remain). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-02): **1205 tests ran, 0 failures, 17 skipped** (after hardening calibrate_shooter_panel.create_preview with TypeError fail-closed checks for non-integer step/max_width (bool rejected) and non-path source/output; previous board_loader, geometry_validation, reachability_confidence, GameState, shooter_order_planner and capacity_aware_evolving_planner hardenings remain). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
 - Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
 - Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
@@ -94,7 +94,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.94%**
-(Continued TypeError fail-closed hardening of board_loader.load_board structural type checks, plus regression coverage. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
+Approximate offline-completable progress: **~99.95%**
+(Continued TypeError fail-closed hardening of calibrate_shooter_panel.create_preview for step, max_width, source and output, plus regression coverage. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
