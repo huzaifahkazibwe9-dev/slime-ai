@@ -331,5 +331,39 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             classify_rgb([1, 2])  # wrong length
 
 
+    def test_color_components_find_components_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for colour component extraction.
+
+        Confirms TypeError on non-list boards and non-string cells, and that a
+        small valid board produces the expected connected components without
+        private fixtures or enabling any gameplay actions.
+        """
+        from color_components import find_components
+
+        with self.assertRaises(TypeError):
+            find_components("not-a-board")
+        with self.assertRaises(TypeError):
+            find_components(None)
+        with self.assertRaises(TypeError):
+            find_components([[1, "red"]])  # non-string cell
+        with self.assertRaises(TypeError):
+            find_components([[True]])
+
+        # Valid synthetic board: connected reds, connected blues, singleton green
+        board = [
+            ["red", "red", "blue"],
+            ["red", "green", "blue"],
+        ]
+        comps = find_components(board)
+        self.assertIn("red", comps)
+        self.assertEqual(len(comps["red"]), 1)
+        self.assertEqual(comps["red"][0]["size"], 3)
+        self.assertIn("blue", comps)
+        self.assertEqual(comps["blue"][0]["size"], 2)
+        self.assertIn("green", comps)
+        self.assertEqual(comps["green"][0]["size"], 1)
+        # No safety flags exist on this pure function; call remains advisory
+
+
 if __name__ == "__main__":
     unittest.main()
