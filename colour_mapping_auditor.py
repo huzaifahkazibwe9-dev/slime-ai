@@ -10,7 +10,18 @@ MAPPING_FILE = Path("data/color_matches.json")
 OUTPUT_FILE = Path("data/colour_mapping_evidence.json")
 
 def distance(a, b):
-    return math.sqrt(sum((x-y)**2 for x, y in zip(a, b)))
+    """Return Euclidean RGB distance. Fail closed on invalid or non-finite inputs."""
+    for name, value in (("a", a), ("b", b)):
+        if not isinstance(value, (list, tuple)):
+            raise TypeError(f"{name} must be a length-3 sequence")
+        if len(value) != 3:
+            raise ValueError(f"{name} must be a length-3 sequence")
+        for i, channel in enumerate(value):
+            if type(channel) is bool or not isinstance(channel, (int, float)):
+                raise TypeError(f"{name}[{i}] must be a finite number")
+            if not math.isfinite(channel):
+                raise ValueError(f"{name}[{i}] must be finite")
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
 
 def _valid_rgb(value):
     """Return True only for a length-3 sequence of finite numbers."""

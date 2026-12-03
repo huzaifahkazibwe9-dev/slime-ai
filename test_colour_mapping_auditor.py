@@ -245,6 +245,44 @@ class ColourMappingAuditorLabelValidationTests(unittest.TestCase):
         self.assertIsInstance(result, dict)
         self.assertIn("red blue", result["board_colour_profiles"])
 
+    def test_distance_valid_rgb(self):
+        from colour_mapping_auditor import distance
+        self.assertAlmostEqual(distance([0, 0, 0], [0, 0, 0]), 0.0)
+        self.assertAlmostEqual(distance([0, 0, 0], [3, 4, 0]), 5.0)
+
+    def test_distance_non_sequence_raises_type_error(self):
+        from colour_mapping_auditor import distance
+        with self.assertRaises(TypeError):
+            distance("abc", [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, 2, 3], 42)
+        with self.assertRaises(TypeError):
+            distance(None, [1, 2, 3])
+
+    def test_distance_wrong_length_raises_value_error(self):
+        from colour_mapping_auditor import distance
+        with self.assertRaises(ValueError):
+            distance([1, 2], [1, 2, 3])
+        with self.assertRaises(ValueError):
+            distance([1, 2, 3, 4], [1, 2, 3])
+
+    def test_distance_non_numeric_raises_type_error(self):
+        from colour_mapping_auditor import distance
+        with self.assertRaises(TypeError):
+            distance([1, 2, "3"], [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, True, 3], [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, 2, None], [1, 2, 3])
+
+    def test_distance_non_finite_raises_value_error(self):
+        from colour_mapping_auditor import distance
+        for bad in (float("inf"), float("-inf"), float("nan")):
+            with self.assertRaises(ValueError):
+                distance([bad, 0, 0], [0, 0, 0])
+            with self.assertRaises(ValueError):
+                distance([0, 0, 0], [0, bad, 0])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
