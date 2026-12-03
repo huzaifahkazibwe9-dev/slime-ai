@@ -856,5 +856,40 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Safety: pure advisory function has no side effects or taps.
         self.assertFalse(getattr(validate_observation, "game_taps_enabled", False))
 
+
+    def test_synthetic_annotation_validator_fail_closed(self):
+        """Synthetic fail-closed coverage for annotation_validator.validate_annotation.
+
+        Confirms TypeError on non-dict/non-path inputs. A valid minimal synthetic
+        annotation dict is accepted when human_confirmed is exactly True and
+        required fields are present. Uses only in-memory data; no private fixtures,
+        device evidence, or invented human labels.
+        """
+        from annotation_validator import validate_annotation
+
+        with self.assertRaises(TypeError):
+            validate_annotation(123)
+        with self.assertRaises(TypeError):
+            validate_annotation(None)
+        with self.assertRaises(TypeError):
+            validate_annotation(["not", "a", "dict"])
+
+        # Minimal valid synthetic annotation (not claiming real human review)
+        valid = {
+            "annotation_version": "1.0",
+            "capture_session_id": "synthetic-session-01",
+            "board_snapshot_id": "sha256:" + "a" * 64,
+            "annotated_at": "2026-12-04T00:00:00+00:00",
+            "annotator": "synthetic-test",
+            "human_confirmed": True,
+            "shooters": [],
+        }
+        ok, errors = validate_annotation(valid)
+        self.assertTrue(ok)
+        self.assertEqual(errors, [])
+        # Safety: pure validator has no side effects or taps.
+        self.assertFalse(getattr(validate_annotation, "game_taps_enabled", False))
+
+
 if __name__ == "__main__":
     unittest.main()
