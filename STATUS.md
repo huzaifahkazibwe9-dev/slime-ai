@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-03): **1197 tests ran, 0 failures, 17 skipped** (after adding synthetic color_topology.analyze_board fail-closed regression (TypeError on non-list boards, non-list rows, non-string cells) plus prior region_graph.build_region_graph and identity_tracker checks; prior edge_change_guard and color_components checks remain). (after hardening edge_change_guard.inspect_edge_changes to raise TypeError on non-string non-None cell values for fail-closed consistency with other board validators; empty/whitespace remain ValueError; dead code after return removed; prior color_components and other checks remain). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-03): **1200 tests ran, 0 failures, 17 skipped** (after hardening evidence_coordinator.audit_transition to raise TypeError on non-list rows and non-string non-None cells, plus prior color_topology.analyze_board, region_graph.build_region_graph and identity_tracker checks; prior edge_change_guard and color_components checks remain). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
 - Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
 - Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
@@ -55,7 +55,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Hardened orchestration.evidence_status to raise TypeError on non-dict/non-None report arguments and non-bool shooter_capture_verified (fail-closed consistency). Added synthetic regression test; None remains accepted for missing reports.
 - Hardened command_dispatcher.send_command to raise TypeError on non-string commands (fail-closed, consistent with other modules). Updated regression test to expect TypeError.
 - Hardened dynamic_multi_batch.simulate_dynamic_multi_batch to raise TypeError when config is not a SimulatorConfig or None, and when allow_storage_reactivation is not a bool (fail-closed). Added regression test covering multiple invalid types.
-- Hardened color_components.find_components, color_topology.analyze_board, and region_graph.build_region_graph to raise TypeError on non-list boards, non-list rows, and non-string colour cells (None remains valid empty cell in region_graph). Added regression tests; updated existing type tests to expect TypeError.
+- Hardened evidence_coordinator.audit_transition to raise TypeError on non-list rows and non-string non-None cells (None and non-empty strings remain valid). Added regression tests covering multiple invalid row/cell types.
 - Hardened firing_simulator.validate_board and simulate to raise TypeError on non-list boards/rows, non-string cells, non-string direction, non-int lane/ammo, and non-string colour. ValueError retained for range/empty/unknown. Added regression test.
 - Hardened readiness_coordinator.assess to require GameState and dict reports (audit/calibration/identity/firing). Added regression tests.
 - Hardened planning_gate.evaluate_planning to raise TypeError when report is not a dict, or when candidate_report or conveyor_calibration (when supplied) is not a dict (None allowed). Updated and added regression tests.
@@ -94,7 +94,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~92.6%**
-(Added synthetic color_topology.analyze_board fail-closed regression. The figure remains well below 100% because 17 tests stay skipped pending private Level 39 / conveyor fixtures, end-to-end fixture coverage is incomplete, and device / human-review evidence is blocked. This number is deliberately conservative and will not be inflated.)
+Approximate offline-completable progress: **~92.7%**
+(Hardened evidence_coordinator.audit_transition for TypeError fail-closed on non-list rows and non-string non-None cells, with regressions. The figure remains well below 100% because 17 tests stay skipped pending private Level 39 / conveyor fixtures, end-to-end fixture coverage is incomplete, and device / human-review evidence is blocked. This number is deliberately conservative and will not be inflated.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

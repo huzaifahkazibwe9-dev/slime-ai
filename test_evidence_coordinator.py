@@ -530,5 +530,29 @@ class EvidenceCoordinatorTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             audit_transition(None, None)
 
+    def test_non_list_rows_raise_type_error(self):
+        """Non-list rows must raise TypeError (fail-closed consistency)."""
+        for bad_row in ("not-a-list", 123, None, {"k": "v"}):
+            with self.subTest(bad_row=bad_row):
+                with self.assertRaises(TypeError):
+                    audit_transition([["red"], bad_row], [["red"], ["blue"]])
+                with self.assertRaises(TypeError):
+                    audit_transition([["red"], ["blue"]], [["red"], bad_row])
+
+    def test_non_string_non_none_cells_raise_type_error(self):
+        """Cells must be str or None; other types raise TypeError."""
+        for bad_cell in (123, 3.14, True, False, [], {}, object()):
+            with self.subTest(bad_cell=bad_cell):
+                with self.assertRaises(TypeError):
+                    audit_transition([[bad_cell]], [[None]])
+                with self.assertRaises(TypeError):
+                    audit_transition([[None]], [[bad_cell]])
+
+    def test_none_and_string_cells_accepted(self):
+        """None and non-empty string cells remain valid."""
+        result = audit_transition([["red", None], [None, "blue"]], [["red", None], [None, "blue"]])
+        self.assertEqual(result["status"], "UNCHANGED")
+        self.assertFalse(result["game_taps_enabled"])
+
 if __name__ == "__main__":
     unittest.main()

@@ -34,6 +34,16 @@ def audit_transition(previous, current):
     if not previous or len(previous) != len(current):
         raise ValueError("Board dimensions do not match")
 
+    for board_name, board in (("previous", previous), ("current", current)):
+        for row_idx, row in enumerate(board):
+            if not isinstance(row, list):
+                raise TypeError(f"{board_name} board rows must be lists")
+            for cell in row:
+                if cell is not None and not isinstance(cell, str):
+                    raise TypeError(
+                        f"{board_name} board cells must be strings or None"
+                    )
+
     rows = len(previous)
     cols = len(previous[0])
 
