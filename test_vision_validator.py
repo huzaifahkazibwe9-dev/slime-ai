@@ -85,5 +85,25 @@ class VisionValidatorTests(unittest.TestCase):
                     audit_data(bad)
 
 
+
+    def test_classify_rgb_fail_closed(self):
+        from vision_validator import classify_rgb
+        with self.assertRaises(TypeError):
+            classify_rgb("red")
+        with self.assertRaises(TypeError):
+            classify_rgb(None)
+        with self.assertRaises(TypeError):
+            classify_rgb(42)
+        with self.assertRaises(ValueError):
+            classify_rgb([255, 0])
+        with self.assertRaises(TypeError):
+            classify_rgb([True, 0, 0])
+        with self.assertRaises(TypeError):
+            classify_rgb([255, "0", 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("nan"), 0, 0])
+        self.assertEqual(classify_rgb([255, 0, 0]), "red")
+        self.assertEqual(classify_rgb([0, 255, 0]), "green")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
