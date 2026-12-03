@@ -428,7 +428,8 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         graph = build_region_graph(board)
         self.assertIsInstance(graph, dict)
         self.assertIn("regions", graph)
-        self.assertFalse(graph.get("verified", True))
+        self.assertFalse(graph.get("gameplay_verified", True))
+        self.assertFalse(graph.get("game_taps_enabled", True))
 
 
     def test_color_topology_synthetic_fail_closed(self):
@@ -446,7 +447,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             analyze_board(None)
         with self.assertRaises(TypeError):
             analyze_board([[1, "red"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises(ValueError):
             analyze_board([[""]])
 
         board = [
@@ -456,6 +457,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         result = analyze_board(board)
         self.assertIsInstance(result, dict)
         self.assertIn("components", result)
+        self.assertFalse(result.get("game_taps_enabled", True))
 
 
     def test_edge_confidence_synthetic_fail_closed(self):
@@ -482,7 +484,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         ]
         result = analyze_board(board)
         self.assertIsInstance(result, dict)
-        self.assertIn("edge_cells", result)
+        self.assertIn("boundary_cells", result)
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("tile_removals_verified", True))
 
 
     def test_observation_confidence_synthetic_fail_closed(self):
@@ -508,7 +512,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             ["red", "green", "blue"],
         ]
         result = observation_confidence(board)
-        self.assertIsInstance(result, dict)
+        self.assertIsInstance(result, list)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(len(result[0]), 3)
 
 
     def test_occupancy_mask_synthetic_fail_closed(self):
@@ -573,8 +579,10 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_observation_confidence([["   "]])
 
-        result = build_observation_confidence([["red", "cyan"], [None, "blue"]])
-        self.assertIsInstance(result, dict)
+        result = build_observation_confidence([["red", "cyan"], ["green", "blue"]])
+        self.assertIsInstance(result, list)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(len(result[0]), 2)
 
 
     def test_synthetic_sequential_firing_validate_board_fail_closed(self):

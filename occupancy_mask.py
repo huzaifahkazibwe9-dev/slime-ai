@@ -19,8 +19,10 @@ def build_occupancy_mask(board):
     Background colours (cyan, green) are treated as unoccupied.
     Always sets verified=False. Does not claim gameplay accuracy.
     """
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
         raise TypeError("board must be a non-empty list of rows")
+    if not board:
+        raise ValueError("board must be a non-empty list of rows")
     if not all(isinstance(row, list) for row in board):
         raise TypeError("board rows must be lists")
     width = len(board[0])

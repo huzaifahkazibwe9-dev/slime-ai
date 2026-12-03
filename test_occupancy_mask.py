@@ -18,7 +18,7 @@ class OccupancyMaskTests(unittest.TestCase):
             build_occupancy_mask(42)
 
     def test_rejects_non_rectangular_or_empty(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(ValueError):
             build_occupancy_mask([])
         with self.assertRaises(ValueError):
             build_occupancy_mask([[]])
