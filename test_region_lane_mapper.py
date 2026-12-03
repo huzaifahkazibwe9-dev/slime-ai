@@ -158,17 +158,29 @@ class RegionLaneMapperTests(unittest.TestCase):
         self.assertFalse(report["game_taps_enabled"])
 
     def test_build_observation_confidence_rejects_invalid_colour_labels(self):
-        cases = [
-            [["red", True]],
-            [["red", ""]],
-            [["red", "   "]],
-            [["red", None]],
-            [["red", 1]],
-        ]
-        for board in cases:
-            with self.subTest(board=board):
+        # Non-string cells raise TypeError
+        for bad in (True, None, 1, [], {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    build_observation_confidence([["red", bad]])
+        # Empty and whitespace-only strings remain ValueError
+        for empty in ("", "   "):
+            with self.subTest(empty=empty):
                 with self.assertRaisesRegex(ValueError, "Invalid colour label"):
-                    build_observation_confidence(board)
+                    build_observation_confidence([["red", empty]])
+
+    def test_build_observation_confidence_rejects_non_list_rows_and_board(self):
+        for bad_board in (None, "board", {}, 1, True):
+            with self.subTest(bad_board=bad_board):
+                with self.assertRaises(TypeError):
+                    build_observation_confidence(bad_board)
+        for bad_row in ("row", {}, 1, True, None):
+            with self.subTest(bad_row=bad_row):
+                with self.assertRaises(TypeError):
+                    build_observation_confidence([["red"], bad_row])
+        # Empty board is ValueError
+        with self.assertRaises(ValueError):
+            build_observation_confidence([])
 
     def test_build_observation_confidence_accepts_internal_whitespace(self):
         matrix = build_observation_confidence([["red blue", "cyan"]])

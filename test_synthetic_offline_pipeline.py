@@ -579,5 +579,45 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Pure function; remains advisory only, verified always False
 
 
+
+
+    def test_synthetic_build_observation_confidence_fail_closed(self):
+        """build_observation_confidence raises TypeError on invalid boards/rows/cells;
+        ValueError on empty/non-rect/empty-string. Valid boards produce provisional labels.
+        """
+        from region_lane_mapper import build_observation_confidence
+
+        with self.assertRaises(TypeError):
+            build_observation_confidence("not-a-list")
+        with self.assertRaises(TypeError):
+            build_observation_confidence(None)
+        with self.assertRaises(TypeError):
+            build_observation_confidence([42])
+        with self.assertRaises(TypeError):
+            build_observation_confidence([["red", 1]])
+        with self.assertRaises(TypeError):
+            build_observation_confidence([[True]])
+
+        with self.assertRaises(ValueError):
+            build_observation_confidence([])
+        with self.assertRaises(ValueError):
+            build_observation_confidence([[]])
+        with self.assertRaises(ValueError):
+            build_observation_confidence([["red"], ["red", "blue"]])
+        with self.assertRaises(ValueError):
+            build_observation_confidence([[""]])
+
+        board = [
+            ["red", "cyan"],
+            ["blue", "green"],
+        ]
+        matrix = build_observation_confidence(board)
+        self.assertEqual(len(matrix), 2)
+        self.assertEqual(len(matrix[0]), 2)
+        # Boundary cells require confirmation; interior provisional (none here fully interior)
+        self.assertTrue(all(cell in ("requires_confirmation", "provisional") for row in matrix for cell in row))
+        # Pure function; remains advisory only
+
+
 if __name__ == "__main__":
     unittest.main()
