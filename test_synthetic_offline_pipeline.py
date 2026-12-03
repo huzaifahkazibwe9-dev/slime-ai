@@ -432,5 +432,34 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Pure function; remains advisory only
 
 
+
+    def test_color_topology_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for colour topology analysis.
+
+        Confirms TypeError on non-list boards, non-list rows, and non-string
+        cells. A small valid board produces the expected component structure
+        without private fixtures or enabling gameplay actions.
+        """
+        from color_topology import analyze_board
+
+        with self.assertRaises(TypeError):
+            analyze_board("not-a-list")
+        with self.assertRaises(TypeError):
+            analyze_board(None)
+        with self.assertRaises(TypeError):
+            analyze_board([42])
+        with self.assertRaises(TypeError):
+            analyze_board([[42]])
+        with self.assertRaises(TypeError):
+            analyze_board([["red", True]])
+
+        # Valid small board: two components of different colours
+        report = analyze_board([["red", "red", "blue"], ["red", "blue", "blue"]])
+        self.assertIsInstance(report, dict)
+        self.assertIn("components", report)
+        self.assertGreaterEqual(len(report["components"]), 2)
+        self.assertFalse(report.get("game_taps_enabled", False))
+        # Pure function; remains advisory only
+
 if __name__ == "__main__":
     unittest.main()
