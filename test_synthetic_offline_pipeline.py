@@ -823,5 +823,38 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(getattr(rgb_distance, "game_taps_enabled", False))
 
 
+
+    def test_synthetic_firing_observation_validate_fail_closed(self):
+        """Synthetic fail-closed coverage for firing_observation.validate_observation.
+
+        Confirms TypeError on non-string position_id/direction, non-bool
+        directly_observed, non-sequence cell, and non-int (bool rejected)
+        ammo values. A valid synthetic call returns an advisory consistency
+        tuple with no side effects or taps enabled.
+        Uses only in-memory data; no private fixtures or device evidence.
+        """
+        from firing_observation import validate_observation
+
+        with self.assertRaises(TypeError):
+            validate_observation(123, "up", [10, 20], 40, 39, True)
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", None, [10, 20], 40, 39, True)
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", "up", [10, 20], 40, 39, "yes")
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", "up", "not-cell", 40, 39, True)
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", "up", [10, 20], True, 39, True)
+        with self.assertRaises(TypeError):
+            validate_observation("bottom_1", "up", [10, 20], 40, False, True)
+
+        consistent, message = validate_observation(
+            "bottom_1", "up", [10, 20], 40, 39, True
+        )
+        self.assertTrue(consistent)
+        self.assertIsInstance(message, str)
+        # Safety: pure advisory function has no side effects or taps.
+        self.assertFalse(getattr(validate_observation, "game_taps_enabled", False))
+
 if __name__ == "__main__":
     unittest.main()
