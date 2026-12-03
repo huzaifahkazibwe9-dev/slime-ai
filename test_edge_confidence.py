@@ -42,6 +42,14 @@ class EdgeConfidenceTests(unittest.TestCase):
                     "provisional"
                 )
 
+    def test_rejects_non_list_row_with_type_error(self):
+        with self.assertRaises(TypeError):
+            analyze_board([42])
+        with self.assertRaises(TypeError):
+            analyze_board(["not-a-list"])
+        with self.assertRaises(TypeError):
+            analyze_board([["a"], 99])
+
     def test_ragged_board_rejected(self):
         with self.assertRaises(ValueError):
             analyze_board([["a", "b"], ["c"]])
@@ -67,8 +75,14 @@ class EdgeConfidenceTests(unittest.TestCase):
         self.assertFalse(self.report["game_taps_enabled"])
 
     def test_rejects_non_string_colour(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             analyze_board([["a", 1], ["b", "c"]])
+        with self.assertRaises(TypeError):
+            analyze_board([["a", True], ["b", "c"]])
+        with self.assertRaises(TypeError):
+            analyze_board([["a", None], ["b", "c"]])
+        with self.assertRaises(TypeError):
+            analyze_board([["a", 3.14], ["b", "c"]])
 
     def test_rejects_empty_colour(self):
         with self.assertRaises(ValueError):
@@ -77,10 +91,6 @@ class EdgeConfidenceTests(unittest.TestCase):
     def test_rejects_whitespace_colour(self):
         with self.assertRaises(ValueError):
             analyze_board([["a", "   "], ["b", "c"]])
-
-    def test_rejects_none_colour(self):
-        with self.assertRaises(ValueError):
-            analyze_board([["a", None], ["b", "c"]])
 
     def test_single_cell_is_boundary(self):
         report = analyze_board([["red"]])

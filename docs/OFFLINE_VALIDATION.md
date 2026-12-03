@@ -25,11 +25,11 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-03):
-- **1200 tests ran**
+- **1201 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-This baseline follows successive TypeError fail-closed hardenings and the addition of synthetic end-to-end regressions (most recently evidence_coordinator.audit_transition TypeError coverage for non-list rows and non-string non-None cells, plus prior color_topology.analyze_board synthetic fail-closed coverage (non-list board/rows/non-string cells) plus prior region_graph.build_region_graph and identity_tracker checks; prior edge_change_guard cell-type TypeError hardening for non-string non-None values, with empty/whitespace remaining ValueError and dead code removed; prior color_components, colour_mapping and vision checks remain). All safety flags remain disabled.
+This baseline follows successive TypeError fail-closed hardenings and the addition of synthetic end-to-end regressions (most recently edge_confidence.analyze_board TypeError coverage for non-list rows and non-string cells (empty/whitespace remain ValueError), plus prior evidence_coordinator.audit_transition, color_topology.analyze_board, region_graph.build_region_graph and identity_tracker checks; prior edge_change_guard remains). All safety flags remain disabled.
 
 Historical incremental baselines from earlier commits on this branch are preserved in git history; they are not repeated here to avoid drift.
 

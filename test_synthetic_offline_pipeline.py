@@ -461,5 +461,43 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report.get("game_taps_enabled", False))
         # Pure function; remains advisory only
 
+
+    def test_edge_confidence_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for edge confidence analysis.
+
+        Confirms TypeError on non-list boards, non-list rows, and non-string
+        cells. Empty/whitespace strings remain ValueError. A small valid board
+        produces the expected boundary/interior structure without private fixtures
+        or enabling gameplay actions.
+        """
+        from edge_confidence import analyze_board
+
+        with self.assertRaises(TypeError):
+            analyze_board("not-a-list")
+        with self.assertRaises(TypeError):
+            analyze_board(None)
+        with self.assertRaises(TypeError):
+            analyze_board([42])
+        with self.assertRaises(TypeError):
+            analyze_board([[42]])
+        with self.assertRaises(TypeError):
+            analyze_board([["red", True]])
+        with self.assertRaises(TypeError):
+            analyze_board([["red", None]])
+
+        with self.assertRaises(ValueError):
+            analyze_board([["red", ""]])
+        with self.assertRaises(ValueError):
+            analyze_board([["red", "   "]])
+
+        # Valid small board: all boundary
+        report = analyze_board([["red", "blue"], ["green", "yellow"]])
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report["total_cells"], 4)
+        self.assertEqual(report["boundary_cells"], 4)
+        self.assertEqual(report["interior_cells"], 0)
+        self.assertFalse(report.get("game_taps_enabled", False))
+        # Pure function; remains advisory only
+
 if __name__ == "__main__":
     unittest.main()

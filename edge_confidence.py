@@ -7,19 +7,23 @@ def analyze_board(board):
     if not board:
         raise ValueError("Board must be a non-empty list")
 
-    if not all(isinstance(row, list) and row for row in board):
-        raise ValueError("Every board row must be a non-empty list")
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
+        if not row:
+            raise ValueError("Every board row must be a non-empty list")
 
     width = len(board[0])
     if any(len(row) != width for row in board):
         raise ValueError("Board must be rectangular")
 
     height = len(board)
-    if any(
-        not isinstance(colour, str) or not colour.strip()
-        for row in board for colour in row
-    ):
-        raise ValueError("Every board cell must contain a non-empty colour label.")
+    for row in board:
+        for colour in row:
+            if not isinstance(colour, str):
+                raise TypeError("Every board cell must contain a string colour label")
+            if not colour.strip():
+                raise ValueError("Every board cell must contain a non-empty colour label.")
 
     cells = []
     boundary_count = 0
