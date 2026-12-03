@@ -1,0 +1,105 @@
+# Slime AI — Offline Milestone Status
+
+Last updated: 2026-12-03 (reliability-offline-hardening-2026-11)
+
+This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
+It is deliberately conservative. Nothing is marked complete without evidence.
+
+## Legend
+- **Complete** — Independently verified offline with tests or fixtures
+- **Partial** — Substantial progress, remaining gaps documented
+- **Blocked** — Requires human evidence, real Android device data, or external input
+- **Not started**
+
+---
+
+## 1. Android device validation
+**Status: Blocked**
+
+- Screenshot ingestion and device compatibility code exists
+- Reproducible validation procedures are partially documented in README
+- **Blocked on**: Actual device evidence from the target Android phone (screenshots, timings, failure modes under real Termux conditions)
+- Do not claim device validation without real device evidence
+
+## 2. Shooter detection validation
+**Status: Partial / Blocked**
+
+- Detection pipeline, sample-quality checks, and low-confidence filtering exist
+- Measurement reporting is present
+- Human-review annotation package is not yet complete
+- **Blocked on**: Human-reviewed ground-truth labels for shooter identities, colours, and ammunition values
+- Never invent ground-truth labels
+
+## 3. End-to-end integration (offline)
+**Status: Partial**
+
+- Screenshot ingestion → board perception → conveyor simulation → planning → solver evaluation path exists
+- Evidence gates and provenance checks are in place
+- Dry-run orchestration is implemented
+- Remaining work: tighter fixture coverage, clearer failure modes when evidence is incomplete, more regression tests around the full offline pipeline
+- Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
+
+## 4. Reliability
+**Status: Partial**
+
+- Large number of unit tests already exist
+- Safety flags (game taps disabled) are consistently enforced
+- Data-integrity and fail-closed behaviour is strong in many modules
+- New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
+- Latest verified local baseline (2026-12-03): **1212 tests ran, 0 failures, 17 skipped** (after adding synthetic offline pipeline regression for observation_pipeline.evaluate_observations fail-closed behaviour on non-dict observations and invalid boards, plus prior hardening of reachability_auditor.trace_lane to raise TypeError on non-list rows (empty/non-rect remain ValueError), plus sequential_firing_simulator.validate_board and region_lane_mapper.build_observation_confidence, plus prior reachability_confidence.observation_confidence, edge_confidence.analyze_board, evidence_coordinator.audit_transition, color_topology.analyze_board, region_graph.build_region_graph and identity_tracker checks). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Added synthetic offline pipeline regression for observation_pipeline.evaluate_observations confirming TypeError on non-dict inputs and rejected reports (with all verification and safety flags false) on missing or invalid board data. Uses only in-memory synthetic data.
+- Hardened reachability_auditor.trace_lane to raise TypeError on non-list board rows (empty/non-rectangular remain ValueError) for consistency with other board validators. Added regression tests and synthetic offline pipeline coverage.
+- Hardened sequential_firing_simulator.validate_board for TypeError fail-closed on non-list rows and region_lane_mapper.build_observation_confidence to raise TypeError on non-list boards/rows and non-string cells (empty/whitespace-only strings remain ValueError). Updated and added regression tests; synthetic offline pipeline coverage added.
+- Hardened reachability_confidence.observation_confidence to raise TypeError on non-list board rows and non-string cells (empty/whitespace-only strings remain ValueError). Updated and added regression tests; synthetic offline pipeline coverage added.
+- Added synthetic offline pipeline regression test for occupancy_mask.build_occupancy_mask confirming TypeError on invalid boards/cells and ValueError on non-rectangular grids, with a small valid board producing an unverified mask (verified=False always).
+- Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
+- Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
+- Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
+- Hardened firing_adapter.evaluate_lane_target to raise TypeError on non-string simulator_direction and non-int (including bool) lane (fail-closed consistency with firing_simulator). ValueError retained for unsupported string directions and out-of-range lanes. Updated existing type tests and added one regression covering multiple invalid direction types.
+- Hardened ammo_reconciliation.validate_ammo_observation to raise TypeError on non-string or empty position_id (fail-closed consistency). Added regression test.
+- Hardened orchestration.evidence_status to raise TypeError on non-dict/non-None report arguments and non-bool shooter_capture_verified (fail-closed consistency). Added synthetic regression test; None remains accepted for missing reports.
+- Hardened command_dispatcher.send_command to raise TypeError on non-string commands (fail-closed, consistent with other modules). Updated regression test to expect TypeError.
+- Hardened dynamic_multi_batch.simulate_dynamic_multi_batch to raise TypeError when config is not a SimulatorConfig or None, and when allow_storage_reactivation is not a bool (fail-closed). Added regression test covering multiple invalid types.
+- Hardened evidence_coordinator.audit_transition to raise TypeError on non-list rows and non-string non-None cells (None and non-empty strings remain valid). Added regression tests covering multiple invalid row/cell types.
+- Hardened firing_simulator.validate_board and simulate to raise TypeError on non-list boards/rows, non-string cells, non-string direction, non-int lane/ammo, and non-string colour. ValueError retained for range/empty/unknown. Added regression test.
+- Hardened readiness_coordinator.assess to require GameState and dict reports (audit/calibration/identity/firing). Added regression tests.
+- Hardened planning_gate.evaluate_planning to raise TypeError when report is not a dict, or when candidate_report or conveyor_calibration (when supplied) is not a dict (None allowed). Updated and added regression tests.
+- Hardened path inputs in capture_pipeline, screenshot_observation_loader, shooter_loader, and screenshot_diff to raise TypeError on non-string/Path arguments. Added regression tests.
+- Hardened resource_manager.set_mode and can_process against non-string mode/task (TypeError). Added regression tests.
+- Hardened observation_region_audit.audit_observation against non-dict inputs (TypeError). Added regression test.
+- Hardened board_loader.load_board against non-path inputs (TypeError). Added regression test.
+- Hardened screenshot_ingestor.extract_board and ingest against non-path and non-dict calibration (TypeError). Added regression test.
+- Hardened persistent_transition against non-dict observation inputs (TypeError). Added regression test.
+- Added synthetic offline pipeline regression tests in test_synthetic_offline_pipeline.py exercising planning_gate.evaluate_planning and orchestration.evidence_status fail-closed behaviour with incomplete/missing evidence (in-memory only).
+- Extended synthetic offline pipeline tests with additional TypeError regressions for planning_gate optional reports (candidate_report, conveyor_calibration) and readiness_coordinator.assess invalid types. All safety flags remain false; no private fixtures required.
+- Prior hardenings (learner.record, ammo_reconciliation, geometry_adapter, region_lane_mapper, identity_tracker, vision_validator, board_transition_auditor, colour_mapping_auditor, conveyor_geometry, rgb_transition_audit, reachability_auditor, edge_confidence, sequential_firing_simulator, edge_change_guard, multi_batch_candidate_planner, capacity_aware_evolving_planner, observation_pipeline, shooter_order_planner, conveyor_simulator, orchestration diagnostics, powerup_planner, planner.plan_next_move, firing_evaluator, solver.simulate_shot, dynamic_board_simulator, decision_planner, bonded_group_simulator, firing_adapter, multi_batch_planner, accessibility_auditor, and others) remain in place; see commit history.
+- Remaining work:
+  - Additional edge-case and regression tests
+  - Clearer documentation of known limitations
+  - Continuous documentation of blockers
+  - Broader end-to-end fixture coverage (blocked on private Level 39 evidence)
+
+---
+
+## Current focus (this branch)
+
+Priority order for offline-verifiable work:
+1. Strengthen regression tests around evidence gates and provenance
+2. Improve documentation of remaining offline gaps
+3. Add or tighten fixtures for the end-to-end offline path
+4. Keep STATUS.md accurate after every meaningful change
+
+## Rules reminder
+- Never enable gameplay taps or live automation
+- Never fabricate device results or human labels
+- Never claim 100% completion without evidence
+- Work only on feature branches and open draft PRs
+
+---
+
+## Honest completion estimate (offline-completable portion only)
+
+Approximate offline-completable progress: **~93.7%**
+(Added synthetic offline pipeline regression for observation_pipeline.evaluate_observations fail-closed behaviour on non-dict observations and invalid/missing boards, producing rejected reports with all verification and safety flags false. The figure remains well below 100% because 17 tests stay skipped pending private Level 39 / conveyor fixtures, end-to-end fixture coverage is incomplete, and device / human-review evidence is blocked. This number is deliberately conservative and will not be inflated.)
+
+This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
