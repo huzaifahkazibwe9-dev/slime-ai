@@ -41,7 +41,7 @@ Only mark `VERIFIED` when acceptance criteria are met with evidence.
 - Subsystem: Screenshot capture
 - Files: `screenshot_ingestor.py`, `capture_provenance.py`, `capture_pipeline.py`
 - Status: **IN_PROGRESS**
-- Remaining: additional negative / malformed-input tests (colour-mapping auditor now covers non-finite RGB)
+- Remaining: additional negative / malformed-input tests (screenshot_ingestor.classify_rgb now matches vision/vision_validator fail-closed checks; colour-mapping auditor covers non-finite RGB)
 - Blocker: none for offline structural work
 
 ### VISION-002 — Board colour classification accuracy
@@ -115,7 +115,7 @@ Only mark `VERIFIED` when acceptance criteria are met with evidence.
 | BLOCKED      | 3     |
 | NOT_STARTED  | 2     |
 
-**Honest offline engineering completion (current):** approximately ~94.6% (see STATUS.md for latest verified baseline of 1219 tests)  
+**Honest offline engineering completion (current):** approximately ~94.8% (see STATUS.md for latest verified baseline of 1221 tests)  
 **External validation completion:** near 0% (device + human labels still required)
 
 This checklist will be updated after every meaningful milestone.

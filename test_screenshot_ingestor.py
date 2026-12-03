@@ -17,6 +17,23 @@ class ScreenshotIngestorTests(unittest.TestCase):
     def test_red_classification(self):
         self.assertEqual(classify_rgb((230, 30, 30)), "red")
 
+    def test_classify_rgb_fail_closed_on_invalid_inputs(self):
+        with self.assertRaises(TypeError):
+            classify_rgb(123)
+        with self.assertRaises(TypeError):
+            classify_rgb(None)
+        with self.assertRaises(ValueError):
+            classify_rgb([255, 0])
+        with self.assertRaises(TypeError):
+            classify_rgb([True, 0, 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("nan"), 0, 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("inf"), 128, 0])
+        # Valid input still works
+        self.assertEqual(classify_rgb((255, 0, 0)), "red")
+        self.assertEqual(classify_rgb([0, 255, 0]), "green")
+
     def test_extracts_complete_grid(self):
         path = Path("data/test_ingestor_image.png")
         path.parent.mkdir(exist_ok=True)

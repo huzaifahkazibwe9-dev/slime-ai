@@ -918,5 +918,34 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(getattr(classify_rgb, "game_taps_enabled", False))
 
 
+
+    def test_synthetic_screenshot_ingestor_classify_rgb_fail_closed(self):
+        """Synthetic fail-closed coverage for screenshot_ingestor.classify_rgb.
+
+        Confirms TypeError/ValueError on non-sequence, wrong length, non-numeric/bool,
+        and non-finite channels. A valid triple returns an advisory colour label.
+        Uses only in-memory data; no private fixtures or device evidence.
+        """
+        from screenshot_ingestor import classify_rgb
+
+        with self.assertRaises(TypeError):
+            classify_rgb(123)
+        with self.assertRaises(TypeError):
+            classify_rgb(None)
+        with self.assertRaises(ValueError):
+            classify_rgb([255, 0])
+        with self.assertRaises(TypeError):
+            classify_rgb([True, 0, 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("nan"), 0, 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("-inf"), 128, 64])
+
+        label = classify_rgb([0, 255, 255])
+        self.assertEqual(label, "cyan")
+        # Safety: pure classifier has no side effects or taps.
+        self.assertFalse(getattr(classify_rgb, "game_taps_enabled", False))
+
+
 if __name__ == "__main__":
     unittest.main()

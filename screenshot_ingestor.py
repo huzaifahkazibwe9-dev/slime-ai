@@ -18,6 +18,16 @@ OUTPUT = Path("data/board_observation_latest.json")
 
 
 def classify_rgb(rgb):
+    """Classify an RGB triple into a colour label. Fail closed on invalid inputs."""
+    if not isinstance(rgb, (list, tuple)):
+        raise TypeError("rgb must be a length-3 sequence")
+    if len(rgb) != 3:
+        raise ValueError("rgb must be a length-3 sequence")
+    for i, channel in enumerate(rgb):
+        if type(channel) is bool or not isinstance(channel, (int, float)):
+            raise TypeError(f"rgb[{i}] must be a finite number")
+        if not math.isfinite(channel):
+            raise ValueError(f"rgb[{i}] must be finite")
     r, g, b = [v / 255 for v in rgb]
     hue, saturation, value = colorsys.rgb_to_hsv(r, g, b)
     degrees = hue * 360
