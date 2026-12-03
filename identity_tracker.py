@@ -40,6 +40,8 @@ def validate_observations(observations, shooters=None, positions=None):
     frames = {}
 
     for index, observation in enumerate(observations):
+        if not isinstance(observation, dict):
+            raise TypeError(f"Observation {index} must be a dict")
         frame_id = observation.get("frame_id")
         position_id = observation.get("position_id")
         shooter_id = observation.get("shooter_id")

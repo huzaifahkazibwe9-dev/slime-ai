@@ -365,5 +365,43 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No safety flags exist on this pure function; call remains advisory
 
 
+
+    def test_identity_tracker_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for shooter identity validation.
+
+        Confirms TypeError on non-list observations, non-dict shooters/positions,
+        and non-dict observation items. A small valid observation list with
+        explicit reference data produces the expected unverified error without
+        private fixtures or enabling gameplay actions.
+        """
+        from identity_tracker import validate_observations
+
+        with self.assertRaises(TypeError):
+            validate_observations("not-a-list")
+        with self.assertRaises(TypeError):
+            validate_observations(None)
+        with self.assertRaises(TypeError):
+            validate_observations([], shooters="bad")
+        with self.assertRaises(TypeError):
+            validate_observations([], positions=42)
+        with self.assertRaises(TypeError):
+            validate_observations(["not-a-dict"], shooters={}, positions={})
+
+        # Valid structure: unverified identity is reported as an error (fail-closed posture)
+        shooters = {"s1": {"id": "s1"}}
+        positions = {"p1": {"id": "p1"}}
+        observations = [
+            {
+                "frame_id": "f1",
+                "position_id": "p1",
+                "shooter_id": "s1",
+                "verified": False,
+            }
+        ]
+        errors = validate_observations(observations, shooters=shooters, positions=positions)
+        self.assertTrue(any("unverified identity" in e for e in errors))
+        # No safety flags on this pure validator; remains advisory only
+
+
 if __name__ == "__main__":
     unittest.main()
