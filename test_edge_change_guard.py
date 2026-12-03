@@ -117,13 +117,13 @@ class EdgeChangeGuardAdditionalTests(unittest.TestCase):
     def test_rejects_non_string_colour(self):
         old = [["white", "white"], ["white", "white"]]
         new = [["white", 1], ["white", "white"]]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             inspect_edge_changes(old, new)
 
     def test_rejects_boolean_colour(self):
         old = [["white", "white"], ["white", "white"]]
         new = [["white", True], ["white", "white"]]
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             inspect_edge_changes(old, new)
 
     def test_rejects_empty_string_colour(self):

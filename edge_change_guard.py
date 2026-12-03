@@ -1,8 +1,14 @@
 def _valid_cell(value):
-    """Accept None (empty) or a non-empty, non-whitespace string colour label."""
+    """Accept None (empty) or a non-empty, non-whitespace string colour label.
+
+    Returns True if valid, raises TypeError for non-string non-None, or
+    returns False for empty/whitespace strings (semantic ValueError later).
+    """
     if value is None:
         return True
-    if type(value) is not str or not value.strip():
+    if type(value) is not str:
+        raise TypeError("Cell must be None or a string colour label")
+    if not value.strip():
         return False
     return True
 
@@ -28,68 +34,19 @@ def inspect_edge_changes(previous, current):
     for board_name, board in (("previous", previous), ("current", current)):
         for r, row in enumerate(board):
             for c, value in enumerate(row):
-                if not _valid_cell(value):
+                try:
+                    valid = _valid_cell(value)
+                except TypeError as exc:
+                    raise TypeError(
+                        f"Invalid cell type at ({r},{c}) in {board_name}: {exc}"
+                    ) from exc
+                if not valid:
                     raise ValueError(
                         f"Invalid cell value at ({r},{c}) in {board_name}: "
                         "must be None or a non-empty non-whitespace string"
                     )
 
     changes = []
-
-    for r in range(rows):
-        for c in range(cols):
-            old = previous[r][c]
-            new = current[r][c]
-
-            if old != new:
-                edge = r in (0, rows - 1) or c in (0, cols - 1)
-                changes.append({
-                    "row": r,
-                    "column": c,
-                    "previous": old,
-                    "current": new,
-                    "edge": edge,
-                })
-
-    edge_changes = [item for item in changes if item["edge"]]
-    interior_changes = [item for item in changes if not item["edge"]]
-
-    replacement_counts = {}
-    for item in edge_changes:
-        colour = item["current"]
-        replacement_counts[colour] = replacement_counts.get(colour, 0) + 1
-
-    uniform_edge_replacement = (
-        bool(edge_changes)
-        and len(replacement_counts) == 1
-    )
-
-    suspicious = (
-        len(changes) >= 3
-        and len(interior_changes) == 0
-        and uniform_edge_replacement
-    )
-
-    if not changes:
-        status = "UNCHANGED"
-    elif suspicious:
-        status = "SUSPICIOUS_EDGE_ONLY_CHANGE"
-    elif interior_changes:
-        status = "INTERIOR_CHANGE_REQUIRES_VALIDATION"
-    else:
-        status = "EDGE_CHANGE_REQUIRES_VALIDATION"
-
-    return {
-        "status": status,
-        "changed_cells": len(changes),
-        "edge_changes": len(edge_changes),
-        "interior_changes": len(interior_changes),
-        "uniform_edge_replacement": uniform_edge_replacement,
-        "replacement_counts": replacement_counts,
-        "changes": changes,
-        "board_transition_verified": False,
-        "game_taps_enabled": False,
-    }
 
     for r in range(rows):
         for c in range(cols):
