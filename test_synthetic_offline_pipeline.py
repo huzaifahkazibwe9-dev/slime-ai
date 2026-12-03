@@ -303,6 +303,32 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             validate_ammo_observation("pos", 5, "not-dict")
 
+    def test_colour_mapping_distance_and_vision_classify_synthetic(self):
+        """Additional synthetic fail-closed coverage for RGB distance and classification.
+
+        Confirms valid finite values (including negative and float) succeed,
+        and invalid types raise TypeError, without any private fixtures or
+        enabling gameplay actions.
+        """
+        from colour_mapping_auditor import distance
+        from vision import classify_rgb
+
+        # Valid finite numbers including negatives and floats
+        dist = distance([-1.5, 0.0, 2.5], [0, 0, 0])
+        self.assertAlmostEqual(dist, (1.5**2 + 2.5**2) ** 0.5)
+
+        # Additional type failures
+        with self.assertRaises(TypeError):
+            distance([1, 2, 3], object())
+        with self.assertRaises(TypeError):
+            distance(b"rgb", [0, 0, 0])
+
+        # Classification of a primary colour remains advisory
+        self.assertEqual(classify_rgb([0, 255, 0]), "green")
+        with self.assertRaises(TypeError):
+            classify_rgb([True, 0, 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([1, 2])  # wrong length
 
 
 if __name__ == "__main__":
