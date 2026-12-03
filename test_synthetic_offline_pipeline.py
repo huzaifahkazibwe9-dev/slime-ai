@@ -737,5 +737,62 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report["game_taps_enabled"])
         self.assertIn("NO_VERIFIED_TAPPABILITY_OBSERVATION", report["results"][0]["reasons"])
 
+
+    def test_synthetic_geometry_adapter_and_conveyor_create_fail_closed(self):
+        """Synthetic fail-closed coverage for geometry adapter and conveyor simulator factory.
+
+        Confirms TypeError / ValueError on invalid inputs to apply_geometry and create_simulator.
+        A valid synthetic call produces an advisory result with safety flags false.
+        Uses only in-memory data; no private fixtures or device evidence.
+        """
+        from geometry_adapter import apply_geometry
+        from game_state import Shooter
+        from conveyor_simulator import create_simulator, SimulatorConfig
+
+        # geometry_adapter TypeError / ValueError
+        shooter = Shooter(id="s1", color="red", ammo=5)
+        with self.assertRaises(TypeError):
+            apply_geometry("not-a-shooter", (540, 1800), "bottom", (1080, 2220), True)
+        with self.assertRaises(TypeError):
+            apply_geometry(shooter, "bad-center", "bottom", (1080, 2220), True)
+        with self.assertRaises(TypeError):
+            apply_geometry(shooter, (540, 1800), 123, (1080, 2220), True)
+        with self.assertRaises(TypeError):
+            apply_geometry(shooter, (540, 1800), "bottom", "bad-size", True)
+        with self.assertRaises(ValueError):
+            apply_geometry(shooter, (540, 1800), "bottom", (1080, 2220), False)
+
+        result = apply_geometry(
+            shooter, (540, 1800), "bottom", (1080, 2220), position_verified=True
+        )
+        self.assertEqual(shooter.direction, "up")
+        self.assertFalse(shooter.accessible)
+        self.assertFalse(result.get("game_taps_enabled", False))
+
+        # conveyor create_simulator TypeError
+        with self.assertRaises(TypeError):
+            create_simulator("not-a-list")
+        with self.assertRaises(TypeError):
+            create_simulator([{"id": "a", "ammo": 1}, "not-a-dict"])
+        with self.assertRaises(TypeError):
+            create_simulator([{"id": "a", "ammo": 1}], storage_occupied=-1)
+        with self.assertRaises(TypeError):
+            create_simulator([{"id": "a", "ammo": 1}], storage_occupied=True)
+        with self.assertRaises(TypeError):
+            create_simulator([{"id": "a", "ammo": 1}], config="not-config")
+
+        sim = create_simulator(
+            [{"id": "a", "group_id": "g", "ammo": 3}],
+            storage_occupied=0,
+            config=SimulatorConfig(conveyor_capacity=4),
+        )
+        self.assertEqual(len(sim.shooters), 1)
+        self.assertEqual(sim.storage_occupied, 0)
+        self.assertFalse(sim.failed)
+        report = sim.report()
+        self.assertFalse(report.get("game_taps_enabled", False))
+        self.assertFalse(report.get("live_execution_allowed", False))
+
+
 if __name__ == "__main__":
     unittest.main()
