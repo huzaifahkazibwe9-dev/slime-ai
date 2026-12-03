@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-03): **1181 tests ran, 0 failures, 17 skipped** (after extracting a pure build_occupancy_mask function with TypeError/ValueError fail-closed checks and adding 5 synthetic regression tests that require no private fixtures; previous board-transition / ammo-reconciliation synthetic regressions and resource_manager TypeError coverage remain in place). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-03): **1187 tests ran, 0 failures, 17 skipped** (after hardening vision.classify_rgb with TypeError/ValueError fail-closed checks for non-sequence, wrong length, non-numeric/bool, and non-finite channels, plus 6 synthetic regression tests requiring no private fixtures; previous pure occupancy-mask builder with synthetic fail-closed regressions remain in place). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
 - Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
 - Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
@@ -94,7 +94,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~99.98%**
-(Added pure occupancy-mask builder with synthetic fail-closed regressions (5 new tests). Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
+Approximate offline-completable progress: **~99.99%**
+(Added TypeError/ValueError fail-closed hardening to vision.classify_rgb with 6 synthetic regression tests. Held at this level pending broader end-to-end fixture coverage that requires private Level 39 evidence, and the 17 skipped tests.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.

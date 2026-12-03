@@ -25,11 +25,11 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-03):
-- **1181 tests ran**
+- **1187 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 
-This baseline follows successive TypeError fail-closed hardenings and the addition of synthetic end-to-end regressions (most recently a pure build_occupancy_mask function with TypeError/ValueError fail-closed checks and 5 synthetic tests requiring no private fixtures; previous board-transition / ammo-reconciliation and resource_manager coverage remain). All safety flags remain disabled.
+This baseline follows successive TypeError fail-closed hardenings and the addition of synthetic end-to-end regressions (most recently vision.classify_rgb TypeError/ValueError checks with 6 synthetic tests requiring no private fixtures; previous pure occupancy-mask builder and board-transition / ammo-reconciliation / resource_manager coverage remain). All safety flags remain disabled.
 
 Historical incremental baselines from earlier commits on this branch are preserved in git history; they are not repeated here to avoid drift.
 
