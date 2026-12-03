@@ -403,5 +403,34 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No safety flags on this pure validator; remains advisory only
 
 
+    def test_region_graph_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for region graph construction.
+
+        Confirms TypeError on non-list boards, non-list rows, and non-string
+        non-None cell values. A small valid board produces the expected
+        region structure without private fixtures or enabling gameplay actions.
+        """
+        from region_graph import build_region_graph
+
+        with self.assertRaises(TypeError):
+            build_region_graph("not-a-list")
+        with self.assertRaises(TypeError):
+            build_region_graph(None)
+        with self.assertRaises(TypeError):
+            build_region_graph([42])
+        with self.assertRaises(TypeError):
+            build_region_graph([[42]])
+        with self.assertRaises(TypeError):
+            build_region_graph([["red", True]])
+
+        # Valid small board: two regions
+        report = build_region_graph([["red", "red", None], [None, "blue", "blue"]])
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report["region_count"], 2)
+        self.assertEqual(report["occupied_cells"], 4)
+        self.assertFalse(report.get("game_taps_enabled", False))
+        # Pure function; remains advisory only
+
+
 if __name__ == "__main__":
     unittest.main()
