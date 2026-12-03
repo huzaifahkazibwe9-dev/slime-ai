@@ -29,13 +29,15 @@ def validate_board(board):
     if not board:
         raise ValueError("Board must be a non-empty list.")
 
-    if not isinstance(board[0], list) or not board[0]:
-        raise ValueError("Board rows must be non-empty lists.")
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
+        if not row:
+            raise ValueError("Board rows must be non-empty lists.")
 
     width = len(board[0])
-
     for row in board:
-        if not isinstance(row, list) or len(row) != width:
+        if len(row) != width:
             raise ValueError("Board must be rectangular.")
 
         for cell in row:

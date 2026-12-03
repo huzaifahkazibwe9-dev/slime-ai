@@ -233,3 +233,21 @@ class SequentialFiringSimulatorTests(unittest.TestCase):
             validate_shooter(_shooter(colour=123))
         with self.assertRaises(TypeError):
             validate_shooter(_shooter(ammo=False))
+
+
+    def test_non_list_board_rows_rejected_with_typeerror(self):
+        """Non-list rows must raise TypeError (fail-closed consistency)."""
+        with self.assertRaises(TypeError):
+            validate_board([1])
+        with self.assertRaises(TypeError):
+            validate_board([["cyan"], "not-a-list"])
+        with self.assertRaises(TypeError):
+            validate_board([["cyan"], None])
+        with self.assertRaises(TypeError):
+            validate_board([["cyan"], {"row": True}])
+        # Empty list board still ValueError
+        with self.assertRaises(ValueError):
+            validate_board([])
+        # Non-rectangular still ValueError
+        with self.assertRaises(ValueError):
+            validate_board([["a", "b"], ["c"]])

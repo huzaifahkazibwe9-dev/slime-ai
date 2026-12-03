@@ -621,3 +621,39 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_synthetic_sequential_firing_validate_board_fail_closed(self):
+        """sequential_firing_simulator.validate_board raises TypeError on non-list
+        boards/rows and non-string cells; ValueError on empty/non-rect/empty-string.
+        Valid boards return dimensions. No private fixtures or gameplay actions.
+        """
+        from sequential_firing_simulator import validate_board
+
+        with self.assertRaises(TypeError):
+            validate_board("not-a-list")
+        with self.assertRaises(TypeError):
+            validate_board(None)
+        with self.assertRaises(TypeError):
+            validate_board([42])
+        with self.assertRaises(TypeError):
+            validate_board([["red"], "bad-row"])
+        with self.assertRaises(TypeError):
+            validate_board([[True]])
+        with self.assertRaises(TypeError):
+            validate_board([["red", 1]])
+
+        with self.assertRaises(ValueError):
+            validate_board([])
+        with self.assertRaises(ValueError):
+            validate_board([[]])
+        with self.assertRaises(ValueError):
+            validate_board([["red"], ["red", "blue"]])
+        with self.assertRaises(ValueError):
+            validate_board([[""]])
+        with self.assertRaises(ValueError):
+            validate_board([["   "]])
+
+        height, width = validate_board([["cyan", None], ["red", "blue"]])
+        self.assertEqual((height, width), (2, 2))
+        # Remains pure offline validation; no state mutation or taps.
