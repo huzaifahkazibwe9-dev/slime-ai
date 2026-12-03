@@ -704,5 +704,38 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(invalid["game_taps_enabled"])
 
 
+
+    def test_synthetic_accessibility_auditor_fail_closed(self):
+        """Synthetic fail-closed coverage for accessibility auditor.
+
+        Confirms TypeError on non-GameState and non-dict observations.
+        A valid synthetic state produces an unverified advisory report
+        with all safety flags false. Uses only in-memory data.
+        """
+        from accessibility_auditor import audit_accessibility
+        from game_state import GameState, Shooter
+
+        with self.assertRaises(TypeError):
+            audit_accessibility("not-a-state")
+        with self.assertRaises(TypeError):
+            audit_accessibility(None)
+        with self.assertRaises(TypeError):
+            audit_accessibility(GameState(board=[[None]], shooters={}), "not-a-dict")
+        with self.assertRaises(TypeError):
+            audit_accessibility(GameState(board=[[None]], shooters={}), [])
+
+        shooters = {
+            "A": Shooter(id="A", color="red", ammo=1, accessible=True, panel_center=(10, 10)),
+        }
+        state = GameState(board=[["red"]], shooters=shooters)
+        report = audit_accessibility(state)
+        self.assertEqual(report["groups_checked"], 1)
+        self.assertEqual(report["eligible_groups"], 0)
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertIn("NO_VERIFIED_TAPPABILITY_OBSERVATION", report["results"][0]["reasons"])
+
 if __name__ == "__main__":
     unittest.main()
