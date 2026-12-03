@@ -21,10 +21,17 @@ def trace_lane(board, first_cell, direction, target_colour):
     if not isinstance(board, list):
         raise TypeError("board must be a list")
 
+    if not board:
+        raise ValueError("Board must be a non-empty rectangular grid")
+
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
+
     height = len(board)
     width = len(board[0]) if height else 0
 
-    if not board or any(len(row) != width for row in board):
+    if any(len(row) != width for row in board):
         raise ValueError("Board must be a non-empty rectangular grid")
 
     if not isinstance(target_colour, str):

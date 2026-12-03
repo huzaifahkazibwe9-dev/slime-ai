@@ -420,6 +420,22 @@ class ReachabilityAuditorTests(unittest.TestCase):
         self.assertEqual(result["status"], "MATCHING_RUN_THEN_BLOCKED")
         self.assertEqual(result["first_blocker"]["colour"], "blue green")
 
+    def test_rejects_non_list_board_rows(self):
+        """Non-list rows must raise TypeError (fail-closed consistency)."""
+        for bad_row in [None, "white", 1, True, ("white",), {"a": 1}]:
+            board = [["white"], bad_row]
+            with self.assertRaises(TypeError) as ctx:
+                trace_lane(board, (0, 0), "down", "white")
+            self.assertIn("must be a list", str(ctx.exception))
+
+        # Non-list board itself still TypeError
+        with self.assertRaises(TypeError):
+            trace_lane(None, (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane("notalist", (0, 0), "down", "white")
+
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

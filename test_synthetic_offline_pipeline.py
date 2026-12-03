@@ -619,9 +619,6 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Pure function; remains advisory only
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_synthetic_sequential_firing_validate_board_fail_closed(self):
         """sequential_firing_simulator.validate_board raises TypeError on non-list
@@ -657,3 +654,38 @@ if __name__ == "__main__":
         height, width = validate_board([["cyan", None], ["red", "blue"]])
         self.assertEqual((height, width), (2, 2))
         # Remains pure offline validation; no state mutation or taps.
+
+    def test_synthetic_reachability_trace_lane_fail_closed(self):
+        """reachability_auditor.trace_lane raises TypeError on non-list boards/rows
+        and non-string cells; ValueError on empty/non-rect. Valid small board works.
+        Offline only; no private fixtures or gameplay.
+        """
+        from reachability_auditor import trace_lane
+
+        with self.assertRaises(TypeError):
+            trace_lane("not-a-list", (0, 0), "down", "red")
+        with self.assertRaises(TypeError):
+            trace_lane(None, (0, 0), "down", "red")
+        with self.assertRaises(TypeError):
+            trace_lane([42], (0, 0), "down", "red")
+        with self.assertRaises(TypeError):
+            trace_lane([["red"], "bad-row"], (0, 0), "down", "red")
+        with self.assertRaises(TypeError):
+            trace_lane([[True]], (0, 0), "down", "red")
+        with self.assertRaises(TypeError):
+            trace_lane([["red", 1]], (0, 0), "down", "red")
+
+        with self.assertRaises(ValueError):
+            trace_lane([], (0, 0), "down", "red")
+        with self.assertRaises(ValueError):
+            trace_lane([[]], (0, 0), "down", "red")
+        with self.assertRaises(ValueError):
+            trace_lane([["red"], ["red", "blue"]], (0, 0), "down", "red")
+
+        result = trace_lane([["red", "cyan"], [None, "blue"]], (0, 0), "down", "red")
+        self.assertIn("status", result)
+        # Advisory only; verified remains False in any higher-level use.
+
+
+if __name__ == "__main__":
+    unittest.main()
