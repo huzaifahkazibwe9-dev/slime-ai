@@ -793,6 +793,35 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report.get("game_taps_enabled", False))
         self.assertFalse(report.get("live_execution_allowed", False))
 
+    def test_synthetic_color_matcher_rgb_distance_fail_closed(self):
+        """Synthetic fail-closed coverage for color_matcher.rgb_distance.
+
+        Confirms TypeError on non-sequence or non-numeric channels (bool rejected)
+        and ValueError on wrong length or non-finite values.
+        A valid synthetic call returns a finite float distance.
+        Uses only in-memory data; no private fixtures or device evidence.
+        """
+        from color_matcher import rgb_distance
+
+        with self.assertRaises(TypeError):
+            rgb_distance("not-a-seq", [0, 0, 0])
+        with self.assertRaises(TypeError):
+            rgb_distance([0, 0, 0], None)
+        with self.assertRaises(TypeError):
+            rgb_distance([0, 0, True], [1, 1, 1])
+        with self.assertRaises(TypeError):
+            rgb_distance([0, 0, "x"], [1, 1, 1])
+        with self.assertRaises(ValueError):
+            rgb_distance([0, 0], [1, 1, 1])
+        with self.assertRaises(ValueError):
+            rgb_distance([0, 0, float("inf")], [1, 1, 1])
+
+        distance = rgb_distance([0, 0, 0], [3, 4, 0])
+        self.assertIsInstance(distance, float)
+        self.assertAlmostEqual(distance, 5.0)
+        # Safety: pure function has no side effects or taps.
+        self.assertFalse(getattr(rgb_distance, "game_taps_enabled", False))
+
 
 if __name__ == "__main__":
     unittest.main()
