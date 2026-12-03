@@ -234,17 +234,16 @@ class ReachabilityConfidenceTests(unittest.TestCase):
         self.assertFalse(report["confidence_audit"]["game_taps_enabled"])
 
     def test_observation_confidence_rejects_invalid_colour_labels(self):
-        cases = [
-            [["red", True]],          # boolean
-            [["red", ""]],            # empty string
-            [["red", "   "]],         # whitespace-only
-            [["red", None]],          # None (not a colour label)
-            [["red", 1]],             # non-string
-        ]
-        for board in cases:
-            with self.subTest(board=board):
+        # Non-string cells raise TypeError
+        for bad in (True, None, 1, [], {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence([["red", bad]])
+        # Empty and whitespace-only strings remain ValueError
+        for empty in ("", "   "):
+            with self.subTest(empty=empty):
                 with self.assertRaisesRegex(ValueError, "Invalid colour label"):
-                    observation_confidence(board)
+                    observation_confidence([["red", empty]])
 
     def test_observation_confidence_accepts_internal_whitespace_labels(self):
         # Internal whitespace is preserved; only empty/whitespace-only are rejected.
@@ -283,6 +282,27 @@ class ReachabilityConfidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             observation_confidence([])
 
+
+    def test_observation_confidence_rejects_non_list_rows(self):
+        """Non-list rows raise TypeError (fail-closed)."""
+        for bad in (None, "row", 1, True, {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence([bad])
+                with self.assertRaises(TypeError):
+                    observation_confidence([["red"], bad])
+
+    def test_observation_confidence_rejects_non_string_cells(self):
+        """Non-string cells raise TypeError; empty/whitespace remain ValueError."""
+        for bad in (None, 1, True, [], {}, b"red"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence([[bad]])
+        # Empty and whitespace-only strings remain ValueError
+        for empty in ("", "   ", "\t"):
+            with self.subTest(empty=empty):
+                with self.assertRaises(ValueError):
+                    observation_confidence([[empty]])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -122,26 +122,32 @@ def observation_confidence(board):
     """Return provisional labels for screenshot cells; no cell is confirmed.
 
     Screenshot boards are expected to contain non-empty colour labels.
-    Non-string, boolean, empty-string, whitespace-only, and None values
-    are rejected so provisional confidence is never derived from invalid
-    cell content.
+    Non-list rows and non-string cells raise TypeError (fail-closed).
+    Empty/whitespace-only strings raise ValueError.
+    Provisional confidence is never derived from invalid cell content.
     """
     if not isinstance(board, list):
         raise TypeError("Board must be a list")
     if not board:
         raise ValueError("Board must be a non-empty list")
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
     height = len(board)
-    width = len(board[0]) if isinstance(board[0], list) else 0
-    if width < 1 or any(
-        not isinstance(row, list) or len(row) != width for row in board
-    ):
-        raise ValueError("Board must be rectangular")
+    width = len(board[0])
+    if width < 1 or any(len(row) != width for row in board):
+        raise ValueError("Board must be a non-empty rectangular grid")
     for row_index, row in enumerate(board):
         for col_index, colour in enumerate(row):
-            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
+            if not isinstance(colour, str):
+                raise TypeError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected a string."
+                )
+            if not colour.strip():
                 raise ValueError(
                     f"Invalid colour label at ({row_index}, {col_index}): "
-                    f"{colour!r}. Expected non-empty string."
+                    f"{colour!r}. Expected a non-empty string."
                 )
     return [
         [

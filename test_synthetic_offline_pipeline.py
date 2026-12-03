@@ -499,5 +499,46 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report.get("game_taps_enabled", False))
         # Pure function; remains advisory only
 
+    def test_observation_confidence_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for reachability observation_confidence.
+
+        Confirms TypeError on non-list boards/rows and non-string cells,
+        ValueError on empty/whitespace, and that a small valid board produces
+        provisional labels without private fixtures or enabling gameplay actions.
+        """
+        from reachability_confidence import observation_confidence
+
+        with self.assertRaises(TypeError):
+            observation_confidence("not-a-list")
+        with self.assertRaises(TypeError):
+            observation_confidence(None)
+        with self.assertRaises(TypeError):
+            observation_confidence([42])
+        with self.assertRaises(TypeError):
+            observation_confidence([["red"], 99])
+        with self.assertRaises(TypeError):
+            observation_confidence([[True]])
+        with self.assertRaises(TypeError):
+            observation_confidence([[None]])
+
+        with self.assertRaises(ValueError):
+            observation_confidence([])
+        with self.assertRaises(ValueError):
+            observation_confidence([[""]])
+        with self.assertRaises(ValueError):
+            observation_confidence([["   "]])
+
+        # Valid small board: boundary vs interior
+        matrix = observation_confidence([
+            ["red", "blue"],
+            ["green", "yellow"],
+        ])
+        self.assertEqual(matrix, [
+            ["requires_confirmation", "requires_confirmation"],
+            ["requires_confirmation", "requires_confirmation"],
+        ])
+        # Pure function; remains advisory only
+
+
 if __name__ == "__main__":
     unittest.main()
