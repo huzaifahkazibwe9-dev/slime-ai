@@ -540,5 +540,44 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Pure function; remains advisory only
 
 
+
+    def test_occupancy_mask_synthetic_fail_closed(self):
+        """Synthetic fail-closed coverage for provisional occupancy mask.
+
+        Confirms TypeError on non-list boards/rows and non-string/non-None cells,
+        ValueError on non-rectangular/empty, and that a small valid board produces
+        an unverified mask without private fixtures or enabling gameplay actions.
+        """
+        from occupancy_mask import build_occupancy_mask
+
+        with self.assertRaises(TypeError):
+            build_occupancy_mask("not-a-list")
+        with self.assertRaises(TypeError):
+            build_occupancy_mask(None)
+        with self.assertRaises(TypeError):
+            build_occupancy_mask([42])
+        with self.assertRaises(TypeError):
+            build_occupancy_mask([["red", 1]])
+        with self.assertRaises(TypeError):
+            build_occupancy_mask([[True]])
+
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([[]])
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([["red"], ["red", "blue"]])
+
+        board = [
+            ["red", "cyan"],
+            [None, "blue"],
+        ]
+        result = build_occupancy_mask(board)
+        self.assertEqual(result["height"], 2)
+        self.assertEqual(result["width"], 2)
+        self.assertEqual(result["mask"], [[1, 0], [0, 1]])
+        self.assertFalse(result["verified"])
+        self.assertEqual(result["foreground_total"], 2)
+        # Pure function; remains advisory only, verified always False
+
+
 if __name__ == "__main__":
     unittest.main()

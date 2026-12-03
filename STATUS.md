@@ -46,8 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - New: `docs/OFFLINE_VALIDATION.md` added for clearer offline test/diagnostic commands
-- Latest verified local baseline (2026-12-03): **1204 tests ran, 0 failures, 17 skipped** (after hardening reachability_confidence.observation_confidence to raise TypeError on non-list rows and non-string cells (empty/whitespace remain ValueError), plus prior edge_confidence.analyze_board, evidence_coordinator.audit_transition, color_topology.analyze_board, region_graph.build_region_graph and identity_tracker checks). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
+- Latest verified local baseline (2026-12-03): **1205 tests ran, 0 failures, 17 skipped** (after hardening reachability_confidence.observation_confidence to raise TypeError on non-list rows and non-string cells (empty/whitespace remain ValueError), plus prior edge_confidence.analyze_board, evidence_coordinator.audit_transition, color_topology.analyze_board, region_graph.build_region_graph and identity_tracker checks). docs/OFFLINE_VALIDATION.md has been synchronized to this exact baseline.
 - Hardened reachability_confidence.observation_confidence to raise TypeError on non-list board rows and non-string cells (empty/whitespace-only strings remain ValueError). Updated and added regression tests; synthetic offline pipeline coverage added.
+- Added synthetic offline pipeline regression test for occupancy_mask.build_occupancy_mask confirming TypeError on invalid boards/cells and ValueError on non-rectangular grids, with a small valid board producing an unverified mask (verified=False always).
 - Hardened color_matcher.rgb_distance to raise TypeError on non-list/tuple sequences and non-numeric (including bool) channels (ValueError retained for wrong length and non-finite values). Updated regression tests to expect TypeError.
 - Hardened powerups.record_level_gold_reward to raise TypeError on non-int amount (including bool) and ValueError on negative integers; hardened describe_power_up_use to raise TypeError on non-string name. Added regression tests.
 - Hardened capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id to raise TypeError on non-string (non-None) inputs (fail-closed consistency). ValueError retained for empty/invalid string content. Added regression tests covering multiple invalid types.
@@ -95,7 +96,7 @@ Priority order for offline-verifiable work:
 
 ## Honest completion estimate (offline-completable portion only)
 
-Approximate offline-completable progress: **~93.0%**
+Approximate offline-completable progress: **~93.1%**
 (Hardened reachability_confidence.observation_confidence for TypeError fail-closed on non-list rows and non-string cells, with regressions and synthetic coverage. The figure remains well below 100% because 17 tests stay skipped pending private Level 39 / conveyor fixtures, end-to-end fixture coverage is incomplete, and device / human-review evidence is blocked. This number is deliberately conservative and will not be inflated.)
 
 This number will only be revised upward when concrete, tested improvements land. It will never be inflated.
