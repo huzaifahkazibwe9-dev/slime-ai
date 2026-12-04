@@ -37,6 +37,8 @@ def build_occupancy_mask(board):
         for colour in row:
             if colour is not None and not isinstance(colour, str):
                 raise TypeError("board cells must be strings or None")
+            if isinstance(colour, str) and not colour.strip():
+                raise ValueError("board cells must be non-empty colour labels or None")
             occupied = colour not in BACKGROUND and colour is not None
             mask_row.append(1 if occupied else 0)
             if occupied:

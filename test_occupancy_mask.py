@@ -31,6 +31,14 @@ class OccupancyMaskTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             build_occupancy_mask([[True]])
 
+    def test_rejects_empty_or_whitespace_colour_labels(self):
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([[""]])
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([["   "]])
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([["red", "\t"]])
+
     def test_synthetic_mask_background_and_counts(self):
         board = [
             ["red", "cyan", "green"],
