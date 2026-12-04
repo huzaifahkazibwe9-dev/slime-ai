@@ -1543,5 +1543,50 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_shooter_order_planner_fail_closed(self):
+        """Confirm shooter_order_planner.plan_orders raises TypeError on invalid inputs and produces an advisory result with safety flags false for valid synthetic data."""
+        from shooter_order_planner import plan_orders
+
+        # Invalid inputs
+        with self.assertRaises(TypeError):
+            plan_orders(None, [])
+        with self.assertRaises(TypeError):
+            plan_orders("not-a-list", [])
+        with self.assertRaises(TypeError):
+            plan_orders([["red"]], None)
+        with self.assertRaises(TypeError):
+            plan_orders([["red"]], "not-a-list")
+        with self.assertRaises(TypeError):
+            plan_orders([["red"]], [], conveyor_capacity=True)
+        with self.assertRaises(TypeError):
+            plan_orders([["red"]], [], conveyor_capacity=0)
+        with self.assertRaises(TypeError):
+            plan_orders([["red"]], [], conveyor_capacity=-1)
+        with self.assertRaises(TypeError):
+            plan_orders([["red"]], [], conveyor_capacity="5")
+
+        # Valid minimal synthetic call
+        board = [["red", None], [None, "blue"]]
+        shooters = [
+            {
+                "id": "s1",
+                "direction": "top_down",
+                "lane": 0,
+                "colour": "red",
+                "ammo": 1,
+            }
+        ]
+        result = plan_orders(board, shooters, conveyor_capacity=5)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertIn("orders_evaluated", result)
+        self.assertIn("best_shooter_order", result)
+        self.assertGreaterEqual(result.get("orders_evaluated", 0), 1)
+        self.assertIn("best_result", result)
+        self.assertIsInstance(result["best_result"], dict)
+
+        # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
