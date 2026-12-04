@@ -1767,5 +1767,35 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_execution_engine_dry_simulation_fail_closed(self):
+        """Confirm execution_engine.run_dry_simulation raises TypeError on non-GameState
+        and ValueError on invalid max_candidates, and returns an advisory result
+        with safety flags false for valid synthetic data.
+        """
+        from execution_engine import run_dry_simulation
+
+        with self.assertRaises(TypeError):
+            run_dry_simulation("not-a-state")
+        with self.assertRaises(ValueError):
+            run_dry_simulation(self.minimal_state, max_candidates=True)
+        with self.assertRaises(ValueError):
+            run_dry_simulation(self.minimal_state, max_candidates=0)
+        with self.assertRaises(ValueError):
+            run_dry_simulation(self.minimal_state, max_candidates=-5)
+
+        result = run_dry_simulation(self.minimal_state)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("live_execution_allowed", True))
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertFalse(result.get("evidence_verified", True))
+        self.assertIn("status", result)
+        self.assertIn("engine", result)
+        # Source state remains unchanged by the dry-run.
+        self.assertTrue(result.get("source_state_unchanged", False))
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
