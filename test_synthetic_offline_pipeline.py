@@ -1724,5 +1724,48 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+
+    def test_synthetic_decision_planner_fail_closed(self):
+        """Confirm decision_planner.plan_next_decision raises TypeError on non-GameState and non-dict reports and produces an advisory result with safety flags false for valid synthetic data."""
+        from decision_planner import plan_next_decision
+        from powerups import PowerUpInventory
+
+        # Invalid inputs
+        with self.assertRaises(TypeError):
+            plan_next_decision("not-a-state")
+        with self.assertRaises(TypeError):
+            plan_next_decision(None)
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.minimal_state, planning_report="bad")
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.minimal_state, identity_audit=42)
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.minimal_state, candidate_report=[])
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.minimal_state, snapshot_report=True)
+        # Valid minimal synthetic call (advisory; powerups optional)
+        result = plan_next_decision(self.minimal_state)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("actions_performed", True))
+        self.assertTrue(result.get("ordinary_move_evidence_gated", False))
+        self.assertIn("ordinary_move", result)
+        self.assertTrue(result["ordinary_move"] is None or isinstance(result["ordinary_move"], dict))
+        self.assertIsNone(result.get("powerup_advice"))
+
+        # With a valid inventory (still advisory)
+        inventory = PowerUpInventory()
+        result_with_inv = plan_next_decision(self.minimal_state, powerup_inventory=inventory)
+        self.assertIsInstance(result_with_inv, dict)
+        self.assertFalse(result_with_inv.get("game_taps_enabled", True))
+        self.assertIn("powerup_advice", result_with_inv)
+        self.assertIsInstance(result_with_inv["powerup_advice"], dict)
+        self.assertFalse(result_with_inv["powerup_advice"].get("game_action_performed", True))
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
