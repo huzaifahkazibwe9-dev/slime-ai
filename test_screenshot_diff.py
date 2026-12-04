@@ -31,6 +31,20 @@ class ColourDifferenceTests(unittest.TestCase):
         self.assertEqual(screenshot_diff.colour_difference((0, 0, 0), (30, 0, 0)), 10)
         self.assertEqual(screenshot_diff.colour_difference((0, 0, 0), (30, 30, 30)), 30)
 
+    def test_rejects_invalid_inputs(self):
+        with self.assertRaises(TypeError):
+            screenshot_diff.colour_difference(None, (0, 0, 0))
+        with self.assertRaises(TypeError):
+            screenshot_diff.colour_difference((0, 0, 0), "rgb")
+        with self.assertRaises(TypeError):
+            screenshot_diff.colour_difference((True, 0, 0), (0, 0, 0))
+        with self.assertRaises(ValueError):
+            screenshot_diff.colour_difference((0, 0), (0, 0, 0))
+        with self.assertRaises(ValueError):
+            screenshot_diff.colour_difference((float("nan"), 0, 0), (0, 0, 0))
+        with self.assertRaises(ValueError):
+            screenshot_diff.colour_difference((0, 0, 0), (float("inf"), 0, 0))
+
 
 class CellSampleTests(unittest.TestCase):
     def test_uniform_tile_returns_median_colour(self):

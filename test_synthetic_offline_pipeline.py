@@ -1079,27 +1079,30 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
     def test_synthetic_screenshot_diff_colour_difference_fail_closed(self):
-        """Confirm screenshot_diff.colour_difference raises on invalid inputs and accepts valid RGB tuples."""
+        """Confirm screenshot_diff.colour_difference raises TypeError/ValueError on invalid inputs and accepts valid RGB tuples."""
         from screenshot_diff import colour_difference
 
         # Valid finite RGB
         self.assertAlmostEqual(colour_difference((0, 0, 0), (30, 0, 0)), 10.0)
         self.assertAlmostEqual(colour_difference((255, 255, 255), (0, 0, 0)), 255.0)
 
-        # TypeError / IndexError on invalid inputs
+        # TypeError on non-sequence / non-numeric / bool
         with self.assertRaises(TypeError):
             colour_difference(None, (0, 0, 0))
         with self.assertRaises(TypeError):
             colour_difference((0, 0, 0), "rgb")
-        with self.assertRaises(IndexError):
-            colour_difference((0, 0), (0, 0, 0))  # short sequence
+        with self.assertRaises(TypeError):
+            colour_difference((True, 0, 0), (0, 0, 0))
+        with self.assertRaises(TypeError):
+            colour_difference((0, 0, 0), (1, "x", 2))
 
-        # bool is accepted as int subclass (fail-closed is partial here)
-        self.assertAlmostEqual(colour_difference((True, 0, 0), (0, 0, 0)), 1/3)
-
-        # non-finite propagates (no explicit check)
-        import math
-        self.assertTrue(math.isnan(colour_difference((float("nan"), 0, 0), (0, 0, 0))))
+        # ValueError on wrong length or non-finite
+        with self.assertRaises(ValueError):
+            colour_difference((0, 0), (0, 0, 0))
+        with self.assertRaises(ValueError):
+            colour_difference((float("nan"), 0, 0), (0, 0, 0))
+        with self.assertRaises(ValueError):
+            colour_difference((0, 0, 0), (float("inf"), 0, 0))
 
         # No gameplay or private fixtures involved; pure arithmetic check.
 

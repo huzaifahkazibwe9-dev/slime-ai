@@ -2,6 +2,7 @@
 """Read-only comparison of two Slime Loop board screenshots."""
 
 import json
+import math
 import sys
 from pathlib import Path
 from PIL import Image
@@ -65,7 +66,18 @@ def cell_sample(image, bounds, col, row):
 
 
 def colour_difference(a, b):
-    return sum(abs(a[i] - b[i]) for i in range(3)) / 3
+    """Return mean absolute channel difference. Fail closed on invalid or non-finite inputs."""
+    for name, value in (("a", a), ("b", b)):
+        if not isinstance(value, (list, tuple)):
+            raise TypeError(f"{name} must be a length-3 sequence")
+        if len(value) != 3:
+            raise ValueError(f"{name} must be a length-3 sequence")
+        for i, channel in enumerate(value):
+            if type(channel) is bool or not isinstance(channel, (int, float)):
+                raise TypeError(f"{name}[{i}] must be a finite number")
+            if not math.isfinite(channel):
+                raise ValueError(f"{name}[{i}] must be finite")
+    return sum(abs(float(a[i]) - float(b[i])) for i in range(3)) / 3
 
 
 def compare(before_path, after_path):
