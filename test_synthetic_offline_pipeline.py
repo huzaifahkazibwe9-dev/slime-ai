@@ -1106,5 +1106,39 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No gameplay or private fixtures involved; pure arithmetic check.
 
+    def test_synthetic_conveyor_geometry_calculate_firing_fail_closed(self):
+        """Confirm conveyor_geometry.calculate_firing_geometry raises TypeError/ValueError on invalid inputs and produces expected advisory geometry for valid synthetic inputs."""
+        from conveyor_geometry import calculate_firing_geometry
+
+        # Valid synthetic case (reference-like size, bottom segment)
+        result = calculate_firing_geometry(
+            screen_center=(540, 2000),
+            segment="bottom",
+            image_size=(1080, 2220),
+            position_verified=True,
+        )
+        self.assertIsInstance(result, dict)
+        self.assertEqual(result.get("direction"), "up")
+        self.assertFalse(result.get("game_taps_enabled", True))
+        # Advisory only; verified_direction reflects the position_verified flag but does not enable gameplay.
+
+        # TypeError on bad types
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(screen_center="bad", segment="bottom", image_size=(1080, 2220))
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(screen_center=(540, 2000), segment=123, image_size=(1080, 2220))
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(screen_center=(540, 2000), segment="bottom", image_size=True)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(screen_center=(True, 2000), segment="bottom", image_size=(1080, 2220))
+
+        # ValueError on unknown segment or non-positive dimensions
+        with self.assertRaises(ValueError):
+            calculate_firing_geometry(screen_center=(540, 2000), segment="diagonal", image_size=(1080, 2220))
+        with self.assertRaises(ValueError):
+            calculate_firing_geometry(screen_center=(540, 2000), segment="bottom", image_size=(0, 2220))
+
+        # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
