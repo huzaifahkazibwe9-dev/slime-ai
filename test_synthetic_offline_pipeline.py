@@ -1384,5 +1384,29 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
 
+    def test_synthetic_storage_rule_audit_fail_closed(self):
+        """Confirm storage_rule_audit.audit_storage_rules produces an advisory report with safety flags false for the current implementation.
+
+        Uses only in-memory / source inspection; no private fixtures or gameplay taps.
+        """
+        from storage_rule_audit import audit_storage_rules
+
+        report = audit_storage_rules()
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report.get("audit"), "Build11W_storage_rule_audit")
+        self.assertFalse(report.get("live_execution_enabled", True))
+        self.assertFalse(report.get("gameplay_rule_verified", True))
+        self.assertIn("limitations", report)
+        self.assertTrue(any("not actual game behaviour" in lim for lim in report["limitations"]))
+        # Policy should keep reactivation disabled under current source.
+        self.assertIn(report.get("reactivation_policy"), (
+            "UNVERIFIED_KEEP_DISABLED",
+            "REQUIRES_GAMEPLAY_CONFIRMATION",
+        ))
+
+        # No private fixtures or gameplay taps involved.
+
+
+
 if __name__ == "__main__":
     unittest.main()
