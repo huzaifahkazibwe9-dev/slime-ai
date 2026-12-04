@@ -1408,5 +1408,37 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
 
+
+
+    def test_synthetic_dynamic_multi_batch_fail_closed(self):
+        """Confirm dynamic_multi_batch.simulate_dynamic_multi_batch raises TypeError on invalid inputs and returns an advisory report with safety flags false for valid synthetic data."""
+        from dynamic_multi_batch import simulate_dynamic_multi_batch
+
+        # TypeError on bad inputs
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(None, [])
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(self.minimal_state, "not-a-list")
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(self.minimal_state, [], allow_storage_reactivation="yes")
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(self.minimal_state, [], accessibility_resolver="not-callable")
+
+        # Valid minimal synthetic call
+        report = simulate_dynamic_multi_batch(
+            self.minimal_state,
+            [{"groups": ["s1"]}],
+        )
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report.get("live_execution_allowed", True))
+        self.assertFalse(report.get("gameplay_actions_performed", True))
+        self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertFalse(report.get("evidence_verified", True))
+        self.assertIn("status", report)
+        self.assertIn("simulation_complete", report)
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
