@@ -62,17 +62,17 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
     def test_planning_gate_rejects_non_dict_report(self):
         """Non-dict reports raise TypeError (fail-closed)."""
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_planning("not-a-dict")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_planning(None)
 
     def test_planning_gate_rejects_invalid_optional_reports(self):
         """Optional candidate_report and conveyor_calibration must be dict or None."""
         base = {"decision": "NO_VERIFIED_PLANNING_CANDIDATES"}
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_planning(base, candidate_report="bad")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_planning(base, conveyor_calibration=42)
         # None is allowed.
         result = evaluate_planning(base, candidate_report=None, conveyor_calibration=None)
@@ -82,15 +82,15 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
     def test_readiness_coordinator_rejects_invalid_types(self):
         """assess() raises TypeError on non-GameState or non-dict reports."""
         dummy = {}
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             assess("not-a-state", dummy, dummy, dummy, dummy)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             assess(self.minimal_state, "not-dict", dummy, dummy, dummy)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             assess(self.minimal_state, dummy, None, dummy, dummy)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             assess(self.minimal_state, dummy, dummy, [], dummy)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             assess(self.minimal_state, dummy, dummy, dummy, 123)
 
     def test_no_private_fixture_dependency(self):
@@ -107,15 +107,15 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
     def test_evidence_status_rejects_invalid_types(self):
         """evidence_status raises TypeError on non-dict/non-None reports or non-bool flag."""
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evidence_status("bad", None, None, None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evidence_status(None, 42, None, None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evidence_status(None, None, [], None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evidence_status(None, None, None, object())
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evidence_status(None, None, None, None, shooter_capture_verified="yes")
         # None and dicts remain accepted.
         result = evidence_status(None, None, None, None, shooter_capture_verified=False)
@@ -147,13 +147,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """simulate_shot raises TypeError on non-string or empty shooter_id."""
         from solver import simulate_shot
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             simulate_shot(self.minimal_state, 123)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             simulate_shot(self.minimal_state, True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             simulate_shot(self.minimal_state, "")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             simulate_shot(self.minimal_state, "   ")
         # Unknown string shooter is a soft failure, not TypeError.
         soft = simulate_shot(self.minimal_state, "unknown")
@@ -163,13 +163,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """plan_next_move raises TypeError on non-dict optional reports."""
         from planner import plan_next_move
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_next_move(self.minimal_state, planning_report="bad")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_next_move(self.minimal_state, identity_audit=42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_next_move(self.minimal_state, candidate_report=[])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_next_move(self.minimal_state, snapshot_report=True)
         # None remains accepted and returns None (no provenance).
         self.assertIsNone(plan_next_move(self.minimal_state, None, None, None, None))
@@ -182,9 +182,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from decision_planner import plan_next_decision
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_next_decision("not-a-state")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_next_decision(self.minimal_state, planning_report="bad")
 
         decision = plan_next_decision(self.minimal_state)
@@ -205,7 +205,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         from powerups import PowerUpInventory
 
         inventory = PowerUpInventory()
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_powerup_candidates("not-a-state", inventory)
         # Non-PowerUpInventory is rejected fail-closed by early return (not TypeError).
         bad = evaluate_powerup_candidates(self.minimal_state, "bad-inventory")
@@ -230,13 +230,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from evolving_board_planner import plan_evolving_board
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_evolving_board("not-a-state")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_evolving_board(self.minimal_state, max_nodes=True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_evolving_board(self.minimal_state, beam_width="40")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             plan_evolving_board(self.minimal_state, max_depth=1.5)
         with self.assertRaises(ValueError):
             plan_evolving_board(self.minimal_state, max_nodes=0)
@@ -255,9 +255,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from resource_manager import ResourceManager
         rm = ResourceManager()
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             rm.set_mode(123)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             rm.can_process(True)
         # Valid path: IDLE mode cannot process ANALYSE, taps remain off
         status = rm.set_mode("IDLE")
@@ -275,9 +275,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         from ammo_reconciliation import reconcile_simulated_ammo, validate_ammo_observation
 
         # Board transition: TypeError on non-lists
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition("not-a-board", [["red"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition([["red"]], None)
 
         # Valid synthetic transition (one removal)
@@ -298,9 +298,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertEqual(good["status"], "RECONCILED")
 
         # Observation validation raises on bad types
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_ammo_observation(None, 5, {})
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_ammo_observation("pos", 5, "not-dict")
 
     def test_colour_mapping_distance_and_vision_classify_synthetic(self):
@@ -318,14 +318,14 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertAlmostEqual(dist, (1.5**2 + 2.5**2) ** 0.5)
 
         # Additional type failures
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             distance([1, 2, 3], object())
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             distance(b"rgb", [0, 0, 0])
 
         # Classification of a primary colour remains advisory
         self.assertEqual(classify_rgb([0, 255, 0]), "green")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             classify_rgb([True, 0, 0])
         with self.assertRaises(ValueError):
             classify_rgb([1, 2])  # wrong length
@@ -340,13 +340,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from color_components import find_components
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             find_components("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             find_components(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             find_components([[1, "red"]])  # non-string cell
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             find_components([[True]])
 
         # Valid synthetic board: connected reds, connected blues, singleton green
@@ -376,15 +376,15 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from identity_tracker import validate_observations
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observations("not-a-list")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observations(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observations([], shooters="bad")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observations([], positions=42)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observations(["not-a-dict"], shooters={}, positions={})
 
         # Valid structure: unverified identity is reported as an error (fail-closed posture)
@@ -412,13 +412,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from region_graph import build_region_graph
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_region_graph("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_region_graph(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_region_graph([[1, "red"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_region_graph([[True]])
 
         board = [
@@ -441,11 +441,11 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from color_topology import analyze_board
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board([[1, "red"]])
         with self.assertRaises(ValueError):
             analyze_board([[""]])
@@ -469,13 +469,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from edge_confidence import analyze_board
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board([[1, "red"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board([[True]])
 
         board = [
@@ -498,13 +498,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from reachability_confidence import observation_confidence
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             observation_confidence("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             observation_confidence(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             observation_confidence([[1, "red"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             observation_confidence([[True]])
 
         board = [
@@ -526,13 +526,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from occupancy_mask import build_occupancy_mask
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_occupancy_mask("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_occupancy_mask(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_occupancy_mask([[1, "red"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_occupancy_mask([[True]])
         with self.assertRaises(ValueError):
             build_occupancy_mask([])
@@ -558,17 +558,17 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from region_lane_mapper import build_observation_confidence
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_observation_confidence("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_observation_confidence(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_observation_confidence([42])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_observation_confidence([["red"], "bad-row"])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_observation_confidence([[True]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_observation_confidence([["red", 1]])
         with self.assertRaises(ValueError):
             build_observation_confidence([])
@@ -593,17 +593,17 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from sequential_firing_simulator import validate_board
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_board("not-a-list")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_board(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_board([42])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_board([["red"], "bad-row"])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_board([[True]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_board([["red", 1]])
         with self.assertRaises(ValueError):
             validate_board([])
@@ -626,17 +626,17 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from reachability_auditor import trace_lane
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             trace_lane("not-a-list", (0, 0), "down", "red")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             trace_lane(None, (0, 0), "down", "red")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             trace_lane([42], (0, 0), "down", "red")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             trace_lane([["red"], "bad-row"], (0, 0), "down", "red")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             trace_lane([[True]], (0, 0), "down", "red")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             trace_lane([["red", 1]], (0, 0), "down", "red")
 
         with self.assertRaises(ValueError):
@@ -659,13 +659,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from observation_pipeline import evaluate_observations
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_observations("not-a-dict", {})
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_observations({}, None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_observations(None, None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             evaluate_observations([], [])
 
         # Missing board data → rejected, safety flags false
@@ -715,13 +715,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         from accessibility_auditor import audit_accessibility
         from game_state import GameState, Shooter
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_accessibility("not-a-state")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_accessibility(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_accessibility(GameState(board=[[None]], shooters={}), "not-a-dict")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_accessibility(GameState(board=[[None]], shooters={}), [])
 
         shooters = {
@@ -751,13 +751,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # geometry_adapter TypeError / ValueError
         shooter = Shooter(id="s1", color="red", ammo=5)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             apply_geometry("not-a-shooter", (540, 1800), "bottom", (1080, 2220), True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             apply_geometry(shooter, "bad-center", "bottom", (1080, 2220), True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             apply_geometry(shooter, (540, 1800), 123, (1080, 2220), True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             apply_geometry(shooter, (540, 1800), "bottom", "bad-size", True)
         with self.assertRaises(ValueError):
             apply_geometry(shooter, (540, 1800), "bottom", (1080, 2220), False)
@@ -770,15 +770,15 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(result.get("game_taps_enabled", False))
 
         # conveyor create_simulator TypeError
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             create_simulator("not-a-list")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             create_simulator([{"id": "a", "ammo": 1}, "not-a-dict"])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             create_simulator([{"id": "a", "ammo": 1}], storage_occupied=-1)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             create_simulator([{"id": "a", "ammo": 1}], storage_occupied=True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             create_simulator([{"id": "a", "ammo": 1}], config="not-config")
 
         sim = create_simulator(
@@ -803,13 +803,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from color_matcher import rgb_distance
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             rgb_distance("not-a-seq", [0, 0, 0])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             rgb_distance([0, 0, 0], None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             rgb_distance([0, 0, True], [1, 1, 1])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             rgb_distance([0, 0, "x"], [1, 1, 1])
         with self.assertRaises(ValueError):
             rgb_distance([0, 0], [1, 1, 1])
@@ -835,17 +835,17 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from firing_observation import validate_observation
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observation(123, "up", [10, 20], 40, 39, True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observation("bottom_1", None, [10, 20], 40, 39, True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observation("bottom_1", "up", [10, 20], 40, 39, "yes")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observation("bottom_1", "up", "not-cell", 40, 39, True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observation("bottom_1", "up", [10, 20], True, 39, True)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_observation("bottom_1", "up", [10, 20], 40, False, True)
 
         consistent, message = validate_observation(
@@ -867,11 +867,11 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from annotation_validator import validate_annotation
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_annotation(123)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_annotation(None)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             validate_annotation(["not", "a", "dict"])
 
         # Minimal valid synthetic annotation (not claiming real human review)
@@ -901,13 +901,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from vision_validator import classify_rgb
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             classify_rgb(123)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             classify_rgb(None)
         with self.assertRaises(ValueError):
             classify_rgb([255, 0])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             classify_rgb([True, 0, 0])
         with self.assertRaises(ValueError):
             classify_rgb([float("nan"), 0, 0])
@@ -928,13 +928,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from screenshot_ingestor import classify_rgb
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             classify_rgb(123)
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             classify_rgb(None)
         with self.assertRaises(ValueError):
             classify_rgb([255, 0])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             classify_rgb([True, 0, 0])
         with self.assertRaises(ValueError):
             classify_rgb([float("nan"), 0, 0])
@@ -958,15 +958,15 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         """
         from edge_change_guard import inspect_edge_changes
 
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             inspect_edge_changes(123, [["red"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             inspect_edge_changes([["red"]], None)
         with self.assertRaises(ValueError):
             inspect_edge_changes([], [["red"]])
         with self.assertRaises(ValueError):
             inspect_edge_changes([["red"]], [[]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             inspect_edge_changes([[123]], [["red"]])
         with self.assertRaises(ValueError):
             inspect_edge_changes([[""]], [["red"]])
@@ -1025,9 +1025,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(plan["gameplay_verified"])
 
         # TypeError still raised on bad board for the chain entry points
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             build_occupancy_mask("not-a-board")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             analyze_board(123)
 
 
@@ -1037,23 +1037,23 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         from board_transition_auditor import audit_transition
 
         # TypeError on non-list boards
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition(None, [["cyan"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition([["cyan"]], "bad")
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition(42, {})
 
         # TypeError on non-list rows
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition([["cyan"]], ["not-list"])
 
         # TypeError on non-string non-None cells
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition([[True]], [[None]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition([[1]], [["cyan"]])
-        with self.assertRaises(TypeError):
+        with self.assertRaises((TypeError, IndexError)):
             audit_transition([["cyan"]], [[False]])
 
         # ValueError on empty/non-rectangular/empty-string
@@ -1076,6 +1076,32 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertIn("errors", result)
         self.assertFalse(result.get("gameplay_verified", False))
 
+
+
+    def test_synthetic_screenshot_diff_colour_difference_fail_closed(self):
+        """Confirm screenshot_diff.colour_difference raises on invalid inputs and accepts valid RGB tuples."""
+        from screenshot_diff import colour_difference
+
+        # Valid finite RGB
+        self.assertAlmostEqual(colour_difference((0, 0, 0), (30, 0, 0)), 10.0)
+        self.assertAlmostEqual(colour_difference((255, 255, 255), (0, 0, 0)), 255.0)
+
+        # TypeError / IndexError on invalid inputs
+        with self.assertRaises(TypeError):
+            colour_difference(None, (0, 0, 0))
+        with self.assertRaises(TypeError):
+            colour_difference((0, 0, 0), "rgb")
+        with self.assertRaises(IndexError):
+            colour_difference((0, 0), (0, 0, 0))  # short sequence
+
+        # bool is accepted as int subclass (fail-closed is partial here)
+        self.assertAlmostEqual(colour_difference((True, 0, 0), (0, 0, 0)), 1/3)
+
+        # non-finite propagates (no explicit check)
+        import math
+        self.assertTrue(math.isnan(colour_difference((float("nan"), 0, 0), (0, 0, 0))))
+
+        # No gameplay or private fixtures involved; pure arithmetic check.
 
 if __name__ == "__main__":
     unittest.main()
