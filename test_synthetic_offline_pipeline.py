@@ -1475,5 +1475,73 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_sequential_firing_simulator_fail_closed(self):
+        """Confirm sequential_firing_simulator.validate_board and validate_shooter raise TypeError/ValueError on invalid inputs and that simulate_sequence produces an advisory result with safety flags false for valid synthetic data."""
+        from sequential_firing_simulator import validate_board, validate_shooter, simulate_sequence
+
+        # Board TypeError / ValueError
+        with self.assertRaises(TypeError):
+            validate_board(None)
+        with self.assertRaises(TypeError):
+            validate_board("not-a-list")
+        with self.assertRaises(TypeError):
+            validate_board([1, 2])  # non-list rows
+        with self.assertRaises(ValueError):
+            validate_board([])
+        with self.assertRaises(ValueError):
+            validate_board([[]])
+        with self.assertRaises(ValueError):
+            validate_board([["red"], ["blue", "green"]])  # non-rectangular
+        with self.assertRaises(TypeError):
+            validate_board([[1]])
+        with self.assertRaises(ValueError):
+            validate_board([[""]])
+        with self.assertRaises(ValueError):
+            validate_board([["   "]])
+
+        # Valid board
+        height, width = validate_board([["red", None], [None, "blue"]])
+        self.assertEqual((height, width), (2, 2))
+
+        # Shooter TypeError / ValueError
+        with self.assertRaises(TypeError):
+            validate_shooter(None)
+        with self.assertRaises(TypeError):
+            validate_shooter("not-dict")
+        with self.assertRaises(ValueError):
+            validate_shooter({})  # missing fields
+        with self.assertRaises(TypeError):
+            validate_shooter({"direction": 1, "lane": 0, "colour": "red", "ammo": 1})
+        with self.assertRaises(ValueError):
+            validate_shooter({"direction": "invalid", "lane": 0, "colour": "red", "ammo": 1})
+        with self.assertRaises(TypeError):
+            validate_shooter({"direction": "top_down", "lane": True, "colour": "red", "ammo": 1})
+        with self.assertRaises(TypeError):
+            validate_shooter({"direction": "top_down", "lane": 0, "colour": 123, "ammo": 1})
+        with self.assertRaises(ValueError):
+            validate_shooter({"direction": "top_down", "lane": 0, "colour": "", "ammo": 1})
+        with self.assertRaises(TypeError):
+            validate_shooter({"direction": "top_down", "lane": 0, "colour": "red", "ammo": True})
+        with self.assertRaises(ValueError):
+            validate_shooter({"direction": "top_down", "lane": 0, "colour": "red", "ammo": -1})
+
+        # Valid shooter
+        validate_shooter({"direction": "top_down", "lane": 0, "colour": "red", "ammo": 2})
+
+        # Valid minimal synthetic sequence (advisory)
+        board = [["red", None], [None, "blue"]]
+        shooters = [{"direction": "top_down", "lane": 0, "colour": "red", "ammo": 1}]
+        result = simulate_sequence(board, shooters)
+        self.assertIsInstance(result, dict)
+        self.assertIn("results", result)
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertIn("total_shots_used", result)
+        self.assertIn("remaining_pixels", result)
+        self.assertGreaterEqual(result.get("total_shots_used", 0), 0)
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
