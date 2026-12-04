@@ -947,5 +947,41 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(getattr(classify_rgb, "game_taps_enabled", False))
 
 
+
+    def test_synthetic_edge_change_guard_fail_closed(self):
+        """Synthetic fail-closed coverage for edge_change_guard.inspect_edge_changes.
+
+        Confirms TypeError on non-list boards and non-string non-None cells,
+        ValueError on empty boards, non-rectangular, or empty/whitespace cells.
+        A minimal valid pair of boards returns an advisory report with safety
+        flags remaining false. Uses only in-memory data; no private fixtures.
+        """
+        from edge_change_guard import inspect_edge_changes
+
+        with self.assertRaises(TypeError):
+            inspect_edge_changes(123, [["red"]])
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([["red"]], None)
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([], [["red"]])
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([["red"]], [[]])
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([[123]], [["red"]])
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([[""]], [["red"]])
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([["red"]], [["   "]])
+
+        previous = [["red", None], [None, "blue"]]
+        current = [["red", "green"], [None, "blue"]]
+        report = inspect_edge_changes(previous, current)
+        self.assertIsInstance(report, dict)
+        self.assertIn("status", report)
+        self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertFalse(report.get("board_transition_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
+
