@@ -1440,5 +1440,40 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+    def test_synthetic_multi_batch_planner_fail_closed(self):
+        """Confirm multi_batch_planner.simulate_batch_schedule raises TypeError on invalid inputs and returns an advisory report with safety flags false for valid synthetic data."""
+        from multi_batch_planner import simulate_batch_schedule
+
+        # TypeError on bad inputs
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule(None, [])
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], "not-a-list")
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], storage_occupied=-1)
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], storage_occupied=True)
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], allow_storage_reactivation="yes")
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([{"id": "s1"}], [{"groups": ["s1"]}], config="not-config")
+
+        # Valid minimal synthetic call
+        report = simulate_batch_schedule(
+            [{"id": "s1", "group_id": "g1", "colour": "red", "ammo": 2}],
+            [{"groups": ["g1"]}],
+            storage_occupied=0,
+            allow_storage_reactivation=False,
+        )
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report.get("live_execution_allowed", True))
+        self.assertFalse(report.get("gameplay_actions_performed", True))
+        # Confirm advisory nature
+        self.assertIn("schedule_valid", report)
+        self.assertIn("batches_completed", report)
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
