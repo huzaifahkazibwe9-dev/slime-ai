@@ -1630,5 +1630,53 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+
+    def test_synthetic_firing_evaluator_fail_closed(self):
+        """Confirm firing_evaluator.trace_firing_path and evaluate_firing_target raise TypeError/ValueError on invalid inputs and produce advisory results for valid synthetic data."""
+        from firing_evaluator import trace_firing_path, evaluate_firing_target
+
+        # Invalid inputs for trace_firing_path
+        with self.assertRaises(TypeError):
+            trace_firing_path("not-a-state", (0, 0), "up")
+        with self.assertRaises(TypeError):
+            trace_firing_path(None, (0, 0), "up")
+        with self.assertRaises(TypeError):
+            trace_firing_path(self.minimal_state, "bad-entry", "up")
+        with self.assertRaises(TypeError):
+            trace_firing_path(self.minimal_state, (0, True), "up")
+        with self.assertRaises(TypeError):
+            trace_firing_path(self.minimal_state, (0,), "up")
+        with self.assertRaises(ValueError):
+            trace_firing_path(self.minimal_state, (0, 0), "diagonal")
+        with self.assertRaises(ValueError):
+            trace_firing_path(self.minimal_state, (0, 0), None)
+
+        # Valid synthetic trace (advisory; no safety flags present in return)
+        path = trace_firing_path(self.minimal_state, (0, 1), "up")
+        self.assertIsInstance(path, dict)
+        self.assertIn("found", path)
+        self.assertNotIn("game_taps_enabled", path)
+
+        # Invalid inputs for evaluate_firing_target
+        with self.assertRaises(TypeError):
+            evaluate_firing_target("not-a-state", (0, 0), "up")
+        with self.assertRaises(TypeError):
+            evaluate_firing_target(self.minimal_state, (0, 0), "up", shooter_colour=True)
+        with self.assertRaises(TypeError):
+            evaluate_firing_target(self.minimal_state, (0, 0), "up", shooter_colour="")
+        with self.assertRaises(TypeError):
+            evaluate_firing_target(self.minimal_state, (0, 0), "up", shooter_colour="   ")
+        with self.assertRaises(TypeError):
+            evaluate_firing_target(self.minimal_state, (0, 0), "up", shooter_colour=123)
+
+        # Valid synthetic evaluation
+        result = evaluate_firing_target(self.minimal_state, (0, 1), "up", shooter_colour="red")
+        self.assertIsInstance(result, dict)
+        self.assertIn("status", result)
+        self.assertNotIn("game_taps_enabled", result)
+        self.assertNotIn("gameplay_actions_performed", result)
+
+        # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
