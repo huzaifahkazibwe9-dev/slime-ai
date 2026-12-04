@@ -1315,5 +1315,33 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_accessibility_utils_normalize_fail_closed(self):
+        """Confirm accessibility_utils.normalize_accessible_ids raises TypeError on non-iterable/string/dict inputs and returns a set for valid synthetic data."""
+        from accessibility_utils import normalize_accessible_ids
+
+        # Valid synthetic cases
+        self.assertEqual(normalize_accessible_ids(None), set())
+        self.assertEqual(normalize_accessible_ids(["s1", "s2"]), {"s1", "s2"})
+        self.assertEqual(normalize_accessible_ids(["s1", 42]), {"s1", "42"})
+        self.assertEqual(normalize_accessible_ids([]), set())
+
+        # TypeError on strings, bytes, dicts (explicitly rejected)
+        with self.assertRaises(TypeError):
+            normalize_accessible_ids("not-an-iterable")
+        with self.assertRaises(TypeError):
+            normalize_accessible_ids(b"bytes")
+        with self.assertRaises(TypeError):
+            normalize_accessible_ids({"s1": True})
+
+        # TypeError on non-iterable (int, bool, etc.)
+        with self.assertRaises(TypeError):
+            normalize_accessible_ids(123)
+        with self.assertRaises(TypeError):
+            normalize_accessible_ids(True)
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
