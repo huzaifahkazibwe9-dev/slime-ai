@@ -1343,5 +1343,46 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+    def test_synthetic_colour_mapping_auditor_fail_closed(self):
+        """Confirm colour_mapping_auditor.audit raises TypeError on non-dict inputs and returns an advisory report with safety flags false for valid synthetic data."""
+        from colour_mapping_auditor import audit
+
+        # TypeError on non-dict inputs
+        with self.assertRaises(TypeError):
+            audit(None, {}, {})
+        with self.assertRaises(TypeError):
+            audit({}, None, {})
+        with self.assertRaises(TypeError):
+            audit({}, {}, "not-a-dict")
+        with self.assertRaises(TypeError):
+            audit([], {}, {})
+
+        # Valid minimal synthetic data
+        board_data = {
+            "board": [["red", None]],
+            "raw_rgb": [[[255, 0, 0], [0, 0, 0]]],
+            "grid_size": [1, 2],
+        }
+        shooter_data = {
+            "visible_shooters": [{
+                "id": "s1",
+                "color": {"name": "red", "rgb": [250, 0, 0]},
+            }]
+        }
+        mapping_data = {"mappings": {}}
+
+        report = audit(board_data, shooter_data, mapping_data)
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report.get("gameplay_verified", True))
+        self.assertFalse(report.get("gameplay_taps_enabled", True))
+        self.assertIn("results", report)
+        self.assertEqual(len(report["results"]), 1)
+        self.assertFalse(report["results"][0].get("verified", True))
+        self.assertIn("warning", report)
+
+        # No private fixtures or gameplay taps involved.
+
+
+
 if __name__ == "__main__":
     unittest.main()
