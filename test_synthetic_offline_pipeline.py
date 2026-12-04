@@ -1678,5 +1678,51 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+
+
+    def test_synthetic_snapshot_sync_fail_closed(self):
+        """Confirm snapshot_sync.synchronise_audit raises TypeError on non-dict inputs and produces an advisory report with safety flags false for valid synthetic data."""
+        from snapshot_sync import synchronise_audit
+
+        # Invalid inputs
+        with self.assertRaises(TypeError):
+            synchronise_audit("not-a-dict", {})
+        with self.assertRaises(TypeError):
+            synchronise_audit({}, "not-a-dict")
+        with self.assertRaises(TypeError):
+            synchronise_audit(None, {})
+        with self.assertRaises(TypeError):
+            synchronise_audit({}, None)
+        with self.assertRaises(TypeError):
+            synchronise_audit(42, 99)
+
+        # Valid minimal synthetic call (advisory; may not be synchronised)
+        board = {
+            "snapshot_id": "synthetic-board-001",
+            "capture_session_id": "synthetic-session",
+            "timestamp_identified": False,
+            "captured_at": None,
+        }
+        observations = {
+            "board_snapshot_id": "synthetic-board-001",
+            "capture_session_id": "synthetic-session",
+            "timestamp_identified": False,
+            "captured_at": None,
+            "same_board_state_confirmed": False,
+        }
+        result = synchronise_audit(board, observations)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertIn("synchronised", result)
+        self.assertIn("planning_allowed_by_sync", result)
+        self.assertIn("checks", result)
+        self.assertIsInstance(result["checks"], dict)
+        self.assertIn("warning", result)
+        # Safety remains closed regardless of metadata match
+        self.assertFalse(result.get("game_taps_enabled", True))
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
