@@ -1205,5 +1205,63 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+    def test_synthetic_rgb_transition_audit_fail_closed(self):
+        """Confirm rgb_transition_audit.audit_rgb raises TypeError/ValueError on invalid inputs and produces an advisory report for valid synthetic observations."""
+        from rgb_transition_audit import audit_rgb
+
+        # Minimal valid synthetic observations (matching dimensions/grid/bounds, rectangular RGB grids)
+        prev = {
+            "image_size": [100, 100],
+            "grid_size": [2, 2],
+            "bounds": [0, 0, 100, 100],
+            "raw_rgb": [
+                [[255, 0, 0], [0, 255, 0]],
+                [[0, 0, 255], [255, 255, 255]],
+            ],
+        }
+        curr = {
+            "image_size": [100, 100],
+            "grid_size": [2, 2],
+            "bounds": [0, 0, 100, 100],
+            "raw_rgb": [
+                [[255, 0, 0], [0, 255, 0]],
+                [[0, 0, 255], [0, 0, 0]],  # one significant change
+            ],
+        }
+        report = audit_rgb(prev, curr, threshold=50.0)
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report["status"], "EDGE_RGB_CHANGES_ONLY")
+        self.assertEqual(report["changed_cells"], 1)
+        self.assertFalse(report.get("visual_transition_verified", True))
+        self.assertFalse(report.get("tile_removals_verified", True))
+        self.assertFalse(report.get("game_taps_enabled", True))
+
+        # TypeError on non-dict observations
+        with self.assertRaises(TypeError):
+            audit_rgb("not-a-dict", curr)
+        with self.assertRaises(TypeError):
+            audit_rgb(prev, None)
+        with self.assertRaises(TypeError):
+            audit_rgb(prev, curr, threshold=True)  # bool rejected
+
+        # ValueError on mismatched metadata or invalid RGB structure
+        mismatched = dict(curr)
+        mismatched["image_size"] = [200, 200]
+        with self.assertRaises(ValueError):
+            audit_rgb(prev, mismatched)
+
+        bad_rgb = dict(curr)
+        bad_rgb["raw_rgb"] = [[ [255, 0] ]]  # wrong length
+        with self.assertRaises(ValueError):
+            audit_rgb(prev, bad_rgb)
+
+        non_rect = dict(prev)
+        non_rect["raw_rgb"] = [[[255, 0, 0]], [[0, 255, 0], [0, 0, 255]]]
+        with self.assertRaises(ValueError):
+            audit_rgb(non_rect, curr)
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
