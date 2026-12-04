@@ -29,17 +29,17 @@ class BoardTransitionTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertEqual(result["recoloured"], 1)
 
-    def test_wrong_row_count_rejected(self):
-        result = audit_transition(
-            [["cyan"]], [["cyan"], ["white"]]
-        )
-        self.assertFalse(result["valid"])
+    def test_wrong_row_count_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            audit_transition(
+                [["cyan"]], [["cyan"], ["white"]]
+            )
 
-    def test_non_rectangular_board_rejected(self):
-        result = audit_transition(
-            [["cyan", "white"]], [["cyan"], ["white"]]
-        )
-        self.assertFalse(result["valid"])
+    def test_non_rectangular_board_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            audit_transition(
+                [["cyan", "white"]], [["cyan"], ["white"]]
+            )
 
     def test_multiple_removals_counted(self):
         result = audit_transition(
@@ -50,25 +50,21 @@ class BoardTransitionTests(unittest.TestCase):
         self.assertEqual(result["removed"], 3)
         self.assertEqual(result["after_occupied"], 1)
 
-    def test_boolean_cell_rejected(self):
-        result = audit_transition([[True]], [[None]])
-        self.assertFalse(result["valid"])
-        self.assertTrue(any("Invalid cell value" in e for e in result["errors"]))
+    def test_boolean_cell_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition([[True]], [[None]])
 
-    def test_empty_string_cell_rejected(self):
-        result = audit_transition([[""]], [[None]])
-        self.assertFalse(result["valid"])
-        self.assertTrue(any("Invalid cell value" in e for e in result["errors"]))
+    def test_empty_string_cell_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            audit_transition([[""]], [[None]])
 
-    def test_whitespace_only_cell_rejected(self):
-        result = audit_transition([["   "]], [["white"]])
-        self.assertFalse(result["valid"])
-        self.assertTrue(any("Invalid cell value" in e for e in result["errors"]))
+    def test_whitespace_only_cell_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            audit_transition([["   "]], [["white"]])
 
-    def test_non_string_cell_rejected(self):
-        result = audit_transition([[1]], [[None]])
-        self.assertFalse(result["valid"])
-        self.assertTrue(any("Invalid cell value" in e for e in result["errors"]))
+    def test_non_string_cell_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition([[1]], [[None]])
 
     def test_none_remains_valid_empty_marker(self):
         result = audit_transition([[None, "cyan"]], [[None, None]])
@@ -82,12 +78,9 @@ class BoardTransitionTests(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertEqual(result["unchanged"], 1)
 
-    def test_invalid_in_after_board_rejected(self):
-        result = audit_transition([["cyan"]], [[False]])
-        self.assertFalse(result["valid"])
-        self.assertTrue(any("after" in e for e in result["errors"]))
-
-
+    def test_invalid_in_after_board_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition([["cyan"]], [[False]])
 
     def test_non_list_before_raises_type_error(self):
         with self.assertRaises(TypeError):
@@ -101,7 +94,14 @@ class BoardTransitionTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             audit_transition({}, 42)
 
+    def test_non_list_row_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            audit_transition([["cyan"]], ["not-a-list"])
+
+    def test_empty_board_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            audit_transition([], [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-
