@@ -25,7 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-05):
-- **1245 tests ran**
+- **1246 tests ran**
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 

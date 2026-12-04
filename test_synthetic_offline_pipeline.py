@@ -1621,7 +1621,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(result.get("game_taps_enabled", True))
         self.assertIn("status", result)
         self.assertIn("candidate_count", result)
-        self.assertIn("source_state_unchanged", result)
+        self.assertTrue(result.get("source_state_unchanged", False))
 
         # None config is accepted
         result_none = plan_multi_batch_candidates(self.minimal_state, config=None)
@@ -1795,6 +1795,51 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertTrue(result.get("source_state_unchanged", False))
 
         # No private fixtures or gameplay taps involved.
+
+
+
+    def test_synthetic_capacity_aware_evolving_planner_fail_closed(self):
+        """Confirm capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule
+        raises TypeError on non-GameState, non-SimulatorConfig, non-callable resolver,
+        and non-int limits, and returns an advisory schedule for valid synthetic data.
+        """
+        from capacity_aware_evolving_planner import plan_capacity_aware_evolving_schedule
+        from conveyor_simulator import SimulatorConfig
+
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule("not-a-state")
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(None)
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(self.minimal_state, config="bad")
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(self.minimal_state, accessibility_resolver="not-callable")
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(self.minimal_state, max_nodes=True)
+        with self.assertRaises(ValueError):
+            plan_capacity_aware_evolving_schedule(self.minimal_state, max_nodes=0)
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(self.minimal_state, beam_width=1.5)
+        with self.assertRaises(ValueError):
+            plan_capacity_aware_evolving_schedule(self.minimal_state, max_depth=-1)
+
+        result = plan_capacity_aware_evolving_schedule(self.minimal_state)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertFalse(result.get("evidence_verified", True))
+        self.assertIn("batches", result)
+        self.assertTrue(result.get("source_state_unchanged", False))
+
+        # Valid explicit config still advisory
+        result_cfg = plan_capacity_aware_evolving_schedule(
+            self.minimal_state, config=SimulatorConfig()
+        )
+        self.assertIsInstance(result_cfg, dict)
+        self.assertFalse(result_cfg.get("game_taps_enabled", True))
+
+        # No private fixtures or gameplay taps involved.
+
 
 
 if __name__ == "__main__":
