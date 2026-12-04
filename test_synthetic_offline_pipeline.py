@@ -1263,5 +1263,57 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_conveyor_identity_matcher_fail_closed(self):
+        """Confirm conveyor_identity_matcher validation raises TypeError on bad top-level types and returns empty errors for valid synthetic data."""
+        from conveyor_identity_matcher import (
+            validate_visual_observations,
+            validate_visual_provenance,
+            validate_observation_provenance,
+        )
+
+        observations = [
+            {"position_id": "bottom_1", "colour": "white", "ammo": 5},
+            {"position_id": "right_2", "colour": "blue", "ammo": 3},
+        ]
+        expected = ["bottom_1", "right_2"]
+        errors = validate_visual_observations(observations, expected)
+        self.assertEqual(errors, [])
+
+        # TypeError on non-list observations and bad expected_positions
+        with self.assertRaises(TypeError):
+            validate_visual_observations(None, expected)
+        with self.assertRaises(TypeError):
+            validate_visual_observations("not-a-list", expected)
+        with self.assertRaises(TypeError):
+            validate_visual_observations(observations, None)
+        with self.assertRaises(TypeError):
+            validate_visual_observations(observations, "bad")
+
+        # Content issues return errors rather than raise (fail-soft for content, fail-closed for types)
+        bad_obs = [{"position_id": "", "colour": "white", "ammo": 5}]
+        self.assertTrue(len(validate_visual_observations(bad_obs, expected)) > 0)
+
+        visual = {
+            "board_snapshot_id": "sha256:" + "a" * 64,
+            "capture_session_id": "session-123",
+            "captured_at": "2026-12-04T10:00:00+00:00",
+            "timestamp_identified": True,
+        }
+        self.assertEqual(validate_visual_provenance(visual), [])
+        with self.assertRaises(TypeError):
+            validate_visual_provenance(None)
+        with self.assertRaises(TypeError):
+            validate_visual_provenance([])
+
+        self.assertEqual(validate_observation_provenance(observations, visual), [])
+        with self.assertRaises(TypeError):
+            validate_observation_provenance(None, visual)
+        with self.assertRaises(TypeError):
+            validate_observation_provenance(observations, None)
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()

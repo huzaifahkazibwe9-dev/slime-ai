@@ -115,7 +115,7 @@ Only mark `VERIFIED` when acceptance criteria are met with evidence.
 | BLOCKED      | 3     |
 | NOT_STARTED  | 2     |
 
-**Honest offline engineering completion (current):** approximately ~95.6% (see STATUS.md for latest verified baseline of 1231 tests)  
+**Honest offline engineering completion (current):** approximately ~95.7% (see STATUS.md for latest verified baseline of 1232 tests)  
 **External validation completion:** near 0% (device + human labels still required)
 
 This checklist will be updated after every meaningful milestone.
