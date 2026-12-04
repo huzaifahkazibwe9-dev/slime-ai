@@ -1588,5 +1588,47 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+
+    def test_synthetic_multi_batch_candidate_planner_fail_closed(self):
+        """Confirm multi_batch_candidate_planner.plan_multi_batch_candidates raises TypeError/ValueError on invalid inputs and produces an advisory report with safety flags false for valid synthetic data."""
+        from multi_batch_candidate_planner import plan_multi_batch_candidates
+        from conveyor_simulator import SimulatorConfig
+
+        # Invalid inputs
+        with self.assertRaises(TypeError):
+            plan_multi_batch_candidates("not-a-state")
+        with self.assertRaises(TypeError):
+            plan_multi_batch_candidates(None)
+        with self.assertRaises(ValueError):
+            plan_multi_batch_candidates(self.minimal_state, max_candidates=True)
+        with self.assertRaises(ValueError):
+            plan_multi_batch_candidates(self.minimal_state, max_candidates=0)
+        with self.assertRaises(ValueError):
+            plan_multi_batch_candidates(self.minimal_state, max_candidates=-1)
+        with self.assertRaises(ValueError):
+            plan_multi_batch_candidates(self.minimal_state, max_candidates="2000")
+        with self.assertRaises(TypeError):
+            plan_multi_batch_candidates(self.minimal_state, config="bad")
+        with self.assertRaises(TypeError):
+            plan_multi_batch_candidates(self.minimal_state, config=42)
+
+        # Valid minimal synthetic call (advisory; may report no accessible groups)
+        result = plan_multi_batch_candidates(self.minimal_state, max_candidates=10)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("evidence_verified", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertIn("status", result)
+        self.assertIn("candidate_count", result)
+        self.assertIn("source_state_unchanged", result)
+
+        # None config is accepted
+        result_none = plan_multi_batch_candidates(self.minimal_state, config=None)
+        self.assertIsInstance(result_none, dict)
+        self.assertFalse(result_none.get("game_taps_enabled", True))
+
+        # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
