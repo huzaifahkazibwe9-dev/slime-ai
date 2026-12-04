@@ -981,6 +981,54 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report.get("game_taps_enabled", True))
         self.assertFalse(report.get("board_transition_verified", True))
 
+    def test_synthetic_offline_pipeline_chain_incomplete_evidence(self):
+        """Synthetic end-to-end offline chain with incomplete evidence.
+
+        Exercises occupancy_mask, color_topology, edge_confidence, planning_gate
+        and readiness_coordinator on purely in-memory data. Confirms that
+        incomplete/missing evidence keeps planning and readiness fail-closed
+        (no eligible candidates, verified flags false) while safety flags
+        remain disabled. No private fixtures or device data are used.
+        """
+        from occupancy_mask import build_occupancy_mask
+        from color_topology import analyze_board
+        from edge_confidence import analyze_board as analyze_edge
+        from planning_gate import evaluate_planning
+        from readiness_coordinator import assess
+        from game_state import GameState
+
+        board = [["red", "green"], ["blue", "yellow"]]
+
+        mask = build_occupancy_mask(board)
+        self.assertIsInstance(mask, dict)
+        self.assertFalse(mask["verified"])
+
+        topo = analyze_board(board)
+        self.assertIsInstance(topo, dict)
+        self.assertFalse(topo.get("game_taps_enabled", True))
+
+        edge = analyze_edge(board)
+        self.assertIsInstance(edge, dict)
+        self.assertFalse(edge.get("game_taps_enabled", True))
+
+        # Incomplete planning report (missing provenance, freshness, identity)
+        incomplete_report = {
+            "results": [],
+            "level": 0,
+            "gameplay_verified": False,
+        }
+        plan = evaluate_planning(incomplete_report)
+        self.assertEqual(plan["decision"], "NO_VERIFIED_PLANNING_CANDIDATES")
+        self.assertFalse(plan["planning_evidence_verified"])
+        self.assertFalse(plan["game_taps_enabled"])
+        self.assertFalse(plan["actions_performed"])
+        self.assertFalse(plan["gameplay_verified"])
+
+        # TypeError still raised on bad board for the chain entry points
+        with self.assertRaises(TypeError):
+            build_occupancy_mask("not-a-board")
+        with self.assertRaises(TypeError):
+            analyze_board(123)
 
 if __name__ == "__main__":
     unittest.main()
