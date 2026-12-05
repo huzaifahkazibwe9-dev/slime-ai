@@ -2745,5 +2745,49 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertFalse(status["gameplay_ready"])
             self.assertFalse(status.get("touch_injection", True))
 
+    def test_synthetic_shooter_detector_fail_closed(self):
+        """Confirm shooter_detector panel and sample validators raise TypeError
+        on invalid inputs and accept a minimal valid synthetic image (no private
+        fixtures or gameplay taps).
+        """
+        import shooter_detector
+        from PIL import Image
+
+        # validate_panel_image_size
+        with self.assertRaises(TypeError):
+            shooter_detector.validate_panel_image_size("not-int", 540)
+        with self.assertRaises(TypeError):
+            shooter_detector.validate_panel_image_size(830, None)
+        with self.assertRaises(TypeError):
+            shooter_detector.validate_panel_image_size(True, 540)
+        with self.assertRaises(ValueError):
+            shooter_detector.validate_panel_image_size(0, 540)
+        with self.assertRaises(ValueError):
+            shooter_detector.validate_panel_image_size(1080, 2220)  # wrong aspect
+        self.assertTrue(shooter_detector.validate_panel_image_size(1536, 999))
+        self.assertTrue(shooter_detector.validate_panel_image_size(830, 540))
+
+        # assess_color_sample
+        image = Image.new("RGB", (40, 40), (35, 35, 35))
+        with self.assertRaises(TypeError):
+            shooter_detector.assess_color_sample(image, "bad", 20)
+        with self.assertRaises(TypeError):
+            shooter_detector.assess_color_sample(image, 20, 20.5)
+        with self.assertRaises(TypeError):
+            shooter_detector.assess_color_sample(image, 20, 20, patch_radius=True)
+        with self.assertRaises(ValueError):
+            shooter_detector.assess_color_sample(image, 5, 20)  # too close to edge
+        with self.assertRaises(ValueError):
+            shooter_detector.assess_color_sample(image, 20, 20, patch_radius=0)
+
+        # Valid synthetic case (uniform background → low confidence)
+        result = shooter_detector.assess_color_sample(image, 20, 20)
+        self.assertIsInstance(result, dict)
+        self.assertEqual(result["status"], "LOW_CONFIDENCE_SAMPLE")
+        self.assertIn("local_contrast", result)
+        # Safety: no production flags flipped by this pure function.
+        self.assertFalse(getattr(result, "game_taps_enabled", False))
+
+
 if __name__ == "__main__":
     unittest.main()
