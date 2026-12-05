@@ -2245,7 +2245,62 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+
+    def test_synthetic_screenshot_observation_loader_fail_closed(self):
+        """Confirm screenshot_observation_loader._require_grid raises TypeError on
+            non-dict observations / non-list structures / non-string colour labels /
+            non-list RGB samples, and ValueError on empty labels or content mismatches.
+            Requires no private fixtures or gameplay taps.
+        """
+        from screenshot_observation_loader import _require_grid
+
+        with self.assertRaises(TypeError):
+            _require_grid(None)
+        with self.assertRaises(TypeError):
+            _require_grid([])
+        with self.assertRaises(TypeError):
+            _require_grid("not a dict")
+        with self.assertRaises(TypeError):
+            _require_grid({"grid_size": "bad"})
+
+        minimal = {
+            "grid_size": [1, 1],
+            "image_size": [10, 10],
+            "bounds": [1, 1, 5, 5],
+            "board": [["cyan"]],
+            "raw_rgb": [[[0, 255, 255]]],
+            "counts": {"cyan": 1},
+            "source_sha256": "a" * 64,
+            "snapshot_id": "sha256:" + "a" * 64,
+            "board_snapshot_id": "sha256:" + "a" * 64,
+            "gameplay_verified": False,
+            "vision_classification_verified": False,
+            "game_taps_enabled": False,
+        }
+        # Force a content mismatch for ValueError path
+        mismatch = dict(minimal)
+        mismatch["counts"] = {"wrong": 1}
+        with self.assertRaises(ValueError):
+            _require_grid(mismatch)
+
+        bad_colour = dict(minimal)
+        bad_colour["board"] = [[True]]
+        with self.assertRaises(TypeError):
+            _require_grid(bad_colour)
+
+        empty_colour = dict(minimal)
+        empty_colour["board"] = [[""]]
+        with self.assertRaises(ValueError):
+            _require_grid(empty_colour)
+
+        bad_rgb = dict(minimal)
+        bad_rgb["raw_rgb"] = [["not-a-list"]]
+        with self.assertRaises(TypeError):
+            _require_grid(bad_rgb)
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
-
 

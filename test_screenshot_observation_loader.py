@@ -220,7 +220,7 @@ class ScreenshotObservationLoaderTests(unittest.TestCase):
             with self.subTest(malformed=malformed):
                 self.shooter_path.write_text(json.dumps(malformed))
                 with self.assertRaisesRegex(
-                    ValueError, "Shooter detection must be a JSON object"
+                    TypeError, "Shooter detection must be a JSON object"
                 ):
                     load_observed_level(
                         self.observation_path, self.shooter_path
@@ -228,26 +228,38 @@ class ScreenshotObservationLoaderTests(unittest.TestCase):
 
     def test_rejects_invalid_colour_labels(self):
         """Reject empty, whitespace-only, None, bool, and non-string colour labels."""
-        cases = [
+        # Empty / whitespace-only strings remain ValueError.
+        value_cases = [
             ("", "empty"),
             ("   ", "whitespace"),
             ("\t", "tab"),
+        ]
+        for bad_label, name in value_cases:
+            with self.subTest(case=name):
+                self.observation["board"][0][0] = bad_label
+                self.observation["counts"] = {"white": 2, "orange": 1, "pink": 1}
+                self.write()
+                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                    load_observed_level(self.observation_path, self.shooter_path)
+                self.observation["board"][0][0] = "cyan"
+                self.observation["counts"] = {
+                    "cyan": 2, "white": 2, "orange": 1, "pink": 1
+                }
+
+        # Non-string types (including None, bool, int, list) raise TypeError.
+        type_cases = [
             (None, "None"),
             (True, "bool"),
             (42, "int"),
             (["cyan"], "list"),
         ]
-        for bad_label, name in cases:
+        for bad_label, name in type_cases:
             with self.subTest(case=name):
                 self.observation["board"][0][0] = bad_label
-                # Keep counts consistent so we hit the label check first
                 self.observation["counts"] = {"white": 2, "orange": 1, "pink": 1}
-                if isinstance(bad_label, str) and bad_label.strip():
-                    self.observation["counts"][bad_label.strip()] = 1
                 self.write()
-                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                with self.assertRaisesRegex(TypeError, "Invalid colour label type"):
                     load_observed_level(self.observation_path, self.shooter_path)
-                # restore for next iteration
                 self.observation["board"][0][0] = "cyan"
                 self.observation["counts"] = {
                     "cyan": 2, "white": 2, "orange": 1, "pink": 1
