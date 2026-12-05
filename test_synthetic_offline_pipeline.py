@@ -2826,5 +2826,49 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(getattr(result, "game_taps_enabled", False))
 
 
+    def test_synthetic_end_to_end_board_analysis_chain(self):
+        """Chain pure offline board analyzers on a synthetic 2x2 board.
+
+        Confirms each step returns an advisory structure with safety and
+        verification flags false, using only in-memory data. No private
+        fixtures, no gameplay taps, no human labels.
+        """
+        from edge_confidence import analyze_board as edge_analyze
+        from occupancy_mask import build_occupancy_mask
+        from color_topology import analyze_board as topology_analyze
+        from color_components import find_components
+
+        board = [["red", "blue"], ["blue", "red"]]
+
+        edge = edge_analyze(board)
+        self.assertEqual(edge["grid_size"], [2, 2])
+        self.assertFalse(edge["tile_removals_verified"])
+        self.assertFalse(edge["board_transition_verified"])
+        self.assertFalse(edge["game_taps_enabled"])
+
+        occupancy = build_occupancy_mask(board)
+        self.assertEqual(occupancy["width"], 2)
+        self.assertEqual(occupancy["height"], 2)
+        self.assertFalse(occupancy["verified"])
+
+        topology = topology_analyze(board)
+        self.assertEqual(topology["grid_size"], [2, 2])
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["pixel_removal_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+
+        components = find_components(board)
+        self.assertIsInstance(components, dict)
+        self.assertIn("red", components)
+        self.assertIn("blue", components)
+        # Advisory: no production flags flipped by pure analysis.
+        self.assertFalse(getattr(components, "game_taps_enabled", False))
+
+        # Cross-check consistency of cell counts
+        self.assertEqual(edge["total_cells"], topology["total_cells"])
+        self.assertEqual(edge["total_cells"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()
+
