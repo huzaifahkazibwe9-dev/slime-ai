@@ -2362,6 +2362,38 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_learner_fail_closed(self):
+        """Confirm learner.Learner.record raises TypeError on non-string inputs
+        and ValueError on invalid source, and that a valid synthetic call
+        with source='test' returns a success integer without enabling gameplay
+        actions. No private fixtures required.
+        """
+        from learner import Learner
+
+        ai = Learner()
+        try:
+            with self.assertRaises(TypeError):
+                ai.record(None, "shooting", "red", "red", "test")
+            with self.assertRaises(TypeError):
+                ai.record("board", 123, "red", "red", "test")
+            with self.assertRaises(TypeError):
+                ai.record("board", "shooting", True, "red", "test")
+            with self.assertRaises(TypeError):
+                ai.record("board", "shooting", "red", [], "test")
+            with self.assertRaises(TypeError):
+                ai.record("board", "shooting", "red", "red", {})
+            with self.assertRaises(ValueError):
+                ai.record("board", "shooting", "red", "blue", source="invalid")
+            # Valid synthetic advisory-style call (source restricted to test)
+            success = ai.record("synthetic-board", "shooting", "cyan", "cyan", source="test")
+            self.assertEqual(success, 1)
+            # Learner does not enable taps or live execution
+            self.assertFalse(getattr(ai, "game_taps_enabled", False))
+            self.assertFalse(getattr(ai, "live_execution_allowed", False))
+        finally:
+            ai.close()
+
+
 if __name__ == "__main__":
     unittest.main()
-
