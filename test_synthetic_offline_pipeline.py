@@ -919,6 +919,43 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
 
+    def test_synthetic_vision_validator_audit_data_fail_closed(self):
+        """Synthetic fail-closed coverage for vision_validator.audit_data.
+
+        Confirms TypeError on non-dict data. Invalid grid_size yields an advisory
+        failed report. A minimal valid synthetic payload returns an advisory report
+        with gameplay_taps_enabled and other verification flags false.
+        Uses only in-memory data; no private fixtures or device evidence.
+        """
+        from vision_validator import audit_data
+
+        with self.assertRaises(TypeError):
+            audit_data("not-a-dict")
+        with self.assertRaises(TypeError):
+            audit_data(None)
+        with self.assertRaises(TypeError):
+            audit_data([1, 2])
+
+        failed = audit_data({"grid_size": "bad"})
+        self.assertFalse(failed.get("passed", True))
+        self.assertIn("Invalid grid_size", failed.get("errors", []))
+
+        valid = {
+            "grid_size": [1, 1],
+            "board": [["red"]],
+            "raw_rgb": [[[255, 0, 0]]],
+            "counts": {"red": 1},
+        }
+        result = audit_data(valid)
+        self.assertTrue(result.get("passed"))
+        self.assertFalse(result.get("gameplay_taps_enabled", True))
+        self.assertFalse(result.get("vision_classification_verified", True))
+        self.assertFalse(result.get("gameplay_colour_mapping_verified", True))
+        # Safety: pure auditor has no side effects or taps.
+        self.assertFalse(getattr(audit_data, "game_taps_enabled", False))
+
+
+
     def test_synthetic_screenshot_ingestor_classify_rgb_fail_closed(self):
         """Synthetic fail-closed coverage for screenshot_ingestor.classify_rgb.
 
