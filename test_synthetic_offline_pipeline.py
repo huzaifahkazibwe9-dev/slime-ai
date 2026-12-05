@@ -2614,6 +2614,90 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_shooters(detection_path)
 
+
+
+    def test_synthetic_capture_pipeline_fail_closed(self):
+        """Confirm capture_pipeline.load_capture_config and run_capture_pipeline
+        raise TypeError on non-path inputs and ValueError on malformed config
+        payloads, and that a minimal valid synthetic config is accepted.
+        No private fixtures, no subprocess execution of game tools, no gameplay taps.
+        """
+        import json
+        import tempfile
+        from pathlib import Path
+        from capture_pipeline import load_capture_config, run_capture_pipeline
+
+        # TypeError on non-path arguments
+        for bad in (None, 123, ["bad"], 1.5, True, {}, object()):
+            with self.assertRaises(TypeError):
+                load_capture_config(bad)
+            with self.assertRaises(TypeError):
+                run_capture_pipeline(bad, "dummy.json")
+            with self.assertRaises(TypeError):
+                run_capture_pipeline("dummy.jpg", bad)
+
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            config_path = directory / "capture.json"
+
+            # Minimal valid synthetic capture config
+            config = {
+                "panel_bounds": [10, 20, 900, 600],
+                "capture_session_id": "synthetic-offline-session",
+                "captured_at": "2026-12-05T12:00:00+00:00",
+            }
+            config_path.write_text(json.dumps(config))
+
+            # Valid synthetic call
+            result = load_capture_config(config_path)
+            self.assertIsInstance(result, dict)
+            self.assertEqual(result["panel_bounds"], [10, 20, 900, 600])
+            self.assertEqual(result["capture_session_id"], "synthetic-offline-session")
+            self.assertIn("+00:00", result["captured_at"])
+
+            # Malformed: non-object root
+            config_path.write_text(json.dumps(["not-a-dict"]))
+            with self.assertRaises(ValueError):
+                load_capture_config(config_path)
+
+            # Malformed: panel_bounds wrong length
+            bad = {
+                "panel_bounds": [10, 20, 900],
+                "capture_session_id": "synthetic-offline-session",
+                "captured_at": "2026-12-05T12:00:00+00:00",
+            }
+            config_path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                load_capture_config(config_path)
+
+            # Malformed: non-integer bound
+            bad = {
+                "panel_bounds": [10, 20, "900", 600],
+                "capture_session_id": "synthetic-offline-session",
+                "captured_at": "2026-12-05T12:00:00+00:00",
+            }
+            config_path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                load_capture_config(config_path)
+
+            # Malformed: missing session id
+            bad = {
+                "panel_bounds": [10, 20, 900, 600],
+                "captured_at": "2026-12-05T12:00:00+00:00",
+            }
+            config_path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                load_capture_config(config_path)
+
+            # Malformed: timestamp without offset
+            bad = {
+                "panel_bounds": [10, 20, 900, 600],
+                "capture_session_id": "synthetic-offline-session",
+                "captured_at": "2026-12-05T12:00:00",
+            }
+            config_path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                load_capture_config(config_path)
+
 if __name__ == "__main__":
     unittest.main()
-
