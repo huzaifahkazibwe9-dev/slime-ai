@@ -973,8 +973,8 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             inspect_edge_changes([["red"]], [["   "]])
 
-        previous = [["red", None], [None, "blue"]]
-        current = [["red", "green"], [None, "blue"]]
+        previous = [["red", None, "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"]]
+        current = [["red", "green", "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"]]
         report = inspect_edge_changes(previous, current)
         self.assertIsInstance(report, dict)
         self.assertIn("status", report)
@@ -2299,6 +2299,41 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             _require_grid(bad_rgb)
 
         # No private fixtures or gameplay taps involved.
+
+
+    def test_synthetic_evidence_coordinator_fail_closed(self):
+        """Synthetic fail-closed coverage for evidence_coordinator.audit_transition."""
+        from evidence_coordinator import audit_transition
+        # TypeError on non-list boards
+        with self.assertRaises(TypeError):
+            audit_transition("not-list", [["red"]])
+        with self.assertRaises(TypeError):
+            audit_transition([["red"]], None)
+        # TypeError on non-list rows
+        with self.assertRaises(TypeError):
+            audit_transition([["red"]], [123])
+        # TypeError on non-string non-None cells
+        with self.assertRaises(TypeError):
+            audit_transition([[123]], [["red"]])
+        with self.assertRaises(TypeError):
+            audit_transition([[True]], [["red"]])
+        # ValueError on empty or mismatched dimensions / non-rectangular
+        with self.assertRaises(ValueError):
+            audit_transition([], [["red"]])
+        with self.assertRaises(ValueError):
+            audit_transition([["red"]], [[]])
+        with self.assertRaises(ValueError):
+            audit_transition([["red"]], [["red", "blue"]])
+        # Valid synthetic advisory result with safety-related fields present and false where applicable
+        previous = [["red", None, "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"]]
+        current = [["red", "green", "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"], [None, "green", None, "blue", None], ["red", None, "blue", None, "red"]]
+        report = audit_transition(previous, current)
+        self.assertIsInstance(report, dict)
+        self.assertIn("status", report)
+        self.assertGreater(report.get("changed_cells", 0), 0)
+        # No gameplay actions or taps enabled by this pure function
+        self.assertFalse(report.get("game_taps_enabled", False))
+        self.assertFalse(report.get("live_execution_allowed", False))
 
 
 if __name__ == "__main__":
