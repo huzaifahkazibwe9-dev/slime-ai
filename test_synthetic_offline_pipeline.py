@@ -2073,5 +2073,45 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+    def test_synthetic_command_dispatcher_fail_closed(self):
+        """Confirm command_dispatcher.send_command raises TypeError on non-string
+        commands, rejects empty/unknown/TAP, and that allowed commands (when
+        subprocess is available) never enable taps. Requires no private fixtures.
+        """
+        import command_dispatcher
+
+        # TypeError on non-string
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(None)
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(123)
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(["PING"])
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(True)
+
+        # Empty / whitespace rejected
+        self.assertFalse(command_dispatcher.send_command(""))
+        self.assertFalse(command_dispatcher.send_command("   "))
+        self.assertFalse(command_dispatcher.send_command("	"))
+
+        # TAP always blocked while TAP_ENABLED is False
+        self.assertFalse(command_dispatcher.TAP_ENABLED)
+        self.assertFalse(command_dispatcher.send_command("TAP"))
+
+        # Unknown rejected
+        self.assertFalse(command_dispatcher.send_command("UNKNOWN"))
+
+        # Allowed command path must not enable taps even if the bridge is unavailable
+        try:
+            result = command_dispatcher.send_command("PING")
+            self.assertIsInstance(result, bool)
+        except FileNotFoundError:
+            # 'am' binary is absent in this offline environment; that is expected
+            pass
+        self.assertFalse(command_dispatcher.TAP_ENABLED)
+
+        # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
