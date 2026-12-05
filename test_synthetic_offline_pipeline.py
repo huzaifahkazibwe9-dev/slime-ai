@@ -2158,5 +2158,45 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
             # No private fixtures or gameplay taps involved.
 
+    def test_synthetic_color_components_fail_closed(self):
+        """Confirm color_components.find_components raises TypeError/ValueError on
+            invalid boards and returns advisory components for a minimal valid
+            synthetic board. Requires no private fixtures or gameplay taps.
+        """
+        import color_components
+
+        with self.assertRaises(TypeError):
+            color_components.find_components(None)
+        with self.assertRaises(TypeError):
+            color_components.find_components("not-a-list")
+        with self.assertRaises(TypeError):
+            color_components.find_components([["red"], "not-a-list"])
+        with self.assertRaises(TypeError):
+            color_components.find_components([[123]])
+        with self.assertRaises(ValueError):
+            color_components.find_components([["red", "blue"], ["red"]])  # non-rectangular
+        with self.assertRaises(ValueError):
+            color_components.find_components([[""]])  # empty colour
+        with self.assertRaises(ValueError):
+            color_components.find_components([["   "]])
+
+        # Minimal valid synthetic board
+        result = color_components.find_components([["red", "red"], ["blue", "red"]])
+        self.assertIsInstance(result, dict)
+        self.assertIn("red", result)
+        self.assertEqual(len(result["red"]), 1)
+        self.assertEqual(result["red"][0]["size"], 3)
+        self.assertIn("blue", result)
+        self.assertEqual(result["blue"][0]["size"], 1)
+        # No safety flags claimed; pure function.
+
+        # Empty board is accepted as empty result
+        empty = color_components.find_components([])
+        self.assertEqual(empty, {})
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
+
