@@ -2907,5 +2907,49 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertEqual(occupancy["foreground_total"], 4)
         self.assertEqual(edges["total_cells"], topology["total_cells"])
 
+    def test_synthetic_region_graph_advisory_chain(self):
+        """Chain region graph analysis with colour and occupancy on a synthetic board.
+
+        Confirms advisory results with all verification and safety flags
+        remaining false. Uses only in-memory data; no private fixtures or
+        gameplay taps.
+        """
+        from region_graph import build_region_graph
+        from color_topology import analyze_board
+        from occupancy_mask import build_occupancy_mask
+        from color_components import find_components
+        from edge_confidence import analyze_board as analyze_edges
+
+        board = [["red", "red"], ["blue", "blue"]]
+
+        graph = build_region_graph(board)
+        self.assertEqual(graph["grid_size"], [2, 2])
+        self.assertFalse(graph["gameplay_verified"])
+        self.assertFalse(graph["game_taps_enabled"])
+        self.assertEqual(graph["occupied_cells"], 4)
+        self.assertEqual(graph["region_count"], 2)
+        self.assertTrue(graph["checks"]["all_occupied_cells_assigned"])
+
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertEqual(topology["total_cells"], 4)
+
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+        self.assertEqual(occupancy["foreground_total"], 4)
+
+        components = find_components(board)
+        self.assertIn("red", components)
+        self.assertIn("blue", components)
+        self.assertFalse(getattr(components, "game_taps_enabled", False))
+
+        edges = analyze_edges(board)
+        self.assertFalse(edges["game_taps_enabled"])
+        self.assertFalse(edges["tile_removals_verified"])
+
+        self.assertEqual(graph["total_cells"], topology["total_cells"])
+        self.assertEqual(occupancy["foreground_total"], graph["occupied_cells"])
+
 if __name__ == "__main__":
     unittest.main()
