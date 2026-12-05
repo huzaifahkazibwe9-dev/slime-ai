@@ -1977,5 +1977,44 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+    def test_firing_adapter_synthetic_fail_closed(self):
+        """evaluate_lane_target raises TypeError/ValueError on invalid inputs and returns advisory result for valid synthetic data.
+
+        Confirms TypeError on non-GameState, non-str direction, non-int lane (including bool),
+        ValueError on unknown direction or out-of-range lane, and that a valid call
+        produces an advisory evaluation result with no safety flags enabled.
+        Requires no private fixtures.
+        """
+        from firing_adapter import evaluate_lane_target
+
+        with self.assertRaises(TypeError):
+            evaluate_lane_target("not-a-state", "top_down", 0)
+        with self.assertRaises(TypeError):
+            evaluate_lane_target(self.minimal_state, 123, 0)
+        with self.assertRaises(TypeError):
+            evaluate_lane_target(self.minimal_state, "top_down", True)
+        with self.assertRaises(TypeError):
+            evaluate_lane_target(self.minimal_state, "top_down", "0")
+        with self.assertRaises(ValueError):
+            evaluate_lane_target(self.minimal_state, "unknown_dir", 0)
+        with self.assertRaises(ValueError):
+            evaluate_lane_target(self.minimal_state, "top_down", -1)
+        with self.assertRaises(ValueError):
+            evaluate_lane_target(self.minimal_state, "top_down", 100)
+
+        # Valid synthetic advisory evaluation (minimal board may be empty or blocked)
+        result = evaluate_lane_target(self.minimal_state, "top_down", 0, "red")
+        self.assertIsInstance(result, dict)
+        self.assertIn("status", result)
+        self.assertEqual(result.get("simulator_direction"), "top_down")
+        self.assertEqual(result.get("lane"), 0)
+        # Safety remains absolute; no flags are enabled by this pure adapter.
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("live_execution_allowed", False))
+        self.assertFalse(result.get("gameplay_actions_performed", False))
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
