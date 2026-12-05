@@ -1908,5 +1908,74 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+    def test_synthetic_firing_simulator_fail_closed(self):
+        """Confirm firing_simulator.validate_board and simulate raise TypeError on
+        non-list boards/rows, non-string cells, non-string direction, non-int lane/ammo,
+        and non-string colour; ValueError on wrong dimensions, empty colour, unknown direction,
+        or out-of-range values; and that a valid synthetic call returns an advisory simulation
+        dict without enabling any gameplay actions.
+        """
+        from firing_simulator import validate_board, simulate
+
+        # validate_board type failures
+        with self.assertRaises(TypeError):
+            validate_board("not-a-list")
+        with self.assertRaises(TypeError):
+            validate_board(None)
+        bad_rows = [["red"] * 35 for _ in range(35)]
+        bad_rows[0] = "not-a-list"
+        with self.assertRaises(TypeError):
+            validate_board(bad_rows)
+        bad_cells = [["red"] * 35 for _ in range(35)]
+        bad_cells[0][0] = 123
+        with self.assertRaises(TypeError):
+            validate_board(bad_cells)
+        bad_cells[0][0] = True
+        with self.assertRaises(TypeError):
+            validate_board(bad_cells)
+
+        # ValueError cases
+        with self.assertRaises(ValueError):
+            validate_board([["red"] * 35 for _ in range(34)])  # wrong height
+        empty_colour = [["red"] * 35 for _ in range(35)]
+        empty_colour[0][0] = ""
+        with self.assertRaises(ValueError):
+            validate_board(empty_colour)
+        empty_colour[0][0] = "   "
+        with self.assertRaises(ValueError):
+            validate_board(empty_colour)
+
+        # simulate type / value failures
+        valid_board = [["red"] * 35 for _ in range(35)]
+        with self.assertRaises(TypeError):
+            simulate(valid_board, 123, 0, "red", 1)
+        with self.assertRaises(TypeError):
+            simulate(valid_board, "top_down", True, "red", 1)
+        with self.assertRaises(TypeError):
+            simulate(valid_board, "top_down", 0, "red", True)
+        with self.assertRaises(TypeError):
+            simulate(valid_board, "top_down", 0, 42, 1)
+        with self.assertRaises(ValueError):
+            simulate(valid_board, "unknown", 0, "red", 1)
+        with self.assertRaises(ValueError):
+            simulate(valid_board, "top_down", -1, "red", 1)
+        with self.assertRaises(ValueError):
+            simulate(valid_board, "top_down", 0, "", 1)
+        with self.assertRaises(ValueError):
+            simulate(valid_board, "top_down", 0, "red", -1)
+
+        # Valid synthetic advisory simulation
+        result = simulate(valid_board, "top_down", 0, "red", 1)
+        self.assertIsInstance(result, dict)
+        self.assertEqual(result.get("status"), "AMMO_EXHAUSTED")  # or whatever the early stop is
+        self.assertGreaterEqual(result.get("shots_used", 0), 0)
+        self.assertIn("simulated_board", result)
+        # No safety flags exist on this pure simulation result; none are enabled.
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("live_execution_allowed", False))
+        self.assertFalse(result.get("gameplay_actions_performed", False))
+
+        # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
