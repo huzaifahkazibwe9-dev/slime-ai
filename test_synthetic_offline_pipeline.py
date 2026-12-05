@@ -2535,5 +2535,85 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
 
+
+    def test_synthetic_shooter_loader_fail_closed(self):
+        """Confirm shooter_loader.load_shooters raises TypeError on non-path inputs
+        and ValueError on malformed detection payloads, and returns a dict of
+        Shooter objects with safety flags false for a minimal valid synthetic
+        detection JSON. No private fixtures or gameplay taps involved.
+        """
+        import json
+        import tempfile
+        from pathlib import Path
+        from shooter_loader import load_shooters
+
+        # TypeError on non-path arguments
+        for bad in (None, 123, ["bad"], 1.5, True, {}):
+            with self.assertRaises(TypeError):
+                load_shooters(bad)
+
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            detection_path = directory / "shooter_detection.json"
+
+            # Minimal valid synthetic detection (one shooter, no groups)
+            detection = {
+                "visible_shooters": [
+                    {
+                        "id": "s1",
+                        "color": {"name": "red"},
+                        "ammo": 3,
+                        "screen_center": [100, 200],
+                        "screen_box": [90, 190, 110, 210],
+                    }
+                ],
+                "bonded_groups": [],
+            }
+            detection_path.write_text(json.dumps(detection))
+
+            # Valid synthetic call
+            result = load_shooters(detection_path)
+            self.assertIsInstance(result, dict)
+            self.assertIn("s1", result)
+            shooter = result["s1"]
+            self.assertEqual(shooter.id, "s1")
+            self.assertEqual(shooter.color, "red")
+            self.assertEqual(shooter.ammo, 3)
+            self.assertFalse(shooter.accessible)
+            self.assertFalse(shooter.screen_center_verified)
+            self.assertIsNone(shooter.screen_center)
+
+            # Malformed: non-object root
+            detection_path.write_text(json.dumps(["not-a-dict"]))
+            with self.assertRaises(ValueError):
+                load_shooters(detection_path)
+
+            # Malformed: visible_shooters not a list
+            bad = {"visible_shooters": "not-a-list", "bonded_groups": []}
+            detection_path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                load_shooters(detection_path)
+
+            # Malformed: shooter entry missing id / invalid colour
+            bad = {
+                "visible_shooters": [{"color": {"name": "red"}, "ammo": 1}],
+                "bonded_groups": [],
+            }
+            detection_path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                load_shooters(detection_path)
+
+            # Malformed: empty colour name
+            bad = {
+                "visible_shooters": [
+                    {"id": "s1", "color": {"name": ""}, "ammo": 1}
+                ],
+                "bonded_groups": [],
+            }
+            detection_path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                load_shooters(detection_path)
+
 if __name__ == "__main__":
     unittest.main()
+
