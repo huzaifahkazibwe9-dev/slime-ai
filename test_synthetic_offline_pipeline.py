@@ -2444,5 +2444,96 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertFalse(result.get("game_taps_enabled", False))
             self.assertFalse(result.get("live_execution_allowed", False))
 
+    def test_synthetic_board_loader_fail_closed(self):
+        """Confirm board_loader.load_board raises TypeError on non-path inputs
+        and ValueError/TypeError on malformed vision or confidence payloads,
+        and returns an advisory board result with safety flags false for a
+        minimal valid synthetic pair of JSON files. No private fixtures or
+        gameplay taps involved.
+        """
+        import json
+        import tempfile
+        from pathlib import Path
+        from board_loader import load_board
+
+        # TypeError on non-path arguments
+        for bad in (None, 123, ["bad"], 1.5, True):
+            with self.assertRaises(TypeError):
+                load_board(bad)
+            with self.assertRaises(TypeError):
+                load_board("dummy.json", confidence_path=bad)
+
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            vision_path = directory / "vision.json"
+            confidence_path = directory / "confidence.json"
+
+            # Minimal valid 2x2 synthetic board (all occupied)
+            vision = {
+                "grid_size": [2, 2],
+                "board": [["red", "blue"], ["green", "yellow"]],
+                "occupancy": {
+                    "mask": [[1, 1], [1, 1]],
+                    "initial_occupancy_user_confirmed": False,
+                    "colour_classification_verified": False,
+                },
+            }
+            vision_path.write_text(json.dumps(vision))
+
+            # Matching confidence report (boundary cells require confirmation)
+            confidence = {
+                "grid_size": [2, 2],
+                "cells": [
+                    [
+                        {"row": 0, "column": 0, "colour": "red", "confidence": "requires_confirmation", "is_boundary": True},
+                        {"row": 0, "column": 1, "colour": "blue", "confidence": "requires_confirmation", "is_boundary": True},
+                    ],
+                    [
+                        {"row": 1, "column": 0, "colour": "green", "confidence": "requires_confirmation", "is_boundary": True},
+                        {"row": 1, "column": 1, "colour": "yellow", "confidence": "requires_confirmation", "is_boundary": True},
+                    ],
+                ],
+                "all_cells_preserved": True,
+            }
+            confidence_path.write_text(json.dumps(confidence))
+
+            # Valid synthetic call
+            result = load_board(vision_path, confidence_path)
+            self.assertIsInstance(result, dict)
+            self.assertEqual(result["width"], 2)
+            self.assertEqual(result["height"], 2)
+            self.assertEqual(result["board"], vision["board"])
+            self.assertFalse(result["game_taps_enabled"])
+            self.assertFalse(result["verified"])
+            self.assertFalse(result["colour_classification_verified"])
+            self.assertFalse(result["tile_removals_verified"])
+            self.assertFalse(result["board_transition_verified"])
+
+            # Malformed vision: bad grid_size type
+            bad_vision = dict(vision)
+            bad_vision["grid_size"] = "2x2"
+            vision_path.write_text(json.dumps(bad_vision))
+            with self.assertRaises(TypeError):
+                load_board(vision_path, confidence_path)
+
+            # Malformed vision: non-rectangular board
+            bad_vision["grid_size"] = [2, 2]
+            bad_vision["board"] = [["red"], ["green", "yellow"]]
+            vision_path.write_text(json.dumps(bad_vision))
+            with self.assertRaises(ValueError):
+                load_board(vision_path, confidence_path)
+
+            # Restore valid vision for confidence checks
+            vision_path.write_text(json.dumps(vision))
+
+            # Malformed confidence: missing all_cells_preserved
+            bad_conf = dict(confidence)
+            bad_conf["all_cells_preserved"] = False
+            confidence_path.write_text(json.dumps(bad_conf))
+            with self.assertRaises(ValueError):
+                load_board(vision_path, confidence_path)
+
+
+
 if __name__ == "__main__":
     unittest.main()
