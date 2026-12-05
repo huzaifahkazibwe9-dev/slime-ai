@@ -2699,5 +2699,51 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_capture_config(config_path)
 
+    def test_synthetic_controller_fail_closed(self):
+        """Confirm SlimeController.execute rejects non-string and empty commands,
+        always rejects TAP (touch_events_sent and live_execution_allowed remain false),
+        and that status reports plan-only mode with taps disabled.
+        No private fixtures, no orchestration side effects, no gameplay taps.
+        """
+        import tempfile
+        from controller import SlimeController
+
+        with tempfile.TemporaryDirectory() as directory:
+            controller = SlimeController(data_dir=directory)
+
+            # Non-string commands are rejected without enabling taps
+            for bad in (None, 123, ["PLAN"], {"cmd": "STATUS"}, True, 1.5, object()):
+                result = controller.execute(bad)
+                self.assertFalse(result["accepted"])
+                self.assertEqual(result["reason"], "Command must be a string.")
+                self.assertFalse(result["touch_events_sent"])
+                self.assertFalse(result["live_execution_allowed"])
+
+            # Empty / whitespace rejected
+            for bad in ("", "   ", "\t", "\n"):
+                result = controller.execute(bad)
+                self.assertFalse(result["accepted"])
+                self.assertEqual(result["reason"], "Empty command.")
+                self.assertFalse(result["touch_events_sent"])
+                self.assertFalse(result["live_execution_allowed"])
+
+            # TAP is always rejected
+            result = controller.execute("TAP")
+            self.assertFalse(result["accepted"])
+            self.assertFalse(result["touch_events_sent"])
+            self.assertFalse(result["live_execution_allowed"])
+
+            # Unknown command rejected
+            result = controller.execute("UNKNOWN")
+            self.assertFalse(result["accepted"])
+            self.assertFalse(result["touch_events_sent"])
+
+            # Status is plan-only, taps disabled
+            status = controller.status()
+            self.assertEqual(status["mode"], "PLAN_ONLY")
+            self.assertFalse(status["tap_enabled"])
+            self.assertFalse(status["gameplay_ready"])
+            self.assertFalse(status.get("touch_injection", True))
+
 if __name__ == "__main__":
     unittest.main()
