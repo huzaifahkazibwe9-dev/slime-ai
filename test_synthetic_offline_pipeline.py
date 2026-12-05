@@ -1567,7 +1567,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         validate_shooter({"direction": "top_down", "lane": 0, "colour": "red", "ammo": 2})
 
         # Valid minimal synthetic sequence (advisory)
-        board = [["red", None], [None, "blue"]]
+        board = [["red", "yellow"], ["blue", "red"]]
         shooters = [{"direction": "top_down", "lane": 0, "colour": "red", "ammo": 1}]
         result = simulate_sequence(board, shooters)
         self.assertIsInstance(result, dict)
@@ -1604,7 +1604,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             plan_orders([["red"]], [], conveyor_capacity="5")
 
         # Valid minimal synthetic call
-        board = [["red", None], [None, "blue"]]
+        board = [["red", "yellow"], ["blue", "red"]]
         shooters = [
             {
                 "id": "s1",
@@ -2850,6 +2850,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertEqual(occupancy["width"], 2)
         self.assertEqual(occupancy["height"], 2)
         self.assertFalse(occupancy["verified"])
+        self.assertEqual(occupancy["foreground_total"], 4)
 
         topology = topology_analyze(board)
         self.assertEqual(topology["grid_size"], [2, 2])
@@ -2869,6 +2870,42 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertEqual(edge["total_cells"], 4)
 
 
+
+    def test_synthetic_colour_and_occupancy_advisory_chain(self):
+        """Chain colour analysis and occupancy on a synthetic board.
+
+        Confirms advisory results with all verification and safety flags
+        remaining false. Uses only in-memory data; no private fixtures or
+        gameplay taps.
+        """
+        from color_topology import analyze_board
+        from occupancy_mask import build_occupancy_mask
+        from color_components import find_components
+        from edge_confidence import analyze_board as analyze_edges
+
+        board = [["red", "yellow"], ["blue", "red"]]
+
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertEqual(topology["total_cells"], 4)
+
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+        self.assertEqual(occupancy["foreground_total"], 4)
+        self.assertEqual(occupancy["foreground_total"], 4)
+
+        components = find_components(board)
+        self.assertIn("red", components)
+        self.assertIn("blue", components)
+        self.assertFalse(getattr(components, "game_taps_enabled", False))
+
+        edges = analyze_edges(board)
+        self.assertFalse(edges["game_taps_enabled"])
+        self.assertFalse(edges["tile_removals_verified"])
+
+        self.assertEqual(occupancy["foreground_total"], 4)
+        self.assertEqual(edges["total_cells"], topology["total_cells"])
+
 if __name__ == "__main__":
     unittest.main()
-
