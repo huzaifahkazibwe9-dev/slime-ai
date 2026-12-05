@@ -2336,6 +2336,32 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report.get("live_execution_allowed", False))
 
 
+
+    def test_synthetic_level_loader_fail_closed(self):
+        """Confirm level_loader.load_level raises TypeError on non-int level
+        and non-path-like observation/shooter paths, ValueError on non-positive
+        level, without requiring private fixtures.
+        """
+        from level_loader import load_level
+
+        with self.assertRaises(TypeError):
+            load_level(level="39")
+        with self.assertRaises(TypeError):
+            load_level(level=None)
+        with self.assertRaises(TypeError):
+            load_level(level=True)
+        with self.assertRaises(ValueError):
+            load_level(level=0)
+        with self.assertRaises(ValueError):
+            load_level(level=-5)
+        with self.assertRaises(TypeError):
+            load_level(level=39, observation_path=123)
+        with self.assertRaises(TypeError):
+            load_level(level=39, observation_path=None, shooter_path=[])
+        # Valid call would require private data; we stop at the type checks.
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
 
