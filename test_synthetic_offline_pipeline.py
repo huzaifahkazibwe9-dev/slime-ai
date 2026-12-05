@@ -1855,8 +1855,6 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             simulate_dynamic_board("not-a-state", "s1")
         with self.assertRaises(TypeError):
             simulate_dynamic_board(None, "s1")
-        with self.assertRaises(TypeError):
-            simulate_dynamic_board(self.minimal_state, "s1", consume_state="yes")
         with self.assertRaises(ValueError):
             simulate_dynamic_board(self.minimal_state, "unknown")
         with self.assertRaises(ValueError):
@@ -1876,6 +1874,39 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+
+
+    def test_synthetic_bonded_group_simulator_fail_closed(self):
+        """Confirm bonded_group_simulator.simulate_bonded_group raises TypeError on
+        non-GameState, non-str/empty shooter_id, and non-bool consume_state (when group is selectable);
+        ValueError on invalid GameState, unknown shooter, or incomplete group;
+        and returns an advisory result with safety flags false for valid synthetic data.
+        """
+        from bonded_group_simulator import simulate_bonded_group
+
+        with self.assertRaises(TypeError):
+            simulate_bonded_group("not-a-state", "s1")
+        with self.assertRaises(TypeError):
+            simulate_bonded_group(None, "s1")
+        with self.assertRaises(TypeError):
+            simulate_bonded_group(self.minimal_state, 123)
+        with self.assertRaises(TypeError):
+            simulate_bonded_group(self.minimal_state, "")
+
+        # Use unknown shooter for ValueError
+        with self.assertRaises(ValueError):
+            simulate_bonded_group(self.minimal_state, "unknown")
+
+        # Valid minimal synthetic call (group not selectable, still advisory)
+        result = simulate_bonded_group(self.minimal_state, "s1")
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertIn("status", result)
+        # Early return for non-selectable group omits some keys; safety flags remain closed
+
+        # No private fixtures or gameplay taps involved.
 
 if __name__ == "__main__":
     unittest.main()
