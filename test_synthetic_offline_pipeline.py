@@ -2016,5 +2016,62 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_persistent_transition_fail_closed(self):
+        """Confirm persistent_transition raises TypeError on non-dict observations
+        and ValueError on invalid dimensions/RGB samples, and that a valid
+        synthetic call returns an advisory result with safety flags false.
+        Requires no private fixtures.
+        """
+        from persistent_transition import persistent_transition
+
+        def make_obs(board):
+            return {
+                "image_size": [1080, 2220],
+                "grid_size": [5, 5],
+                "bounds": [0, 0, 100, 100],
+                "raw_rgb": board,
+            }
+
+        def make_board():
+            return [[[255, 255, 255] for _ in range(5)] for _ in range(5)]
+
+        valid_board = make_board()
+        valid = make_obs(valid_board)
+
+        # TypeError on non-dict observations
+        with self.assertRaises(TypeError):
+            persistent_transition("not-a-dict", valid, valid)
+        with self.assertRaises(TypeError):
+            persistent_transition(None, valid, valid)
+        with self.assertRaises(TypeError):
+            persistent_transition(valid, 123, valid)
+
+        # ValueError on incompatible calibration
+        bad_bounds = make_obs(valid_board)
+        bad_bounds["bounds"] = [1, 1, 99, 99]
+        with self.assertRaises(ValueError):
+            persistent_transition(valid, valid, bad_bounds)
+
+        # ValueError on invalid RGB
+        bad_rgb_board = make_board()
+        bad_rgb_board[1][1] = [True, 0, 0]
+        bad_rgb = make_obs(bad_rgb_board)
+        with self.assertRaises(ValueError):
+            persistent_transition(valid, bad_rgb, valid)
+
+        # Valid synthetic advisory result
+        result = persistent_transition(valid, valid, valid)
+        self.assertIsInstance(result, dict)
+        self.assertIn("status", result)
+        self.assertEqual(result.get("persistent_changes"), 0)
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("tile_removals_verified", True))
+        self.assertFalse(result.get("board_transition_verified", True))
+        self.assertTrue(result.get("persistent_changes_are_candidates_only", False))
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
