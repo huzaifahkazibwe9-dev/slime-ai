@@ -2197,6 +2197,55 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # No private fixtures or gameplay taps involved.
 
 
+
+    def test_synthetic_capture_provenance_fail_closed(self):
+        """Confirm capture_provenance helpers raise TypeError on non-string inputs
+            and ValueError on invalid content, while accepting valid synthetic values.
+            Requires no private fixtures or gameplay taps.
+        """
+        from capture_provenance import (
+            parse_aware_capture_timestamp,
+            validate_capture_session_id,
+        )
+
+        with self.assertRaises(TypeError):
+            parse_aware_capture_timestamp(123)
+        with self.assertRaises(TypeError):
+            parse_aware_capture_timestamp([])
+        with self.assertRaises(TypeError):
+            parse_aware_capture_timestamp(True)
+        with self.assertRaises(ValueError):
+            parse_aware_capture_timestamp("")
+        with self.assertRaises(ValueError):
+            parse_aware_capture_timestamp("not-a-timestamp")
+        with self.assertRaises(ValueError):
+            parse_aware_capture_timestamp("2026-01-01T00:00:00")  # no offset
+
+        # Valid synthetic timestamp
+        ts = parse_aware_capture_timestamp("2026-12-05T11:00:00+03:00")
+        self.assertTrue(ts.startswith("2026-12-05"))
+        self.assertIn("+", ts)
+
+        with self.assertRaises(TypeError):
+            validate_capture_session_id(42)
+        with self.assertRaises(TypeError):
+            validate_capture_session_id(1.5)
+        with self.assertRaises(ValueError):
+            validate_capture_session_id("")
+        with self.assertRaises(ValueError):
+            validate_capture_session_id("bad session!")  # invalid chars
+
+        # Valid synthetic session
+        sid = validate_capture_session_id("synthetic-offline-session-1")
+        self.assertEqual(sid, "synthetic-offline-session-1")
+
+        # None is accepted
+        self.assertIsNone(parse_aware_capture_timestamp(None))
+        self.assertIsNone(validate_capture_session_id(None))
+
+        # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
+
 
