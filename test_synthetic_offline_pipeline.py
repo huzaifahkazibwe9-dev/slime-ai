@@ -1842,5 +1842,40 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
 
+
+    def test_synthetic_dynamic_board_simulator_fail_closed(self):
+        """Confirm dynamic_board_simulator.simulate_dynamic_board raises TypeError on
+        non-GameState and non-bool consume_state, ValueError on unknown shooter or
+        invalid max_shots, and returns an advisory result with safety flags false
+        for valid synthetic data.
+        """
+        from dynamic_board_simulator import simulate_dynamic_board
+
+        with self.assertRaises(TypeError):
+            simulate_dynamic_board("not-a-state", "s1")
+        with self.assertRaises(TypeError):
+            simulate_dynamic_board(None, "s1")
+        with self.assertRaises(TypeError):
+            simulate_dynamic_board(self.minimal_state, "s1", consume_state="yes")
+        with self.assertRaises(ValueError):
+            simulate_dynamic_board(self.minimal_state, "unknown")
+        with self.assertRaises(ValueError):
+            simulate_dynamic_board(self.minimal_state, "s1", max_shots=0)
+        with self.assertRaises(ValueError):
+            simulate_dynamic_board(self.minimal_state, "s1", max_shots=True)
+
+        result = simulate_dynamic_board(self.minimal_state, "s1")
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertIn("final_board", result)
+        self.assertIn("performance", result)
+        self.assertTrue(result.get("source_state_unchanged", False))
+
+        # No private fixtures or gameplay taps involved.
+
+
 if __name__ == "__main__":
     unittest.main()
