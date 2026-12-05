@@ -2113,5 +2113,50 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # No private fixtures or gameplay taps involved.
 
+    def test_synthetic_observation_region_audit_fail_closed(self):
+            """Confirm observation_region_audit.audit_observation raises TypeError on
+            non-dict inputs and produces an advisory report with safety flags false
+            for a minimal valid synthetic observation. Requires no private fixtures.
+            """
+            import observation_region_audit
+
+            with self.assertRaises(TypeError):
+                observation_region_audit.audit_observation(None)
+            with self.assertRaises(TypeError):
+                observation_region_audit.audit_observation("not-a-dict")
+            with self.assertRaises(TypeError):
+                observation_region_audit.audit_observation(123)
+            with self.assertRaises(TypeError):
+                observation_region_audit.audit_observation(["list"])
+
+            # Minimal valid synthetic observation (1x1 red board)
+            digest = "a" * 64
+            snapshot_id = "sha256:" + digest
+            data = {
+                "grid_size": [1, 1],
+                "image_size": [10, 10],
+                "bounds": [1, 1, 5, 5],
+                "board": [["red"]],
+                "raw_rgb": [[[255, 0, 0]]],
+                "counts": {"red": 1},
+                "source_sha256": digest,
+                "snapshot_id": snapshot_id,
+                "board_snapshot_id": snapshot_id,
+                "gameplay_verified": False,
+                "vision_classification_verified": False,
+                "game_taps_enabled": False,
+            }
+            result = observation_region_audit.audit_observation(data)
+            self.assertIsInstance(result, dict)
+            self.assertEqual(result["total_cells"], 1)
+            self.assertEqual(result["region_count"], 1)
+            self.assertFalse(result["colour_truth_verified"])
+            self.assertFalse(result["shooter_mapping_verified"])
+            self.assertFalse(result["planning_authorized"])
+            self.assertFalse(result["gameplay_verified"])
+            self.assertFalse(result["game_taps_enabled"])
+
+            # No private fixtures or gameplay taps involved.
+
 if __name__ == "__main__":
     unittest.main()
