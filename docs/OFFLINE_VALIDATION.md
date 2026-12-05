@@ -25,7 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-05):
-- **1259 tests ran** (after adding synthetic offline pipeline regression for learner.Learner.record confirming TypeError on non-string inputs, ValueError on invalid source, and a success integer for a valid synthetic test-source call (safety flags unaffected); prior synthetic offline pipeline regression for level_loader.load_level confirming TypeError on non-int level and non-path-like observation/shooter paths, ValueError on non-positive level, without requiring private fixtures; prior synthetic offline pipeline regression for evidence_coordinator
+- **1260 tests ran** (after adding synthetic offline pipeline regression for calibrate_shooter_panel.create_preview confirming TypeError on non-integer step/max_width (including bool) and non-path-like source/output, ValueError on too-small values, and a valid preview metadata result for a minimal synthetic image (no private fixtures or gameplay taps); prior synthetic offline pipeline regression for learner.Learner.record confirming TypeError on non-string inputs, ValueError on invalid source, and a success integer for a valid synthetic test-source call (safety flags unaffected); prior synthetic offline pipeline regression for level_loader.load_level confirming TypeError on non-int level and non-path-like observation/shooter paths, ValueError on non-positive level, without requiring private fixtures; prior synthetic offline pipeline regression for evidence_coordinator
 - 0 failures / 0 errors
 - 17 skipped (private Level 39 vision, conveyor consistency, conveyor timeline, and reachability evidence fixtures are not present in the public repository)
 

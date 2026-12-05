@@ -2394,6 +2394,55 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         finally:
             ai.close()
 
+    def test_synthetic_calibrate_shooter_panel_preview_fail_closed(self):
+        """Confirm calibrate_shooter_panel.create_preview raises TypeError on
+        non-integer step/max_width (including bool) and non-path-like source/
+        output, ValueError on too-small step or max_width, and produces a
+        valid preview metadata result for a minimal synthetic image. No
+        private fixtures or gameplay taps involved.
+        """
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+        from calibrate_shooter_panel import create_preview
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.png"
+            output = Path(directory) / "preview.png"
+            Image.new("RGB", (400, 300), "white").save(source)
+
+            # TypeError on bad step / max_width types
+            for bad_step in (None, "100", 10.0, True, [100]):
+                with self.assertRaises(TypeError):
+                    create_preview(source, output, step=bad_step)
+            for bad_width in (None, "1400", 1400.0, True, [1400]):
+                with self.assertRaises(TypeError):
+                    create_preview(source, output, max_width=bad_width)
+
+            # TypeError on non-path source / output
+            with self.assertRaises(TypeError):
+                create_preview(123, output)
+            with self.assertRaises(TypeError):
+                create_preview(source, None)
+            with self.assertRaises(TypeError):
+                create_preview(["bad"], output)
+
+            # ValueError on too-small values
+            with self.assertRaises(ValueError):
+                create_preview(source, output, step=5)
+            with self.assertRaises(ValueError):
+                create_preview(source, output, max_width=100)
+
+            # Valid synthetic call produces advisory metadata; no taps
+            result = create_preview(source, output, step=100, max_width=400)
+            self.assertEqual(result["source_size"], [400, 300])
+            self.assertIn("preview_size", result)
+            self.assertIn("scale", result)
+            self.assertEqual(result["grid_step_source_pixels"], 100)
+            self.assertTrue(output.is_file())
+            # Utility does not enable gameplay actions
+            self.assertFalse(result.get("game_taps_enabled", False))
+            self.assertFalse(result.get("live_execution_allowed", False))
 
 if __name__ == "__main__":
     unittest.main()
