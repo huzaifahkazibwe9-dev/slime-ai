@@ -3891,5 +3891,51 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+
+    def test_synthetic_resource_manager_advisory_chain(self):
+        """Chain ResourceManager mode controls with colour topology on synthetic data.
+        Confirm TypeError fail-closed on invalid mode/task inputs, PLAY mode blocked
+        while taps are disabled, and that an ANALYSE mode advisory status keeps
+        all safety flags false. No private fixtures or gameplay taps.
+        """
+        from resource_manager import ResourceManager, Mode
+        from color_topology import analyze_board
+
+        manager = ResourceManager()
+        # Fail-closed type checks.
+        with self.assertRaises(TypeError):
+            manager.set_mode(None)
+        with self.assertRaises(TypeError):
+            manager.set_mode(123)
+        with self.assertRaises(TypeError):
+            manager.set_mode(["ANALYSE"])
+        with self.assertRaises(TypeError):
+            manager.can_process(None)
+        with self.assertRaises(TypeError):
+            manager.can_process(42)
+
+        # PLAY remains blocked.
+        with self.assertRaises(PermissionError):
+            manager.set_mode("PLAY")
+        self.assertFalse(manager.game_taps_enabled)
+        self.assertEqual(manager.mode, Mode.IDLE)
+
+        # Valid advisory ANALYSE mode.
+        status = manager.set_mode("ANALYSE")
+        self.assertEqual(status["mode"], "ANALYSE")
+        self.assertFalse(status["game_taps_enabled"])
+        self.assertTrue(manager.can_process("ANALYSE"))
+        self.assertFalse(manager.can_process("PLAY"))
+
+        # Chain with colour topology on a synthetic board.
+        board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+        # Resource manager safety remains independent of topology.
+        self.assertFalse(manager.game_taps_enabled)
+
 if __name__ == "__main__":
     unittest.main()
+
