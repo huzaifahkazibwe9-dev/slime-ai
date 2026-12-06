@@ -3389,5 +3389,54 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+
+
+    def test_synthetic_planner_advisory_chain(self):
+        """Chain planner.plan_next_move with colour topology on synthetic data.
+        Confirm TypeError fail-closed on invalid GameState / non-dict reports
+        and that an unverified synthetic state yields no move (advisory only).
+        No private fixtures or gameplay taps.
+        """
+        from planner import plan_next_move
+        from color_topology import analyze_board
+
+        # Fail-closed type checks.
+        with self.assertRaises(TypeError):
+            plan_next_move("not-a-state")
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, planning_report="not-a-dict")
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, identity_audit=42)
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, candidate_report=[])
+        with self.assertRaises(TypeError):
+            plan_next_move(self.minimal_state, snapshot_report=True)
+
+        # None reports are allowed; unverified provenance yields no move.
+        result = plan_next_move(self.minimal_state)
+        self.assertIsNone(result)
+
+        # Explicit empty reports also yield no move (provenance not verified).
+        empty = {}
+        result2 = plan_next_move(
+            self.minimal_state,
+            planning_report=empty,
+            identity_audit=empty,
+            candidate_report=empty,
+            snapshot_report=empty,
+        )
+        self.assertIsNone(result2)
+
+        # Safety flags remain false on the state.
+        self.assertFalse(getattr(self.minimal_state, "game_taps_enabled", False))
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
