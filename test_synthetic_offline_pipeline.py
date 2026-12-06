@@ -3304,6 +3304,43 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology["game_taps_enabled"])
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
+
+    def test_synthetic_readiness_advisory_chain(self):
+        """Chain readiness_coordinator.assess with colour topology on a
+        synthetic minimal board. Confirm TypeError fail-closed on invalid
+        inputs and an advisory readiness report with safety flags false.
+        No private fixtures or gameplay taps.
+        """
+        from readiness_coordinator import assess
+        from color_topology import analyze_board
+
+        # Fail-closed type checks (already partially covered; reinforce).
+        dummy = {}
+        with self.assertRaises(TypeError):
+            assess("not-a-state", dummy, dummy, dummy, dummy)
+        with self.assertRaises(TypeError):
+            assess(self.minimal_state, "bad", dummy, dummy, dummy)
+
+        # Valid synthetic minimal state (2x2, not 35x35).
+        state = self.minimal_state
+        # Explicitly set the optional attribute used by assess.
+        state.colour_mappings_verified = False
+
+        report = assess(state, {}, {}, {}, {})
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["autonomous_play_ready"])
+        self.assertFalse(report["diagnostic_ready"])  # wrong dimensions
+        self.assertEqual(report["remaining_pixels"], 2)
+        self.assertGreaterEqual(len(report["live_execution_blockers"]), 3)
+
+        # Chain with colour topology (advisory) on a fully-labelled synthetic board.
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
-
