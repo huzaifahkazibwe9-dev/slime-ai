@@ -3571,5 +3571,62 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+    def test_synthetic_ammo_reconciliation_advisory_chain(self):
+        """Chain ammo_reconciliation.validate_ammo_observation and reconcile_simulated_ammo
+        with colour topology on synthetic data. Confirm TypeError fail-closed on invalid
+        inputs and advisory (non-verified / non-consistent) results for synthetic cases.
+        No private fixtures or gameplay taps.
+        """
+        from ammo_reconciliation import (
+            reconcile_simulated_ammo,
+            validate_ammo_observation,
+        )
+        from color_topology import analyze_board
+
+        # Fail-closed type checks.
+        with self.assertRaises(TypeError):
+            validate_ammo_observation(None, 5, {})
+        with self.assertRaises(TypeError):
+            validate_ammo_observation("bottom_1", 5, None)
+        with self.assertRaises(TypeError):
+            validate_ammo_observation("bottom_1", 5, "not-a-dict")
+        with self.assertRaises(TypeError):
+            validate_ammo_observation(123, 5, {})
+
+        # Valid but unconfirmed synthetic observation remains advisory (not verified).
+        unconfirmed = validate_ammo_observation(
+            "bottom_1",
+            12,
+            {
+                "position_id": "bottom_1",
+                "capture_session_id": "synth-capture",
+                "board_snapshot_id": "synth-board",
+                "observed_at": "2026-12-06T15:00:00+00:00",
+                "ammo_verified_by_user": False,
+            },
+        )
+        self.assertIsInstance(unconfirmed, dict)
+        self.assertFalse(unconfirmed["verified"])
+        self.assertIn("checks", unconfirmed)
+
+        # Reconciliation of invalid counts is advisory (not consistent).
+        bad_recon = reconcile_simulated_ammo("not-int", 1, 1)
+        self.assertIsInstance(bad_recon, dict)
+        self.assertFalse(bad_recon["consistent"])
+        self.assertEqual(bad_recon["status"], "INVALID_AMMUNITION_COUNTS")
+
+        # Valid synthetic reconciliation is consistent but remains offline-only.
+        good_recon = reconcile_simulated_ammo(10, 3, 7)
+        self.assertTrue(good_recon["consistent"])
+        self.assertEqual(good_recon["expected_remaining"], 7)
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
