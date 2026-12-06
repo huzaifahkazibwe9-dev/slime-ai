@@ -3685,5 +3685,56 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+    def test_synthetic_conveyor_consistency_advisory_chain(self):
+        """Chain conveyor_consistency_auditor.build_consistency_report with timeline and colour topology.
+        Confirm TypeError fail-closed on invalid timeline/original and an advisory
+        consistency report with safety and verification flags false for synthetic data.
+        No private fixtures or gameplay taps.
+        """
+        from conveyor_consistency_auditor import build_consistency_report, EXPECTED_ORDER, TRACKS
+        from conveyor_timeline import build_timeline_report, WHITE_POSITIONS, BLUE_POSITIONS
+        from color_topology import analyze_board
+
+        # Fail-closed type checks.
+        with self.assertRaises(TypeError):
+            build_consistency_report(None, {})
+        with self.assertRaises(TypeError):
+            build_consistency_report({}, None)
+        with self.assertRaises(TypeError):
+            build_consistency_report("not-a-dict", {})
+        with self.assertRaises(TypeError):
+            build_consistency_report({}, {"bottom_1": "not-a-dict"})
+        with self.assertRaises(TypeError):
+            build_consistency_report({}, {123: {"ammo": 5}})
+
+        # Build minimal synthetic timeline observations.
+        observations = {}
+        for pid in WHITE_POSITIONS + BLUE_POSITIONS:
+            observations[pid] = {
+                "position_id": pid,
+                "ammo": 10,
+                "colour": "white" if pid in WHITE_POSITIONS else "blue",
+            }
+        timeline = build_timeline_report(observations)
+
+        # Original matches the candidates (consistent case).
+        original = {pid: observations[pid] for pid in observations}
+        report = build_consistency_report(timeline, original)
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report["sequence"], EXPECTED_ORDER)
+        self.assertFalse(report["identity_verified"])
+        self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertEqual(report["overall_status"], "CONSISTENT_CANDIDATE_DATA")
+        self.assertFalse(report["errors"])
+        self.assertTrue(report["checks"]["no_ammunition_increases"])
+        self.assertTrue(report["candidate_tracks"]["white"]["non_increasing"])
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
 if __name__ == "__main__":
     unittest.main()
