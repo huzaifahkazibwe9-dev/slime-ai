@@ -3815,5 +3815,81 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+    def test_synthetic_region_lane_mapper_advisory_chain(self):
+        """Chain region_lane_mapper.map_lane_regions with region_graph and colour topology.
+        Confirm TypeError/ValueError fail-closed on invalid inputs and an advisory report
+        with safety and verification flags false for synthetic data.
+        No private fixtures or gameplay taps.
+        """
+        from region_lane_mapper import map_lane_regions
+        from region_graph import build_region_graph
+        from color_topology import analyze_board
+
+        # Fail-closed type/value checks.
+        with self.assertRaises(TypeError):
+            map_lane_regions(None, {}, {})
+        with self.assertRaises(TypeError):
+            map_lane_regions([], None, {})
+        with self.assertRaises(TypeError):
+            map_lane_regions([], {}, None)
+        with self.assertRaises(TypeError):
+            map_lane_regions("not-a-list", {}, {})
+        with self.assertRaises(ValueError):
+            map_lane_regions([], {}, {})  # empty board
+        with self.assertRaises(ValueError):
+            map_lane_regions([[]], {}, {})  # empty row
+        with self.assertRaises(TypeError):
+            map_lane_regions([["red"]], "not-a-dict", {})
+        with self.assertRaises(TypeError):
+            map_lane_regions([["red"]], {}, "not-a-dict")
+        with self.assertRaises(TypeError):
+            map_lane_regions([["red"]], {}, {}, confidence="bad")
+
+        # Minimal valid synthetic data.
+        board = [["red", "cyan"], ["blue", "green"]]
+        graph = build_region_graph(board)
+        self.assertFalse(graph["gameplay_verified"])
+        self.assertFalse(graph["game_taps_enabled"])
+
+        reachability = {
+            "results": [{
+                "position_id": "synthetic-offline",
+                "direction": "up",
+                "first_cell": {"row": 0, "column": 0},
+                "observed_colour": "red",
+                "observed_ammo": 1,
+                "scenarios": [{
+                    "target_colour": "red",
+                    "status": "EXPOSED_MATCHING_RUN",
+                    "exposed_matching_cells": [
+                        {"row": 0, "column": 0, "colour": "red"}
+                    ],
+                    "matching_tiles_behind_blocker": [],
+                    "lane_cells": [],
+                    "first_blocker": None,
+                }],
+            }]
+        }
+        report = map_lane_regions(board, graph, reachability)
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report["grid_size"], [2, 2])
+        self.assertEqual(report["region_count"], graph["region_count"])
+        self.assertEqual(report["mapped_positions"], 1)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["shooter_identity_verified"])
+        self.assertFalse(report["colour_mapping_verified"])
+        self.assertFalse(report["planning_authorized"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["checks"]["region_coordinate_grid_matches_board"])
+        self.assertTrue(report["checks"]["all_mapped_cells_have_region_ids"])
+        self.assertIn("limitations", report)
+
+        # Chain with colour topology (advisory).
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
