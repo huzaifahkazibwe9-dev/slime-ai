@@ -3438,5 +3438,54 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+
+    def test_synthetic_evolving_board_advisory_chain(self):
+        """Chain evolving_board_planner.plan_evolving_board with colour topology
+        on synthetic data. Confirm TypeError/ValueError fail-closed on invalid
+        inputs and an advisory report with all safety and verification flags
+        false for a synthetic minimal state. No private fixtures or gameplay taps.
+        """
+        from evolving_board_planner import plan_evolving_board
+        from color_topology import analyze_board
+
+        # Fail-closed type and value checks.
+        with self.assertRaises(TypeError):
+            plan_evolving_board("not-a-state")
+        with self.assertRaises(TypeError):
+            plan_evolving_board(self.minimal_state, max_nodes=True)
+        with self.assertRaises(TypeError):
+            plan_evolving_board(self.minimal_state, beam_width="40")
+        with self.assertRaises(ValueError):
+            plan_evolving_board(self.minimal_state, max_nodes=0)
+        with self.assertRaises(TypeError):
+            plan_evolving_board(self.minimal_state, accessibility_resolver="not-callable")
+
+        # Valid synthetic minimal state yields an advisory report.
+        report = plan_evolving_board(
+            self.minimal_state,
+            max_nodes=20,
+            beam_width=5,
+            max_depth=2,
+        )
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertIn("blockers", report)
+        self.assertIn("CONVEYOR_SCHEDULE_NOT_VALIDATED", report["blockers"])
+        self.assertTrue(report["source_state_unchanged"])
+
+        # Safety flags remain false on the state itself.
+        self.assertFalse(getattr(self.minimal_state, "game_taps_enabled", False))
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
