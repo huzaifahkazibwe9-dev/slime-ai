@@ -3987,5 +3987,79 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(desc["game_action_performed"])
         self.assertFalse(plan["purchase_performed"])
 
+
+    def test_powerups_purchase_and_describe_edge_cases(self):
+        """Additional fail-closed and advisory coverage for purchase_plan,
+        can_afford, validate, and describe_power_up_use edge cases.
+        All results remain advisory; no purchases or game actions.
+        """
+        from powerups import PowerUpInventory, describe_power_up_use, POWER_UPS
+
+        inv = PowerUpInventory()
+        # validate on empty is fine (no errors)
+        self.assertEqual(inv.validate(), [])
+
+        # can_afford returns None when unobserved
+        self.assertIsNone(inv.can_afford("extra_tray"))
+        self.assertIsNone(inv.can_afford("unknown"))
+
+        # purchase_plan on unknown
+        plan = inv.purchase_plan("unknown")
+        self.assertFalse(plan["eligible"])
+        self.assertEqual(plan["reason"], "UNKNOWN_POWER_UP")
+        self.assertNotIn("purchase_performed", plan)  # or False if present; check safety
+
+        # Invalid resource state
+        inv.gold = -5
+        inv.prices["extra_tray"] = 10
+        plan = inv.purchase_plan("extra_tray")
+        self.assertFalse(plan["eligible"])
+        self.assertEqual(plan["reason"], "INVALID_RESOURCE_STATE")
+
+        # Reset and unobserved
+        inv = PowerUpInventory(gold=None)
+        inv.prices["extra_tray"] = 50
+        plan = inv.purchase_plan("extra_tray")
+        self.assertIsNone(plan["eligible"])
+        self.assertEqual(plan["reason"], "GOLD_OR_PRICE_UNOBSERVED")
+
+        # Affordable / not
+        inv = PowerUpInventory(gold=40)
+        inv.prices["extra_tray"] = 50
+        plan = inv.purchase_plan("extra_tray")
+        self.assertFalse(plan["eligible"])
+        self.assertEqual(plan["reason"], "INSUFFICIENT_GOLD")
+        self.assertFalse(plan["purchase_performed"])
+
+        inv.gold = 60
+        plan = inv.purchase_plan("extra_tray")
+        self.assertTrue(plan["eligible"])
+        self.assertEqual(plan["reason"], "AFFORDABLE")
+        self.assertFalse(plan["purchase_performed"])
+        self.assertEqual(plan["price"], 50)
+
+        # can_afford after setting
+        self.assertTrue(inv.can_afford("extra_tray"))
+        self.assertFalse(PowerUpInventory(gold=10, prices={"extra_tray": 50}).can_afford("extra_tray"))
+
+        # describe edges
+        self.assertEqual(describe_power_up_use("unknown")["reason"], "UNKNOWN_POWER_UP")
+        self.assertIsNone(describe_power_up_use("extra_tray")["eligible"])  # slots unobserved
+        desc = describe_power_up_use("extra_tray", extra_slots=2)
+        self.assertTrue(desc["eligible"])
+        self.assertEqual(desc["slots_added"], 2)
+        self.assertFalse(desc["game_action_performed"])
+
+        self.assertIsNone(describe_power_up_use("magic_glove")["eligible"])
+        desc = describe_power_up_use("magic_glove", board_circle={"x": 1, "y": 2})
+        self.assertTrue(desc["eligible"])
+        self.assertTrue(desc["visibility_bypass"])
+        self.assertFalse(desc["game_action_performed"])
+
+        # Type errors already covered elsewhere; confirm bool/negative slots rejected via None eligible
+        self.assertIsNone(describe_power_up_use("extra_tray", extra_slots=0)["eligible"])
+        self.assertIsNone(describe_power_up_use("extra_tray", extra_slots=-1)["eligible"])
+        self.assertIsNone(describe_power_up_use("extra_tray", extra_slots=True)["eligible"])  # bool is int subclass? but type is not int
+
 if __name__ == "__main__":
     unittest.main()
