@@ -78,5 +78,211 @@ class ColourMappingAuditorTests(unittest.TestCase):
             ["white", "cyan", "purple", "orange"]
         )
 
+    def test_empty_shooters_keeps_safety_flags_false(self):
+        empty_shooters = {"visible_shooters": []}
+        result = audit(self.board, empty_shooters, self.mappings)
+        self.assertEqual(result["results"], [])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["gameplay_taps_enabled"])
+        self.assertIn("warning", result)
+
+
+    def test_missing_visible_shooters_raises(self):
+        with self.assertRaises(KeyError):
+            audit(self.board, {}, self.mappings)
+
+    def test_missing_shooter_color_raises(self):
+        bad_shooters = {"visible_shooters": [{"id": "top_1"}]}
+        with self.assertRaises(KeyError):
+            audit(self.board, bad_shooters, self.mappings)
+
+    def test_empty_board_profiles_raises_on_rankings(self):
+        empty_board = {
+            "grid_size": [0, 0],
+            "board": [],
+            "raw_rgb": []
+        }
+        with self.assertRaises(IndexError):
+            audit(empty_board, self.shooters, self.mappings)
+
+    def test_missing_mappings_key_raises(self):
+        with self.assertRaises(KeyError):
+            audit(self.board, self.shooters, {})
+
+
+    def test_malformed_shooter_rgb_raises(self):
+        bad = {
+            "visible_shooters": [
+                {"id": "top_1", "color": {"name": "white", "rgb": [240, 240]}}
+            ]
+        }
+        with self.assertRaises(ValueError):
+            audit(self.board, bad, self.mappings)
+
+    def test_non_numeric_shooter_rgb_raises(self):
+        bad = {
+            "visible_shooters": [
+                {"id": "top_1", "color": {"name": "white", "rgb": [240, 240, "x"]}}
+            ]
+        }
+        with self.assertRaises(ValueError):
+            audit(self.board, bad, self.mappings)
+
+    def test_boolean_rgb_channel_raises(self):
+        bad = {
+            "visible_shooters": [
+                {"id": "top_1", "color": {"name": "white", "rgb": [True, 240, 240]}}
+            ]
+        }
+        with self.assertRaises(ValueError):
+            audit(self.board, bad, self.mappings)
+
+    def test_malformed_board_sample_raises(self):
+        bad_board = {
+            "grid_size": [1, 1],
+            "board": [["white"]],
+            "raw_rgb": [[[255, 255]]]
+        }
+        with self.assertRaises(ValueError):
+            audit(bad_board, self.shooters, self.mappings)
+
+    def test_non_finite_shooter_rgb_raises(self):
+        for bad_channel in (float("inf"), float("-inf"), float("nan")):
+            bad = {
+                "visible_shooters": [
+                    {"id": "top_1", "color": {"name": "white", "rgb": [bad_channel, 240, 240]}}
+                ]
+            }
+            with self.assertRaises(ValueError):
+                audit(self.board, bad, self.mappings)
+
+    def test_non_finite_board_sample_raises(self):
+        for bad_channel in (float("inf"), float("-inf"), float("nan")):
+            bad_board = {
+                "grid_size": [1, 1],
+                "board": [["white"]],
+                "raw_rgb": [[[bad_channel, 255, 255]]]
+            }
+            with self.assertRaises(ValueError):
+                audit(bad_board, self.shooters, self.mappings)
+
+
+
+    def test_non_dict_board_data_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            audit(None, self.shooters, self.mappings)
+        self.assertIn("board_data must be a dict", str(cm.exception))
+        with self.assertRaises(TypeError):
+            audit([], self.shooters, self.mappings)
+        with self.assertRaises(TypeError):
+            audit("not a dict", self.shooters, self.mappings)
+
+    def test_non_dict_shooter_data_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            audit(self.board, None, self.mappings)
+        self.assertIn("shooter_data must be a dict", str(cm.exception))
+        with self.assertRaises(TypeError):
+            audit(self.board, [], self.mappings)
+
+    def test_non_dict_mapping_data_raises_type_error(self):
+        with self.assertRaises(TypeError) as cm:
+            audit(self.board, self.shooters, None)
+        self.assertIn("mapping_data must be a dict", str(cm.exception))
+        with self.assertRaises(TypeError):
+            audit(self.board, self.shooters, "bad")
+
+
+
+class ColourMappingAuditorLabelValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.shooters = {
+            "visible_shooters": [
+                {"id": "top_1", "color": {"name": "white", "rgb": [240, 240, 240]}}
+            ]
+        }
+        self.mappings = {"mappings": {}}
+
+    def _board_with(self, label):
+        return {
+            "grid_size": [1, 1],
+            "board": [[label]],
+            "raw_rgb": [[[255, 255, 255]]]
+        }
+
+    def test_invalid_non_string_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with(123), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_boolean_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with(True), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_empty_string_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with(""), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_whitespace_only_colour_rejected(self):
+        with self.assertRaises(ValueError) as cm:
+            audit(self._board_with("   "), self.shooters, self.mappings)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_none_empty_cell_accepted(self):
+        board = {
+            "grid_size": [1, 2],
+            "board": [[None, "white"]],
+            "raw_rgb": [[[0, 0, 0], [255, 255, 255]]]
+        }
+        result = audit(board, self.shooters, self.mappings)
+        self.assertIsInstance(result, dict)
+        self.assertIn("white", result["board_colour_profiles"])
+        self.assertNotIn(None, result["board_colour_profiles"])
+
+    def test_internal_whitespace_label_accepted(self):
+        result = audit(self._board_with("red blue"), self.shooters, self.mappings)
+        self.assertIsInstance(result, dict)
+        self.assertIn("red blue", result["board_colour_profiles"])
+
+    def test_distance_valid_rgb(self):
+        from colour_mapping_auditor import distance
+        self.assertAlmostEqual(distance([0, 0, 0], [0, 0, 0]), 0.0)
+        self.assertAlmostEqual(distance([0, 0, 0], [3, 4, 0]), 5.0)
+
+    def test_distance_non_sequence_raises_type_error(self):
+        from colour_mapping_auditor import distance
+        with self.assertRaises(TypeError):
+            distance("abc", [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, 2, 3], 42)
+        with self.assertRaises(TypeError):
+            distance(None, [1, 2, 3])
+
+    def test_distance_wrong_length_raises_value_error(self):
+        from colour_mapping_auditor import distance
+        with self.assertRaises(ValueError):
+            distance([1, 2], [1, 2, 3])
+        with self.assertRaises(ValueError):
+            distance([1, 2, 3, 4], [1, 2, 3])
+
+    def test_distance_non_numeric_raises_type_error(self):
+        from colour_mapping_auditor import distance
+        with self.assertRaises(TypeError):
+            distance([1, 2, "3"], [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, True, 3], [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, 2, None], [1, 2, 3])
+
+    def test_distance_non_finite_raises_value_error(self):
+        from colour_mapping_auditor import distance
+        for bad in (float("inf"), float("-inf"), float("nan")):
+            with self.assertRaises(ValueError):
+                distance([bad, 0, 0], [0, 0, 0])
+            with self.assertRaises(ValueError):
+                distance([0, 0, 0], [0, bad, 0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -90,5 +90,18 @@ class ObservationPipelineTests(unittest.TestCase):
         self.assertFalse(result["game_taps_enabled"])
 
 
+    def test_non_dict_previous_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            evaluate_observations(None, observation(self.board))
+
+    def test_non_dict_current_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            evaluate_observations(observation(self.board), "not-a-dict")
+
+    def test_non_dict_both_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            evaluate_observations([], [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

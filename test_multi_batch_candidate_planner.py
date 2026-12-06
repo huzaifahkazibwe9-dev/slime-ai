@@ -196,6 +196,21 @@ class Build11AFTests(unittest.TestCase):
         self.assertFalse(result["gameplay_actions_performed"])
         self.assertFalse(result["game_taps_enabled"])
 
+    def test_invalid_config_type_is_rejected(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            for bad in ("not-config", 1, [], {}, object()):
+                with self.assertRaises(TypeError) as cm:
+                    planner.plan_multi_batch_candidates(state, config=bad)
+                self.assertIn("SimulatorConfig", str(cm.exception))
+
+    def test_none_config_defaults_safely(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            result = planner.plan_multi_batch_candidates(state, config=None)
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

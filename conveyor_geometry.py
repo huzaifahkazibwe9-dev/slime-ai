@@ -16,6 +16,26 @@ DIRECTIONS = {
 }
 
 
+def _require_numeric_pair(value, name):
+    """Fail closed: value must be a length-2 sequence of numbers (not bool)."""
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise TypeError(f"{name} must be a length-2 sequence")
+    for i, component in enumerate(value):
+        if type(component) is bool or not isinstance(component, (int, float)):
+            raise TypeError(f"{name}[{i}] must be a number (not bool)")
+    return value
+
+
+def _require_numeric_quad(value, name):
+    """Fail closed: value must be a length-4 sequence of numbers (not bool)."""
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise TypeError(f"{name} must be a length-4 sequence")
+    for i, component in enumerate(value):
+        if type(component) is bool or not isinstance(component, (int, float)):
+            raise TypeError(f"{name}[{i}] must be a number (not bool)")
+    return value
+
+
 def calculate_firing_geometry(
     screen_center,
     segment,
@@ -24,13 +44,17 @@ def calculate_firing_geometry(
     grid_size=GRID_SIZE,
     position_verified=False,
 ):
-    segment = str(segment).lower()
+    if not isinstance(segment, str):
+        raise TypeError("segment must be a string")
+    segment = segment.lower()
 
     if segment not in DIRECTIONS:
         raise ValueError(f"Unknown conveyor segment: {segment}")
 
-    if len(screen_center) != 2 or len(image_size) != 2:
-        raise ValueError("Expected two-dimensional coordinates")
+    screen_center = _require_numeric_pair(screen_center, "screen_center")
+    image_size = _require_numeric_pair(image_size, "image_size")
+    board_bounds = _require_numeric_quad(board_bounds, "board_bounds")
+    grid_size = _require_numeric_pair(grid_size, "grid_size")
 
     image_width, image_height = image_size
 

@@ -1,10 +1,16 @@
 """Build11AG: evidence-based shooter accessibility audit."""
 
+from game_state import GameState
 from execution_engine import available_groups
 
 
 def audit_accessibility(state, observations=None):
-    observations = observations or {}
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    if observations is None:
+        observations = {}
+    if not isinstance(observations, dict):
+        raise TypeError("observations must be a dict or None")
     results = []
     seen = set()
 

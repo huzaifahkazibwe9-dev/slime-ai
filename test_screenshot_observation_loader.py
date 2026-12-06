@@ -220,11 +220,67 @@ class ScreenshotObservationLoaderTests(unittest.TestCase):
             with self.subTest(malformed=malformed):
                 self.shooter_path.write_text(json.dumps(malformed))
                 with self.assertRaisesRegex(
-                    ValueError, "Shooter detection must be a JSON object"
+                    TypeError, "Shooter detection must be a JSON object"
                 ):
                     load_observed_level(
                         self.observation_path, self.shooter_path
                     )
+
+    def test_rejects_invalid_colour_labels(self):
+        """Reject empty, whitespace-only, None, bool, and non-string colour labels."""
+        # Empty / whitespace-only strings remain ValueError.
+        value_cases = [
+            ("", "empty"),
+            ("   ", "whitespace"),
+            ("\t", "tab"),
+        ]
+        for bad_label, name in value_cases:
+            with self.subTest(case=name):
+                self.observation["board"][0][0] = bad_label
+                self.observation["counts"] = {"white": 2, "orange": 1, "pink": 1}
+                self.write()
+                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                    load_observed_level(self.observation_path, self.shooter_path)
+                self.observation["board"][0][0] = "cyan"
+                self.observation["counts"] = {
+                    "cyan": 2, "white": 2, "orange": 1, "pink": 1
+                }
+
+        # Non-string types (including None, bool, int, list) raise TypeError.
+        type_cases = [
+            (None, "None"),
+            (True, "bool"),
+            (42, "int"),
+            (["cyan"], "list"),
+        ]
+        for bad_label, name in type_cases:
+            with self.subTest(case=name):
+                self.observation["board"][0][0] = bad_label
+                self.observation["counts"] = {"white": 2, "orange": 1, "pink": 1}
+                self.write()
+                with self.assertRaisesRegex(TypeError, "Invalid colour label type"):
+                    load_observed_level(self.observation_path, self.shooter_path)
+                self.observation["board"][0][0] = "cyan"
+                self.observation["counts"] = {
+                    "cyan": 2, "white": 2, "orange": 1, "pink": 1
+                }
+
+    def test_rejects_non_path_and_invalid_level_inputs(self):
+        invalid_paths = [None, 42, 3.14, True, False, [], {}, object()]
+        for bad in invalid_paths:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(TypeError, "observation_path must be a string or Path"):
+                    load_observed_level(bad, self.shooter_path)
+                with self.assertRaisesRegex(TypeError, "shooter_path must be a string or Path"):
+                    load_observed_level(self.observation_path, bad)
+        for bad_level in [None, "39", 39.0, True, False, [], {}]:
+            with self.subTest(level=type(bad_level).__name__):
+                with self.assertRaisesRegex(TypeError, "level must be an integer"):
+                    load_observed_level(self.observation_path, self.shooter_path, level=bad_level)
+        with self.assertRaisesRegex(ValueError, "level must be a positive integer"):
+            load_observed_level(self.observation_path, self.shooter_path, level=0)
+        with self.assertRaisesRegex(ValueError, "level must be a positive integer"):
+            load_observed_level(self.observation_path, self.shooter_path, level=-5)
 
 
 if __name__ == "__main__":

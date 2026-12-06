@@ -10,16 +10,61 @@ MAPPING_FILE = Path("data/color_matches.json")
 OUTPUT_FILE = Path("data/colour_mapping_evidence.json")
 
 def distance(a, b):
-    return math.sqrt(sum((x-y)**2 for x, y in zip(a, b)))
+    """Return Euclidean RGB distance. Fail closed on invalid or non-finite inputs."""
+    for name, value in (("a", a), ("b", b)):
+        if not isinstance(value, (list, tuple)):
+            raise TypeError(f"{name} must be a length-3 sequence")
+        if len(value) != 3:
+            raise ValueError(f"{name} must be a length-3 sequence")
+        for i, channel in enumerate(value):
+            if type(channel) is bool or not isinstance(channel, (int, float)):
+                raise TypeError(f"{name}[{i}] must be a finite number")
+            if not math.isfinite(channel):
+                raise ValueError(f"{name}[{i}] must be finite")
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+def _valid_rgb(value):
+    """Return True only for a length-3 sequence of finite numbers."""
+    if not isinstance(value, (list, tuple)) or len(value) != 3:
+        return False
+    for channel in value:
+        if type(channel) is bool or not isinstance(channel, (int, float)):
+            return False
+        if not math.isfinite(channel):
+            return False
+    return True
+
 
 def audit(board_data, shooter_data, mapping_data):
+    if not isinstance(board_data, dict):
+        raise TypeError("board_data must be a dict")
+    if not isinstance(shooter_data, dict):
+        raise TypeError("shooter_data must be a dict")
+    if not isinstance(mapping_data, dict):
+        raise TypeError("mapping_data must be a dict")
     board = board_data["board"]
     rgb = board_data["raw_rgb"]
+    if not isinstance(board, list) or not isinstance(rgb, list) or len(board) != len(rgb):
+        raise ValueError("board and raw_rgb must be equal-length lists")
     profiles = defaultdict(list)
 
     for y, row in enumerate(board):
+        if not isinstance(row, list) or y >= len(rgb) or not isinstance(rgb[y], list) or len(row) != len(rgb[y]):
+            raise ValueError(f"board row {y} and raw_rgb row {y} must be equal-length lists")
         for x, label in enumerate(row):
             sample = rgb[y][x]
+            if not _valid_rgb(sample):
+                raise ValueError(f"board RGB sample at ({y}, {x}) must be three finite numbers")
+            # None is a valid empty cell. Non-string, boolean, empty-string,
+            # and whitespace-only labels are rejected to match the fail-closed
+            # rule used by other board analyzers.
+            if label is None:
+                continue
+            if type(label) is bool or not isinstance(label, str) or not label.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({y}, {x}): {label!r}. "
+                    "Expected non-empty string or None."
+                )
             profiles[label].append(sample)
 
     medians = {
@@ -33,6 +78,8 @@ def audit(board_data, shooter_data, mapping_data):
         sid = shooter["id"]
         colour = shooter["color"]["name"]
         shooter_rgb = shooter["color"]["rgb"]
+        if not _valid_rgb(shooter_rgb):
+            raise ValueError(f"shooter {sid} RGB must be three finite numbers")
 
         rankings = sorted(
             [

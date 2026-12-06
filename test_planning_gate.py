@@ -601,5 +601,84 @@ class PlanningGateTests(unittest.TestCase):
         self.assertFalse(result["actions_performed"])
 
 
+    def test_non_object_report_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            evaluate_planning(None)
+        with self.assertRaises(TypeError):
+            evaluate_planning([])
+        with self.assertRaises(TypeError):
+            evaluate_planning("not-a-dict")
+
+    def test_non_list_results_container_is_reported(self):
+        report = make_report()
+        report["results"] = {"position_id": "left_2"}
+        result = evaluate_planning(report)
+        self.assertEqual(
+            result["input_validation_errors"],
+            ["results must be a list"],
+        )
+        self.assertEqual(result["counts"]["scenarios_checked"], 0)
+        self.assertFalse(result["planning_evidence_verified"])
+
+    def test_non_object_position_invalidates_report_structure(self):
+        report = make_report()
+        report["results"].append("not-a-position")
+        result = evaluate_planning(report)
+        self.assertTrue(any(
+            error == "results[1] must be an object"
+            for error in result["input_validation_errors"]
+        ))
+        self.assertIn(
+            "PLANNING_REPORT_STRUCTURE_INVALID",
+            result["results"][0]["blockers"],
+        )
+        self.assertFalse(result["planning_evidence_verified"])
+
+    def test_non_list_scenarios_container_is_reported(self):
+        report = make_report()
+        report["results"][0]["scenarios"] = {"target_colour": "cyan"}
+        result = evaluate_planning(report)
+        self.assertTrue(any(
+            error == "results[0].scenarios must be a list"
+            for error in result["input_validation_errors"]
+        ))
+        self.assertEqual(result["counts"]["scenarios_checked"], 0)
+        self.assertFalse(result["planning_evidence_verified"])
+
+    def test_non_object_scenario_invalidates_report_structure(self):
+        report = make_report()
+        report["results"][0]["scenarios"].append("not-a-scenario")
+        result = evaluate_planning(report)
+        self.assertTrue(any(
+            error == "results[0].scenarios[1] must be an object"
+            for error in result["input_validation_errors"]
+        ))
+        self.assertIn(
+            "PLANNING_REPORT_STRUCTURE_INVALID",
+            result["results"][0]["blockers"],
+        )
+        self.assertFalse(result["planning_evidence_verified"])
+
+    def test_evaluate_planning_raises_type_error_on_invalid_top_level_types(self):
+        invalid_reports = [None, [], "str", 1, 1.5, True, object()]
+        for bad in invalid_reports:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    evaluate_planning(bad)
+        report = make_report()
+        invalid_candidates = [[], "str", 1, object()]
+        for bad in invalid_candidates:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    evaluate_planning(report, candidate_report=bad)
+        invalid_calibrations = [[], "str", 1, object()]
+        for bad in invalid_calibrations:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    evaluate_planning(report, conveyor_calibration=bad)
+        # None is allowed for the optional arguments
+        evaluate_planning(report, candidate_report=None, conveyor_calibration=None)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

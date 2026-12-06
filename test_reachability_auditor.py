@@ -78,6 +78,44 @@ class ReachabilityAuditorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trace_lane([["white"]], (0, 0), "diagonal", "white")
 
+    def test_invalid_direction_and_colour_types_rejected(self):
+        board = [["white"]]
+        for bad in (None, 1, 1.5, True, ["down"], {"down": 1}):
+            with self.assertRaises(TypeError):
+                trace_lane(board, (0, 0), bad, "white")
+        for bad in (None, 1, 1.5, True, ["white"], {"white": 1}):
+            with self.assertRaises(TypeError):
+                trace_lane(board, (0, 0), "down", bad)
+        with self.assertRaises(ValueError):
+            trace_lane(board, (0, 0), "down", "   ")
+        with self.assertRaises(TypeError):
+            trace_lane([[True]], (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane([[1]], (0, 0), "down", "white")
+        with self.assertRaises(ValueError):
+            trace_lane([["   "]], (0, 0), "down", "white")
+
+    def test_non_list_board_rejected(self):
+        with self.assertRaises(TypeError):
+            trace_lane(None, (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane("not a board", (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane({"board": [["white"]]}, (0, 0), "down", "white")
+
+    def test_invalid_first_cell_type_rejected(self):
+        board = [["white"]]
+        with self.assertRaises(TypeError):
+            trace_lane(board, None, "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, "0,0", "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, (0,), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, (0, 0.5), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane(board, (True, 0), "down", "white")
+
     def test_screenshot_observation_can_feed_lane_analysis(self):
         board = [["white"] * 35 for _ in range(35)]
         board[2][15] = "red"
@@ -337,6 +375,67 @@ class ReachabilityAuditorTests(unittest.TestCase):
                 and not item["planning_eligible"]
                 for item in zero_ammo)
         )
+
+    def test_rejects_non_string_colour_labels(self):
+        board = [["white"], [1], ["red"]]
+        with self.assertRaises(TypeError) as ctx:
+            trace_lane(board, (0, 0), "down", "white")
+        self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_rejects_boolean_colour_labels(self):
+        board = [["white"], [True], ["red"]]
+        with self.assertRaises(TypeError) as ctx:
+            trace_lane(board, (0, 0), "down", "white")
+        self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_rejects_empty_and_whitespace_colour_labels(self):
+        for bad in ["", "   ", "\t"]:
+            board = [["white"], [bad], ["red"]]
+            with self.assertRaises(ValueError) as ctx:
+                trace_lane(board, (0, 0), "down", "white")
+            self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_rejects_invalid_target_colour(self):
+        board = [["white"], ["red"]]
+        for bad in ["", "   "]:
+            with self.assertRaises(ValueError) as ctx:
+                trace_lane(board, (0, 0), "down", bad)
+            self.assertIn("non-empty colour label", str(ctx.exception))
+        for bad in [None, 1, True]:
+            with self.assertRaises(TypeError) as ctx:
+                trace_lane(board, (0, 0), "down", bad)
+            self.assertIn("must be a string", str(ctx.exception))
+
+    def test_none_empty_cells_are_tolerated_as_blockers(self):
+        board = [["white"], [None], ["white"]]
+        result = trace_lane(board, (0, 0), "down", "white")
+        self.assertEqual(result["status"], "MATCHING_RUN_THEN_BLOCKED")
+        self.assertEqual(result["exposed_matching_count"], 1)
+        self.assertEqual(result["first_blocker"]["colour"], None)
+        self.assertEqual(result["matching_tiles_behind_blocker_count"], 1)
+
+    def test_internal_whitespace_colour_labels_are_preserved(self):
+        board = [["white"], ["blue green"], ["red"]]
+        result = trace_lane(board, (0, 0), "down", "white")
+        self.assertEqual(result["status"], "MATCHING_RUN_THEN_BLOCKED")
+        self.assertEqual(result["first_blocker"]["colour"], "blue green")
+
+    def test_rejects_non_list_board_rows(self):
+        """Non-list rows must raise TypeError (fail-closed consistency)."""
+        for bad_row in [None, "white", 1, True, ("white",), {"a": 1}]:
+            board = [["white"], bad_row]
+            with self.assertRaises(TypeError) as ctx:
+                trace_lane(board, (0, 0), "down", "white")
+            self.assertIn("must be a list", str(ctx.exception))
+
+        # Non-list board itself still TypeError
+        with self.assertRaises(TypeError):
+            trace_lane(None, (0, 0), "down", "white")
+        with self.assertRaises(TypeError):
+            trace_lane("notalist", (0, 0), "down", "white")
+
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

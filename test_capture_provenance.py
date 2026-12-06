@@ -56,5 +56,18 @@ class CaptureProvenanceTests(unittest.TestCase):
         self.assertIsNone(validate_capture_session_id(None))
 
 
+    def test_non_string_capture_timestamp_raises_type_error(self):
+        from capture_provenance import parse_aware_capture_timestamp
+        for bad in (123, 12.3, True, False, [], {}, b"bytes"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    parse_aware_capture_timestamp(bad)
+
+    def test_non_string_capture_session_id_raises_type_error(self):
+        for bad in (123, 12.3, True, False, [], {}, b"bytes"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    validate_capture_session_id(bad)
+
 if __name__ == "__main__":
     unittest.main()

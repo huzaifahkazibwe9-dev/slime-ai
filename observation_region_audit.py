@@ -12,6 +12,8 @@ DEFAULT_OUTPUT = Path("data/observation_regions_latest.json")
 
 
 def audit_observation(data):
+    if not isinstance(data, dict):
+        raise TypeError("data must be a dict")
     width, height, board, counts = _require_grid(data)
     graph = analyze_board(board)
 

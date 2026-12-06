@@ -120,6 +120,28 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(result["accepted"])
         self.assertFalse(result["touch_events_sent"])
 
+    def test_non_string_commands_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            controller = SlimeController(data_dir=directory)
+            for bad in (None, 1, 3.14, True, False, ["PLAN"], {"cmd": "STATUS"}):
+                with self.subTest(bad=bad):
+                    result = controller.execute(bad)
+                    self.assertFalse(result["accepted"])
+                    self.assertEqual(result["reason"], "Command must be a string.")
+                    self.assertFalse(result["touch_events_sent"])
+                    self.assertFalse(result["live_execution_allowed"])
+
+    def test_empty_and_whitespace_commands_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            controller = SlimeController(data_dir=directory)
+            for bad in ("", "   ", "\t", "\n", " \t \n "):
+                with self.subTest(bad=repr(bad)):
+                    result = controller.execute(bad)
+                    self.assertFalse(result["accepted"])
+                    self.assertEqual(result["reason"], "Empty command.")
+                    self.assertFalse(result["touch_events_sent"])
+                    self.assertFalse(result["live_execution_allowed"])
+
 
 if __name__ == "__main__":
     unittest.main()

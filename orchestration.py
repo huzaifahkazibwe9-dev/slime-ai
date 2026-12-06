@@ -6,6 +6,8 @@ import time
 from pathlib import Path
 from datetime import datetime, timezone
 
+from game_state import GameState
+
 
 def _valid_snapshot_fingerprint(value):
     return (
@@ -84,6 +86,17 @@ def _capture_metadata_matches(planning, identity, snapshot, candidates):
     return True
 
 def evidence_status(planning, identity, snapshot, candidates, shooter_capture_verified=False):
+    """Return evidence-gate status. Fail closed on invalid types."""
+    for name, value in (
+        ("planning", planning),
+        ("identity", identity),
+        ("snapshot", snapshot),
+        ("candidates", candidates),
+    ):
+        if value is not None and not isinstance(value, dict):
+            raise TypeError(f"{name} must be a dict or None")
+    if not isinstance(shooter_capture_verified, bool):
+        raise TypeError("shooter_capture_verified must be a bool")
     checks = {
         "shooter_capture_provenance_verified": shooter_capture_verified is True,
         "planning_report_present": isinstance(planning, dict),
@@ -165,6 +178,8 @@ def evidence_status(planning, identity, snapshot, candidates, shooter_capture_ve
 
 def run_multi_batch_diagnostic(state, max_candidates=200):
     """Run bounded multi-batch search and retain a compact, simulation-only summary."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     try:
         from multi_batch_candidate_planner import plan_multi_batch_candidates
 
@@ -216,6 +231,8 @@ def run_multi_batch_diagnostic(state, max_candidates=200):
 def run_evolving_board_diagnostic(state, max_nodes=500, beam_width=40,
                                   max_depth=None, result=None):
     """Run evolving-board search without inferring dynamic accessibility."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     try:
         if result is None:
             from evolving_board_planner import plan_evolving_board
@@ -260,6 +277,8 @@ def run_evolving_board_diagnostic(state, max_nodes=500, beam_width=40,
 def run_capacity_aware_evolving_diagnostic(state, max_nodes=500, beam_width=40,
                                            board_plan=None):
     """Run evolving-board planning with conservative capacity batches."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     try:
         from capacity_aware_evolving_planner import plan_capacity_aware_evolving_schedule
         result = plan_capacity_aware_evolving_schedule(

@@ -1,14 +1,29 @@
 """Read-only firing path evaluation. Never performs game actions."""
 
-from game_state import DIRECTIONS
+from game_state import DIRECTIONS, GameState
+
+
+def _require_entry_cell(entry_cell):
+    if (
+        not isinstance(entry_cell, (tuple, list))
+        or len(entry_cell) != 2
+        or any(type(v) is bool or not isinstance(v, int) for v in entry_cell)
+    ):
+        raise TypeError(
+            "entry_cell must be a pair of integers (x, y); "
+            f"got {entry_cell!r}"
+        )
+    return entry_cell[0], entry_cell[1]
 
 
 def trace_firing_path(state, entry_cell, direction):
     """Find the first occupied board cell along a firing line."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     if direction not in DIRECTIONS:
         raise ValueError(f"Unsupported direction: {direction}")
 
-    x, y = entry_cell
+    x, y = _require_entry_cell(entry_cell)
     dx, dy = DIRECTIONS[direction]
 
     path_length = 0
@@ -45,6 +60,15 @@ def evaluate_firing_target(
     shooter_colour=None,
 ):
     """Evaluate the first target without changing the game state."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    if shooter_colour is not None:
+        if type(shooter_colour) is bool or not isinstance(shooter_colour, str) or not shooter_colour.strip():
+            raise TypeError(
+                "shooter_colour must be a non-empty string or None; "
+                f"got {shooter_colour!r}"
+            )
+
     target = trace_firing_path(state, entry_cell, direction)
 
     if not target["found"]:

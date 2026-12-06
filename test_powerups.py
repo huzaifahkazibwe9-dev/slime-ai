@@ -43,10 +43,12 @@ class PowerUpCatalogTests(unittest.TestCase):
     def test_level_reward_requires_known_balance_and_exact_integer(self):
         with self.assertRaises(ValueError):
             PowerUpInventory().record_level_gold_reward(10)
-        for bad in (True, -1, 1.5, "10"):
-            with self.subTest(bad=bad):
-                with self.assertRaises(ValueError):
-                    PowerUpInventory(gold=5).record_level_gold_reward(bad)
+        for bad_type in (True, 1.5, "10", None, []):
+            with self.subTest(bad=bad_type):
+                with self.assertRaises(TypeError):
+                    PowerUpInventory(gold=5).record_level_gold_reward(bad_type)
+        with self.assertRaises(ValueError):
+            PowerUpInventory(gold=5).record_level_gold_reward(-1)
 
     def test_insufficient_gold_is_reported(self):
         inventory = PowerUpInventory(
@@ -101,6 +103,13 @@ class PowerUpCatalogTests(unittest.TestCase):
             charges={"angel_slime": False}
         ).validate())
 
+
+
+    def test_describe_power_up_use_rejects_non_string_name(self):
+        for bad in (None, 1, True, 1.5, []):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    describe_power_up_use(bad)
 
 if __name__ == "__main__":
     unittest.main()

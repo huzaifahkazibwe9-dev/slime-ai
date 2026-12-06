@@ -1,3 +1,4 @@
+from game_state import GameState
 """Slime AI integration and readiness coordinator.
 
 Read-only with respect to gameplay, MacroDroid and learning data.
@@ -54,6 +55,16 @@ def learning_summary():
         return {"available": False, "error": str(error)}
 
 def assess(state, audit, calibration, identity, firing):
+    if not isinstance(state, GameState):
+        raise TypeError("state must be a GameState instance")
+    if not isinstance(audit, dict):
+        raise TypeError("audit must be a dict")
+    if not isinstance(calibration, dict):
+        raise TypeError("calibration must be a dict")
+    if not isinstance(identity, dict):
+        raise TypeError("identity must be a dict")
+    if not isinstance(firing, dict):
+        raise TypeError("firing must be a dict")
     errors = state.validate()
     mapping_verified = bool(state.colour_mappings_verified)
     accessible = len(state.accessible_shooters())

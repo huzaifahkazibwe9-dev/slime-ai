@@ -11,10 +11,18 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 def create_preview(source, output, step=100, max_width=1400):
-    if type(step) is not int or step < 10:
+    if not isinstance(step, int) or isinstance(step, bool):
+        raise TypeError("Grid step must be an integer")
+    if step < 10:
         raise ValueError("Grid step must be an integer of at least 10 pixels")
-    if type(max_width) is not int or max_width < 200:
+    if not isinstance(max_width, int) or isinstance(max_width, bool):
+        raise TypeError("Preview width must be an integer")
+    if max_width < 200:
         raise ValueError("Preview width must be an integer of at least 200 pixels")
+    if not isinstance(source, (str, Path)):
+        raise TypeError("source must be a string or Path")
+    if not isinstance(output, (str, Path)):
+        raise TypeError("output must be a string or Path")
 
     source = Path(source)
     output = Path(output)

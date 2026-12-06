@@ -7,6 +7,14 @@ from board_loader import load_board
 
 
 def load_level(level=39, observation_path=None, shooter_path=None):
+    if type(level) is not int:
+        raise TypeError("level must be an integer")
+    if level < 1:
+        raise ValueError("level must be a positive integer")
+    if observation_path is not None and not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path")
+    if shooter_path is not None and not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path")
     # Explicit screenshot mode consumes the latest ingested observation.
     # The legacy baseline loader remains the default for compatibility.
     if observation_path is not None:

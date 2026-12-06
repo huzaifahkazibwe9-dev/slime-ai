@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from screenshot_ingestor import classify_rgb, extract_board, ingest
 
@@ -16,6 +16,23 @@ class ScreenshotIngestorTests(unittest.TestCase):
 
     def test_red_classification(self):
         self.assertEqual(classify_rgb((230, 30, 30)), "red")
+
+    def test_classify_rgb_fail_closed_on_invalid_inputs(self):
+        with self.assertRaises(TypeError):
+            classify_rgb(123)
+        with self.assertRaises(TypeError):
+            classify_rgb(None)
+        with self.assertRaises(ValueError):
+            classify_rgb([255, 0])
+        with self.assertRaises(TypeError):
+            classify_rgb([True, 0, 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("nan"), 0, 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("inf"), 128, 0])
+        # Valid input still works
+        self.assertEqual(classify_rgb((255, 0, 0)), "red")
+        self.assertEqual(classify_rgb([0, 255, 0]), "green")
 
     def test_extracts_complete_grid(self):
         path = Path("data/test_ingestor_image.png")
@@ -242,8 +259,12 @@ class ScreenshotIngestorTests(unittest.TestCase):
         path.parent.mkdir(exist_ok=True)
         Image.new("RGB", (30, 30)).save(path)
         try:
+            # Non-dict raises TypeError (fail-closed type check)
+            with self.assertRaises(TypeError):
+                extract_board(path, [])
+            # Dicts with bad shapes raise ValueError
             for calibration in (
-                [], {"grid_size": [3], "bounds": [3, 3, 27, 27]},
+                {"grid_size": [3], "bounds": [3, 3, 27, 27]},
                 {"grid_size": [3, 3], "bounds": [3, 3, 27]},
             ):
                 with self.subTest(calibration=calibration):
@@ -264,6 +285,76 @@ class ScreenshotIngestorTests(unittest.TestCase):
                 })
         finally:
             path.unlink(missing_ok=True)
+
+
+    def test_rejects_zero_byte_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image_path = root / "empty.png"
+            baseline_path = root / "baseline.json"
+            output_path = root / "observation.json"
+            image_path.write_bytes(b"")
+            baseline_path.write_text(json.dumps({
+                "grid_size": [3, 3],
+                "bounds": [3, 3, 27, 27],
+            }))
+            with self.assertRaises(UnidentifiedImageError):
+                ingest(image_path, baseline_path, output_path)
+            self.assertFalse(output_path.exists())
+
+    def test_rejects_garbage_bytes_as_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image_path = root / "garbage.png"
+            baseline_path = root / "baseline.json"
+            output_path = root / "observation.json"
+            image_path.write_bytes(b"not a valid image at all")
+            baseline_path.write_text(json.dumps({
+                "grid_size": [3, 3],
+                "bounds": [3, 3, 27, 27],
+            }))
+            with self.assertRaises(UnidentifiedImageError):
+                ingest(image_path, baseline_path, output_path)
+            self.assertFalse(output_path.exists())
+
+    def test_rejects_truncated_png(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image_path = root / "truncated.png"
+            baseline_path = root / "baseline.json"
+            output_path = root / "observation.json"
+            image_path.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 16)
+            baseline_path.write_text(json.dumps({
+                "grid_size": [3, 3],
+                "bounds": [3, 3, 27, 27],
+            }))
+            with self.assertRaises(UnidentifiedImageError):
+                ingest(image_path, baseline_path, output_path)
+            self.assertFalse(output_path.exists())
+
+
+    def test_rejects_non_path_image_and_non_dict_calibration(self):
+        """TypeError fail-closed on invalid argument types, consistent with other evidence validators."""
+        valid_path = Path("data/test_ingestor_type.png")
+        valid_path.parent.mkdir(exist_ok=True)
+        Image.new("RGB", (30, 30), (245, 245, 245)).save(valid_path)
+        valid_cal = {"grid_size": [3, 3], "bounds": [3, 3, 27, 27]}
+        try:
+            for bad_path in (None, 123, [], {}, True):
+                with self.assertRaises(TypeError):
+                    extract_board(bad_path, valid_cal)
+            for bad_cal in (None, "string", 123, [], True):
+                with self.assertRaises(TypeError):
+                    extract_board(valid_path, bad_cal)
+            # Also cover ingest path types
+            with self.assertRaises(TypeError):
+                ingest(None, "dummy.json", "out.json")
+            with self.assertRaises(TypeError):
+                ingest(valid_path, None, "out.json")
+            with self.assertRaises(TypeError):
+                ingest(valid_path, "dummy.json", None)
+        finally:
+            valid_path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

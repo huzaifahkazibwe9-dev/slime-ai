@@ -331,10 +331,40 @@ class SnapshotSyncTests(unittest.TestCase):
             validate_capture_freshness("x", "y", now="not-a-datetime")
 
     def test_sync_audit_rejects_non_object_metadata(self):
-        for board, observations in (([], {}), ({}, []), (None, {})):
+        for board, observations in (([], {}), ({}, []), (None, {}), ({}, None), (None, None), ([], []), ("str", {}), ({}, 42)):
             with self.subTest(board=board, observations=observations):
-                with self.assertRaisesRegex(ValueError, "JSON objects"):
+                with self.assertRaises(TypeError):
                     synchronise_audit(board, observations)
+
+
+
+    def test_non_dict_board_raises_type_error(self):
+        _, observations = self.valid_data()
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                synchronise_audit(bad, observations)
+
+    def test_non_dict_observations_raises_type_error(self):
+        board, _ = self.valid_data()
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                synchronise_audit(board, bad)
+
+    def test_both_non_dict_raises_type_error(self):
+        for bad in (None, [], "not-a-dict", 42):
+            with self.assertRaises(TypeError):
+                synchronise_audit(bad, bad)
+
+
+    def test_capture_freshness_rejects_non_string_timestamps(self):
+        from snapshot_sync import validate_capture_freshness
+        now = datetime.now(timezone.utc)
+        for bad in (123, 1.5, True, [], {}, object()):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    validate_capture_freshness(bad, None, now=now)
+                with self.assertRaises(TypeError):
+                    validate_capture_freshness(None, bad, now=now)
 
 
 if __name__ == "__main__":
