@@ -3736,5 +3736,84 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology["game_taps_enabled"])
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
+    def test_synthetic_color_matcher_advisory_chain(self):
+        """Chain color_matcher.build_color_match_report with colour_mapping distance and topology.
+        Confirm TypeError/ValueError fail-closed on invalid inputs and an advisory report
+        with confirmed_targets and verification flags false for synthetic data.
+        No private fixtures or gameplay taps.
+        """
+        from color_matcher import build_color_match_report, rgb_distance
+        from colour_mapping_auditor import distance
+        from color_topology import analyze_board
+
+        # Fail-closed type/value checks.
+        with self.assertRaises(TypeError):
+            build_color_match_report(None, {})
+        with self.assertRaises(TypeError):
+            build_color_match_report({}, None)
+        with self.assertRaises(TypeError):
+            build_color_match_report("not-a-dict", {})
+        with self.assertRaises(ValueError):
+            build_color_match_report({}, {})  # missing raw_rgb
+        with self.assertRaises(ValueError):
+            build_color_match_report({"raw_rgb": []}, {"visible_shooters": []})
+        with self.assertRaises(ValueError):
+            build_color_match_report(
+                {"raw_rgb": [[[1, 2]]]},  # incomplete RGB
+                {"visible_shooters": []}
+            )
+        with self.assertRaises(TypeError):
+            build_color_match_report(
+                {"raw_rgb": [[[1, 2, 3]]]},
+                {"visible_shooters": "not-a-list"}
+            )
+        with self.assertRaises(ValueError):
+            build_color_match_report(
+                {"raw_rgb": [[[10, 20, 30]]]},
+                {"visible_shooters": [{"id": 1, "color": {"name": "red", "rgb": [1, 2, 3]}, "ammo": -1}]}
+            )
+
+        # Minimal valid synthetic data.
+        board_data = {
+            "raw_rgb": [
+                [[255, 0, 0], [0, 255, 0]],
+                [[0, 0, 255], [255, 255, 255]],
+            ]
+        }
+        shooter_data = {
+            "visible_shooters": [
+                {
+                    "id": "s1",
+                    "color": {"name": "red", "rgb": [250, 5, 5]},
+                    "ammo": 3,
+                }
+            ]
+        }
+        report = build_color_match_report(board_data, shooter_data, threshold=30.0)
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report["board_dimensions"], [2, 2])
+        self.assertFalse(report["confirmed_targets"])
+        self.assertFalse(report["gameplay_colour_mapping_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertEqual(len(report["results"]), 1)
+        self.assertEqual(report["results"][0]["shooter_id"], "s1")
+        self.assertGreaterEqual(report["results"][0]["matching_cells"], 1)
+        self.assertFalse(report["results"][0]["confirmed_targets"])
+
+        # Chain with pure distance helpers (advisory).
+        d1 = rgb_distance([255, 0, 0], [250, 5, 5])
+        d2 = distance([255, 0, 0], [250, 5, 5])
+        self.assertIsInstance(d1, float)
+        self.assertIsInstance(d2, float)
+        self.assertLess(d1, 30)
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "green"], ["blue", "white"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
