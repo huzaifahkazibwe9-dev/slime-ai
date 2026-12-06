@@ -3071,5 +3071,25 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report["failed"])
         self.assertGreaterEqual(len(report["active_shooters"]), 0)
 
+    def test_synthetic_run_orchestration_fail_closed(self):
+        """run_orchestration raises TypeError on non-string/Path arguments (fail-closed).
+
+        Uses only synthetic in-memory paths; no private fixtures or live actions.
+        """
+        from orchestration import run_orchestration
+
+        with self.assertRaises(TypeError):
+            run_orchestration(data_dir=123)
+        with self.assertRaises(TypeError):
+            run_orchestration(data_dir="data", candidate_report_path=42)
+        with self.assertRaises(TypeError):
+            run_orchestration(data_dir="data", observation_path=True)
+        with self.assertRaises(TypeError):
+            run_orchestration(data_dir="data", shooter_path=[])
+
+        # Valid types (even if files missing) should not raise TypeError immediately;
+        # the function may fail later on missing data, which is expected offline.
+        # We only assert the type gate here.
+
 if __name__ == "__main__":
     unittest.main()

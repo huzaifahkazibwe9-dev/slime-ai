@@ -322,6 +322,15 @@ def run_capacity_aware_evolving_diagnostic(state, max_nodes=500, beam_width=40,
 
 def run_orchestration(data_dir="data", candidate_report_path=None,
                       observation_path=None, shooter_path=None):
+    if not isinstance(data_dir, (str, Path)):
+        raise TypeError("data_dir must be a string or Path")
+    if candidate_report_path is not None and not isinstance(candidate_report_path, (str, Path)):
+        raise TypeError("candidate_report_path must be a string or Path or None")
+    if observation_path is not None and not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path or None")
+    if shooter_path is not None and not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path or None")
+
     pipeline_started = time.perf_counter()
     timings = {}
     from level_loader import load_level
