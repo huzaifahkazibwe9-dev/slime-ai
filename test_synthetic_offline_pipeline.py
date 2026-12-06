@@ -3220,6 +3220,51 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology["game_taps_enabled"])
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
-
+    def test_synthetic_observation_pipeline_advisory_chain(self):
+            """Chain observation_pipeline.evaluate_observations with edge analysis
+            and colour topology on synthetic observations. Confirm TypeError on
+            invalid inputs and an advisory report with safety flags false.
+            No private fixtures or gameplay taps.
+            """
+            from observation_pipeline import evaluate_observations
+            from edge_change_guard import inspect_edge_changes
+            from color_topology import analyze_board
+    
+            # Fail-closed type checks.
+            with self.assertRaises(TypeError):
+                evaluate_observations("not-a-dict", {"board": [["red"]]})
+            with self.assertRaises(TypeError):
+                evaluate_observations({"board": [["red"]]}, 42)
+    
+            previous = {
+                "image_size": [100, 100],
+                "grid_size": [2, 2],
+                "bounds": [0, 0, 100, 100],
+                "board": [["red", "cyan"], ["cyan", "blue"]],
+            }
+            current = {
+                "image_size": [100, 100],
+                "grid_size": [2, 2],
+                "bounds": [0, 0, 100, 100],
+                "board": [["green", "cyan"], ["cyan", "blue"]],
+            }
+            report = evaluate_observations(previous, current)
+            self.assertIsInstance(report, dict)
+            self.assertFalse(report["transition_verified"])
+            self.assertFalse(report["tile_removals_verified"])
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertGreater(report["changed_cells"], 0)
+    
+            # Chain with edge guard and topology (advisory).
+            edge = inspect_edge_changes(previous["board"], current["board"])
+            self.assertFalse(edge["board_transition_verified"])
+            self.assertFalse(edge["game_taps_enabled"])
+    
+            topology = analyze_board(current["board"])
+            self.assertFalse(topology["gameplay_verified"])
+            self.assertFalse(topology["game_taps_enabled"])
+            self.assertFalse(topology.get("pixel_removal_verified", True))
+    
+    
 if __name__ == "__main__":
     unittest.main()
