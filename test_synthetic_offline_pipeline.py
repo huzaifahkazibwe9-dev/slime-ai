@@ -3177,5 +3177,49 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+
+    def test_synthetic_identity_advisory_chain(self):
+        """Synthetic fail-closed and advisory coverage for identity_tracker.
+        Confirm TypeError on bad inputs and that unverified identities produce
+        errors (advisory posture). Chain with a simple colour analysis on a
+        synthetic board. No private fixtures or gameplay taps.
+        """
+        from identity_tracker import validate_observations
+        from color_topology import analyze_board
+
+        # Fail-closed type checks.
+        with self.assertRaises(TypeError):
+            validate_observations("not-a-list")
+        with self.assertRaises(TypeError):
+            validate_observations([{"frame_id": "f"}], shooters=42)
+        with self.assertRaises(TypeError):
+            validate_observations([{"frame_id": "f"}], positions="bad")
+
+        shooters = {"s1": {"id": "s1", "colour": "red"}}
+        positions = {"p1": {"id": "p1", "lane": 1}}
+        # Unverified identity is an error (fail-closed / advisory).
+        errors = validate_observations(
+            [{"frame_id": "f1", "position_id": "p1", "shooter_id": "s1", "verified": False}],
+            shooters=shooters,
+            positions=positions,
+        )
+        self.assertTrue(any("unverified identity" in e for e in errors))
+
+        # Verified case produces no errors for this minimal input.
+        errors_ok = validate_observations(
+            [{"frame_id": "f1", "position_id": "p1", "shooter_id": "s1", "verified": True}],
+            shooters=shooters,
+            positions=positions,
+        )
+        self.assertEqual(errors_ok, [])
+
+        # Chain with colour topology on a synthetic board (advisory).
+        board = [["red", "cyan"], ["cyan", "blue"]]
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
