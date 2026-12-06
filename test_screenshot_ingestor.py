@@ -1,1 +1,32 @@
-PLACEHOLDER_WILL_FAIL
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from PIL import Image, UnidentifiedImageError
+
+from screenshot_ingestor import classify_rgb, extract_board, ingest
+
+
+class ScreenshotIngestorTests(unittest.TestCase):
+    def test_white_classification(self):
+        self.assertEqual(classify_rgb((245, 245, 245)), "white")
+
+    def test_extract_board_rejects_non_image_and_empty_files(self):
+        """Confirm extract_board fails closed on non-image content and zero-byte files."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            text_path = root / "not_an_image.txt"
+            empty_path = root / "empty.png"
+            text_path.write_text("this is not a PNG or JPEG")
+            empty_path.write_bytes(b"")
+
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 2, 2]}
+
+            with self.assertRaises(UnidentifiedImageError):
+                extract_board(text_path, calibration)
+            with self.assertRaises(UnidentifiedImageError):
+                extract_board(empty_path, calibration)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
