@@ -3342,5 +3342,52 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+    def test_synthetic_powerup_advisory_chain(self):
+        """Chain powerup_planner.score_powerup_candidates with colour topology
+        on synthetic data. Confirm TypeError fail-closed on invalid GameState
+        and an advisory scored report with no game actions or taps enabled.
+        No private fixtures or gameplay taps.
+        """
+        from powerup_planner import score_powerup_candidates
+        from powerups import PowerUpInventory
+        from color_topology import analyze_board
+
+        # Fail-closed type check.
+        inv = PowerUpInventory()
+        result = {"eligible": True, "candidates": []}
+        with self.assertRaises(TypeError):
+            score_powerup_candidates("not-a-state", inv, result)
+
+        # Valid synthetic minimal state (remaining_pixels may be computed).
+        state = self.minimal_state
+        # Ensure remaining_pixels is set if not already (GameState may compute it).
+        if not hasattr(state, "remaining_pixels") or state.remaining_pixels is None:
+            state.remaining_pixels = 2
+
+        # Minimal valid inventory (no charges, no prices — advisory only).
+        inventory = PowerUpInventory(gold=100)
+
+        # Invalid candidate report fails closed without exception.
+        bad_report = score_powerup_candidates(state, inventory, {"eligible": False})
+        self.assertFalse(bad_report["eligible"])
+        self.assertEqual(bad_report["reason"], "INVALID_CANDIDATE_REPORT")
+
+        # Valid empty candidates report.
+        good_result = {"eligible": True, "candidates": []}
+        scored = score_powerup_candidates(state, inventory, good_result)
+        self.assertTrue(scored["eligible"])
+        self.assertEqual(scored["candidates"], [])
+        # No game action fields are present or true.
+        self.assertNotIn("game_taps_enabled", scored)
+        self.assertNotIn("actions_performed", scored)
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
