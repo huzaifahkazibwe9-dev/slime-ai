@@ -3039,5 +3039,37 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(decision["actions_performed"])
         self.assertTrue(decision["ordinary_move_evidence_gated"])
 
+
+    def test_synthetic_conveyor_simulator_advisory_chain(self):
+        """Create a synthetic ConveyorSimulator, advance a few ticks, and confirm
+        the report remains purely advisory with all live-action and calibration
+        flags false.
+
+        Uses only in-memory synthetic shooter records. No private fixtures,
+        device data, or gameplay taps.
+        """
+        from conveyor_simulator import create_simulator, SimulatorConfig
+
+        records = [
+            {"id": "s1", "group_id": "g1", "ammo": 3, "position": 0},
+            {"id": "s2", "group_id": "g1", "ammo": 2, "position": 1},
+        ]
+        config = SimulatorConfig(conveyor_capacity=5, storage_capacity=5, ticks_per_lap=5)
+        sim = create_simulator(records, storage_occupied=0, config=config)
+        self.assertFalse(sim.failed)
+
+        # Advance a couple of ticks offline.
+        sim.tick(2)
+        self.assertEqual(sim.tick_count, 2)
+
+        report = sim.report()
+        self.assertTrue(report["simulation_only"])
+        self.assertFalse(report["live_actions_performed"])
+        self.assertFalse(report["live_taps_enabled"])
+        self.assertFalse(report["timing_calibrated_to_game"])
+        self.assertEqual(report["tick_count"], 2)
+        self.assertFalse(report["failed"])
+        self.assertGreaterEqual(len(report["active_shooters"]), 0)
+
 if __name__ == "__main__":
     unittest.main()
