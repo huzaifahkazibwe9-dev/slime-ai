@@ -3628,5 +3628,62 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+
+    def test_synthetic_conveyor_timeline_advisory_chain(self):
+        """Chain conveyor_timeline.build_timeline_report with colour topology on synthetic data.
+        Confirm TypeError/ValueError fail-closed on invalid observations and an advisory
+        timeline report with safety and verification flags false for a minimal synthetic
+        observation set. No private fixtures or gameplay taps.
+        """
+        from conveyor_timeline import build_timeline_report, ORDER, WHITE_POSITIONS, BLUE_POSITIONS
+        from color_topology import analyze_board
+
+        # Fail-closed type and value checks.
+        with self.assertRaises(TypeError):
+            build_timeline_report(None)
+        with self.assertRaises(TypeError):
+            build_timeline_report("not-a-dict")
+        with self.assertRaises(TypeError):
+            build_timeline_report({"bottom_1": "not-a-dict"})
+        with self.assertRaises(TypeError):
+            build_timeline_report({123: {"ammo": 5}})
+        with self.assertRaises(ValueError):
+            build_timeline_report({})  # missing positions
+        with self.assertRaises(ValueError):
+            # ammo not an int
+            obs = {pid: {"ammo": 5, "position_id": pid} for pid in WHITE_POSITIONS + BLUE_POSITIONS}
+            obs["bottom_1"]["ammo"] = "five"
+            build_timeline_report(obs)
+        with self.assertRaises(ValueError):
+            obs = {pid: {"ammo": 5, "position_id": pid} for pid in WHITE_POSITIONS + BLUE_POSITIONS}
+            obs["bottom_1"]["ammo"] = -1
+            build_timeline_report(obs)
+
+        # Minimal valid synthetic observations (all required positions present, non-negative int ammo).
+        observations = {}
+        for pid in WHITE_POSITIONS + BLUE_POSITIONS:
+            observations[pid] = {
+                "position_id": pid,
+                "ammo": 10,
+                "colour": "white" if pid in WHITE_POSITIONS else "blue",
+            }
+        report = build_timeline_report(observations)
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report["sequence"], ORDER)
+        self.assertFalse(report["timestamps_known"])
+        self.assertFalse(report["identity_verified"])
+        self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertEqual(len(report["snapshots"]), 4)
+        self.assertTrue(report["candidate_tracks"]["white"]["non_increasing"])
+        self.assertTrue(report["candidate_tracks"]["blue_cyan"]["non_increasing"])
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
