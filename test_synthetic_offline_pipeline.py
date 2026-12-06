@@ -3538,5 +3538,38 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology.get("pixel_removal_verified", True))
 
 
+    def test_synthetic_colour_mapping_distance_advisory_chain(self):
+        """Chain colour_mapping_auditor.distance with colour topology on synthetic data.
+        Confirm TypeError/ValueError fail-closed on invalid RGB inputs and an advisory
+        distance result for valid synthetic RGB triples. No private fixtures or gameplay taps.
+        """
+        from colour_mapping_auditor import distance
+        from color_topology import analyze_board
+
+        # Fail-closed type and value checks.
+        with self.assertRaises(TypeError):
+            distance("not-a-list", [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, 2, 3], True)
+        with self.assertRaises(ValueError):
+            distance([1, 2], [1, 2, 3])
+        with self.assertRaises(TypeError):
+            distance([1, 2, True], [1, 2, 3])
+        with self.assertRaises(ValueError):
+            distance([1, 2, float("nan")], [1, 2, 3])
+
+        # Valid synthetic RGB yields a finite distance.
+        result = distance([255, 0, 0], [0, 255, 0])
+        self.assertIsInstance(result, float)
+        self.assertGreater(result, 0)
+
+        # Chain with colour topology (advisory).
+        labelled_board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(labelled_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
