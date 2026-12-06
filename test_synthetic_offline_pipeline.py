@@ -3936,6 +3936,56 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Resource manager safety remains independent of topology.
         self.assertFalse(manager.game_taps_enabled)
 
+    def test_synthetic_powerups_advisory_chain(self):
+        """Chain power-up inventory and describe_power_up_use with colour topology.
+        Confirm TypeError fail-closed on invalid inputs to describe_power_up_use and
+        record_level_gold_reward, advisory results with game_action_performed and
+        purchase_performed false for synthetic valid cases, and all safety flags
+        false when chained with color_topology on a synthetic board.
+        No private fixtures or gameplay taps.
+        """
+        from powerups import PowerUpInventory, describe_power_up_use
+        from color_topology import analyze_board
+
+        # Fail-closed type checks.
+        with self.assertRaises(TypeError):
+            describe_power_up_use(None)
+        with self.assertRaises(TypeError):
+            describe_power_up_use(123)
+        with self.assertRaises(TypeError):
+            describe_power_up_use(["extra_tray"])
+
+        inv = PowerUpInventory()
+        with self.assertRaises(TypeError):
+            inv.record_level_gold_reward(None)
+        with self.assertRaises(TypeError):
+            inv.record_level_gold_reward("100")
+        with self.assertRaises(ValueError):
+            inv.record_level_gold_reward(-1)
+
+        # Valid advisory cases.
+        desc = describe_power_up_use("dragon_roar", selected_colour="red")
+        self.assertTrue(desc["eligible"])
+        self.assertEqual(desc["effect"], "clear_all_pixels_of_selected_colour")
+        self.assertEqual(desc["selected_colour"], "red")
+        self.assertFalse(desc["game_action_performed"])
+
+        inv.gold = 100
+        inv.prices["extra_tray"] = 50
+        plan = inv.purchase_plan("extra_tray")
+        self.assertTrue(plan["eligible"])
+        self.assertFalse(plan["purchase_performed"])
+        self.assertEqual(plan["gold"], 100)
+
+        # Chain with colour topology on a synthetic board.
+        board = [["red", "cyan"], ["blue", "green"]]
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+        # Power-up advice remains purely advisory.
+        self.assertFalse(desc["game_action_performed"])
+        self.assertFalse(plan["purchase_performed"])
+
 if __name__ == "__main__":
     unittest.main()
-
