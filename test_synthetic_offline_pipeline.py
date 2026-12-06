@@ -2985,5 +2985,59 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertFalse(ordinary.get("game_taps_enabled", True))
             self.assertFalse(ordinary.get("actions_performed", True))
 
+    def test_synthetic_shot_and_decision_advisory_chain(self):
+        """Chain synthetic board analysis, a successful offline shot simulation,
+        and advisory decision planning.
+
+        Confirms that a matching pixel can be removed in the offline solver
+        while all verification and safety flags remain false. Uses only
+        in-memory synthetic data; no private fixtures or gameplay taps.
+        """
+        from color_topology import analyze_board
+        from occupancy_mask import build_occupancy_mask
+        from solver import simulate_shot
+        from decision_planner import plan_next_decision
+        from game_state import GameState, Shooter
+
+        # Fully-labelled board for colour analysis (None cells rejected by topology).
+        analysis_board = [["red", "cyan"], ["cyan", "blue"]]
+        topology = analyze_board(analysis_board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+
+        occupancy = build_occupancy_mask(analysis_board)
+        self.assertFalse(occupancy["verified"])
+
+        # Separate synthetic state with a reachable matching pixel for the shot.
+        state = GameState(
+            board=[["red", None], [None, "blue"]],
+            shooters={
+                "s1": Shooter(
+                    id="s1",
+                    color="red",
+                    ammo=2,
+                    direction="up",
+                    x=0,
+                    y=1,
+                    revealed=True,
+                )
+            },
+        )
+        # Confirm the shot removes the matching pixel offline.
+        result = simulate_shot(state, "s1")
+        self.assertTrue(result.fired)
+        self.assertTrue(result.removed)
+        self.assertEqual(result.position, (0, 0))
+        self.assertEqual(state.board[0][0], None)
+        self.assertEqual(state.shooters["s1"].ammo, 1)
+
+        # Decision remains advisory with all safety flags false.
+        decision = plan_next_decision(state)
+        self.assertIsInstance(decision, dict)
+        self.assertFalse(decision["gameplay_verified"])
+        self.assertFalse(decision["game_taps_enabled"])
+        self.assertFalse(decision["actions_performed"])
+        self.assertTrue(decision["ordinary_move_evidence_gated"])
+
 if __name__ == "__main__":
     unittest.main()
