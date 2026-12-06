@@ -2951,5 +2951,39 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertEqual(graph["total_cells"], topology["total_cells"])
         self.assertEqual(occupancy["foreground_total"], graph["occupied_cells"])
 
+    def test_synthetic_advisory_decision_chain(self):
+        """Chain board analysis with advisory decision planning on a synthetic state.
+
+        Confirms that plan_next_decision returns an advisory result with all
+        verification and safety flags remaining false. Uses only the in-memory
+        minimal GameState; no private fixtures or gameplay taps.
+        """
+        from decision_planner import plan_next_decision
+        from color_topology import analyze_board
+        from occupancy_mask import build_occupancy_mask
+
+        # Fully-labelled board for colour analysis (None cells rejected by topology).
+        board = [["red", "cyan"], ["cyan", "blue"]]
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+
+        decision = plan_next_decision(self.minimal_state)
+        self.assertIsInstance(decision, dict)
+        self.assertFalse(decision["gameplay_verified"])
+        self.assertFalse(decision["game_taps_enabled"])
+        self.assertFalse(decision["actions_performed"])
+        self.assertTrue(decision["ordinary_move_evidence_gated"])
+        # No verified planning evidence → ordinary move is None or a fail-closed dict.
+        ordinary = decision["ordinary_move"]
+        if ordinary is not None:
+            self.assertIsInstance(ordinary, dict)
+            self.assertFalse(ordinary.get("gameplay_verified", True))
+            self.assertFalse(ordinary.get("game_taps_enabled", True))
+            self.assertFalse(ordinary.get("actions_performed", True))
+
 if __name__ == "__main__":
     unittest.main()
