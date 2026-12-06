@@ -3266,5 +3266,44 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertFalse(topology.get("pixel_removal_verified", True))
     
     
+    def test_synthetic_reachability_lane_advisory_chain(self):
+        """Chain reachability_auditor.trace_lane with colour topology on a
+        synthetic board. Confirm TypeError/ValueError fail-closed on invalid
+        inputs and an advisory lane report with no verification flags true.
+        No private fixtures or gameplay taps.
+        """
+        from reachability_auditor import trace_lane
+        from color_topology import analyze_board
+
+        # Fail-closed type and value checks.
+        with self.assertRaises(TypeError):
+            trace_lane("not-a-board", (0, 0), "right", "red")
+        with self.assertRaises(TypeError):
+            trace_lane([["red"]], "bad-cell", "right", "red")
+        with self.assertRaises(TypeError):
+            trace_lane([["red"]], (0, 0), 42, "red")
+        with self.assertRaises(ValueError):
+            trace_lane([["red"]], (0, 0), "diagonal", "red")
+        with self.assertRaises(ValueError):
+            trace_lane([["red"]], (0, 0), "right", "")
+
+        # Valid synthetic board: 2x2 with a matching run to the right.
+        board = [["red", "red"], ["cyan", "blue"]]
+        lane = trace_lane(board, (0, 0), "right", "red")
+        self.assertIsInstance(lane, dict)
+        self.assertEqual(lane["status"], "EXPOSED_MATCHING_RUN")
+        self.assertEqual(lane["exposed_matching_count"], 2)
+        # Advisory only: no verification or live-action flags are set true.
+        self.assertNotIn("gameplay_verified", lane)
+        self.assertNotIn("tile_removals_verified", lane)
+        self.assertNotIn("game_taps_enabled", lane)
+
+        # Chain with colour topology (advisory).
+        topology = analyze_board(board)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
 if __name__ == "__main__":
     unittest.main()
+
