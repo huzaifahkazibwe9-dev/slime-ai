@@ -3091,5 +3091,40 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # the function may fail later on missing data, which is expected offline.
         # We only assert the type gate here.
 
+    def test_synthetic_edge_change_guard_advisory_chain(self):
+        """Chain edge_change_guard.inspect_edge_changes with board analysis on
+        synthetic boards. Confirm TypeError on invalid inputs and an advisory
+        report with safety flags false for a valid synthetic change.
+
+        Uses only in-memory data; no private fixtures or gameplay taps.
+        """
+        from edge_change_guard import inspect_edge_changes
+        from color_topology import analyze_board
+
+        # Fail-closed type checks.
+        with self.assertRaises(TypeError):
+            inspect_edge_changes(123, [["red"]])
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([["red"]], "not-a-board")
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([[True]], [["red"]])
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([[""]], [["red"]])
+
+        previous = [["red", "cyan"], ["cyan", "blue"]]
+        current = [["green", "cyan"], ["cyan", "blue"]]  # edge change
+        report = inspect_edge_changes(previous, current)
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report["board_transition_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertGreater(report["changed_cells"], 0)
+        self.assertGreater(report["edge_changes"], 0)
+
+        # Chain with colour analysis (advisory).
+        topology = analyze_board(current)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+
+
 if __name__ == "__main__":
     unittest.main()
