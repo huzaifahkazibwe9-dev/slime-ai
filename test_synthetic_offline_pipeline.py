@@ -3126,5 +3126,56 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(topology["game_taps_enabled"])
 
 
+    def test_synthetic_rgb_and_edge_advisory_chain(self):
+        """Chain rgb_transition_audit with edge_change_guard and colour analysis
+        on synthetic data. Confirm advisory reports with all safety/verification
+        flags remaining false.
+
+        Uses only in-memory synthetic observations; no private fixtures or gameplay taps.
+        """
+        from rgb_transition_audit import audit_rgb
+        from edge_change_guard import inspect_edge_changes
+        from color_topology import analyze_board
+
+        # Synthetic RGB observations with an edge change.
+        prev = {
+            "image_size": [64, 64],
+            "grid_size": [2, 2],
+            "bounds": [0, 0, 64, 64],
+            "raw_rgb": [
+                [[255, 0, 0], [0, 255, 255]],
+                [[0, 255, 255], [0, 0, 255]],
+            ],
+        }
+        curr = {
+            "image_size": [64, 64],
+            "grid_size": [2, 2],
+            "bounds": [0, 0, 64, 64],
+            "raw_rgb": [
+                [[0, 255, 0], [0, 255, 255]],  # edge change from red to green
+                [[0, 255, 255], [0, 0, 255]],
+            ],
+        }
+        rgb_report = audit_rgb(prev, curr, threshold=40.0)
+        self.assertIsInstance(rgb_report, dict)
+        self.assertGreater(rgb_report["changed_cells"], 0)
+        self.assertFalse(rgb_report.get("visual_transition_verified", True))
+        self.assertFalse(rgb_report.get("tile_removals_verified", True))
+        self.assertFalse(rgb_report.get("game_taps_enabled", True))
+
+        # Corresponding label boards for edge guard and topology.
+        previous_labels = [["red", "cyan"], ["cyan", "blue"]]
+        current_labels = [["green", "cyan"], ["cyan", "blue"]]
+        edge_report = inspect_edge_changes(previous_labels, current_labels)
+        self.assertFalse(edge_report["board_transition_verified"])
+        self.assertFalse(edge_report["game_taps_enabled"])
+        self.assertGreater(edge_report["edge_changes"], 0)
+
+        topology = analyze_board(current_labels)
+        self.assertFalse(topology["gameplay_verified"])
+        self.assertFalse(topology["game_taps_enabled"])
+        self.assertFalse(topology.get("pixel_removal_verified", True))
+
+
 if __name__ == "__main__":
     unittest.main()
