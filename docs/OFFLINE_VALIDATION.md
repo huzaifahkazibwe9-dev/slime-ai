@@ -26,10 +26,11 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-07):
 
-**1303 tests ran, 0 failures, 17 skipped**
+**1307 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Hardened `readiness_coordinator.read_json` with TypeError check on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
+- Added synthetic fail-closed regressions for `level_loader.load_level` (non-path observation/shooter paths and invalid level raise before any filesystem access; no private fixtures or taps)
 - Added synthetic safety-invariants regression confirming planning_gate and powerup_planner never enable taps or claim gameplay verification (in-memory only)
 - Hardened `shooter_detector.verify_panel_crop`, `extract_panel_crop`, and `load_user_confirmed_bonded_groups` with TypeError checks on non-path inputs before Image.open or Path construction; synthetic regression added (tempfile only)
 
