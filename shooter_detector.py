@@ -164,6 +164,10 @@ def verify_panel_crop(source_path, panel_path, bounds, mean_tolerance=14, percen
     The crop's aspect ratio must remain calibrated, and pixel differences are
     bounded using robust mean and 99th-percentile thresholds.
     """
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(panel_path, (str, Path)):
+        raise TypeError("panel_path must be a string or Path")
     if (not isinstance(bounds, (list, tuple)) or len(bounds) != 4
             or any(type(v) is not int for v in bounds)):
         raise TypeError("Panel bounds must be four integer coordinates")
@@ -198,6 +202,10 @@ def verify_panel_crop(source_path, panel_path, bounds, mean_tolerance=14, percen
 
 def extract_panel_crop(source_path, bounds, output_path=IMAGE):
     """Create the calibrated shooter panel image from a full screenshot."""
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
     if (not isinstance(bounds, (list, tuple)) or len(bounds) != 4
             or any(type(v) is not int for v in bounds)):
         raise TypeError("Panel bounds must be four integer coordinates")
@@ -220,6 +228,8 @@ def extract_panel_crop(source_path, bounds, output_path=IMAGE):
 
 def load_user_confirmed_bonded_groups(path, shooter_ids):
     """Load bonds only from an explicit, user-confirmed local config."""
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     path = Path(path)
     if not path.is_file():
         return [], "not_configured"
