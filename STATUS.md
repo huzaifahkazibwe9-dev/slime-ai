@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-07): **1299 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-12-07): **1301 tests ran, 0 failures, 17 skipped**
+  - Added synthetic safety-invariants regression confirming planning_gate and powerup_planner never enable taps or claim gameplay verification (in-memory only; no private fixtures)
   - Hardened `shooter_detector.verify_panel_crop`, `extract_panel_crop`, and `load_user_confirmed_bonded_groups` with TypeError on non-path inputs before Image.open or Path construction; synthetic regression added (tempfile only)
   - Hardened `controller.SlimeController.__init__` with TypeError on non-path data_dir before Path construction; synthetic regression added (tempfile only)
   - Hardened `orchestration.read_report` and `resolve_candidate_report_path` with TypeError on non-path inputs before any Path() construction or filesystem access; synthetic regression added (tempfile only, no private fixtures)
