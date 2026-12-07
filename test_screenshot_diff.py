@@ -82,6 +82,25 @@ class CellSampleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             screenshot_diff.cell_sample(image, (0, 0, 1, 1), 0, 0)
 
+    def test_invalid_bounds_and_indices_fail_closed(self):
+        image = Image.new("RGB", (100, 100), (10, 20, 30))
+        with self.assertRaises(TypeError):
+            screenshot_diff.cell_sample(image, None, 0, 0)
+        with self.assertRaises(TypeError):
+            screenshot_diff.cell_sample(image, (0, 0, 100), 0, 0)
+        with self.assertRaises(TypeError):
+            screenshot_diff.cell_sample(image, (0, 0, 100, True), 0, 0)
+        with self.assertRaises(ValueError):
+            screenshot_diff.cell_sample(image, (0, 0, 0, 100), 0, 0)
+        with self.assertRaises(TypeError):
+            screenshot_diff.cell_sample(image, (0, 0, 100, 100), True, 0)
+        with self.assertRaises(TypeError):
+            screenshot_diff.cell_sample(image, (0, 0, 100, 100), 0.5, 0)
+        with self.assertRaises(ValueError):
+            screenshot_diff.cell_sample(image, (0, 0, 100, 100), -1, 0)
+        with self.assertRaises(ValueError):
+            screenshot_diff.cell_sample(image, (0, 0, 100, 100), 0, screenshot_diff.ROWS)
+
 
 class CompareTests(unittest.TestCase):
     def _solid(self, size, colour):

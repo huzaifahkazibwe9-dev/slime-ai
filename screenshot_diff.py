@@ -40,7 +40,18 @@ def board_geometry(image):
 
 
 def cell_sample(image, bounds, col, row):
+    if not isinstance(bounds, (list, tuple)) or len(bounds) != 4:
+        raise TypeError("bounds must be a length-4 sequence of numbers")
+    if any(type(v) is bool or not isinstance(v, (int, float)) or not math.isfinite(v) for v in bounds):
+        raise TypeError("bounds elements must be finite numbers (not bool)")
     left, top, right, bottom = bounds
+    if right <= left or bottom <= top:
+        raise ValueError("bounds must have positive width and height")
+
+    if type(col) is bool or type(row) is bool or not isinstance(col, int) or not isinstance(row, int):
+        raise TypeError("col and row must be integers (not bool)")
+    if col < 0 or row < 0 or col >= COLS or row >= ROWS:
+        raise ValueError(f"col and row must be in [0, {COLS}) and [0, {ROWS})")
 
     cw = (right - left) / COLS
     ch = (bottom - top) / ROWS
