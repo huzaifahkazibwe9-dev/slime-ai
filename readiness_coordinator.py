@@ -18,6 +18,8 @@ DATA = ROOT / "data"
 REPORT = DATA / "readiness_report.json"
 
 def read_json(name, default=None):
+    if not isinstance(name, str):
+        raise TypeError("name must be a string")
     path = DATA / name
     if not path.exists():
         return default
