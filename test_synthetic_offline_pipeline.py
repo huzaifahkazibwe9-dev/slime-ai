@@ -4061,5 +4061,71 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertIsNone(describe_power_up_use("extra_tray", extra_slots=-1)["eligible"])
         self.assertIsNone(describe_power_up_use("extra_tray", extra_slots=True)["eligible"])  # bool is int subclass? but type is not int
 
+
+    def test_synthetic_reachability_confidence_annotate_advisory_chain(self):
+        """Synthetic fail-closed and advisory chain for reachability_confidence.annotate_report.
+
+        Confirms TypeError/ValueError on invalid report/matrix inputs and that a
+        minimal synthetic report + confidence matrix produces an advisory
+        confidence_audit with all verification and game-action flags remaining false.
+        No private fixtures or gameplay taps.
+        """
+        from reachability_confidence import annotate_report, confidence_status
+
+        # Fail-closed type/value checks
+        with self.assertRaises(TypeError):
+            annotate_report("not-a-dict", [["confirmed"]])
+        with self.assertRaises(TypeError):
+            annotate_report({}, "not-a-list")
+        with self.assertRaises(ValueError):
+            annotate_report({}, [])
+        with self.assertRaises(ValueError):
+            annotate_report({}, [[]])
+        with self.assertRaises(ValueError):
+            annotate_report({"board_dimensions": [1, 1]}, [["confirmed", "unknown"]])
+        with self.assertRaises(ValueError):
+            annotate_report({"board_dimensions": [2, 1]}, [["confirmed"]])
+
+        # Valid minimal synthetic case
+        matrix = [
+            ["confirmed", "uncertain"],
+            [{"status": "confirmed"}, "unknown"],
+        ]
+        report = {
+            "board_dimensions": [2, 2],
+            "results": [
+                {
+                    "scenarios": [
+                        {
+                            "lane_cells": [
+                                {"row": 0, "column": 0},
+                                {"row": 1, "column": 0},
+                            ],
+                            "planning_eligible": True,
+                        },
+                        {
+                            "lane_cells": [
+                                {"row": 0, "column": 1},
+                            ],
+                            "planning_eligible": False,
+                        },
+                    ]
+                }
+            ],
+        }
+        result = annotate_report(report, matrix)
+        self.assertIs(result, report)
+        audit = result["confidence_audit"]
+        self.assertFalse(audit["confidence_verification_enabled"])
+        self.assertFalse(audit["gameplay_verified"])
+        self.assertFalse(audit["game_taps_enabled"])
+        self.assertGreaterEqual(audit["annotated_scenarios"], 1)
+        self.assertFalse(audit["all_lane_cells_confirmed"])  # mixed statuses
+        # confidence_status helper
+        self.assertEqual(confidence_status("confirmed"), "confirmed")
+        self.assertEqual(confidence_status({"status": "x"}), "x")
+        self.assertEqual(confidence_status(123), "unknown")
+
+
 if __name__ == "__main__":
     unittest.main()
