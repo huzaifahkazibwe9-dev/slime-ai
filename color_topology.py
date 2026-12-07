@@ -98,7 +98,13 @@ def analyze_board(board):
 
 def audit_file(source_path="data/vision_level39.json",
                output_path="data/color_topology_latest.json"):
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
     source = json.loads(Path(source_path).read_text())
+    if not isinstance(source, dict):
+        raise ValueError("source JSON must be an object")
     report = analyze_board(source["board"])
 
     saved_counts = source.get("counts", {})

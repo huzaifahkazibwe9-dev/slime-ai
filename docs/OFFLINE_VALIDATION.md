@@ -26,9 +26,11 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-07):
 
-**1288 tests ran, 0 failures, 17 skipped**
+**1290 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Hardened `color_topology.audit_file` with TypeError checks on non-path source_path/output_path inputs and ValueError on non-object JSON before filesystem access or board analysis; synthetic regressions added (tempfile only)
+
 - Hardened `stable_core_auditor.sha256` with TypeError checks on non-path inputs before filesystem access; synthetic regression added (tempfile only)
 
 - Hardened `conveyor_consistency_auditor.load_json` with TypeError checks on non-path inputs before filesystem access; synthetic regression added

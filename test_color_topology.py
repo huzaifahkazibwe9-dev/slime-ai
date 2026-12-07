@@ -1,5 +1,8 @@
 import unittest
-from color_topology import analyze_board
+import tempfile
+import json
+from pathlib import Path
+from color_topology import analyze_board, audit_file
 
 
 class ColourTopologyTests(unittest.TestCase):
@@ -80,6 +83,20 @@ class ColourTopologyTests(unittest.TestCase):
         report = analyze_board([[" red "]])
         self.assertEqual(report["components"][0]["colour"], " red ")
         self.assertEqual(report["components"][0]["size"], 1)
+
+    def test_audit_file_rejects_non_path_inputs(self):
+        for bad in (None, 42, [], {}, True):
+            with self.assertRaises(TypeError):
+                audit_file(source_path=bad)
+            with self.assertRaises(TypeError):
+                audit_file(output_path=bad)
+
+    def test_audit_file_rejects_non_object_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src.json"
+            src.write_text(json.dumps(["not", "an", "object"]))
+            with self.assertRaises(ValueError):
+                audit_file(source_path=src, output_path=Path(tmp) / "out.json")
 
 
 if __name__ == "__main__":
