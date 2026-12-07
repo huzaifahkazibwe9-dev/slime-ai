@@ -26,9 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-07):
 
-**1309 tests ran, 0 failures, 17 skipped**
+**1314 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Hardened `readiness_coordinator.main` with TypeError checks on non-path observation_path/shooter_path before any load_level or filesystem access; synthetic regression added (no private fixtures)
 - Hardened `conveyor_identity_matcher.read` with TypeError check on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
 - Hardened `readiness_coordinator.read_json` with TypeError check on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
 - Added synthetic fail-closed regressions for `level_loader.load_level` (non-path observation/shooter paths and invalid level raise before any filesystem access; no private fixtures or taps)

@@ -135,6 +135,16 @@ def assess(state, audit, calibration, identity, firing):
     }
 
 def main(observation_path=None, shooter_path=None):
+    """Offline readiness diagnostic.
+
+    Fail-closed: reject non-path observation_path / shooter_path before any
+    load_level or filesystem work. Never enables gameplay taps.
+    """
+    if observation_path is not None and not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path")
+    if shooter_path is not None and not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path")
+
     print("=" * 55)
     print("SLIME AI — READINESS COORDINATOR")
     print("=" * 55)
