@@ -109,7 +109,16 @@ def calculate_firing_geometry(
 
 
 def audit_saved_calibration(path="data/conveyor_calibration.json"):
+    """Audit a saved conveyor calibration file.
+
+    Fail closed: path must be str or Path. Type checks run before any
+    filesystem access. Never enables gameplay taps.
+    """
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     data = json.loads(Path(path).read_text())
+    if not isinstance(data, dict):
+        raise ValueError("Calibration file must contain a JSON object")
     width, height = data["image_size"]
     results = []
 
