@@ -107,6 +107,11 @@ def audit_transition(previous, current):
 def coordinate(image_path, baseline_path=BASELINE, capture_session_id=None, captured_at=None):
     import screenshot_ingestor
 
+    if not isinstance(image_path, (str, Path)):
+        raise TypeError("image_path must be a string or Path")
+    if not isinstance(baseline_path, (str, Path)):
+        raise TypeError("baseline_path must be a string or Path")
+
     image_path = Path(image_path).expanduser().resolve()
     baseline_path = Path(baseline_path)
 

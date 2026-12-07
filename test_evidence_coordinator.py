@@ -554,5 +554,15 @@ class EvidenceCoordinatorTests(unittest.TestCase):
         self.assertEqual(result["status"], "UNCHANGED")
         self.assertFalse(result["game_taps_enabled"])
 
+
+    def test_coordinate_rejects_non_path_inputs(self):
+        """Fail closed before any filesystem access on invalid path types."""
+        for bad in (None, 123, [], {}, True):
+            with self.assertRaises(TypeError):
+                coordinate(bad, "dummy.json")
+            with self.assertRaises(TypeError):
+                coordinate("dummy.png", bad)
+
+
 if __name__ == "__main__":
     unittest.main()
