@@ -80,6 +80,15 @@ def evaluate_observations(previous, current):
 
 
 def load_observation(path, calibration):
+    """Load a board observation from an image path and calibration.
+
+    Fail closed: path must be str or Path; calibration must be a dict.
+    Type checks run before any filesystem access. Never enables gameplay taps.
+    """
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
+    if not isinstance(calibration, dict):
+        raise TypeError("calibration must be a dict")
     path = Path(path).expanduser().resolve()
     extracted = extract_board(path, calibration)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -118,12 +127,8 @@ def main():
 
     print("SLIME AI — SCREENSHOT TRANSITION PIPELINE")
     print("=" * 52)
-    print("Previous:", Path(args.previous).name)
-    print("Current:", Path(args.current).name)
     print("Status:", result["status"])
     print("Changed cells:", result["changed_cells"])
-    print("Edge changes:", result.get("edge_changes", 0))
-    print("Interior changes:", result.get("interior_changes", 0))
     print("Transition verified:", result["transition_verified"])
     print("Tile removals verified:", result["tile_removals_verified"])
     print("Game taps enabled:", result["game_taps_enabled"])
