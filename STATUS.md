@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-07): **1293 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-12-07): **1294 tests ran, 0 failures, 17 skipped**
+  - Hardened `orchestration.read_report` and `resolve_candidate_report_path` with TypeError on non-path inputs before any Path() construction or filesystem access; synthetic regression added (tempfile only, no private fixtures)
   - Hardened `evidence_coordinator.coordinate` with TypeError on non-path image_path/baseline_path inputs before filesystem access; synthetic regression added (no private fixtures)
   - Hardened `region_lane_mapper.audit_files` with TypeError on non-path calibration/observations/board inputs and ValueError on non-object JSON before filesystem access; synthetic regressions added (tempfile only)
   - Hardened `color_topology.audit_file` with TypeError on non-path source/output inputs and ValueError on non-object source JSON before filesystem or analysis work; synthetic regressions added (tempfile only)

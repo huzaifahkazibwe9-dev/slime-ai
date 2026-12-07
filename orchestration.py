@@ -34,6 +34,8 @@ def _valid_aware_capture_timestamp(value):
 
 
 def read_report(path):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     try:
         data = json.loads(Path(path).read_text())
         return data if isinstance(data, dict) else None
@@ -43,6 +45,10 @@ def read_report(path):
 
 def resolve_candidate_report_path(data_dir, explicit_path=None):
     """Prefer the canonical matcher output; never silently override an explicit path."""
+    if not isinstance(data_dir, (str, Path)):
+        raise TypeError("data_dir must be a string or Path")
+    if explicit_path is not None and not isinstance(explicit_path, (str, Path)):
+        raise TypeError("explicit_path must be a string or Path or None")
     if explicit_path is not None:
         return Path(explicit_path), "explicit"
 
