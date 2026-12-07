@@ -4223,5 +4223,42 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         from resource_manager import ResourceManager
         rm = ResourceManager()
         self.assertFalse(rm.game_taps_enabled)
+
+    def test_synthetic_conveyor_consistency_load_json_fail_closed(self):
+        """Confirm conveyor_consistency_auditor.load_json raises TypeError on non-path
+        inputs before any filesystem access, and ValueError/FileNotFoundError on
+        bad content. Chains with a synthetic advisory report path (no private fixtures).
+        """
+        import conveyor_consistency_auditor as cca
+        from pathlib import Path
+        import tempfile
+        import json
+
+        # Type checks before any I/O
+        with self.assertRaises(TypeError):
+            cca.load_json(None)
+        with self.assertRaises(TypeError):
+            cca.load_json(123)
+        with self.assertRaises(TypeError):
+            cca.load_json(True)
+
+        # Missing file
+        with self.assertRaises(FileNotFoundError):
+            cca.load_json(Path("/tmp/nonexistent_synthetic_offline.json"))
+
+        # Invalid JSON content
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text("not json")
+            with self.assertRaises(json.JSONDecodeError):
+                cca.load_json(bad)
+
+            # Valid minimal object (advisory only)
+            good = Path(tmp) / "good.json"
+            good.write_text(json.dumps({"synthetic": True, "game_taps_enabled": False}))
+            loaded = cca.load_json(good)
+            self.assertIsInstance(loaded, dict)
+            self.assertFalse(loaded.get("game_taps_enabled", True))
+
 if __name__ == "__main__":
     unittest.main()

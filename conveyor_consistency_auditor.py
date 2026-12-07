@@ -232,6 +232,10 @@ def build_consistency_report(timeline, original):
 
 
 def load_json(path):
+    """Load and parse a JSON file. Fail closed on invalid path types before any filesystem access."""
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
+    path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"Required file missing: {path}")
     return json.loads(path.read_text())
