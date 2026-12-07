@@ -143,5 +143,13 @@ class ControllerTests(unittest.TestCase):
                     self.assertFalse(result["live_execution_allowed"])
 
 
+    def test_invalid_data_dir_type_raises_before_path_construction(self):
+        for bad in (123, 3.14, [], {}, object()):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError) as cm:
+                    SlimeController(data_dir=bad)
+                self.assertIn("data_dir must be a string or Path", str(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

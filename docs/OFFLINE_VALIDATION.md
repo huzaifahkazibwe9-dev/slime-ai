@@ -26,9 +26,11 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-07):
 
-**1294 tests ran, 0 failures, 17 skipped**
+**1295 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Hardened `controller.SlimeController.__init__` with TypeError checks on non-path data_dir before Path construction; synthetic regression added (tempfile only)
+
 - Hardened `orchestration.read_report` and `resolve_candidate_report_path` with TypeError checks on non-path inputs before any Path() construction or filesystem access; synthetic regression added (tempfile only)
 
 - Hardened `evidence_coordinator.coordinate` with TypeError checks on non-path image_path/baseline_path inputs before filesystem access; synthetic regression added (no private fixtures)
