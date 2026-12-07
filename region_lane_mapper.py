@@ -229,8 +229,18 @@ def audit_observation(board_data, calibration, observations):
 
 def audit_files(board_path=None, calibration_path=CALIBRATION_FILE,
                 observations_path=OBSERVATIONS_FILE):
+    if not isinstance(calibration_path, (str, Path)):
+        raise TypeError("calibration_path must be a string or Path")
+    if not isinstance(observations_path, (str, Path)):
+        raise TypeError("observations_path must be a string or Path")
+    if board_path is not None and not isinstance(board_path, (str, Path)):
+        raise TypeError("board_path must be a string or Path or None")
     calibration = json.loads(Path(calibration_path).read_text())
+    if not isinstance(calibration, dict):
+        raise ValueError("calibration JSON must be an object")
     observations = json.loads(Path(observations_path).read_text())
+    if not isinstance(observations, dict):
+        raise ValueError("observations JSON must be an object")
 
     if board_path is not None:
         source = json.loads(Path(board_path).read_text())

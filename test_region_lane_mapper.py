@@ -212,5 +212,36 @@ class RegionLaneMapperTests(unittest.TestCase):
                     map_lane_regions(self.board, self.graph, {"results": []}, bad)
 
 
+    def test_audit_files_rejects_non_path_inputs(self):
+        from region_lane_mapper import audit_files
+        for bad in (None, 42, [], {}, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_files(calibration_path=bad)
+                with self.assertRaises(TypeError):
+                    audit_files(observations_path=bad)
+        for bad in (42, [], {}, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_files(board_path=bad)
+
+    def test_audit_files_rejects_non_object_json(self):
+        import tempfile
+        import json
+        from pathlib import Path
+        from region_lane_mapper import audit_files
+        with tempfile.TemporaryDirectory() as tmp:
+            cal = Path(tmp) / "cal.json"
+            cal.write_text(json.dumps(["not", "an", "object"]))
+            obs = Path(tmp) / "obs.json"
+            obs.write_text(json.dumps({"ok": True}))
+            with self.assertRaises(ValueError):
+                audit_files(calibration_path=cal, observations_path=obs)
+            cal.write_text(json.dumps({"ok": True}))
+            obs.write_text(json.dumps([1, 2, 3]))
+            with self.assertRaises(ValueError):
+                audit_files(calibration_path=cal, observations_path=obs)
+
+
 if __name__ == "__main__":
     unittest.main()
