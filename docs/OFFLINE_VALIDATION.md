@@ -26,9 +26,11 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-07):
 
-**1286 tests ran, 0 failures, 17 skipped**
+**1288 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Hardened `stable_core_auditor.sha256` with TypeError checks on non-path inputs before filesystem access; synthetic regression added (tempfile only)
+
 - Hardened `conveyor_consistency_auditor.load_json` with TypeError checks on non-path inputs before filesystem access; synthetic regression added
 
 - Moved calibration TypeError check in `screenshot_ingestor.extract_board` before filesystem access; synthetic regression added
