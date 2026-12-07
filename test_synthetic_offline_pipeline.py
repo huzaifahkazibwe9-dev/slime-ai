@@ -4191,5 +4191,37 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertFalse(topo.get("pixel_removal_verified", True))
             self.assertIsInstance(topo, dict)
 
+
+    def test_synthetic_main_diagnostics_fail_closed(self):
+        """Confirm main.run_diagnostics raises TypeError/ValueError on invalid
+        level and path arguments before any file access, and that gameplay
+        taps remain disabled. No private fixtures or live actions.
+        """
+        import main
+
+        # Type / value checks (fail-closed, no file I/O)
+        with self.assertRaises(TypeError):
+            main.run_diagnostics(level=None)
+        with self.assertRaises(TypeError):
+            main.run_diagnostics(level="39")
+        with self.assertRaises(TypeError):
+            main.run_diagnostics(level=True)
+        with self.assertRaises(ValueError):
+            main.run_diagnostics(level=0)
+        with self.assertRaises(ValueError):
+            main.run_diagnostics(level=-1)
+        with self.assertRaises(TypeError):
+            main.run_diagnostics(observation_path=123)
+        with self.assertRaises(TypeError):
+            main.run_diagnostics(shooter_path=[])
+        with self.assertRaises(TypeError):
+            main.run_diagnostics(observation_path=True, shooter_path=None)
+
+        # Safety flag remains permanently disabled
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        # Resource manager also keeps taps disabled (indirect)
+        from resource_manager import ResourceManager
+        rm = ResourceManager()
+        self.assertFalse(rm.game_taps_enabled)
 if __name__ == "__main__":
     unittest.main()
