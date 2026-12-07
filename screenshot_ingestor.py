@@ -84,6 +84,8 @@ def extract_board(image_path, calibration):
     started = time.perf_counter()
     if not isinstance(image_path, (str, Path)):
         raise TypeError("image_path must be a string or Path")
+    if not isinstance(calibration, dict):
+        raise TypeError("Calibration must be a dict")
     image_path = Path(image_path)
     if not image_path.is_file():
         raise FileNotFoundError(image_path)
@@ -91,9 +93,6 @@ def extract_board(image_path, calibration):
     with Image.open(image_path) as original:
         img = original.convert("RGB")
         width, height = img.size
-
-        if not isinstance(calibration, dict):
-            raise TypeError("Calibration must be a dict")
         grid_size = calibration.get("grid_size")
         bounds = calibration.get("bounds")
         if not isinstance(grid_size, list) or len(grid_size) != 2:

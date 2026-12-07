@@ -42,5 +42,19 @@ class ScreenshotIngestorTests(unittest.TestCase):
         self.assertEqual(result, (0, 0, 0))
 
 
+
+    def test_extract_board_rejects_invalid_calibration_before_filesystem(self):
+        """Confirm extract_board raises TypeError on non-dict calibration
+        before any filesystem access. Consistent with load_observation hardening.
+        """
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", None)
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", "not-a-dict")
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", 42)
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", [])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

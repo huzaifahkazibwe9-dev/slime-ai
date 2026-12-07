@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-07): **1284 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-12-07): **1285 tests ran, 0 failures, 17 skipped**
+  - Moved calibration TypeError check in `screenshot_ingestor.extract_board` before filesystem access; synthetic regression added
   - Added TypeError fail-closed checks on `observation_pipeline.load_observation` (path/calibration) and `conveyor_geometry.audit_saved_calibration` (path) before filesystem access, plus synthetic regressions
   - Prior: main.run_diagnostics type/value checks; screenshot_diff / median_rgb / board_geometry hardenings; extensive synthetic advisory-chain regressions across planning, orchestration, conveyor, powerups, reachability, colour, and evidence modules
 - Remaining work:
