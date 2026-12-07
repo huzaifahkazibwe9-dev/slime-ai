@@ -26,9 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-07):
 
-**1299 tests ran, 0 failures, 17 skipped**
+**1301 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Added synthetic safety-invariants regression confirming planning_gate and powerup_planner never enable taps or claim gameplay verification (in-memory only)
 - Hardened `shooter_detector.verify_panel_crop`, `extract_panel_crop`, and `load_user_confirmed_bonded_groups` with TypeError checks on non-path inputs before Image.open or Path construction; synthetic regression added (tempfile only)
 
 - Hardened `controller.SlimeController.__init__` with TypeError checks on non-path data_dir before Path construction; synthetic regression added (tempfile only)
