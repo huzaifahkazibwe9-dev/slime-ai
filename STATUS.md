@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-07 (reliability-offline-hardening-2026-11)
+Last updated: 2026-12-08 (reliability-offline-hardening-2026-11)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-07): **1314 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-12-08): **1315 tests ran, 0 failures, 17 skipped**
+- Added synthetic safety-flags regression confirming core modules keep taps disabled and do not claim gameplay verification (in-memory only; no private fixtures)
   - Hardened `readiness_coordinator.main` with TypeError on non-path observation_path/shooter_path inputs before any load_level call or filesystem access; synthetic regression added (no private fixtures)
   - Hardened `conveyor_identity_matcher.read` with TypeError on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
   - Hardened `readiness_coordinator.read_json` with TypeError on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
