@@ -7,7 +7,7 @@ advisory; it does not establish gameplay colour truth.
 import math
 import unittest
 
-from vision import classify_rgb
+from vision import classify_rgb, median_rgb
 
 
 class VisionClassifyRgbTests(unittest.TestCase):
@@ -55,6 +55,44 @@ class VisionClassifyRgbTests(unittest.TestCase):
         self.assertEqual(classify_rgb([0, 0, 0]), "dark")
         self.assertEqual(classify_rgb([200, 200, 200]), "white")
         self.assertEqual(classify_rgb([100, 100, 100]), "gray")
+
+
+class VisionMedianRgbTests(unittest.TestCase):
+    def test_rejects_non_image(self):
+        with self.assertRaises(TypeError):
+            median_rgb(None, 1, 1)
+        with self.assertRaises(TypeError):
+            median_rgb("not-an-image", 1, 1)
+        with self.assertRaises(TypeError):
+            median_rgb({}, 1, 1)
+
+    def test_rejects_non_integer_coordinates(self):
+        from PIL import Image
+        img = Image.new("RGB", (5, 5), (0, 0, 0))
+        with self.assertRaises(TypeError):
+            median_rgb(img, 1.5, 1)
+        with self.assertRaises(TypeError):
+            median_rgb(img, True, 1)
+        with self.assertRaises(TypeError):
+            median_rgb(img, 1, "1")
+
+    def test_rejects_out_of_bounds_or_non_positive(self):
+        from PIL import Image
+        img = Image.new("RGB", (5, 5), (0, 0, 0))
+        with self.assertRaises(ValueError):
+            median_rgb(img, 0, 1)
+        with self.assertRaises(ValueError):
+            median_rgb(img, 1, 0)
+        with self.assertRaises(ValueError):
+            median_rgb(img, 4, 1)  # x+1 == 5 == width
+        with self.assertRaises(ValueError):
+            median_rgb(img, 1, 4)
+
+    def test_returns_median_for_valid_neighborhood(self):
+        from PIL import Image
+        img = Image.new("RGB", (5, 5), (10, 20, 30))
+        result = median_rgb(img, 2, 2)
+        self.assertEqual(result, (10, 20, 30))
 
 
 if __name__ == "__main__":

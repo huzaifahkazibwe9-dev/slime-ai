@@ -54,6 +54,21 @@ def classify_rgb(rgb):
 
 
 def median_rgb(img, x, y):
+    """Return the median RGB of a 3x3 neighborhood. Fail closed on invalid inputs."""
+    if not hasattr(img, "getpixel") or not hasattr(img, "size"):
+        raise TypeError("img must be a PIL Image-like object with getpixel and size")
+    if type(x) is bool or type(y) is bool or not isinstance(x, int) or not isinstance(y, int):
+        raise TypeError("x and y must be integers")
+    if x < 1 or y < 1:
+        raise ValueError("x and y must be at least 1 to support a 3x3 neighborhood")
+    try:
+        width, height = img.size
+    except Exception as exc:
+        raise TypeError("img.size must be a 2-tuple of positive integers") from exc
+    if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+        raise ValueError("image dimensions must be positive integers")
+    if x + 1 >= width or y + 1 >= height:
+        raise ValueError("3x3 neighborhood exceeds image bounds")
     pixels = [
         img.getpixel((px, py))
         for py in range(y - 1, y + 2)

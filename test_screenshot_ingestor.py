@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from PIL import Image, UnidentifiedImageError
 
-from screenshot_ingestor import classify_rgb, extract_board, ingest
+from screenshot_ingestor import classify_rgb, extract_board, ingest, median_rgb
 
 
 class ScreenshotIngestorTests(unittest.TestCase):
@@ -26,6 +26,20 @@ class ScreenshotIngestorTests(unittest.TestCase):
                 extract_board(text_path, calibration)
             with self.assertRaises(UnidentifiedImageError):
                 extract_board(empty_path, calibration)
+
+    def test_median_rgb_rejects_invalid_inputs(self):
+        from PIL import Image
+        with self.assertRaises(TypeError):
+            median_rgb(None, 1, 1)
+        img = Image.new("RGB", (5, 5), (0, 0, 0))
+        with self.assertRaises(TypeError):
+            median_rgb(img, True, 1)
+        with self.assertRaises(ValueError):
+            median_rgb(img, 0, 1)
+        with self.assertRaises(ValueError):
+            median_rgb(img, 4, 1)
+        result = median_rgb(img, 2, 2)
+        self.assertEqual(result, (0, 0, 0))
 
 
 if __name__ == "__main__":
