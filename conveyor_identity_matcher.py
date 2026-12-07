@@ -9,6 +9,13 @@ DATA = Path("data")
 ORDER = ["bottom", "right", "top", "left"]
 
 def read(name):
+    """Load a JSON file from the data directory.
+
+    Fail-closed: reject non-string names before any Path construction or
+    filesystem access.
+    """
+    if not isinstance(name, str):
+        raise TypeError("name must be a string")
     return json.loads((DATA / name).read_text())
 
 

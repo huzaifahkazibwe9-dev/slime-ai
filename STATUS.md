@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-07): **1307 tests ran, 0 failures, 17 skipped**
+- Latest verified local baseline (2026-12-07): **1309 tests ran, 0 failures, 17 skipped**
+  - Hardened `conveyor_identity_matcher.read` with TypeError on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
   - Hardened `readiness_coordinator.read_json` with TypeError on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
   - Added synthetic fail-closed regressions for `level_loader.load_level` (non-path observation/shooter paths and invalid level raise before any filesystem access; no private fixtures or taps)
   - Added synthetic safety-invariants regression confirming planning_gate and powerup_planner never enable taps or claim gameplay verification (in-memory only; no private fixtures)
