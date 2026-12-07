@@ -4126,6 +4126,70 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertEqual(confidence_status({"status": "x"}), "x")
         self.assertEqual(confidence_status(123), "unknown")
 
+    def test_synthetic_screenshot_diff_compare_advisory_chain(self):
+        """Synthetic fail-closed and advisory chain for screenshot_diff.compare.
+
+        Confirms TypeError on non-path inputs, ValueError on size mismatch,
+        and that a minimal pair of synthetic images produces an advisory
+        difference report with actual_firing_verified and gameplay_access_enabled
+        false. Chains with color_topology on a synthetic board derived from
+        the report interpretation (no private fixtures or gameplay taps).
+        """
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+        import screenshot_diff
+        from color_topology import analyze_board
+
+        # Fail-closed type checks
+        with self.assertRaises(TypeError):
+            screenshot_diff.compare(None, "after.png")
+        with self.assertRaises(TypeError):
+            screenshot_diff.compare("before.png", 123)
+        with self.assertRaises(TypeError):
+            screenshot_diff.compare(True, "after.png")
+
+        # Size mismatch
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            before = tmp_path / "before.png"
+            after = tmp_path / "after.png"
+            Image.new("RGB", (100, 100), (10, 20, 30)).save(before)
+            Image.new("RGB", (100, 101), (10, 20, 30)).save(after)
+            with self.assertRaises(ValueError):
+                screenshot_diff.compare(before, after)
+
+            # Valid minimal synthetic identical images (scale geometry)
+            Image.new("RGB", (200, 200), (50, 60, 70)).save(before)
+            Image.new("RGB", (200, 200), (50, 60, 70)).save(after)
+            original_ref = screenshot_diff.REFERENCE_SIZE
+            original_bounds = screenshot_diff.REFERENCE_BOUNDS
+            original_cols = screenshot_diff.COLS
+            original_rows = screenshot_diff.ROWS
+            try:
+                screenshot_diff.REFERENCE_SIZE = (200, 200)
+                screenshot_diff.REFERENCE_BOUNDS = (10, 10, 190, 190)
+                screenshot_diff.COLS = 2
+                screenshot_diff.ROWS = 2
+                report = screenshot_diff.compare(before, after)
+            finally:
+                screenshot_diff.REFERENCE_SIZE = original_ref
+                screenshot_diff.REFERENCE_BOUNDS = original_bounds
+                screenshot_diff.COLS = original_cols
+                screenshot_diff.ROWS = original_rows
+
+            self.assertEqual(report["changed_cell_count"], 0)
+            self.assertFalse(report["actual_firing_verified"])
+            self.assertFalse(report["gameplay_access_enabled"])
+            self.assertEqual(report["interpretation"], "candidate_visual_changes_only")
+            self.assertEqual(report["board_grid"], [2, 2])
+
+            # Chain with color_topology on a synthetic board (advisory only)
+            synthetic_board = [["red", "cyan"], ["green", "blue"]]
+            topo = analyze_board(synthetic_board)
+            self.assertFalse(topo.get("gameplay_verified", True))
+            self.assertFalse(topo.get("pixel_removal_verified", True))
+            self.assertIsInstance(topo, dict)
 
 if __name__ == "__main__":
     unittest.main()
