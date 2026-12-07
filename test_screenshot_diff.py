@@ -22,6 +22,22 @@ class BoardGeometryTests(unittest.TestCase):
         expected = tuple(v * 2 for v in screenshot_diff.REFERENCE_BOUNDS)
         self.assertEqual(bounds, expected)
 
+    def test_rejects_invalid_image(self):
+        with self.assertRaises(TypeError):
+            screenshot_diff.board_geometry(None)
+        with self.assertRaises(TypeError):
+            screenshot_diff.board_geometry(object())
+        with self.assertRaises(TypeError):
+            screenshot_diff.board_geometry("not an image")
+        with self.assertRaises(ValueError):
+            class BadSize:
+                size = (0, 100)
+            screenshot_diff.board_geometry(BadSize())
+        with self.assertRaises(ValueError):
+            class BadSize2:
+                size = (100, float("nan"))
+            screenshot_diff.board_geometry(BadSize2())
+
 
 class ColourDifferenceTests(unittest.TestCase):
     def test_identical_colours_zero_difference(self):

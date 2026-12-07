@@ -21,7 +21,11 @@ CHANGE_THRESHOLD = 25
 
 
 def board_geometry(image):
+    if not hasattr(image, "size") or not isinstance(image.size, (tuple, list)) or len(image.size) != 2:
+        raise TypeError("image must be a PIL Image (or object with a length-2 size attribute)")
     width, height = image.size
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0 for v in (width, height)):
+        raise ValueError("image.size must contain positive finite numbers")
     sx = width / REFERENCE_SIZE[0]
     sy = height / REFERENCE_SIZE[1]
 
