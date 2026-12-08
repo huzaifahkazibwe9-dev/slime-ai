@@ -9,7 +9,7 @@ Items marked **Blocked** require human evidence or private data that is not pres
 
 | Item | Status | Evidence |
 |------|--------|----------|
-| Unit test suite passes with 0 failures | Complete | 1345 tests ran, 0 failures, 17 skipped (python -m unittest discover) |
+| Unit test suite passes with 0 failures | Complete | 1346 tests ran, 0 failures, 17 skipped (python -m unittest discover) |
 | Safety flags (taps disabled, no gameplay verification claims) | Complete | Extensive synthetic regressions across advisory, simulation, and report modules |
 | Fail-closed path/type validation on major entry points | Complete (ongoing) | TypeError/ValueError before filesystem access in loaders, auditors, planners, and screenshot_ingestor |
 | Synthetic end-to-end advisory chain | Partial | Board → region_graph → color_topology → reachability regressions exist; more coverage possible |

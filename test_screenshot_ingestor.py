@@ -134,5 +134,30 @@ class ScreenshotIngestorTests(unittest.TestCase):
                     extract_board(img_path, cal)
 
 
+    def test_extract_board_synthetic_positive_case_no_gameplay_claim(self):
+        """Confirm extract_board produces a well-formed provisional board from a synthetic image.
+        Output contains no gameplay_verified or tap-enabling flags. Tempfile only.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            img_path = root / "synthetic.png"
+            Image.new("RGB", (30, 30), (220, 40, 40)).save(img_path)
+
+            calibration = {"grid_size": [2, 2], "bounds": [2, 2, 20, 20]}
+            result = extract_board(img_path, calibration)
+
+            self.assertEqual(result["grid_size"], [2, 2])
+            self.assertEqual(result["image_size"], [30, 30])
+            self.assertEqual(len(result["board"]), 2)
+            self.assertTrue(all(len(row) == 2 for row in result["board"]))
+            self.assertIn("red", result["counts"])
+            self.assertEqual(result["counts"]["red"], 4)
+            self.assertEqual(result["sampling_method"], "numpy_vectorized_3x3_median")
+            # Must not claim gameplay verification or enable taps.
+            self.assertNotIn("gameplay_verified", result)
+            self.assertNotIn("game_taps_enabled", result)
+            self.assertNotIn("actions_performed", result)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
