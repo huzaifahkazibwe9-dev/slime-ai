@@ -201,6 +201,33 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(getattr(mod, "live_execution_enabled", False))
             self.assertFalse(getattr(mod, "live_execution_allowed", False))
 
+    def test_core_engine_and_solver_modules_keep_taps_disabled(self):
+        """Confirm core engine, solver, and transition modules keep taps disabled.
+        In-memory only; no private fixtures or live actions.
+        """
+        import execution_engine
+        import solver
+        import game_state
+        import persistent_transition
+        import snapshot_sync
+        import readiness_coordinator
+
+        modules = (
+            execution_engine,
+            solver,
+            game_state,
+            persistent_transition,
+            snapshot_sync,
+            readiness_coordinator,
+        )
+
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "TAP_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "live_execution_allowed", False))
+
 
 if __name__ == "__main__":
     unittest.main()
