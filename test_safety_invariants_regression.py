@@ -41,5 +41,20 @@ class SafetyInvariantsRegressionTests(unittest.TestCase):
         # No taps or purchases are performed by this pure function
 
 
+    def test_command_dispatcher_and_controller_never_enable_taps(self):
+        """Confirm command_dispatcher and controller keep taps disabled on synthetic use."""
+        import command_dispatcher
+        import controller
+
+        self.assertFalse(command_dispatcher.TAP_ENABLED)
+        # Controller instance always starts with tap_enabled False
+        ctrl = controller.SlimeController()
+        self.assertFalse(ctrl.tap_enabled)
+        status = ctrl.status()
+        self.assertIn("mode", status)
+        # No actions performed
+        self.assertFalse(status.get("actions_performed", False))
+
+
 if __name__ == "__main__":
     unittest.main()

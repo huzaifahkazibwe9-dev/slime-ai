@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-08 (reliability-offline-hardening-2026-11; command_dispatcher safety regression)
+Last updated: 2026-12-08 (reliability-offline-hardening-2026-11; directory-rejection and extended safety invariants)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,7 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-08): **1340 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-08): **1342 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
+- Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
 - Added synthetic fail-closed regressions for screenshot_ingestor.extract_board covering truncated PNG headers (UnidentifiedImageError) and calibration bounds that exceed image dimensions (ValueError before full analysis; tempfile only; no private fixtures)
 
 - Extended synthetic safety-flags regression to additional advisory modules (colour_mapping_auditor, conveyor_consistency_auditor, conveyor_identity_matcher, conveyor_timeline, firing_observation, occupancy_mask, screenshot_diff, shooter_detector, shooter_order_planner, vision_validator) confirming taps remain disabled (in-memory only)

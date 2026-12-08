@@ -80,5 +80,14 @@ class ScreenshotIngestorTests(unittest.TestCase):
                 extract_board(img_path, bad_calibration)
             self.assertIn("inside the screenshot", str(cm.exception))
 
+    def test_extract_board_rejects_directory_path(self):
+        """Confirm extract_board fails closed when given a directory instead of a file."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 2, 2]}
+            with self.assertRaises((FileNotFoundError, IsADirectoryError)):
+                extract_board(root, calibration)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
