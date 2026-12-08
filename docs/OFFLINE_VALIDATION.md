@@ -25,9 +25,11 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
-**1325 tests ran, 0 failures, 17 skipped**
+**1328 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Restored colour_mapping_auditor tests and added synthetic fail-closed regressions for audit_files (non-path inputs, non-object JSON, valid synthetic write preserving safety flags; tempfile only)
+
 - Hardened `observation_region_audit.audit_file` with TypeError on non-path input_path/output_path and ValueError on non-object JSON before filesystem write; synthetic regression added (tempfile only)
 - Extended synthetic safety-flags regression to geometry, observation, and capture modules (geometry_validation, identity_tracker, observation_pipeline, capture_pipeline, board_loader) confirming taps remain disabled (in-memory only)
 - Extended synthetic safety-flags regression to further report-producing modules (region_graph, color_topology, annotation_validator, screenshot_ingestor, controller) confirming taps remain disabled (in-memory only)
