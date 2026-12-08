@@ -153,18 +153,31 @@ def build_region_graph(board):
     }
 
 
-def audit_file():
-    source = json.loads(Path("data/vision_level39.json").read_text())
-    report = build_region_graph(source["board"])
+def audit_file(source_path="data/vision_level39.json", output_path="data/region_graph_latest.json"):
+    """Audit a board observation file and write a region-graph report.
+
+    Fail closed: source_path and output_path must be str or Path.
+    Type checks run before any filesystem access. Never enables gameplay taps.
+    """
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
+
+    source = json.loads(Path(source_path).read_text())
+    if not isinstance(source, dict):
+        raise ValueError("source JSON must be an object")
+    board = source.get("board")
+    report = build_region_graph(board)
 
     report["checks"]["source_colour_counts_match"] = (
         dict(sorted(Counter(
-            cell for row in source["board"] for cell in row
+            cell for row in board for cell in row if cell is not None
         ).items()))
         == dict(sorted(source.get("counts", {}).items()))
     )
 
-    path = Path("data/region_graph_latest.json")
+    path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2))
 
@@ -192,7 +205,7 @@ def audit_file():
 
     print("Gameplay verified:", report["gameplay_verified"])
     print("Game taps enabled:", report["game_taps_enabled"])
-    print("Report: data/region_graph_latest.json")
+    print("Report:", path)
 
     if not all(report["checks"].values()):
         raise SystemExit("Region graph audit failed.")

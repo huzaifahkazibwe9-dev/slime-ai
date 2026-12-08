@@ -47,7 +47,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
 - Latest verified local baseline (2026-12-08): **1315 tests ran, 0 failures, 17 skipped**
-- Added synthetic safety-flags regression confirming core modules keep taps disabled and do not claim gameplay verification (in-memory only; no private fixtures)
+- Hardened `region_graph.audit_file` with TypeError on non-path source_path/output_path inputs and ValueError on non-object source JSON before filesystem access; synthetic regression added (tempfile only)
+  - Added synthetic safety-flags regression confirming core modules keep taps disabled and do not claim gameplay verification (in-memory only; no private fixtures)
   - Hardened `readiness_coordinator.main` with TypeError on non-path observation_path/shooter_path inputs before any load_level call or filesystem access; synthetic regression added (no private fixtures)
   - Hardened `conveyor_identity_matcher.read` with TypeError on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
   - Hardened `readiness_coordinator.read_json` with TypeError on non-string name before any Path construction or filesystem access; synthetic regression added (no private fixtures)
