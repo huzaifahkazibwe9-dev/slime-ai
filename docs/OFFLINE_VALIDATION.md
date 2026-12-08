@@ -29,6 +29,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 
 Recent offline-verifiable changes on this branch:
 - Extended synthetic safety-flags regression to additional advisory modules confirming taps remain disabled (in-memory only; no private fixtures)
+- Extended synthetic safety-flags regression to pure advisory/simulation modules (ammo_reconciliation, board_transition_auditor, bonded_group_simulator, color_components, color_matcher, decision_planner, dynamic_board_simulator, edge_change_guard, edge_confidence, firing_evaluator) confirming taps remain disabled (in-memory only; no private fixtures)
 - Added synthetic full advisory chain regression from board through region graph, colour topology and reachability lane (in-memory only; no private fixtures; safety flags confirmed disabled)
 
 - Restored colour_mapping_auditor tests and added synthetic fail-closed regressions for audit_files (non-path inputs, non-object JSON, valid synthetic write preserving safety flags; tempfile only)
