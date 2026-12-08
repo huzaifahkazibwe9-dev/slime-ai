@@ -25,9 +25,10 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
-**1321 tests ran, 0 failures, 17 skipped**
+**1322 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Extended synthetic safety-flags regression to geometry, observation, and capture modules (geometry_validation, identity_tracker, observation_pipeline, capture_pipeline, board_loader) confirming taps remain disabled (in-memory only)
 - Extended synthetic safety-flags regression to further report-producing modules (region_graph, color_topology, annotation_validator, screenshot_ingestor, controller) confirming taps remain disabled (in-memory only)
 - Hardened `region_graph.audit_file` with TypeError checks on non-path source_path/output_path inputs and ValueError on non-object source JSON before filesystem access; synthetic regression added (tempfile only)
 - Added synthetic safety-flags regression confirming core modules keep taps disabled and do not claim gameplay verification (in-memory only; no private fixtures)

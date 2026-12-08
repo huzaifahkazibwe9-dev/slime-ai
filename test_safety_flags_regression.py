@@ -70,6 +70,30 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
             self.assertFalse(getattr(mod, "live_execution_enabled", False))
 
+    def test_geometry_and_observation_modules_keep_taps_disabled(self):
+        """Confirm geometry, observation, and capture modules keep taps disabled.
+        In-memory only; no private fixtures or live actions.
+        """
+        import geometry_validation
+        import identity_tracker
+        import observation_pipeline
+        import capture_pipeline
+        import board_loader
+
+        modules = (
+            geometry_validation,
+            identity_tracker,
+            observation_pipeline,
+            capture_pipeline,
+            board_loader,
+        )
+
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "TAP_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+
 
 if __name__ == "__main__":
     unittest.main()
