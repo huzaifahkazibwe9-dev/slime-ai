@@ -56,5 +56,29 @@ class ScreenshotIngestorTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             extract_board("/tmp/any.png", [])
 
+
+    def test_extract_board_rejects_truncated_png_header(self):
+        """Confirm extract_board fails closed on a truncated PNG that is not a valid image."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            truncated = root / "truncated.png"
+            # Minimal PNG signature + incomplete IHDR
+            truncated.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 8)
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 2, 2]}
+            with self.assertRaises(UnidentifiedImageError):
+                extract_board(truncated, calibration)
+
+    def test_extract_board_rejects_bounds_outside_image(self):
+        """Confirm extract_board fails closed when calibration bounds exceed the image dimensions."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            img_path = root / "small.png"
+            Image.new("RGB", (10, 10), (255, 255, 255)).save(img_path)
+            # Bounds that go beyond the image (need room for 3x3)
+            bad_calibration = {"grid_size": [1, 1], "bounds": [1, 1, 20, 20]}
+            with self.assertRaises(ValueError) as cm:
+                extract_board(img_path, bad_calibration)
+            self.assertIn("inside the screenshot", str(cm.exception))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
