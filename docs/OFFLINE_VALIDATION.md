@@ -26,8 +26,9 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
+- Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
-**1342 tests ran, 0 failures, 17 skipped**
+**1343 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Added synthetic fail-closed regressions for screenshot_ingestor.extract_board (truncated PNG header raises UnidentifiedImageError; out-of-bounds calibration raises ValueError; tempfile only; no private fixtures)

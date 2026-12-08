@@ -295,5 +295,56 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(getattr(mod, "live_execution_allowed", False))
 
 
+
+    def test_diagnostic_scripts_do_not_enable_taps(self):
+        """Confirm diagnostic/one-off scripts do not contain code that enables taps.
+        Uses AST inspection only; does not execute scripts or require private fixtures.
+        """
+        import ast
+        from pathlib import Path
+
+        scripts = [
+            "check_grid.py",
+            "palette_calibration.py",
+            "region_detector.py",
+            "validate_vision.py",
+            "visualize_board.py",
+            "master.py",
+        ]
+
+        for script in scripts:
+            path = Path(script)
+            self.assertTrue(path.is_file(), f"{script} should exist")
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Assign):
+                    for target in node.targets:
+                        if isinstance(target, ast.Name) and target.id in (
+                            "GAME_TAPS_ENABLED",
+                            "TAP_ENABLED",
+                            "live_execution_enabled",
+                            "GAMEPLAY_VERIFIED",
+                        ):
+                            # If assigned, it must not be True
+                            if isinstance(node.value, ast.Constant) and node.value.value is True:
+                                self.fail(f"{script} assigns True to {target.id}")
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.target.id in (
+                        "GAME_TAPS_ENABLED",
+                        "TAP_ENABLED",
+                        "live_execution_enabled",
+                        "GAMEPLAY_VERIFIED",
+                    ):
+                        if isinstance(node.value, ast.Constant) and node.value.value is True:
+                            self.fail(f"{script} annotates True to {node.target.id}")
+
+            # master.py explicitly logs that tapping is disabled
+            if script == "master.py":
+                source = path.read_text(encoding="utf-8")
+                self.assertIn("Game tapping: DISABLED", source)
+                self.assertIn("No game taps performed.", source)
+
+
+
 if __name__ == "__main__":
     unittest.main()
