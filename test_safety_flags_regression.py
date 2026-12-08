@@ -165,5 +165,42 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(getattr(mod, "live_execution_enabled", False))
 
 
+
+    def test_pure_advisory_planners_and_auditors_keep_taps_disabled(self):
+        """Confirm pure advisory planners, auditors, and managers keep taps disabled.
+        In-memory only; no private fixtures or live actions.
+        """
+        import resource_manager
+        import stable_core_auditor
+        import storage_rule_audit
+        import reachability_confidence
+        import powerups
+        import planner
+        import capacity_aware_evolving_planner
+        import evolving_board_planner
+        import multi_batch_planner
+        import multi_batch_candidate_planner
+
+        modules = (
+            resource_manager,
+            stable_core_auditor,
+            storage_rule_audit,
+            reachability_confidence,
+            powerups,
+            planner,
+            capacity_aware_evolving_planner,
+            evolving_board_planner,
+            multi_batch_planner,
+            multi_batch_candidate_planner,
+        )
+
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "TAP_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "live_execution_allowed", False))
+
+
 if __name__ == "__main__":
     unittest.main()

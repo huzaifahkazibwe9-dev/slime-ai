@@ -25,12 +25,14 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
-**1335 tests ran, 0 failures, 17 skipped**
+**1336 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Added synthetic fail-closed regressions for screenshot_ingestor.extract_board (truncated PNG header raises UnidentifiedImageError; out-of-bounds calibration raises ValueError; tempfile only; no private fixtures)
 
 - Extended synthetic safety-flags regression to additional advisory modules confirming taps remain disabled (in-memory only; no private fixtures)
+- Extended synthetic safety-flags regression to pure advisory planners and auditors (resource_manager, stable_core_auditor, storage_rule_audit, reachability_confidence, powerups, planner, capacity_aware_evolving_planner, evolving_board_planner, multi_batch_planner, multi_batch_candidate_planner) confirming taps remain disabled and no gameplay verification is claimed (in-memory only; no private fixtures)
+
 - Extended synthetic safety-flags regression to pure advisory/simulation modules (ammo_reconciliation, board_transition_auditor, bonded_group_simulator, color_components, color_matcher, decision_planner, dynamic_board_simulator, edge_change_guard, edge_confidence, firing_evaluator) confirming taps remain disabled (in-memory only; no private fixtures)
 - Added synthetic full advisory chain regression from board through region graph, colour topology and reachability lane (in-memory only; no private fixtures; safety flags confirmed disabled)
 
