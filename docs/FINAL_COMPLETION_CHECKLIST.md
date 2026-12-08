@@ -5,7 +5,7 @@ Items marked **Blocked** require human evidence or private data that is not pres
 
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
-- [x] Latest verified local baseline: **1347 tests ran, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-09)
+- [x] Latest verified local baseline: **1351 tests ran, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-09)
 - [ ] 17 evidence-gated tests remain skipped (private Level 39 / conveyor fixtures not in public repo)
 
 ## Safety invariants

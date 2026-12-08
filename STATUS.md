@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-09 (reliability-offline-hardening-2026-11; directory-rejection and extended safety invariants)
+Last updated: 2026-12-09 (reliability-offline-hardening-2026-11; evidence_coordinator fail-closed regressions + restored synthetic pipeline tests)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-09): **1347 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-09): **1351 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
 - Added synthetic positive-path regression for screenshot_ingestor.extract_board confirming well-formed provisional board output from a uniform synthetic image and absence of any gameplay_verified or tap-enabling keys (tempfile only; no private fixtures)
 - Added synthetic solver-shot regression confirming a matching shot on a provisional board structure decreases ammunition and removes the matching pixel while keeping taps disabled (in-memory only)
 - Added synthetic fail-closed regressions for extract_board rejecting invalid grid_size (non-list, wrong length, non-positive, bool, float) and invalid bounds (wrong length, non-finite, unordered, out-of-range) (tempfile only; no private fixtures)

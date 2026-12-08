@@ -28,9 +28,11 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
 - Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
-**1347 tests ran, 0 failures, 17 skipped**
+**1351 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Restored full content of test_synthetic_offline_pipeline.py (previously reduced to a placeholder that caused a load error)
+- Added synthetic fail-closed regressions for evidence_coordinator.audit_transition (non-list, mismatched dimensions, non-rectangular boards; in-memory only; no private fixtures)
 - Added synthetic fail-closed regressions for screenshot_ingestor.extract_board (truncated PNG header raises UnidentifiedImageError; out-of-bounds calibration raises ValueError; tempfile only; no private fixtures)
 
 - Extended synthetic safety-flags regression to additional advisory modules confirming taps remain disabled (in-memory only; no private fixtures)
