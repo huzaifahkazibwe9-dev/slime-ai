@@ -25,7 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
-**1333 tests ran, 0 failures, 17 skipped**
+**1335 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Added synthetic fail-closed regressions for screenshot_ingestor.extract_board (truncated PNG header raises UnidentifiedImageError; out-of-bounds calibration raises ValueError; tempfile only; no private fixtures)
