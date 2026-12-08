@@ -46,6 +46,29 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
             self.assertFalse(getattr(mod, "live_execution_enabled", False))
 
+    def test_report_producing_modules_keep_taps_disabled(self):
+        """Confirm further advisory/report modules keep taps disabled and do not claim verification.
+        In-memory only; no private fixtures or live actions.
+        """
+        import region_graph
+        import color_topology
+        import annotation_validator
+        import screenshot_ingestor
+        import controller
+
+        modules = (
+            region_graph,
+            color_topology,
+            annotation_validator,
+            screenshot_ingestor,
+            controller,
+        )
+
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "TAP_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
 
 
 if __name__ == "__main__":
