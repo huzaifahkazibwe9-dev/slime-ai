@@ -46,9 +46,10 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-08): **1343 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-08): **1345 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
 - Added synthetic AST-based safety regression for diagnostic scripts (check_grid, palette_calibration, region_detector, validate_vision, visualize_board, master) confirming they do not assign True to tap-enabling flags (no execution, no private fixtures)
+- Added synthetic fail-closed regressions for extract_board rejecting invalid grid_size (non-list, wrong length, non-positive, bool, float) and invalid bounds (wrong length, non-finite, unordered, out-of-range) (tempfile only; no private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
 - Added synthetic fail-closed regressions for screenshot_ingestor.extract_board covering truncated PNG headers (UnidentifiedImageError) and calibration bounds that exceed image dimensions (ValueError before full analysis; tempfile only; no private fixtures)
 

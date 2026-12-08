@@ -41,8 +41,6 @@ class ScreenshotIngestorTests(unittest.TestCase):
         result = median_rgb(img, 2, 2)
         self.assertEqual(result, (0, 0, 0))
 
-
-
     def test_extract_board_rejects_invalid_calibration_before_filesystem(self):
         """Confirm extract_board raises TypeError on non-dict calibration
         before any filesystem access. Consistent with load_observation hardening.
@@ -55,7 +53,6 @@ class ScreenshotIngestorTests(unittest.TestCase):
             extract_board("/tmp/any.png", 42)
         with self.assertRaises(TypeError):
             extract_board("/tmp/any.png", [])
-
 
     def test_extract_board_rejects_truncated_png_header(self):
         """Confirm extract_board fails closed on a truncated PNG that is not a valid image."""
@@ -87,6 +84,54 @@ class ScreenshotIngestorTests(unittest.TestCase):
             calibration = {"grid_size": [1, 1], "bounds": [1, 1, 2, 2]}
             with self.assertRaises((FileNotFoundError, IsADirectoryError)):
                 extract_board(root, calibration)
+
+    def test_extract_board_rejects_invalid_grid_size(self):
+        """Confirm extract_board fails closed on malformed grid_size values."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            img_path = root / "valid.png"
+            Image.new("RGB", (20, 20), (128, 128, 128)).save(img_path)
+
+            base = {"bounds": [1, 1, 10, 10]}
+
+            for bad in (
+                None,
+                "not-a-list",
+                [1],
+                [1, 1, 1],
+                [0, 1],
+                [-1, 1],
+                [1.5, 1],
+                [True, 1],
+                [1, True],
+            ):
+                cal = {**base, "grid_size": bad}
+                with self.assertRaises(ValueError):
+                    extract_board(img_path, cal)
+
+    def test_extract_board_rejects_invalid_bounds(self):
+        """Confirm extract_board fails closed on malformed or out-of-range bounds."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            img_path = root / "valid.png"
+            Image.new("RGB", (20, 20), (128, 128, 128)).save(img_path)
+
+            base = {"grid_size": [1, 1]}
+
+            for bad in (
+                None,
+                "not-a-list",
+                [1, 1, 10],
+                [1, 1, 10, 10, 5],
+                [1, 1, float("nan"), 10],
+                [1, 1, float("inf"), 10],
+                [10, 1, 5, 10],  # unordered
+                [1, 1, 20, 10],  # exceeds right edge
+                [0, 1, 10, 10],  # left < 1
+            ):
+                cal = {**base, "bounds": bad}
+                with self.assertRaises(ValueError):
+                    extract_board(img_path, cal)
 
 
 if __name__ == "__main__":
