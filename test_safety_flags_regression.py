@@ -24,6 +24,29 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         self.assertFalse(getattr(planning_gate, "GAMEPLAY_VERIFIED", False))
         self.assertFalse(getattr(powerup_planner, "GAMEPLAY_VERIFIED", False))
 
+    def test_additional_modules_keep_taps_disabled(self):
+        """Confirm additional advisory modules do not enable taps or claim verification.
+        In-memory only; no private fixtures or live actions.
+        """
+        import orchestration
+        import evidence_coordinator
+        import conveyor_simulator
+        import firing_simulator
+        import reachability_auditor
+
+        self.assertFalse(getattr(orchestration, "GAME_TAPS_ENABLED", False))
+        self.assertFalse(getattr(evidence_coordinator, "GAME_TAPS_ENABLED", False))
+        self.assertFalse(getattr(conveyor_simulator, "GAME_TAPS_ENABLED", False))
+        self.assertFalse(getattr(firing_simulator, "GAME_TAPS_ENABLED", False))
+        self.assertFalse(getattr(reachability_auditor, "GAME_TAPS_ENABLED", False))
+
+        # No module should claim gameplay verification by default
+        for mod in (orchestration, evidence_coordinator, conveyor_simulator,
+                    firing_simulator, reachability_auditor):
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+
+
 
 if __name__ == "__main__":
     unittest.main()

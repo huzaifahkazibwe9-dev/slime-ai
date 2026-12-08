@@ -25,8 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
-
-**1319 tests ran, 0 failures, 17 skipped**
+**1320 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Hardened `region_graph.audit_file` with TypeError checks on non-path source_path/output_path inputs and ValueError on non-object source JSON before filesystem access; synthetic regression added (tempfile only)
