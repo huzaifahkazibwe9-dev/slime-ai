@@ -25,7 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
-**1339 tests ran, 0 failures, 17 skipped**
+**1340 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Added synthetic fail-closed regressions for screenshot_ingestor.extract_board (truncated PNG header raises UnidentifiedImageError; out-of-bounds calibration raises ValueError; tempfile only; no private fixtures)
@@ -35,6 +35,7 @@ Recent offline-verifiable changes on this branch:
 - Extended synthetic safety-flags regression to core engine and solver modules (execution_engine, solver, game_state, persistent_transition, snapshot_sync, readiness_coordinator) confirming taps remain disabled (in-memory only; no private fixtures)
 - Extended synthetic safety-flags regression to remaining advisory, utility, and vision modules (accessibility_auditor, accessibility_utils, calibrate_shooter_panel, capture_provenance, dynamic_multi_batch, firing_adapter, geometry_adapter, learner, rgb_transition_audit, sequential_firing_simulator, screenshot_observation_loader, shooter_loader, vision) confirming taps remain disabled and no gameplay verification is claimed (in-memory only; no private fixtures)
 - Extended synthetic safety-flags regression to geometry, lane, observation audit, and level loader modules (conveyor_geometry, level_loader, observation_region_audit, region_lane_mapper) confirming taps remain disabled and no gameplay verification is claimed (in-memory only; no private fixtures)
+- Added synthetic safety-invariants regression for command_dispatcher confirming TAP_ENABLED remains false, non-string commands raise TypeError, and TAP/empty/unknown are rejected (in-memory only; no private fixtures or live commands)
 
 - Extended synthetic safety-flags regression to pure advisory/simulation modules (ammo_reconciliation, board_transition_auditor, bonded_group_simulator, color_components, color_matcher, decision_planner, dynamic_board_simulator, edge_change_guard, edge_confidence, firing_evaluator) confirming taps remain disabled (in-memory only; no private fixtures)
 - Added synthetic full advisory chain regression from board through region graph, colour topology and reachability lane (in-memory only; no private fixtures; safety flags confirmed disabled)

@@ -4301,5 +4301,32 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Safety
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+
+    def test_synthetic_command_dispatcher_safety_invariants(self):
+        """Confirm command_dispatcher keeps TAP_ENABLED false, rejects non-string
+        commands with TypeError, blocks TAP, and never claims gameplay verification.
+        In-memory only; no private fixtures or live commands.
+        """
+        import command_dispatcher
+
+        self.assertFalse(command_dispatcher.TAP_ENABLED)
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(123)
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(None)
+        with self.assertRaises(TypeError):
+            command_dispatcher.send_command(True)
+
+        # TAP is blocked
+        self.assertFalse(command_dispatcher.send_command("TAP"))
+        # Empty is rejected
+        self.assertFalse(command_dispatcher.send_command("   "))
+        # Unknown is rejected
+        self.assertFalse(command_dispatcher.send_command("UNKNOWN"))
+
+        # No verification flags exist or are true on the module
+        self.assertFalse(getattr(command_dispatcher, "gameplay_verified", False))
+        self.assertFalse(getattr(command_dispatcher, "GAME_TAPS_ENABLED", False))
+
 if __name__ == "__main__":
     unittest.main()
