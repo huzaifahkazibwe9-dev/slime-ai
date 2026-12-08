@@ -4260,5 +4260,46 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertIsInstance(loaded, dict)
             self.assertFalse(loaded.get("game_taps_enabled", True))
 
+    def test_synthetic_full_advisory_chain_board_region_reachability(self):
+        """Synthetic end-to-end advisory chain from board through region graph
+        and reachability lane trace. Confirms fail-closed type checks and that
+        no verification or gameplay flags are set true. In-memory only.
+        """
+        from region_graph import build_region_graph
+        from reachability_auditor import trace_lane
+        from color_topology import analyze_board
+        import main
+
+        # Valid minimal board
+        board = [["red", "blue"], ["green", "yellow"]]
+        graph = build_region_graph(board)
+        self.assertIsInstance(graph, dict)
+        self.assertGreater(len(graph.get("regions", [])), 0)
+        self.assertFalse(graph.get("gameplay_verified", True))
+        self.assertFalse(graph.get("game_taps_enabled", True))
+
+        topo = analyze_board(board)
+        self.assertIsInstance(topo, dict)
+        self.assertFalse(topo.get("gameplay_verified", True))
+        self.assertFalse(topo.get("pixel_removal_verified", True))
+
+        # Reachability lane (advisory)
+        lane = trace_lane(board, (0, 0), "right", "red")
+        self.assertIsInstance(lane, dict)
+        self.assertIn("status", lane)
+        self.assertNotIn("reachability_verified", lane)
+        self.assertNotIn("game_taps_enabled", lane)
+
+        # Type fail-closed on region graph
+        with self.assertRaises((TypeError, ValueError)):
+            build_region_graph(None)
+        with self.assertRaises((TypeError, ValueError)):
+            build_region_graph("not-a-board")
+        with self.assertRaises((TypeError, ValueError)):
+            build_region_graph([[1, 2]])
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 if __name__ == "__main__":
     unittest.main()
