@@ -46,8 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-08): **1322 tests ran, 0 failures, 17 skipped**
-  - Extended synthetic safety-flags regression to geometry, observation, and capture modules (geometry_validation, identity_tracker, observation_pipeline, capture_pipeline, board_loader) confirming taps remain disabled and no gameplay verification is claimed (in-memory only; no private fixtures)
+- Latest verified local baseline (2026-12-08): **1325 tests ran, 0 failures, 17 skipped**
+  - Hardened `observation_region_audit.audit_file` with TypeError on non-path input_path/output_path inputs and ValueError on non-object source JSON before filesystem write; synthetic regression added (tempfile only; no private fixtures)
+- Extended synthetic safety-flags regression to geometry, observation, and capture modules (geometry_validation, identity_tracker, observation_pipeline, capture_pipeline, board_loader) confirming taps remain disabled and no gameplay verification is claimed (in-memory only; no private fixtures)
   - Extended synthetic safety-flags regression to cover further report-producing modules (region_graph, color_topology, annotation_validator, screenshot_ingestor, controller) confirming taps remain disabled and no gameplay verification is claimed (in-memory only; no private fixtures)
 - Hardened `region_graph.audit_file` with TypeError on non-path source_path/output_path inputs and ValueError on non-object source JSON before filesystem access; synthetic regression added (tempfile only)
   - Added synthetic safety-flags regression confirming core modules keep taps disabled and do not claim gameplay verification (in-memory only; no private fixtures)

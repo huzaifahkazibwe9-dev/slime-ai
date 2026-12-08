@@ -48,18 +48,26 @@ def audit_observation(data):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Audit provisional colour regions in a screenshot observation"
-    )
-    parser.add_argument("--input", default=str(DEFAULT_INPUT))
-    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
-    args = parser.parse_args()
+def audit_file(input_path=DEFAULT_INPUT, output_path=DEFAULT_OUTPUT):
+    """Load a screenshot observation, audit regions, and write the report.
 
-    data = json.loads(Path(args.input).read_text())
+    Fail closed: input_path and output_path must be str or Path.
+    Type checks and JSON object validation run before any filesystem write.
+    Never enables gameplay taps.
+    """
+    if not isinstance(input_path, (str, Path)):
+        raise TypeError("input_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
+
+    raw = Path(input_path).read_text()
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise ValueError("source JSON must be an object")
+
     report = audit_observation(data)
 
-    output = Path(args.output)
+    output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     temporary.write_text(json.dumps(report, indent=2))
@@ -84,6 +92,17 @@ def main():
     print("Planning authorized: False")
     print("Game taps enabled: False")
     print("Report:", output)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Audit provisional colour regions in a screenshot observation"
+    )
+    parser.add_argument("--input", default=str(DEFAULT_INPUT))
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
+    args = parser.parse_args()
+    audit_file(args.input, args.output)
 
 
 if __name__ == "__main__":

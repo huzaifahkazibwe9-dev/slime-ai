@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from observation_region_audit import audit_observation
+from observation_region_audit import audit_observation, audit_file
 
 
 class ObservationRegionAuditTests(unittest.TestCase):
@@ -70,8 +70,37 @@ class ObservationRegionAuditTests(unittest.TestCase):
                 with self.assertRaises(TypeError):
                     audit_observation(invalid)
 
+    def test_audit_file_rejects_non_path_inputs_before_filesystem_access(self):
+        for invalid in (None, 42, [], {}, True, 3.14):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(TypeError, "input_path must be a string or Path"):
+                    audit_file(invalid, "unused")
+                with self.assertRaisesRegex(TypeError, "output_path must be a string or Path"):
+                    audit_file("unused", invalid)
+
+    def test_audit_file_rejects_non_object_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "obs.json"
+            src.write_text(json.dumps([1, 2, 3]))
+            out = Path(tmp) / "report.json"
+            with self.assertRaisesRegex(ValueError, "source JSON must be an object"):
+                audit_file(src, out)
+            self.assertFalse(out.exists())
+
+    def test_audit_file_writes_synthetic_report_and_keeps_safety_flags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "obs.json"
+            src.write_text(json.dumps(self.data))
+            out = Path(tmp) / "report.json"
+            report = audit_file(src, out)
+            self.assertTrue(out.exists())
+            written = json.loads(out.read_text())
+            self.assertEqual(written["total_cells"], 6)
+            self.assertFalse(written["game_taps_enabled"])
+            self.assertFalse(written["gameplay_verified"])
+            self.assertFalse(written["planning_authorized"])
+            self.assertEqual(report["snapshot_id"], self.data["snapshot_id"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-
-
