@@ -25,9 +25,10 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-08):
-**1329 tests ran, 0 failures, 17 skipped**
+**1330 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
+- Extended synthetic safety-flags regression to additional advisory modules confirming taps remain disabled (in-memory only; no private fixtures)
 - Added synthetic full advisory chain regression from board through region graph, colour topology and reachability lane (in-memory only; no private fixtures; safety flags confirmed disabled)
 
 - Restored colour_mapping_auditor tests and added synthetic fail-closed regressions for audit_files (non-path inputs, non-object JSON, valid synthetic write preserving safety flags; tempfile only)

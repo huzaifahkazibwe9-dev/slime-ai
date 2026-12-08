@@ -95,5 +95,40 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(getattr(mod, "live_execution_enabled", False))
 
 
+    def test_additional_advisory_modules_keep_taps_disabled(self):
+        """Confirm further advisory modules keep taps disabled and do not claim verification.
+        In-memory only; no private fixtures or live actions.
+        """
+        import colour_mapping_auditor
+        import conveyor_consistency_auditor
+        import conveyor_identity_matcher
+        import conveyor_timeline
+        import firing_observation
+        import occupancy_mask
+        import screenshot_diff
+        import shooter_detector
+        import shooter_order_planner
+        import vision_validator
+
+        modules = (
+            colour_mapping_auditor,
+            conveyor_consistency_auditor,
+            conveyor_identity_matcher,
+            conveyor_timeline,
+            firing_observation,
+            occupancy_mask,
+            screenshot_diff,
+            shooter_detector,
+            shooter_order_planner,
+            vision_validator,
+        )
+
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "TAP_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+
+
 if __name__ == "__main__":
     unittest.main()

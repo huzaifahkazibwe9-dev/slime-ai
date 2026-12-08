@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-08, re-confirmed in this run): **1329 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-08): **1330 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Extended synthetic safety-flags regression to additional advisory modules (colour_mapping_auditor, conveyor_consistency_auditor, conveyor_identity_matcher, conveyor_timeline, firing_observation, occupancy_mask, screenshot_diff, shooter_detector, shooter_order_planner, vision_validator) confirming taps remain disabled (in-memory only)
 - Added synthetic full advisory chain regression covering board -> region_graph -> color_topology -> reachability.trace_lane (in-memory only; asserts safety flags remain disabled)
 
 - Restored colour_mapping_auditor tests and added synthetic fail-closed regressions for audit_files (non-path inputs, non-object JSON, valid synthetic write preserving safety flags; tempfile only)
