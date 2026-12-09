@@ -1,1 +1,70 @@
-# PLACEHOLDER
+# Slime AI — Offline Milestone Status
+
+Last updated: 2026-12-09 (reliability-offline-hardening-2026-11; added synthetic fail-closed/safety regressions for color_matcher.build_color_match_report; 1390-test baseline)
+
+This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
+It is deliberately conservative. Nothing is marked complete without evidence.
+
+## Legend
+- **Complete** — Independently verified offline with tests or fixtures
+- **Partial** — Substantial progress, remaining gaps documented
+- **Blocked** — Requires human evidence, real Android device data, or external input
+- **Not started**
+
+---
+
+## 1. Android device validation
+**Status: Blocked**
+
+- Screenshot ingestion and device compatibility code exists
+- Reproducible validation procedures are partially documented in README
+- **Blocked on**: Actual device evidence from the target Android phone (screenshots, timings, failure modes under real Termux conditions)
+- Do not claim device validation without real device evidence
+
+## 2. Shooter detection validation
+**Status: Partial / Blocked**
+
+- Detection pipeline, sample-quality checks, and low-confidence filtering exist
+- Measurement reporting is present
+- Human-review annotation package is not yet complete
+- **Blocked on**: Human-reviewed ground-truth labels for shooter identities, colours, and ammunition values
+- Never invent ground-truth labels
+
+## 3. End-to-end integration (offline)
+**Status: Partial**
+
+- Screenshot ingestion → board perception → conveyor simulation → planning → solver evaluation path exists
+- Evidence gates and provenance checks are in place
+- Dry-run orchestration is implemented
+- Remaining work: tighter fixture coverage, clearer failure modes when evidence is incomplete, more regression tests around the full offline pipeline
+- Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
+
+## 4. Reliability
+**Status: Partial**
+
+- Large number of unit tests already exist
+- Safety flags (game taps disabled) are consistently enforced
+- Data-integrity and fail-closed behaviour is strong in many modules
+- `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
+- Latest verified local baseline (2026-12-09): ****1390 tests ran, 0 failures, 17 skipped**** (python -m unittest discover)
+- Extended CI matrix in `.github/workflows/tests.yml` to Python 3.10, 3.11, 3.12 and 3.14
+- Added synthetic fail-closed and safety regressions for color_matcher.build_color_match_report (valid structure, safety flags always false, invalid board/shooter/threshold/rgb/ammo/id inputs, zero-ammo and empty-shooters paths; in-memory only; no private fixtures)
+- Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
+
+---
+
+## Current focus (this branch)
+
+Priority order for offline-verifiable work:
+1. Strengthen regression tests around evidence gates and provenance
+2. Improve documentation of remaining offline gaps
+3. Add or tighten fixtures for the end-to-end offline path
+4. Keep STATUS.md accurate after every meaningful change
+
+## Rules reminder
+- Never enable gameplay taps or live automation
+- Never fabricate device results or human labels
+- Never claim 100% completion without evidence
+- Work only on feature branches and open draft PRs
+
+---
