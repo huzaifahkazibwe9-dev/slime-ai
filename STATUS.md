@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-09): **1375 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-09): **1376 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
 - Extended CI matrix in `.github/workflows/tests.yml` to Python 3.10, 3.11, 3.12 and 3.14 so the full offline unit suite is validated on all supported versions (no code changes)
 - Added synthetic positive-path regression for screenshot_ingestor.extract_board confirming well-formed provisional board output from a uniform synthetic image and absence of any gameplay_verified or tap-enabling keys (tempfile only; no private fixtures)
 - Added synthetic solver-shot regression confirming a matching shot on a provisional board structure decreases ammunition and removes the matching pixel while keeping taps disabled (in-memory only)
@@ -63,6 +63,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Added synthetic regression confirming color_topology.analyze_board keeps gameplay_verified, pixel_removal_verified, and game_taps_enabled false on a synthetic rectangular board of non-empty string labels (in-memory only; no private fixtures)
 - Added synthetic safety regression for board_transition_auditor.audit_transition confirming valid and invalid transition reports never claim gameplay_verified, pixel_removal_verified, or game_taps_enabled True, and do not mutate inputs (in-memory only; no private fixtures)
 - Added comprehensive AST-based safety regression scanning all non-test Python modules to confirm no production source assigns True to safety-critical tap or verification flags (source read only; no private fixtures or execution)
+- Added synthetic safety regression confirming ammo_reconciliation.validate_ammo_observation stays unverified without explicit user confirmation and edge_confidence.analyze_board keeps tile_removals_verified, board_transition_verified, and game_taps_enabled false on synthetic boards (in-memory only; no private fixtures)
 
 ---
 
