@@ -564,5 +564,19 @@ class EvidenceCoordinatorTests(unittest.TestCase):
                 coordinate("dummy.png", bad)
 
 
+    def test_coordinate_rejects_directory_image_path(self):
+        """Fail closed on directory paths for image_path (IsADirectoryError or OSError/FileNotFoundError)."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            directory = Path(tmpdir)
+            with self.assertRaises((IsADirectoryError, OSError, FileNotFoundError)):
+                coordinate(directory, "dummy.json")
+            # Also confirm baseline directory is rejected similarly if image is a file
+            with tempfile.NamedTemporaryFile(suffix=".png") as img:
+                # Minimal valid PNG header is not needed if we fail earlier, but to be safe
+                img.write(b"\x89PNG\r\n\x1a\n")
+                img.flush()
+                with self.assertRaises((IsADirectoryError, OSError, FileNotFoundError)):
+                    coordinate(img.name, directory)
+
 if __name__ == "__main__":
     unittest.main()
