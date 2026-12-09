@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-09): **1368 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-09): **1371 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
 - Extended CI matrix in `.github/workflows/tests.yml` to Python 3.10, 3.11, 3.12 and 3.14 so the full offline unit suite is validated on all supported versions (no code changes)
 - Added synthetic positive-path regression for screenshot_ingestor.extract_board confirming well-formed provisional board output from a uniform synthetic image and absence of any gameplay_verified or tap-enabling keys (tempfile only; no private fixtures)
 - Added synthetic solver-shot regression confirming a matching shot on a provisional board structure decreases ammunition and removes the matching pixel while keeping taps disabled (in-memory only)
@@ -58,6 +58,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Made storage_rule_audit.audit_storage_rules resilient to OSError on diagnostic report write so that sandbox or filesystem issues do not abort the safety audit; the report still documents the write failure and all checks remain enforced (no private fixtures)
 - Added synthetic status-path regressions for evidence_coordinator.audit_transition covering INTERIOR_CHANGE_REQUIRES_REVIEW, EDGE_CHANGE_REQUIRES_REVIEW, SUSPICIOUS_EDGE_ONLY_CHANGE, and is_edge rejection of undersized boards (in-memory only; no private fixtures)
 - Added synthetic fail-closed regression for evidence_coordinator.coordinate rejecting directory paths (IsADirectoryError/OSError/FileNotFoundError; tempfile only; no private fixtures)
+- Added synthetic fail-closed edge-case regressions for capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id (non-string, empty, invalid formats; in-memory only; no private fixtures)
 
 ---
 

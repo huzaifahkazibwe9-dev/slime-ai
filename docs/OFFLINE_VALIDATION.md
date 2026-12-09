@@ -29,10 +29,11 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 - Made storage_rule_audit.audit_storage_rules resilient to OSError on diagnostic report write (sandbox/filesystem issues no longer abort the audit; safety checks still enforced; report documents the write failure)
 - Added synthetic status-path regressions for evidence_coordinator.audit_transition (interior, edge-only, suspicious uniform edge, and undersized board rejection; in-memory only; no private fixtures)
 - Added synthetic fail-closed regression for evidence_coordinator.coordinate rejecting directory paths (IsADirectoryError/OSError/FileNotFoundError; tempfile only; no private fixtures)
+- Added synthetic fail-closed edge-case regressions for capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id (non-string, empty, invalid formats; in-memory only; no private fixtures)
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
 - Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
-**1368 tests ran, 0 failures, 17 skipped**
+**1371 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Restored full content of test_synthetic_offline_pipeline.py (previously reduced to a placeholder that caused a load error)
