@@ -33,11 +33,12 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 - Added synthetic regression confirming occupancy_mask.build_occupancy_mask and region_graph.build_region_graph keep verified/gameplay flags false on synthetic boards (in-memory only; no private fixtures)
 - Added synthetic regression confirming color_topology.analyze_board keeps gameplay_verified, pixel_removal_verified, and game_taps_enabled false on a synthetic rectangular board of non-empty string labels (in-memory only; no private fixtures)
 - Added synthetic safety regression for board_transition_auditor.audit_transition confirming reports stay advisory (no gameplay/tap claims; in-memory only; no private fixtures)
+- Added additional synthetic fail-closed and safety regressions for ammo_reconciliation (validate_ammo_observation and reconcile_simulated_ammo; in-memory only; no private fixtures)
 - Added comprehensive AST-based safety regression scanning all non-test Python modules to confirm no production source assigns True to safety-critical tap or verification flags (source read only; no private fixtures or execution)
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
 - Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
-**1371 tests ran, 0 failures, 17 skipped**
+**1378 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Restored full content of test_synthetic_offline_pipeline.py (previously reduced to a placeholder that caused a load error)
