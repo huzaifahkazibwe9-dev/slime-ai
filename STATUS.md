@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-09 (reliability-offline-hardening-2026-11; restored resource_manager unit tests after accidental placeholder overwrite; CI matrix extended to 3.10/3.11)
+Last updated: 2026-12-09 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for geometry_validation.validate_calibration; CI matrix extended to 3.10/3.11)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-09): **1378 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-09): ****1379 tests ran, 0 failures, 17 skipped**** (python -m unittest discover)
 - Extended CI matrix in `.github/workflows/tests.yml` to Python 3.10, 3.11, 3.12 and 3.14 so the full offline unit suite is validated on all supported versions (no code changes)
 - Added synthetic fail-closed regressions for level_loader.load_level covering non-integer/negative/zero levels, non-path-like observation/shooter paths, missing default Level 39 vision data (FileNotFoundError), nonexistent observation paths, and directory observation paths (IsADirectoryError; no private fixtures)
 - Added synthetic positive-path regression for screenshot_ingestor.extract_board confirming well-formed provisional board output from a uniform synthetic image and absence of any gameplay_verified or tap-enabling keys (tempfile only; no private fixtures)
@@ -66,6 +66,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Added comprehensive AST-based safety regression scanning all non-test Python modules to confirm no production source assigns True to safety-critical tap or verification flags (source read only; no private fixtures or execution)
 - Added synthetic safety regression confirming ammo_reconciliation.validate_ammo_observation stays unverified without explicit user confirmation and edge_confidence.analyze_board keeps tile_removals_verified, board_transition_verified, and game_taps_enabled false on synthetic boards (in-memory only; no private fixtures)
 - Added additional synthetic fail-closed and safety regressions for ammo_reconciliation.validate_ammo_observation and reconcile_simulated_ammo (rejects non-string/empty position, non-dict observations, non-integer/negative counts; never claims verified without full provenance; consistent/mismatch results stay advisory with no gameplay/tap flags; in-memory only; no private fixtures)
+- Added synthetic fail-closed regressions for geometry_validation.validate_calibration (non-dict, missing/invalid verified_by_user, invalid image_size/board_grid; in-memory only; no private fixtures)
 
 ---
 

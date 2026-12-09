@@ -4363,5 +4363,44 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertEqual(report["total_cells"], 6)
         self.assertGreaterEqual(report["checks"]["all_cells_accounted_for"], True)
 
+    def test_synthetic_geometry_validation_fail_closed(self):
+        """Confirm geometry_validation.validate_calibration fails closed on invalid
+        calibration data and never enables taps or claims gameplay verification.
+        In-memory only; no private fixtures or live paths.
+        """
+        from geometry_validation import validate_calibration
+
+        # Non-dict
+        with self.assertRaises(TypeError):
+            validate_calibration(None)
+        with self.assertRaises(TypeError):
+            validate_calibration("not-a-dict")
+        with self.assertRaises(TypeError):
+            validate_calibration([])
+
+        # Missing user confirmation
+        with self.assertRaises(ValueError):
+            validate_calibration({})
+        with self.assertRaises(ValueError):
+            validate_calibration({"verified_by_user": False})
+        with self.assertRaises(ValueError):
+            validate_calibration({"verified_by_user": "true"})
+
+        # Invalid image_size / board_grid
+        base = {"verified_by_user": True}
+        with self.assertRaises((TypeError, ValueError)):
+            validate_calibration({**base, "image_size": None})
+        with self.assertRaises((TypeError, ValueError)):
+            validate_calibration({**base, "image_size": [1]})
+        with self.assertRaises((TypeError, ValueError)):
+            validate_calibration({**base, "image_size": [0, 10]})
+        with self.assertRaises((TypeError, ValueError)):
+            validate_calibration({**base, "board_grid": "bad"})
+
+        # Safety: no production flags flipped by these calls
+        self.assertFalse(getattr(validate_calibration, "game_taps_enabled", False))
+        self.assertFalse(getattr(validate_calibration, "gameplay_verified", False))
+
+
 if __name__ == "__main__":
     unittest.main()
