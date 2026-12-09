@@ -103,5 +103,28 @@ class BoardTransitionTests(unittest.TestCase):
             audit_transition([], [])
 
 
+    def test_audit_transition_never_claims_gameplay_or_enables_taps(self):
+        """Synthetic offline safety check: transition reports stay advisory."""
+        # Valid removal
+        valid = audit_transition([["red", "blue"]], [[None, "blue"]])
+        self.assertTrue(valid["valid"])
+        self.assertNotEqual(valid.get("game_taps_enabled"), True)
+        self.assertNotEqual(valid.get("gameplay_verified"), True)
+        self.assertNotEqual(valid.get("pixel_removal_verified"), True)
+
+        # Invalid (recolour)
+        invalid = audit_transition([["red"]], [["blue"]])
+        self.assertFalse(invalid["valid"])
+        self.assertNotEqual(invalid.get("game_taps_enabled"), True)
+        self.assertNotEqual(invalid.get("gameplay_verified"), True)
+
+        # No mutation of inputs
+        before = [["cyan"]]
+        after = [[None]]
+        audit_transition(before, after)
+        self.assertEqual(before, [["cyan"]])
+        self.assertEqual(after, [[None]])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
