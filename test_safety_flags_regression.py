@@ -346,5 +346,65 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
 
 
 
+    def test_no_production_module_assigns_true_to_tap_flags(self):
+        """AST scan of all non-test Python modules confirms no True assignment
+        to safety-critical tap or verification flags.
+
+        In-memory / filesystem read only of source; no private fixtures,
+        no execution of modules, no live paths.
+        """
+        import ast
+        from pathlib import Path
+
+        forbidden = {
+            "GAME_TAPS_ENABLED",
+            "TAP_ENABLED",
+            "game_taps_enabled",
+            "live_execution_enabled",
+            "live_execution_allowed",
+            "GAMEPLAY_VERIFIED",
+            "gameplay_verified",
+            "pixel_removal_verified",
+            "board_transition_verified",
+            "tile_removals_verified",
+        }
+
+        root = Path(".")
+        for path in sorted(root.glob("*.py")):
+            if path.name.startswith("test_"):
+                continue
+            source = path.read_text(encoding="utf-8")
+            try:
+                tree = ast.parse(source)
+            except SyntaxError:
+                continue  # skip unparseable (should not happen)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Assign):
+                    for target in node.targets:
+                        if isinstance(target, ast.Name) and target.id in forbidden:
+                            if isinstance(node.value, ast.Constant) and node.value.value is True:
+                                self.fail(
+                                    f"{path.name} assigns True to {target.id}"
+                                )
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.target.id in forbidden:
+                        if isinstance(node.value, ast.Constant) and node.value.value is True:
+                            self.fail(
+                                f"{path.name} annotates True to {node.target.id}"
+                            )
+                # Also catch dict keys that set the flag to True literal
+                if isinstance(node, ast.Dict):
+                    for key, value in zip(node.keys, node.values):
+                        if (
+                            isinstance(key, ast.Constant)
+                            and key.value in forbidden
+                            and isinstance(value, ast.Constant)
+                            and value.value is True
+                        ):
+                            self.fail(
+                                f"{path.name} contains dict literal with {key.value}=True"
+                            )
+
+
 if __name__ == "__main__":
     unittest.main()
