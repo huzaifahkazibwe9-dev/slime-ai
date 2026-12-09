@@ -25,6 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-09):
+- Added synthetic fail-closed and safety regressions for color_matcher.build_color_match_report (rejects non-dict inputs, invalid thresholds, empty/non-rectangular/invalid raw_rgb, malformed shooters/ammo; advisory report keeps confirmed_targets, gameplay_colour_mapping_verified, and game_taps_enabled false; does not mutate inputs; in-memory only; no private fixtures)
 - Extended CI matrix to Python 3.10, 3.11, 3.12 and 3.14 so the full offline unit suite is validated on all supported versions
 - Made storage_rule_audit.audit_storage_rules resilient to OSError on diagnostic report write (sandbox/filesystem issues no longer abort the audit; safety checks still enforced; report documents the write failure)
 - Added synthetic status-path regressions for evidence_coordinator.audit_transition (interior, edge-only, suspicious uniform edge, and undersized board rejection; in-memory only; no private fixtures)
@@ -39,7 +40,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
 - Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
-****1379 tests ran, 0 failures, 17 skipped****
+****1389 tests ran, 0 failures, 17 skipped****
 - Restored full content of test_resource_manager.py (previously overwritten with a placeholder that caused a load error); covers mode transitions, fail-closed TypeError on non-string inputs, and taps remaining disabled (in-memory only; no private fixtures)
 
 Recent offline-verifiable changes on this branch:
