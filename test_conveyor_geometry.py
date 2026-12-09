@@ -115,3 +115,43 @@ class ConveyorGeometryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConveyorGeometryAdditionalFailClosedTests(unittest.TestCase):
+    def setUp(self):
+        self.image_size = (1080, 2220)
+        self.board_bounds = (201, 431, 881, 1113)
+        self.grid_size = (35, 35)
+
+    def test_rejects_nan_inf_in_screen_center(self):
+        for bad in [(float("nan"), 500), (500, float("inf")), (float("-inf"), 500)]:
+            with self.subTest(bad=bad):
+                with self.assertRaises((TypeError, ValueError)):
+                    calculate_firing_geometry(bad, "bottom", self.image_size)
+
+    def test_rejects_nan_inf_in_image_size(self):
+        for bad in [(float("nan"), 2220), (1080, float("inf"))]:
+            with self.subTest(bad=bad):
+                with self.assertRaises((TypeError, ValueError)):
+                    calculate_firing_geometry((500, 500), "bottom", bad)
+
+    def test_rejects_bool_in_numeric_pairs(self):
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((True, 500), "bottom", self.image_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((500, 500), "bottom", (True, 2220))
+
+    def test_rejects_empty_string_segment(self):
+        with self.assertRaises(ValueError):
+            calculate_firing_geometry((500, 500), "", self.image_size)
+
+    def test_rejects_none_segment(self):
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((500, 500), None, self.image_size)
+
+    def test_safety_flags_remain_false_on_valid_path(self):
+        result = calculate_firing_geometry(
+            (540, 1110), "bottom", self.image_size, position_verified=True
+        )
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("gameplay_verified", False))

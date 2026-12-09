@@ -1,7 +1,7 @@
 """Verified conveyor direction and screen-to-board geometry."""
 
 import json
-from math import floor
+from math import floor, isfinite
 from pathlib import Path
 
 REFERENCE_SIZE = (1080, 2220)
@@ -21,7 +21,7 @@ def _require_numeric_pair(value, name):
     if not isinstance(value, (list, tuple)) or len(value) != 2:
         raise TypeError(f"{name} must be a length-2 sequence")
     for i, component in enumerate(value):
-        if type(component) is bool or not isinstance(component, (int, float)):
+        if type(component) is bool or not isinstance(component, (int, float)) or not isfinite(component):
             raise TypeError(f"{name}[{i}] must be a number (not bool)")
     return value
 
@@ -31,7 +31,7 @@ def _require_numeric_quad(value, name):
     if not isinstance(value, (list, tuple)) or len(value) != 4:
         raise TypeError(f"{name} must be a length-4 sequence")
     for i, component in enumerate(value):
-        if type(component) is bool or not isinstance(component, (int, float)):
+        if type(component) is bool or not isinstance(component, (int, float)) or not isfinite(component):
             raise TypeError(f"{name}[{i}] must be a number (not bool)")
     return value
 
