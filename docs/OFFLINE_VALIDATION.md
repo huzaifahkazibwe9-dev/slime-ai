@@ -24,9 +24,9 @@ python -m unittest discover -v
 
 ## Current verified baseline
 
-Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-09):
+Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
 
-****1406 tests ran, 0 failures, 17 skipped****
+****1409 tests ran, 0 failures, 17 skipped****
 
 - Added synthetic fail-closed and safety regressions for `color_matcher.build_color_match_report` (valid structure and safety flags, invalid board/shooter/threshold/rgb/ammo/id inputs, zero-ammo and empty-shooters paths; in-memory only; no private fixtures).
 - Added synthetic fail-closed and safety regressions for `observation_pipeline.evaluate_observations` (missing/empty boards, invalid cell types, mismatched dimensions, safety flags always false, inputs not mutated; in-memory only; no private fixtures).

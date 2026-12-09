@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-09 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for conveyor_geometry NaN/inf/bool rejection and empty segment; 1406-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for accessibility_auditor; 1409-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,8 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-09): ****1406 tests ran, 0 failures, 17 skipped**** (python -m unittest discover)
+- Latest verified local baseline (2026-12-10): ****1409 tests ran, 0 failures, 17 skipped**** (python -m unittest discover)
 - Added synthetic fail-closed regressions for conveyor_geometry.calculate_firing_geometry (rejects NaN/inf/bool in numeric pairs, empty/None segment; safety flags remain false; in-memory only; no private fixtures).
+- Added synthetic fail-closed regressions for accessibility_auditor (rejects non-GameState, non-dict observations; safety flags remain false; in-memory only; no private fixtures).
 - Extended CI matrix in `.github/workflows/tests.yml` to Python 3.10, 3.11, 3.12 and 3.14
 - Added synthetic fail-closed and safety regressions for color_matcher.build_color_match_report (valid structure, safety flags always false, invalid board/shooter/threshold/rgb/ammo/id inputs, zero-ammo and empty-shooters paths; in-memory only; no private fixtures)
 - Added extra synthetic fail-closed regressions for screenshot_diff.board_geometry and colour_difference (NaN/inf/negative rejection, list/tuple acceptance, bool/None rejection); confirmed compare never claims verification. Tempfile only; no private fixtures.

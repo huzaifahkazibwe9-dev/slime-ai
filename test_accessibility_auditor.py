@@ -109,5 +109,31 @@ class AccessibilityAuditorTests(unittest.TestCase):
             audit_accessibility(state, observations=42)
 
 
+
+    def test_rejects_non_gamestate_extra(self):
+        with self.assertRaises(TypeError):
+            audit_accessibility("not a state")
+        with self.assertRaises(TypeError):
+            audit_accessibility(None)
+        with self.assertRaises(TypeError):
+            audit_accessibility(123)
+
+    def test_rejects_non_dict_observations_extra(self):
+        state = make_state()
+        for bad in ( [], "obs", 1, True ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_accessibility(state, bad)
+
+    def test_safety_flags_always_false_extra(self):
+        state = make_state()
+        report = audit_accessibility(state, {"A|B": {"tappable": True}})
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertTrue(report["source_state_unchanged"])
+
+
 if __name__ == "__main__":
     unittest.main()
