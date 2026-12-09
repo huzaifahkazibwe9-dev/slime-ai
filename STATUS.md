@@ -1,1 +1,74 @@
-PLACEHOLDER_STATUS
+# Slime AI — Offline Milestone Status
+
+Last updated: 2026-12-09 (reliability-offline-hardening-2026-11; synthetic screenshot_diff fail-closed regressions)
+
+This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
+It is deliberately conservative. Nothing is marked complete without evidence.
+
+## Legend
+- **Complete** — Independently verified offline with tests or fixtures
+- **Partial** — Substantial progress, remaining gaps documented
+- **Blocked** — Requires human evidence, real Android device data, or external input
+- **Not started**
+
+---
+
+## 1. Android device validation
+**Status: Blocked**
+
+- Screenshot ingestion and device compatibility code exists
+- Reproducible validation procedures are partially documented in README
+- **Blocked on**: Actual device evidence from the target Android phone (screenshots, timings, failure modes under real Termux conditions)
+- Do not claim device validation without real device evidence
+
+## 2. Shooter detection validation
+**Status: Partial / Blocked**
+
+- Detection pipeline, sample-quality checks, and low-confidence filtering exist
+- Measurement reporting is present
+- Human-review annotation package is not yet complete
+- **Blocked on**: Human-reviewed ground-truth labels for shooter identities, colours, and ammunition values
+- Never invent ground-truth labels
+
+## 3. End-to-end integration (offline)
+**Status: Partial**
+
+- Screenshot ingestion → board perception → conveyor simulation → planning → solver evaluation path exists
+- Evidence gates and provenance checks are in place
+- Dry-run orchestration is implemented
+- Remaining work: tighter fixture coverage, clearer failure modes when evidence is incomplete, more regression tests around the full offline pipeline
+- Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
+
+## 4. Reliability
+**Status: Partial**
+
+- Large number of unit tests already exist
+- Safety flags (game taps disabled) are consistently enforced
+- Data-integrity and fail-closed behaviour is strong in many modules
+- `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
+- Latest verified local baseline (2026-12-09): **1363 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Added synthetic positive-path regression for screenshot_ingestor.extract_board confirming well-formed provisional board output from a uniform synthetic image and absence of any gameplay_verified or tap-enabling keys (tempfile only; no private fixtures)
+- Added synthetic solver-shot regression confirming a matching shot on a provisional board structure decreases ammunition and removes the matching pixel while keeping taps disabled (in-memory only)
+- Added synthetic fail-closed regressions for extract_board rejecting invalid grid_size (non-list, wrong length, non-positive, bool, float) and invalid bounds (wrong length, non-finite, unordered, out-of-range) (tempfile only; no private fixtures)
+- Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
+- Added synthetic fail-closed regressions for screenshot_ingestor.extract_board covering truncated PNG headers (UnidentifiedImageError) and calibration bounds that exceed image dimensions (ValueError before full analysis; tempfile only; no private fixtures)
+- Added synthetic fail-closed and positive-path regressions for conveyor_timeline.build_timeline_report (non-dict observations, invalid keys/items, missing positions, invalid ammo types/values; advisory report keeps taps disabled and identity unverified; in-memory only; no private fixtures)
+- Added synthetic fail-closed regressions for screenshot_diff.compare rejecting directory paths (IsADirectoryError/OSError) and truncated PNG headers (UnidentifiedImageError; tempfile only; no private fixtures)
+
+---
+
+## Current focus (this branch)
+
+Priority order for offline-verifiable work:
+1. Strengthen regression tests around evidence gates and provenance
+2. Improve documentation of remaining offline gaps
+3. Add or tighten fixtures for the end-to-end offline path
+4. Keep STATUS.md accurate after every meaningful change
+
+## Rules reminder
+- Never enable gameplay taps or live automation
+- Never fabricate device results or human labels
+- Never claim 100% completion without evidence
+- Work only on feature branches and open draft PRs
+
+---
