@@ -25,6 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-09):
+- Extended CI matrix to Python 3.10, 3.11, 3.12 and 3.14 so the full offline unit suite is validated on all supported versions
 - Made storage_rule_audit.audit_storage_rules resilient to OSError on diagnostic report write (sandbox/filesystem issues no longer abort the audit; safety checks still enforced; report documents the write failure)
 - Added synthetic status-path regressions for evidence_coordinator.audit_transition (interior, edge-only, suspicious uniform edge, and undersized board rejection; in-memory only; no private fixtures)
 - Added synthetic fail-closed regression for evidence_coordinator.coordinate rejecting directory paths (IsADirectoryError/OSError/FileNotFoundError; tempfile only; no private fixtures)
