@@ -25,6 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-09):
+- Made storage_rule_audit.audit_storage_rules resilient to OSError on diagnostic report write (sandbox/filesystem issues no longer abort the audit; safety checks still enforced; report documents the write failure)
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
 - Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
