@@ -39,6 +39,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 - Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
 **1378 tests ran, 0 failures, 17 skipped**
+- Restored full content of test_resource_manager.py (previously overwritten with a placeholder that caused a load error); covers mode transitions, fail-closed TypeError on non-string inputs, and taps remaining disabled (in-memory only; no private fixtures)
 
 Recent offline-verifiable changes on this branch:
 - Restored full content of test_synthetic_offline_pipeline.py (previously reduced to a placeholder that caused a load error)
