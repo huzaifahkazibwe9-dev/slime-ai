@@ -1,0 +1,38 @@
+# Offline Validation Guide
+
+This document describes the supported offline validation path for Slime AI.
+It does **not** claim device validation or gameplay verification.
+
+## Requirements
+
+- Python 3.10+
+- Dependencies from `requirements.txt` (`Pillow`, `numpy`)
+- No live game interaction is performed by any command below
+
+## Quick offline checks
+
+```bash
+# Syntax check of deployment scripts
+bash -n build_pipeline.sh deploy_termux.sh
+
+# Compile all Python modules
+python -m compileall -q .
+
+# Run the full unit test suite
+python -m unittest discover -v
+```
+
+## Current verified baseline
+
+Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-09):
+
+****1390 tests ran, 0 failures, 17 skipped****
+
+- Added synthetic fail-closed and safety regressions for `color_matcher.build_color_match_report` (valid structure and safety flags, invalid board/shooter/threshold/rgb/ammo/id inputs, zero-ammo and empty-shooters paths; in-memory only; no private fixtures).
+- Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, resource_manager, and many other modules (in-memory only; no private fixtures).
+- Storage rule audit remains fail-closed and reports `UNVERIFIED_KEEP_DISABLED`.
+- 17 tests remain skipped because private Level 39 / conveyor evidence fixtures are not in the public repository.
+
+## Scope and limits
+
+Offline/advisory only. No live gameplay taps, gameplay automation, or purchases are enabled. No device results or human labels have been fabricated. Android/Termux validation and human-reviewed labels remain blocked pending real evidence.
