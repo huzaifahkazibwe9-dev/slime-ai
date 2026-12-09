@@ -102,6 +102,64 @@ class ObservationPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate_observations([], [])
 
+    def test_missing_board_key_rejected(self):
+        prev = observation(self.board)
+        del prev["board"]
+        result = evaluate_observations(prev, observation(self.board))
+        self.assertEqual(result["status"], "REJECTED_INCOMPATIBLE_OBSERVATIONS")
+        self.assertFalse(result["transition_verified"])
+        self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["game_taps_enabled"])
+
+    def test_empty_board_rejected(self):
+        result = evaluate_observations(
+            observation([]),
+            observation(self.board),
+        )
+        self.assertEqual(result["status"], "REJECTED_INCOMPATIBLE_OBSERVATIONS")
+        self.assertIn("Empty board data", result["errors"])
+        self.assertFalse(result["game_taps_enabled"])
+
+    def test_invalid_cell_type_returns_rejected_invalid_board(self):
+        bad = [row[:] for row in self.board]
+        bad[1][1] = 42  # not None or str
+        result = evaluate_observations(
+            observation(self.board),
+            observation(bad),
+        )
+        self.assertEqual(result["status"], "REJECTED_INVALID_BOARD")
+        self.assertTrue(any("Invalid cell type" in e for e in result["errors"]))
+        self.assertFalse(result["transition_verified"])
+        self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["game_taps_enabled"])
+
+    def test_mismatched_row_counts_rejected_invalid_board(self):
+        shorter = [row[:] for row in self.board[:4]]
+        result = evaluate_observations(
+            observation(self.board),
+            observation(shorter),
+        )
+        self.assertEqual(result["status"], "REJECTED_INVALID_BOARD")
+        self.assertFalse(result["game_taps_enabled"])
+
+    def test_inputs_not_mutated_on_valid_path(self):
+        prev = observation(self.board)
+        curr = observation([row[:] for row in self.board])
+        prev_board_orig = [row[:] for row in prev["board"]]
+        curr_board_orig = [row[:] for row in curr["board"]]
+        evaluate_observations(prev, curr)
+        self.assertEqual(prev["board"], prev_board_orig)
+        self.assertEqual(curr["board"], curr_board_orig)
+
+    def test_inputs_not_mutated_on_invalid_path(self):
+        prev = observation(self.board)
+        curr = observation(self.board)
+        curr["board"] = [row[:] for row in self.board]
+        curr["board"][0][0] = True  # invalid
+        prev_orig_cell = prev["board"][0][0]
+        evaluate_observations(prev, curr)
+        self.assertEqual(prev["board"][0][0], prev_orig_cell)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

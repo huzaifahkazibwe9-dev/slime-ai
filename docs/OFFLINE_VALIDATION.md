@@ -26,9 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-09):
 
-****1390 tests ran, 0 failures, 17 skipped****
+****1396 tests ran, 0 failures, 17 skipped****
 
 - Added synthetic fail-closed and safety regressions for `color_matcher.build_color_match_report` (valid structure and safety flags, invalid board/shooter/threshold/rgb/ammo/id inputs, zero-ammo and empty-shooters paths; in-memory only; no private fixtures).
+- Added synthetic fail-closed and safety regressions for `observation_pipeline.evaluate_observations` (missing/empty boards, invalid cell types, mismatched dimensions, safety flags always false, inputs not mutated; in-memory only; no private fixtures).
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, resource_manager, and many other modules (in-memory only; no private fixtures).
 - Storage rule audit remains fail-closed and reports `UNVERIFIED_KEEP_DISABLED`.
 - 17 tests remain skipped because private Level 39 / conveyor evidence fixtures are not in the public repository.
