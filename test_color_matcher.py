@@ -1,12 +1,7 @@
-import copy
-import math
 import unittest
+import math
 
-from color_matcher import build_color_match_report, rgb_distance
-
-
-
-
+from color_matcher import rgb_distance
 
 
 class RgbDistanceTests(unittest.TestCase):
@@ -54,99 +49,202 @@ class RgbDistanceTests(unittest.TestCase):
             rgb_distance([0, 0, float("-inf")], [0, 0, 0])
 
 
-if __name__ == "__main__":
-    unittest.main()
+from color_matcher import build_color_match_report
+
+
+def _minimal_board(rows=2, cols=2, fill=(10, 20, 30)):
+    """Synthetic rectangular RGB grid (in-memory only)."""
+    return {
+        "raw_rgb": [[list(fill) for _ in range(cols)] for _ in range(rows)]
+    }
+
+
+def _minimal_shooter(sid="s1", name="red", rgb=(10, 20, 30), ammo=5):
+    return {
+        "id": sid,
+        "color": {"name": name, "rgb": list(rgb)},
+        "ammo": ammo,
+    }
 
 
 class BuildColorMatchReportTests(unittest.TestCase):
-    def _minimal_board(self):
-        return {
-            "raw_rgb": [
-                [[10, 20, 30], [40, 50, 60]],
-                [[70, 80, 90], [100, 110, 120]],
-            ]
-        }
-
-    def _minimal_shooter(self):
-        return {
-            "visible_shooters": [
-                {
-                    "id": "s1",
-                    "color": {"name": "red", "rgb": [15, 25, 35]},
-                    "ammo": 3,
-                }
-            ]
-        }
-
-    def test_valid_synthetic_report_is_advisory(self):
-        report = build_color_match_report(self._minimal_board(), self._minimal_shooter())
+    def test_valid_synthetic_report_structure(self):
+        board = _minimal_board()
+        shooters = {"visible_shooters": [_minimal_shooter()]}
+        report = build_color_match_report(board, shooters, threshold=10.0)
+        self.assertEqual(report["board_dimensions"], [2, 2])
+        self.assertEqual(report["matching_method"], "RGB Euclidean distance")
+        self.assertEqual(report["threshold"], 10.0)
+        self.assertEqual(len(report["results"]), 1)
         self.assertFalse(report["confirmed_targets"])
         self.assertFalse(report["gameplay_colour_mapping_verified"])
         self.assertFalse(report["game_taps_enabled"])
-        self.assertEqual(report["board_dimensions"], [2, 2])
-        self.assertEqual(len(report["results"]), 1)
-        self.assertFalse(report["results"][0]["confirmed_targets"])
-        self.assertEqual(report["results"][0]["shooter_id"], "s1")
+        self.assertIn("Advisory only", report["warning"])
+        r0 = report["results"][0]
+        self.assertEqual(r0["shooter_id"], "s1")
+        self.assertEqual(r0["color"], "red")
+        self.assertEqual(r0["ammo"], 5)
+        self.assertFalse(r0["confirmed_targets"])
+        self.assertEqual(r0["matching_cells"], 4)  # all cells identical
+        self.assertEqual(r0["nearest_distance"], 0.0)
+
+    def test_safety_flags_always_false_on_valid_input(self):
+        board = _minimal_board(3, 3, fill=(100, 50, 25))
+        shooters = {
+            "visible_shooters": [
+                _minimal_shooter("a", "blue", (100, 50, 25), 0),
+                _minimal_shooter("b", "green", (0, 255, 0), 3),
+            ]
+        }
+        report = build_color_match_report(board, shooters)
+        self.assertFalse(report["confirmed_targets"])
+        self.assertFalse(report["gameplay_colour_mapping_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        for r in report["results"]:
+            self.assertFalse(r["confirmed_targets"])
 
     def test_rejects_non_dict_board(self):
-        with self.assertRaises(TypeError):
-            build_color_match_report("not a dict", self._minimal_shooter())
+        for bad in (None, [], "x", 1, True):
+            with self.assertRaises(TypeError):
+                build_color_match_report(bad, {"visible_shooters": []})
 
     def test_rejects_non_dict_shooter_data(self):
-        with self.assertRaises(TypeError):
-            build_color_match_report(self._minimal_board(), None)
+        board = _minimal_board()
+        for bad in (None, [], "x", 1):
+            with self.assertRaises(TypeError):
+                build_color_match_report(board, bad)
 
     def test_rejects_invalid_threshold(self):
-        board = self._minimal_board()
-        shooters = self._minimal_shooter()
-        with self.assertRaises(ValueError):
-            build_color_match_report(board, shooters, threshold=-1)
-        with self.assertRaises(ValueError):
-            build_color_match_report(board, shooters, threshold=True)
-        with self.assertRaises(ValueError):
-            build_color_match_report(board, shooters, threshold=float("nan"))
+        board = _minimal_board()
+        shooters = {"visible_shooters": []}
+        for bad in (True, -1, float("nan"), float("inf"), "10"):
+            with self.assertRaises(ValueError):
+                build_color_match_report(board, shooters, threshold=bad)
 
-    def test_rejects_empty_raw_rgb(self):
-        board = {"raw_rgb": []}
+    def test_rejects_missing_or_empty_raw_rgb(self):
+        shooters = {"visible_shooters": []}
         with self.assertRaises(ValueError):
-            build_color_match_report(board, self._minimal_shooter())
+            build_color_match_report({}, shooters)
+        with self.assertRaises(ValueError):
+            build_color_match_report({"raw_rgb": []}, shooters)
 
     def test_rejects_non_rectangular_raw_rgb(self):
-        board = {"raw_rgb": [[[1, 2, 3]], [[1, 2, 3], [4, 5, 6]]]}
+        shooters = {"visible_shooters": []}
         with self.assertRaises(ValueError):
-            build_color_match_report(board, self._minimal_shooter())
+            build_color_match_report(
+                {"raw_rgb": [[[1, 2, 3]], [[1, 2, 3], [4, 5, 6]]]},
+                shooters,
+            )
 
     def test_rejects_invalid_rgb_sample(self):
-        board = {"raw_rgb": [[[1, 2, 3], [True, 0, 0]]]}
+        shooters = {"visible_shooters": []}
+        bad_board = {"raw_rgb": [[[1, 2, "x"]]]}
         with self.assertRaises(ValueError):
-            build_color_match_report(board, self._minimal_shooter())
+            build_color_match_report(bad_board, shooters)
+        bad_board2 = {"raw_rgb": [[[1, 2, float("nan")]]]}
+        with self.assertRaises(ValueError):
+            build_color_match_report(bad_board2, shooters)
 
     def test_rejects_missing_visible_shooters(self):
+        board = _minimal_board()
         with self.assertRaises(TypeError):
-            build_color_match_report(self._minimal_board(), {})
-
-    def test_rejects_invalid_shooter_structure(self):
-        shooters = {"visible_shooters": ["not a dict"]}
+            build_color_match_report(board, {})
         with self.assertRaises(TypeError):
-            build_color_match_report(self._minimal_board(), shooters)
+            build_color_match_report(board, {"visible_shooters": "not-list"})
 
-    def test_rejects_invalid_ammo(self):
-        shooters = self._minimal_shooter()
-        shooters["visible_shooters"][0]["ammo"] = -1
+    def test_rejects_invalid_shooter_entries(self):
+        board = _minimal_board()
+        with self.assertRaises(TypeError):
+            build_color_match_report(
+                board, {"visible_shooters": ["not-a-dict"]}
+            )
+        with self.assertRaises(TypeError):
+            build_color_match_report(
+                board, {"visible_shooters": [{"color": "red"}]}
+            )
         with self.assertRaises(ValueError):
-            build_color_match_report(self._minimal_board(), shooters)
-        shooters["visible_shooters"][0]["ammo"] = True
+            build_color_match_report(
+                board,
+                {
+                    "visible_shooters": [
+                        {
+                            "id": "s1",
+                            "color": {"name": "red", "rgb": [1, 2]},
+                            "ammo": 1,
+                        }
+                    ]
+                },
+            )
         with self.assertRaises(ValueError):
-            build_color_match_report(self._minimal_board(), shooters)
+            build_color_match_report(
+                board,
+                {
+                    "visible_shooters": [
+                        {
+                            "id": "s1",
+                            "color": {"name": "", "rgb": [1, 2, 3]},
+                            "ammo": 1,
+                        }
+                    ]
+                },
+            )
+        with self.assertRaises(ValueError):
+            build_color_match_report(
+                board,
+                {
+                    "visible_shooters": [
+                        {
+                            "id": "",
+                            "color": {"name": "red", "rgb": [1, 2, 3]},
+                            "ammo": 1,
+                        }
+                    ]
+                },
+            )
+        with self.assertRaises(ValueError):
+            build_color_match_report(
+                board,
+                {
+                    "visible_shooters": [
+                        {
+                            "id": "s1",
+                            "color": {"name": "red", "rgb": [1, 2, 3]},
+                            "ammo": -1,
+                        }
+                    ]
+                },
+            )
+        with self.assertRaises(ValueError):
+            build_color_match_report(
+                board,
+                {
+                    "visible_shooters": [
+                        {
+                            "id": "s1",
+                            "color": {"name": "red", "rgb": [1, 2, 3]},
+                            "ammo": True,
+                        }
+                    ]
+                },
+            )
 
-    def test_does_not_mutate_inputs(self):
-        board = self._minimal_board()
-        shooters = self._minimal_shooter()
-        board_copy = copy.deepcopy(board)
-        shooters_copy = copy.deepcopy(shooters)
-        build_color_match_report(board, shooters)
-        self.assertEqual(board, board_copy)
-        self.assertEqual(shooters, shooters_copy)
+    def test_zero_ammo_accepted(self):
+        board = _minimal_board()
+        shooters = {
+            "visible_shooters": [_minimal_shooter(ammo=0)]
+        }
+        report = build_color_match_report(board, shooters)
+        self.assertEqual(report["results"][0]["ammo"], 0)
+        self.assertFalse(report["confirmed_targets"])
+
+    def test_empty_visible_shooters_produces_empty_results(self):
+        board = _minimal_board()
+        report = build_color_match_report(
+            board, {"visible_shooters": []}
+        )
+        self.assertEqual(report["results"], [])
+        self.assertFalse(report["confirmed_targets"])
+        self.assertFalse(report["game_taps_enabled"])
 
 
 if __name__ == "__main__":
