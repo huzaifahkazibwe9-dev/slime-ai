@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for conveyor_timeline.build_timeline_report; verified 1408-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for conveyor_consistency_auditor.build_consistency_report; verified 1417-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,8 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-10): ****1408 tests ran, 0 failures, 17 skipped (after adding 9 synthetic conveyor timeline regressions)**** (python -m unittest discover)
-- Added synthetic fail-closed regressions for conveyor_geometry.calculate_firing_geometry (rejects NaN/inf/bool in numeric pairs, empty/None segment; safety flags remain false; in-memory only; no private fixtures).
+- Latest verified local baseline (2026-12-10): ****1417 tests ran, 0 failures, 17 skipped (after adding 9 synthetic conveyor consistency regressions)**** (python -m unittest discover)
+- Added synthetic fail-closed regressions for conveyor_consistency_auditor.build_consistency_report (valid advisory report with safety flags false, rejects non-dict timeline/original, invalid keys/items, non-list snapshots, invalid ammo including bool/float/negative, accepts zero ammo, inputs not mutated, error paths keep flags false; in-memory only; no private fixtures).
 - Added synthetic fail-closed regressions for conveyor_timeline.build_timeline_report (valid advisory report with safety flags false, rejects non-dict observations / non-string keys / non-dict items / missing positions / invalid ammo including bool and float / negative, accepts zero ammo, inputs not mutated; in-memory only; no private fixtures).
 - Added synthetic fail-closed regressions for accessibility_auditor (rejects non-GameState, non-dict observations; safety flags remain false; in-memory only; no private fixtures).
 - Extended CI matrix in `.github/workflows/tests.yml` to Python 3.10, 3.11, 3.12 and 3.14
