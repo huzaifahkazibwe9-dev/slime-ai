@@ -4346,5 +4346,22 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(graph["game_taps_enabled"])
         self.assertEqual(graph["region_count"], 2)
 
+
+    def test_synthetic_color_topology_keeps_verified_and_taps_false(self):
+        """Confirm color_topology.analyze_board never claims verification or enables taps
+        on a synthetic rectangular board of non-empty string labels. In-memory only;
+        no private fixtures or live paths.
+        """
+        from color_topology import analyze_board
+
+        board = [["red", "red", "blue"], ["red", "blue", "blue"]]
+        report = analyze_board(board)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["pixel_removal_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertEqual(report["grid_size"], [2, 3])
+        self.assertEqual(report["total_cells"], 6)
+        self.assertGreaterEqual(report["checks"]["all_cells_accounted_for"], True)
+
 if __name__ == "__main__":
     unittest.main()

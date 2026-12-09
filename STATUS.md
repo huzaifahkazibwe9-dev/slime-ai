@@ -46,7 +46,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-09): **1372 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
+- Latest verified local baseline (2026-12-09): **1373 tests ran, 0 failures, 17 skipped** (python -m unittest discover)
 - Extended CI matrix in `.github/workflows/tests.yml` to Python 3.10, 3.11, 3.12 and 3.14 so the full offline unit suite is validated on all supported versions (no code changes)
 - Added synthetic positive-path regression for screenshot_ingestor.extract_board confirming well-formed provisional board output from a uniform synthetic image and absence of any gameplay_verified or tap-enabling keys (tempfile only; no private fixtures)
 - Added synthetic solver-shot regression confirming a matching shot on a provisional board structure decreases ammunition and removes the matching pixel while keeping taps disabled (in-memory only)
@@ -60,6 +60,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Added synthetic fail-closed regression for evidence_coordinator.coordinate rejecting directory paths (IsADirectoryError/OSError/FileNotFoundError; tempfile only; no private fixtures)
 - Added synthetic fail-closed edge-case regressions for capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id (non-string, empty, invalid formats; in-memory only; no private fixtures)
 - Added synthetic regression confirming occupancy_mask.build_occupancy_mask and region_graph.build_region_graph keep verified/gameplay flags false on synthetic boards (in-memory only; no private fixtures)
+- Added synthetic regression confirming color_topology.analyze_board keeps gameplay_verified, pixel_removal_verified, and game_taps_enabled false on a synthetic rectangular board of non-empty string labels (in-memory only; no private fixtures)
 
 ---
 

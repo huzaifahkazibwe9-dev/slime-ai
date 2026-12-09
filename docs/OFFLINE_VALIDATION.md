@@ -31,10 +31,11 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-0
 - Added synthetic fail-closed regression for evidence_coordinator.coordinate rejecting directory paths (IsADirectoryError/OSError/FileNotFoundError; tempfile only; no private fixtures)
 - Added synthetic fail-closed edge-case regressions for capture_provenance.parse_aware_capture_timestamp and validate_capture_session_id (non-string, empty, invalid formats; in-memory only; no private fixtures)
 - Added synthetic regression confirming occupancy_mask.build_occupancy_mask and region_graph.build_region_graph keep verified/gameplay flags false on synthetic boards (in-memory only; no private fixtures)
+- Added synthetic regression confirming color_topology.analyze_board keeps gameplay_verified, pixel_removal_verified, and game_taps_enabled false on a synthetic rectangular board of non-empty string labels (in-memory only; no private fixtures)
 - Added synthetic fail-closed regression for screenshot_ingestor.extract_board rejecting directory paths (FileNotFoundError/IsADirectoryError; tempfile only; no private fixtures)
 - Added synthetic AST-based safety regression for diagnostic scripts confirming no True assignments to tap flags (no execution or private fixtures)
 - Extended synthetic safety-invariants regression to confirm command_dispatcher.TAP_ENABLED and controller.tap_enabled remain False
-**1372 tests ran, 0 failures, 17 skipped**
+**1373 tests ran, 0 failures, 17 skipped**
 
 Recent offline-verifiable changes on this branch:
 - Restored full content of test_synthetic_offline_pipeline.py (previously reduced to a placeholder that caused a load error)
