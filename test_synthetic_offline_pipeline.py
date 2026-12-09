@@ -4328,5 +4328,23 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(getattr(command_dispatcher, "gameplay_verified", False))
         self.assertFalse(getattr(command_dispatcher, "GAME_TAPS_ENABLED", False))
 
+    def test_synthetic_occupancy_and_region_graph_keep_verified_false(self):
+        """Confirm pure occupancy and region-graph builders never claim verification
+        or enable taps on synthetic boards. In-memory only; no private fixtures.
+        """
+        from occupancy_mask import build_occupancy_mask
+        from region_graph import build_region_graph
+
+        board = [["red", None], [None, "blue"]]
+        mask = build_occupancy_mask(board)
+        self.assertFalse(mask["verified"])
+        self.assertNotIn("game_taps_enabled", mask)
+        self.assertNotIn("gameplay_verified", mask)
+
+        graph = build_region_graph(board)
+        self.assertFalse(graph["gameplay_verified"])
+        self.assertFalse(graph["game_taps_enabled"])
+        self.assertEqual(graph["region_count"], 2)
+
 if __name__ == "__main__":
     unittest.main()
