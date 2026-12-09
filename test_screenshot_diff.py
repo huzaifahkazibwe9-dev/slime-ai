@@ -205,3 +205,45 @@ class ScreenshotDiffFailClosedTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScreenshotDiffAdditionalFailClosedTests(unittest.TestCase):
+    def test_board_geometry_rejects_nan_inf_negative(self):
+        class Bad:
+            def __init__(self, size):
+                self.size = size
+        for bad_size in [(float("nan"), 100), (100, float("-inf")), (-10, 100), (0, 100), (100, 0)]:
+            with self.subTest(size=bad_size):
+                with self.assertRaises((TypeError, ValueError)):
+                    screenshot_diff.board_geometry(Bad(bad_size))
+
+    def test_colour_difference_accepts_list_and_tuple(self):
+        self.assertEqual(screenshot_diff.colour_difference([10, 20, 30], (10, 20, 30)), 0)
+        self.assertEqual(screenshot_diff.colour_difference((0, 0, 0), [30, 0, 0]), 10)
+
+    def test_colour_difference_rejects_bool_and_non_number(self):
+        with self.assertRaises(TypeError):
+            screenshot_diff.colour_difference((True, 0, 0), (0, 0, 0))
+        with self.assertRaises(TypeError):
+            screenshot_diff.colour_difference((0, None, 0), (0, 0, 0))
+
+    def test_compare_never_claims_verification(self):
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            before = tmp / "before.png"
+            after = tmp / "after.png"
+            img = Image.new("RGB", (200, 200), (50, 50, 50))
+            img.save(before)
+            img.save(after)
+            original_ref = screenshot_diff.REFERENCE_SIZE
+            original_bounds = screenshot_diff.REFERENCE_BOUNDS
+            try:
+                screenshot_diff.REFERENCE_SIZE = (200, 200)
+                screenshot_diff.REFERENCE_BOUNDS = (10, 10, 190, 190)
+                report = screenshot_diff.compare(before, after)
+            finally:
+                screenshot_diff.REFERENCE_SIZE = original_ref
+                screenshot_diff.REFERENCE_BOUNDS = original_bounds
+            self.assertFalse(report["actual_firing_verified"])
+            self.assertFalse(report["gameplay_access_enabled"])
+            self.assertEqual(report["interpretation"], "candidate_visual_changes_only")
