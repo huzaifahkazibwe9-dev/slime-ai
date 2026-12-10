@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline regressions; verified 1459-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with color_topology; verified 1460-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-10): ****1459 tests ran, 0 failures, 17 skipped (after chaining colour_mapping_auditor.audit into the synthetic offline pipeline (valid advisory report with gameplay flags false, inputs not mutated, fail-closed TypeError/ValueError on invalid inputs) on top of the prior 1458-test baseline that included board_transition_auditor)**** (python -m unittest discover)
+- Latest verified local baseline (2026-12-10): ****1460 tests ran, 0 failures, 17 skipped (after chaining color_topology.analyze_board into the synthetic offline pipeline (valid advisory report with gameplay flags false, all cells accounted for, inputs not mutated, fail-closed on invalid inputs) on top of the prior 1459-test baseline that included colour_mapping_auditor)**** (python -m unittest discover)
+- Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain color_topology.analyze_board on a fully-filled pure in-memory board; confirms gameplay_verified / game_taps_enabled / pixel_removal_verified remain false, all cells accounted for, inputs not mutated, and fail-closed TypeError/ValueError on invalid inputs (None cells, empty labels, non-strings). No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain readiness_coordinator.assess on pure in-memory GameState with empty evidence; confirms game_taps_enabled and autonomous_play_ready remain false, live execution blockers present, no board mutation, and fail-closed TypeError on invalid inputs. No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain board_transition_auditor.audit_transition on pure in-memory boards; confirms valid removal-only transitions, no board mutation, rejection of added/recoloured tiles, and fail-closed TypeError/ValueError. No private fixtures.
 - Added synthetic fail-closed regressions for firing_evaluator.trace_firing_path and evaluate_firing_target (valid advisory paths, no board mutation, rejects non-GameState / bad entry_cell / unsupported direction / bad shooter_colour; in-memory only; no private fixtures).

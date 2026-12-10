@@ -241,6 +241,42 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             bad_board["board"] = "not a list"
             audit(bad_board, shooter_data, mapping_data)
 
+    def test_color_topology_on_synthetic_board_keeps_flags_false(self):
+        """Chain color_topology.analyze_board into the offline pipeline."""
+        from color_topology import analyze_board
+
+        # Fully filled board (analyze_board rejects None cells)
+        board = [
+            ["red", "red", "blue"],
+            ["blue", "green", "green"],
+            ["green", "red", "blue"],
+        ]
+        original = deepcopy(board)
+
+        result = analyze_board(board)
+        self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("pixel_removal_verified", False))
+        self.assertTrue(result["checks"]["all_cells_accounted_for"])
+        self.assertTrue(result["checks"]["colour_counts_reconstructed"])
+        self.assertEqual(result["grid_size"], [3, 3])
+        self.assertEqual(result["total_cells"], 9)
+        self.assertGreater(len(result["components"]), 0)
+        # Board not mutated
+        self.assertEqual(board, original)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            analyze_board("not a list")
+        with self.assertRaises(ValueError):
+            analyze_board([])
+        with self.assertRaises((TypeError, ValueError)):
+            analyze_board([["red", None], ["blue", "blue"]])  # None rejected
+        with self.assertRaises(ValueError):
+            analyze_board([["red", ""], ["blue", "blue"]])  # empty string rejected
+        with self.assertRaises(TypeError):
+            analyze_board([["red", 1], ["blue", "blue"]])  # non-string rejected
+
 
 if __name__ == "__main__":
     unittest.main()
