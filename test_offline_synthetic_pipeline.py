@@ -320,5 +320,45 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             build_occupancy_mask([["red"], ["blue", "blue"]])  # non-rectangular
 
 
+
+    def test_region_graph_on_synthetic_board_keeps_flags_false(self):
+        """Chain region_graph.build_region_graph into the offline pipeline.
+        Confirms structural report with gameplay flags false, checks pass,
+        inputs not mutated, and fail-closed TypeError/ValueError on invalid
+        boards. In-memory only; no private fixtures.
+        """
+        from region_graph import build_region_graph
+
+        board = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        original = deepcopy(board)
+
+        result = build_region_graph(board)
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertEqual(result["grid_size"], [3, 3])
+        self.assertEqual(result["total_cells"], 9)
+        self.assertGreater(result["region_count"], 0)
+        self.assertTrue(result["checks"]["all_occupied_cells_assigned"])
+        self.assertTrue(result["checks"]["region_sizes_sum_to_board"])
+        # Board not mutated
+        self.assertEqual(board, original)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            build_region_graph("not a list")
+        with self.assertRaises(ValueError):
+            build_region_graph([])
+        with self.assertRaises(TypeError):
+            build_region_graph([["red", 1]])
+        with self.assertRaises(ValueError):
+            build_region_graph([["red", ""]])
+        with self.assertRaises(ValueError):
+            build_region_graph([["red"], ["blue", "blue"]])  # non-rectangular
+
 if __name__ == "__main__":
     unittest.main()
+

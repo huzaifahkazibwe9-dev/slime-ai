@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with observation_region_audit advisory chain; verified 1463-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with observation_region_audit advisory chain; verified 1464-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,7 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-10): ****1463 tests ran, 0 failures, 17 skipped (after chaining observation_region_audit.audit_observation into the synthetic offline pipeline on a pure in-memory screenshot observation; confirms colour_truth_verified / shooter_mapping_verified / planning_authorized / gameplay_verified / game_taps_enabled remain false, inputs not mutated, occupancy provisional, and fail-closed TypeError/ValueError on invalid data) on top of the prior 1462-test baseline)**** (python -m unittest discover)
+- Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain region_graph.build_region_graph on a mixed occupied/None pure in-memory board; confirms gameplay_verified / game_taps_enabled remain false, structural checks pass, inputs not mutated, and fail-closed TypeError/ValueError on invalid inputs (non-list, empty, non-string, empty-string, non-rectangular). No private fixtures.
+- Latest verified local baseline (2026-12-10): ****1464 tests ran, 0 failures, 17 skipped (after chaining observation_region_audit.audit_observation into the synthetic offline pipeline on a pure in-memory screenshot observation; confirms colour_truth_verified / shooter_mapping_verified / planning_authorized / gameplay_verified / game_taps_enabled remain false, inputs not mutated, occupancy provisional, and fail-closed TypeError/ValueError on invalid data) on top of the prior 1462-test baseline)**** (python -m unittest discover)
 - Extended synthetic offline end-to-end pipeline with observation_region_audit.audit_observation chained to occupancy_mask on a pure in-memory synthetic screenshot observation (advisory region report with all verification and gameplay flags false, inputs not mutated, fail-closed on incomplete/invalid observation data). No private fixtures.
 - Extended synthetic offline end-to-end pipeline with evidence_coordinator.audit_transition chained to occupancy_mask on a pure in-memory board (interior change requires review, transition_verified and game_taps_enabled remain false, inputs not mutated, occupancy provisional). No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain color_topology.analyze_board on a fully-filled pure in-memory board; confirms gameplay_verified / game_taps_enabled / pixel_removal_verified remain false, all cells accounted for, inputs not mutated, and fail-closed TypeError/ValueError on invalid inputs (None cells, empty labels, non-strings). No private fixtures.
