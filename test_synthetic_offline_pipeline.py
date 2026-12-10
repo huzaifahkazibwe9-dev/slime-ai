@@ -4511,5 +4511,69 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 
+    def test_synthetic_edge_change_guard_advisory_chain(self):
+        """Chain edge_change_guard.inspect_edge_changes on synthetic boards.
+
+        Confirms advisory report with board_transition_verified and
+        game_taps_enabled remaining false, inputs not mutated, correct
+        edge/interior classification, and fail-closed TypeError/ValueError
+        on invalid boards. Chains to occupancy_mask for provisional mask.
+        In-memory only; no private fixtures or live paths.
+        """
+        import copy
+        from edge_change_guard import inspect_edge_changes
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        previous = [
+            ["red", "blue", "red"],
+            ["blue", "green", "blue"],
+            ["red", "blue", "red"],
+        ]
+        current = [
+            ["yellow", "blue", "red"],  # edge change
+            ["blue", "yellow", "blue"],  # interior change
+            ["red", "blue", "cyan"],    # edge change
+        ]
+        prev_copy = copy.deepcopy(previous)
+        curr_copy = copy.deepcopy(current)
+
+        report = inspect_edge_changes(previous, current)
+        self.assertEqual(report["status"], "INTERIOR_CHANGE_REQUIRES_VALIDATION")
+        self.assertEqual(report["changed_cells"], 3)
+        self.assertEqual(report["edge_changes"], 2)
+        self.assertEqual(report["interior_changes"], 1)
+        self.assertFalse(report["board_transition_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        # Inputs not mutated
+        self.assertEqual(previous, prev_copy)
+        self.assertEqual(current, curr_copy)
+
+        # Chain to occupancy
+        occupancy = build_occupancy_mask(current)
+        self.assertFalse(occupancy["verified"])
+        self.assertGreater(occupancy["foreground_total"], 0)
+        self.assertEqual(current, curr_copy)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises((TypeError, ValueError)):
+            inspect_edge_changes(None, current)
+        with self.assertRaises((TypeError, ValueError)):
+            inspect_edge_changes(previous, "not-a-list")
+        with self.assertRaises((TypeError, ValueError)):
+            inspect_edge_changes([], [])
+        with self.assertRaises((TypeError, ValueError)):
+            inspect_edge_changes([[]], [[]])
+        with self.assertRaises((TypeError, ValueError)):
+            inspect_edge_changes([["red"], ["blue", "green"]], [["red"], ["blue"]])  # non-rect / mismatch
+        with self.assertRaises((TypeError, ValueError)):
+            inspect_edge_changes([[""]], [[""]])  # empty string
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([[1]], [[1]])  # non-string non-None
+
+        # Safety invariant
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+
 if __name__ == "__main__":
     unittest.main()

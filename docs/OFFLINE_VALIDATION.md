@@ -24,7 +24,7 @@ python -m unittest discover -v
 
 ## Current verified baseline
 
-- Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain region_graph.build_region_graph on a mixed occupied/None pure in-memory board; confirms gameplay_verified / game_taps_enabled remain false, structural checks pass, inputs not mutated, and fail-closed TypeError/ValueError on invalid inputs (non-list, empty, non-string, empty-string, non-rectangular). No private fixtures.
+- Extended synthetic offline end-to-end pipeline regressions (test_synthetic_offline_pipeline.py) to also chain edge_change_guard.inspect_edge_changes on pure in-memory boards; confirms board_transition_verified / game_taps_enabled remain false, inputs not mutated, and fail-closed on invalid boards. No private fixtures.
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
 - Extended synthetic offline end-to-end pipeline with observation_region_audit.audit_observation chained to occupancy_mask on a pure in-memory synthetic screenshot observation; confirms all verification and gameplay flags remain false, inputs not mutated, occupancy provisional, and fail-closed TypeError/ValueError on invalid data. No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain color_topology.analyze_board on a fully-filled pure in-memory board; confirms gameplay_verified / game_taps_enabled / pixel_removal_verified remain false, all cells accounted for, inputs not mutated, and fail-closed TypeError/ValueError on invalid inputs (None cells, empty labels, non-strings). No private fixtures.
