@@ -187,6 +187,60 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             audit_transition([[True]], [[None]])
 
+    def test_colour_mapping_auditor_on_synthetic_data_keeps_flags_false(self):
+        """Chain colour_mapping_auditor.audit into the offline pipeline."""
+        from colour_mapping_auditor import audit
+
+        board_data = {
+            "board": [
+                ["red", "red", None],
+                ["blue", None, "blue"],
+                [None, "green", "green"],
+            ],
+            "raw_rgb": [
+                [[255, 0, 0], [255, 0, 0], [0, 0, 0]],
+                [[0, 0, 255], [0, 0, 0], [0, 0, 255]],
+                [[0, 0, 0], [0, 255, 0], [0, 255, 0]],
+            ],
+            "grid_size": [3, 3],
+        }
+        shooter_data = {
+            "visible_shooters": [
+                {"id": "s1", "color": {"name": "red", "rgb": [255, 0, 0]}},
+                {"id": "s2", "color": {"name": "blue", "rgb": [0, 0, 255]}},
+            ]
+        }
+        mapping_data = {
+            "mappings": {
+                "s1": {"board_colour": "red", "status": "visual_candidate"},
+                "s2": {"board_colour": "blue", "status": "visual_candidate"},
+            }
+        }
+        original_board = deepcopy(board_data["board"])
+        original_rgb = deepcopy(board_data["raw_rgb"])
+
+        result = audit(board_data, shooter_data, mapping_data)
+        self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result.get("gameplay_taps_enabled", False))
+        self.assertIsInstance(result.get("results"), list)
+        self.assertGreater(len(result["results"]), 0)
+        self.assertTrue(all(not item.get("verified", False) for item in result["results"]))
+        # Inputs not mutated
+        self.assertEqual(board_data["board"], original_board)
+        self.assertEqual(board_data["raw_rgb"], original_rgb)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            audit("not a dict", shooter_data, mapping_data)
+        with self.assertRaises(TypeError):
+            audit(board_data, "not a dict", mapping_data)
+        with self.assertRaises(TypeError):
+            audit(board_data, shooter_data, "not a dict")
+        with self.assertRaises((TypeError, ValueError)):
+            bad_board = deepcopy(board_data)
+            bad_board["board"] = "not a list"
+            audit(bad_board, shooter_data, mapping_data)
+
 
 if __name__ == "__main__":
     unittest.main()
