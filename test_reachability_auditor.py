@@ -122,8 +122,6 @@ class ReachabilityAuditorTests(unittest.TestCase):
         board_data = {
             "board": board,
             "snapshot_id": "sha256:" + "d" * 64,
-            "board_snapshot_id": "sha256:" + "d" * 64,
-            "board_snapshot_id": "sha256:" + "e" * 64,
             "timestamp_identified": False,
         }
         calibration = {
@@ -186,13 +184,10 @@ class ReachabilityAuditorTests(unittest.TestCase):
         self.assertTrue(report["timestamp_identified"])
 
     def test_ammo_reading_without_explicit_provenance_is_unverified(self):
-        # The calibrated top shooter geometry targets column 15 of row 0;
-        # use the real 35x35 board dimensions rather than a 3x1 stub.
         board = [["white"] * 35 for _ in range(35)]
         board_data = {
             "board": board,
             "snapshot_id": "board-1",
-            "board_snapshot_id": "board-1",
             "timestamp_identified": True,
         }
         calibration = {
@@ -247,7 +242,6 @@ class ReachabilityAuditorTests(unittest.TestCase):
                 "counts": counts,
                 "source_sha256": "e" * 64,
                 "snapshot_id": "sha256:" + "e" * 64,
-            "board_snapshot_id": "sha256:" + "e" * 64,
                 "timestamp_identified": False,
                 "gameplay_verified": False,
                 "vision_classification_verified": False,
@@ -428,13 +422,93 @@ class ReachabilityAuditorTests(unittest.TestCase):
                 trace_lane(board, (0, 0), "down", "white")
             self.assertIn("must be a list", str(ctx.exception))
 
-        # Non-list board itself still TypeError
         with self.assertRaises(TypeError):
             trace_lane(None, (0, 0), "down", "white")
         with self.assertRaises(TypeError):
             trace_lane("notalist", (0, 0), "down", "white")
 
 
+class ReachabilityAuditFailClosedTests(unittest.TestCase):
+    """Synthetic fail-closed regressions for reachability_auditor.audit.
+
+    In-memory only; no private Level 39 fixtures. Confirms non-dict inputs
+    raise clear TypeError before any geometry work, and that a minimal valid
+    path keeps safety flags false.
+    """
+
+    def test_audit_rejects_non_dict_board_data(self):
+        for bad in (None, "board", [], 1, True, object()):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError) as ctx:
+                    audit(bad, {"verified_by_user": True}, {})
+                self.assertIn("board_data must be a dict", str(ctx.exception))
+
+    def test_audit_rejects_non_dict_calibration(self):
+        for bad in (None, "cal", [], 1, True):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError) as ctx:
+                    audit({"board": [["red"]]}, bad, {})
+                self.assertIn("calibration must be a dict", str(ctx.exception))
+
+    def test_audit_rejects_non_dict_observations(self):
+        for bad in (None, "obs", [], 1, True):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError) as ctx:
+                    audit(
+                        {"board": [["red"]]},
+                        {"verified_by_user": True},
+                        bad,
+                    )
+                self.assertIn("observations must be a dict", str(ctx.exception))
+
+    def test_audit_rejects_missing_or_non_list_board(self):
+        with self.assertRaises(ValueError) as ctx:
+            audit({}, {"verified_by_user": True}, {})
+        self.assertIn("board", str(ctx.exception).lower())
+        with self.assertRaises(TypeError) as ctx:
+            audit({"board": "not-a-list"}, {"verified_by_user": True}, {})
+        self.assertIn("must be a list", str(ctx.exception))
+
+    def test_audit_rejects_unverified_calibration(self):
+        with self.assertRaises(ValueError) as ctx:
+            audit(
+                {"board": [["red", "blue"], ["green", "yellow"]]},
+                {"verified_by_user": False, "image_size": [100, 100], "shooters": []},
+                {"observations": []},
+            )
+        self.assertIn("not user-verified", str(ctx.exception))
+
+    def test_audit_empty_shooters_keeps_safety_flags_false(self):
+        """Minimal valid calibration with no shooters: advisory only."""
+        board_data = {
+            "board": [["red", "blue"], ["green", "yellow"]],
+            "snapshot_id": "sha256:" + "a" * 64,
+            "captured_at": "2026-11-23T10:00:00+00:00",
+            "timestamp_identified": True,
+        }
+        calibration = {
+            "verified_by_user": True,
+            "image_size": [100, 100],
+            "shooters": [],
+        }
+        observations = {
+            "observations": [],
+            "board_snapshot_id": board_data["snapshot_id"],
+            "captured_at": "2026-11-23T10:00:00+00:00",
+            "timestamp_identified": True,
+            "same_board_state_confirmed": False,
+            "identity_verified": False,
+            "gameplay_verified": False,
+        }
+        report = audit(board_data, calibration, observations)
+        self.assertIsInstance(report, dict)
+        self.assertEqual(report.get("results"), [])
+        self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertFalse(report.get("gameplay_verified", True))
+        self.assertFalse(report.get("conveyor_identity_verified", True))
+        self.assertEqual(report.get("planning_ready_positions"), 0)
+        self.assertFalse(report.get("same_board_state_confirmed", True))
+        self.assertEqual(observations["gameplay_verified"], False)
 
 
 if __name__ == "__main__":
