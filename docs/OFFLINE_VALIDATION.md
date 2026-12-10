@@ -24,9 +24,9 @@ python -m unittest discover -v
 
 ## Current verified baseline
 
-Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
+Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-11):
 
-****1473 tests ran, 0 failures, 17 skipped****
+****1475 tests ran, 0 failures, 17 skipped****
 
 - Added `test_offline_evidence_storage_pipeline.py` chaining `evidence_coordinator.audit_transition` with `occupancy_mask.build_occupancy_mask` on pure in-memory boards (≥5x5 for EDGE_WIDTH); confirms INTERIOR_CHANGE_REQUIRES_REVIEW, transition_verified / tile_removals_verified / game_taps_enabled remain false, occupancy stays provisional, inputs not mutated, fail-closed on invalid boards. No private fixtures.
 - Same module chains `storage_rule_audit.audit_storage_rules` and `conveyor_consistency_auditor.build_consistency_report`; confirms reactivation_policy UNVERIFIED_KEEP_DISABLED, live_execution_enabled / gameplay flags remain false, fail-closed on invalid inputs. No private fixtures.

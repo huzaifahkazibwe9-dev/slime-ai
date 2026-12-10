@@ -805,5 +805,56 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             simulate_sequence(board, [{"direction": "top_down", "lane": 0, "colour": "", "ammo": 1}])
 
+    def test_reachability_trace_lane_on_synthetic_board_keeps_advisory(self):
+        """Chain reachability_auditor.trace_lane into the offline pipeline.
+        Confirms pure lane tracing on in-memory board returns advisory status
+        (no gameplay flags), board not mutated, and fail-closed TypeError/ValueError
+        on invalid boards, cells, directions, or colours. No private fixtures.
+        Offline/advisory only.
+        """
+        from reachability_auditor import trace_lane
+
+        board = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        original = deepcopy(board)
+
+        # Exposed matching run from (0,0) rightward for red
+        result = trace_lane(board, (0, 0), "right", "red")
+        self.assertEqual(result["status"], "MATCHING_RUN_THEN_BLOCKED")
+        self.assertEqual(result["target_colour"], "red")
+        self.assertEqual(result["exposed_matching_count"], 2)
+        self.assertEqual(result["lane_length"], 3)
+        self.assertIsNotNone(result.get("first_blocker"))
+        # No gameplay flags present or true
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("gameplay_verified", False))
+        # Board not mutated
+        self.assertEqual(board, original)
+
+        # Blocked case
+        blocked = trace_lane(board, (0, 1), "down", "blue")
+        self.assertIn(blocked["status"], ("BLOCKED_BY_DIFFERENT_COLOUR", "MATCHING_RUN_THEN_BLOCKED", "NO_MATCHING_TILES"))
+        self.assertFalse(blocked.get("game_taps_enabled", False))
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            trace_lane("not a list", (0, 0), "right", "red")
+        with self.assertRaises(ValueError):
+            trace_lane([], (0, 0), "right", "red")
+        with self.assertRaises(TypeError):
+            trace_lane(board, (0, 0), "right", 123)
+        with self.assertRaises(ValueError):
+            trace_lane(board, (0, 0), "diagonal", "red")
+        with self.assertRaises(ValueError):
+            trace_lane(board, (10, 10), "right", "red")
+        with self.assertRaises(TypeError):
+            trace_lane([[True]], (0, 0), "right", "red")
+        with self.assertRaises(ValueError):
+            trace_lane([["red", ""]], (0, 0), "right", "red")
+
 if __name__ == "__main__":
     unittest.main()
+
