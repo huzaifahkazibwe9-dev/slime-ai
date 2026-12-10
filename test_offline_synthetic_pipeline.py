@@ -605,5 +605,71 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             validate_observations(["not a dict"], shooters, positions)
 
+    def test_powerups_on_synthetic_inventory_keeps_actions_false(self):
+        """Chain powerups inventory and effect description into the offline pipeline.
+        Confirms advisory purchase plans and effect descriptions keep
+        purchase_performed / game_action_performed false, inputs not mutated,
+        and fail-closed TypeError/ValueError on invalid resource data.
+        In-memory only; no private fixtures; no gameplay actions enabled.
+        """
+        from powerups import PowerUpInventory, describe_power_up_use, POWER_UPS
+
+        inv = PowerUpInventory(
+            gold=100,
+            prices={"extra_tray": 50, "magic_glove": 75},
+            charges={"extra_tray": 2},
+            extra_tray_slots=1,
+        )
+        original_gold = inv.gold
+        original_prices = dict(inv.prices)
+
+        # Validation passes for clean state
+        self.assertEqual(inv.validate(), [])
+
+        # Purchase plan is advisory only
+        plan = inv.purchase_plan("extra_tray")
+        self.assertTrue(plan["eligible"])
+        self.assertEqual(plan["reason"], "AFFORDABLE")
+        self.assertFalse(plan.get("purchase_performed", True))
+        self.assertEqual(inv.gold, original_gold)  # not mutated
+        self.assertEqual(inv.prices, original_prices)
+
+        # Insufficient gold remains advisory
+        poor = PowerUpInventory(gold=10, prices={"extra_tray": 50})
+        poor_plan = poor.purchase_plan("extra_tray")
+        self.assertFalse(poor_plan["eligible"])
+        self.assertEqual(poor_plan["reason"], "INSUFFICIENT_GOLD")
+        self.assertFalse(poor_plan.get("purchase_performed", True))
+
+        # Unknown power-up
+        unknown = inv.purchase_plan("unknown_item")
+        self.assertFalse(unknown["eligible"])
+        self.assertEqual(unknown["reason"], "UNKNOWN_POWER_UP")
+
+        # Effect description remains advisory
+        effect = describe_power_up_use("angel_slime", selected_colour="red")
+        self.assertTrue(effect["eligible"])
+        self.assertFalse(effect.get("game_action_performed", True))
+        self.assertEqual(effect["effect"], POWER_UPS["angel_slime"]["effect"])
+
+        # Unobserved slot increment
+        slots = describe_power_up_use("extra_tray", extra_slots=None)
+        self.assertIsNone(slots["eligible"])
+        self.assertEqual(slots["reason"], "SLOT_INCREMENT_UNOBSERVED")
+
+        # Fail-closed on invalid
+        with self.assertRaises(TypeError):
+            describe_power_up_use(123)
+        bad_inv = PowerUpInventory(gold="not an int")
+        self.assertTrue(any("Gold" in e for e in bad_inv.validate()))
+        none_gold = PowerUpInventory(gold=None)
+        with self.assertRaises(ValueError):
+            none_gold.record_level_gold_reward(10)
+        with self.assertRaises(TypeError):
+            none_gold.record_level_gold_reward("ten")
+        with self.assertRaises(ValueError):
+            PowerUpInventory(gold=5).record_level_gold_reward(-1)
+
+
 if __name__ == "__main__":
     unittest.main()
