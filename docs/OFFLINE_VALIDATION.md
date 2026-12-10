@@ -26,7 +26,8 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
 
-****1417 tests ran, 0 failures, 17 skipped****
+****1423 tests ran, 0 failures, 17 skipped****
+- Added synthetic fail-closed regressions for `reachability_auditor.audit` / `_audit_core` (non-dict inputs, missing/non-list board, unverified calibration, empty-shooters safety flags; in-memory only; no private fixtures).
 - Added synthetic fail-closed regressions for conveyor_consistency_auditor.build_consistency_report (valid advisory report with safety flags false, rejects non-dict timeline/original, invalid keys/items, non-list snapshots, invalid ammo including bool/float/negative, accepts zero ammo, inputs not mutated, error paths keep flags false; in-memory only; no private fixtures).
 
 - Added synthetic fail-closed regressions for conveyor_timeline.build_timeline_report (valid advisory report with safety flags false, rejects non-dict observations / non-string keys / non-dict items / missing positions / invalid ammo including bool and float / negative, accepts zero ammo, inputs not mutated; in-memory only; no private fixtures).
