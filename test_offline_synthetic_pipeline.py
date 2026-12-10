@@ -424,6 +424,76 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             mismatched["image_size"] = [720, 1280]
             audit_rgb(prev, mismatched)
 
+    def test_persistent_transition_on_synthetic_observations_keeps_flags_false(self):
+        """Chain persistent_transition into the offline pipeline.
+        Confirms advisory persistent-change report with tile_removals_verified,
+        board_transition_verified and game_taps_enabled remaining false,
+        inputs not mutated, and fail-closed TypeError/ValueError on invalid
+        observations. In-memory only; no private fixtures.
+        """
+        from persistent_transition import persistent_transition
+
+        def make_obs(rgb_grid):
+            return {
+                "image_size": [1080, 2220],
+                "grid_size": [3, 3],
+                "bounds": [0, 0, 100, 100],
+                "raw_rgb": rgb_grid,
+            }
+
+        rgb = [
+            [[255, 0, 0], [255, 0, 0], [0, 0, 0]],
+            [[0, 0, 255], [0, 0, 0], [0, 0, 255]],
+            [[0, 0, 0], [0, 255, 0], [0, 255, 0]],
+        ]
+        original_rgb = deepcopy(rgb)
+        baseline = make_obs(rgb)
+        first = make_obs(deepcopy(rgb))
+        second = make_obs(deepcopy(rgb))
+
+        # Identical observations → no persistent change
+        result = persistent_transition(baseline, first, second)
+        self.assertEqual(result["status"], "NO_PERSISTENT_CHANGE")
+        self.assertEqual(result["persistent_changes"], 0)
+        self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["board_transition_verified"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertTrue(result["persistent_changes_are_candidates_only"])
+        # Inputs not mutated
+        self.assertEqual(baseline["raw_rgb"], original_rgb)
+        self.assertEqual(first["raw_rgb"], original_rgb)
+        self.assertEqual(second["raw_rgb"], original_rgb)
+
+        # Persistent interior change across both frames
+        changed_rgb = deepcopy(rgb)
+        changed_rgb[1][1] = [100, 100, 100]
+        changed_first = make_obs(changed_rgb)
+        changed_second = make_obs(deepcopy(changed_rgb))
+        result_change = persistent_transition(baseline, changed_first, changed_second)
+        self.assertEqual(result_change["status"], "PERSISTENT_INTERIOR_CANDIDATES")
+        self.assertGreater(result_change["persistent_interior_changes"], 0)
+        self.assertFalse(result_change["tile_removals_verified"])
+        self.assertFalse(result_change["board_transition_verified"])
+        self.assertFalse(result_change["game_taps_enabled"])
+
+        # Fail-closed on invalid
+        with self.assertRaises(TypeError):
+            persistent_transition("not a dict", first, second)
+        with self.assertRaises(TypeError):
+            persistent_transition(baseline, None, second)
+        with self.assertRaises(ValueError):
+            bad = make_obs(deepcopy(rgb))
+            bad["raw_rgb"][0][0] = [True, 0, 0]  # bool channel
+            persistent_transition(baseline, bad, second)
+        with self.assertRaises(ValueError):
+            mismatched = make_obs(deepcopy(rgb))
+            mismatched["image_size"] = [720, 1280]
+            persistent_transition(baseline, mismatched, second)
+        with self.assertRaises(ValueError):
+            bad_grid = make_obs(deepcopy(rgb))
+            bad_grid["grid_size"] = [True, 3]
+            persistent_transition(baseline, bad_grid, second)
+
 if __name__ == "__main__":
     unittest.main()
 

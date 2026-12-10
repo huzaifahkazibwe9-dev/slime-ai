@@ -24,12 +24,12 @@ python -m unittest discover -v
 
 ## Current verified baseline
 
-- Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain rgb_transition_audit.audit_rgb on pure in-memory synthetic RGB observations; confirms visual_transition_verified / tile_removals_verified / game_taps_enabled remain false, inputs not mutated, and fail-closed on invalid RGB data. No private fixtures.
+- Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain persistent_transition on pure in-memory synthetic RGB observations; confirms tile_removals_verified / board_transition_verified / game_taps_enabled remain false, inputs not mutated, and fail-closed on invalid observations. No private fixtures.
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
-- Extended synthetic offline end-to-end pipeline with observation_region_audit.audit_observation chained to occupancy_mask on a pure in-memory synthetic screenshot observation; confirms all verification and gameplay flags remain false, inputs not mutated, occupancy provisional, and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+- Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain rgb_transition_audit.audit_rgb on pure in-memory synthetic RGB observations; confirms visual_transition_verified / tile_removals_verified / game_taps_enabled remain false, inputs not mutated, and fail-closed on invalid RGB data. No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) to also chain color_topology.analyze_board on a fully-filled pure in-memory board; confirms gameplay_verified / game_taps_enabled / pixel_removal_verified remain false, all cells accounted for, inputs not mutated, and fail-closed TypeError/ValueError on invalid inputs (None cells, empty labels, non-strings). No private fixtures.
 
-****1465 tests ran, 0 failures, 17 skipped****
+****1466 tests ran, 0 failures, 17 skipped****
 
 - Extended synthetic offline end-to-end pipeline regressions (`test_synthetic_offline_pipeline.py`) to also chain `evidence_coordinator.audit_transition` with `occupancy_mask.build_occupancy_mask` on pure in-memory boards; confirms interior-change status, `transition_verified` / `game_taps_enabled` remain false, inputs not mutated, and occupancy stays provisional. No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `colour_mapping_auditor.audit` on pure in-memory board/shooter/mapping data (valid advisory report with `gameplay_verified` and `gameplay_taps_enabled` false, inputs not mutated, fail-closed TypeError/ValueError on invalid inputs) on top of the prior chain that included `board_transition_auditor.audit_transition`. No private fixtures.
