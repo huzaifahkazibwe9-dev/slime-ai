@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with powerups inventory/effect descriptions on pure in-memory data; verified 1471-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with firing_simulator on pure in-memory 35x35 boards; verified 1472-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -51,7 +51,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain persistent_transition, rgb_transition_audit, region_graph, occupancy_mask, color_topology, colour_mapping_auditor, board_transition_auditor, readiness assess, edge_change_guard, and ammo_reconciliation on pure in-memory data with safety flags false.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `identity_tracker.validate_observations` on pure in-memory observations; confirms verified observations yield empty errors, unverified/unknown yield errors, inputs not mutated, and fail-closed TypeError on invalid data. No private fixtures. No gameplay flags set.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain powerups.PowerUpInventory and describe_power_up_use on pure in-memory inventory; confirms purchase_performed / game_action_performed remain false, inputs not mutated, and fail-closed TypeError/ValueError on invalid resource data. No private fixtures. No gameplay actions enabled.
-- Latest verified local baseline (2026-12-10): **1471 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after powerups advisory chain on pure in-memory data)
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain firing_simulator.simulate on pure in-memory 35x35 boards; confirms caller board not mutated, no gameplay flags set, advisory simulation only, and fail-closed TypeError/ValueError on invalid inputs. No private fixtures.
+- Latest verified local baseline (2026-12-10): **1472 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after powerups advisory chain and firing_simulator chain on pure in-memory data)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation

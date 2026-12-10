@@ -671,5 +671,36 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             PowerUpInventory(gold=5).record_level_gold_reward(-1)
 
 
+    def test_firing_simulator_on_synthetic_board_keeps_input_unmutated(self):
+        """Chain firing_simulator.simulate into the offline pipeline.
+        Confirms pure simulation on a synthetic 35x35 board does not mutate
+        the caller board, returns advisory results only (no gameplay flags),
+        and fails closed on invalid inputs. No private fixtures. No taps.
+        """
+        from firing_simulator import simulate, validate_board
+
+        # Minimal valid 35x35 board of one colour
+        board = [["cyan"] * 35 for _ in range(35)]
+        original = deepcopy(board)
+
+        result = simulate(board, "top_down", 0, "cyan", 3)
+        self.assertEqual(result["shots_used"], 3)
+        self.assertEqual(result["removed_count"], 3)
+        self.assertEqual(result["status"], "AMMO_EXHAUSTED")
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("gameplay_verified", False))
+        self.assertEqual(board, original)  # caller board not mutated
+        self.assertIsNotNone(result.get("simulated_board"))
+        self.assertNotEqual(result["simulated_board"], board)  # copy was modified
+
+        # Fail-closed
+        with self.assertRaises(TypeError):
+            simulate("not a board", "top_down", 0, "cyan", 1)
+        with self.assertRaises(ValueError):
+            simulate(board, "top_down", 0, "cyan", -1)
+        with self.assertRaises(ValueError):
+            validate_board([["a"] * 34])  # wrong size
+
 if __name__ == "__main__":
     unittest.main()
+
