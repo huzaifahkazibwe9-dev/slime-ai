@@ -80,6 +80,41 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             build_color_match_report({}, "not a dict")
 
+    def test_edge_change_and_ammo_reconciliation_on_synthetic_data(self):
+        """Extend the offline chain with edge-change inspection and ammo reconciliation."""
+        from edge_change_guard import inspect_edge_changes
+        from ammo_reconciliation import reconcile_simulated_ammo, validate_ammo_observation
+
+        state = make_synthetic_state()
+        original_board = deepcopy(state.board)
+
+        # Identical boards → UNCHANGED, flags false
+        edge_report = inspect_edge_changes(state.board, state.board)
+        self.assertEqual(edge_report["status"], "UNCHANGED")
+        self.assertFalse(edge_report["board_transition_verified"])
+        self.assertFalse(edge_report["game_taps_enabled"])
+        self.assertEqual(state.board, original_board)
+
+        # Ammo reconciliation on valid synthetic counts
+        recon = reconcile_simulated_ammo(initial_ammo=5, shots_used=2, reported_remaining=3)
+        self.assertTrue(recon["consistent"])
+        self.assertEqual(recon["status"], "RECONCILED")
+        self.assertEqual(recon["expected_remaining"], 3)
+
+        # Observation validation remains advisory / fail-closed on incomplete provenance
+        observations = {
+            "position_id": "pos1",
+            "ammo_verified_by_user": False,
+        }
+        obs_report = validate_ammo_observation("pos1", 3, observations)
+        self.assertFalse(obs_report["verified"])
+        self.assertIn("checks", obs_report)
+
+        # Invalid counts rejected without claiming consistency
+        bad = reconcile_simulated_ammo(initial_ammo=-1, shots_used=0, reported_remaining=0)
+        self.assertFalse(bad["consistent"])
+        self.assertEqual(bad["status"], "INVALID_AMMUNITION_COUNTS")
+
 
 if __name__ == "__main__":
     unittest.main()
