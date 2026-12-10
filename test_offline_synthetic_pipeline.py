@@ -278,5 +278,47 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             analyze_board([["red", 1], ["blue", "blue"]])  # non-string rejected
 
 
+
+    def test_occupancy_mask_on_synthetic_board_keeps_verified_false(self):
+        """Chain occupancy_mask.build_occupancy_mask into the offline pipeline."""
+        from occupancy_mask import build_occupancy_mask
+
+        # Board with mixed occupied / background / None
+        board = [
+            ["red", "cyan", None],
+            ["blue", "green", "blue"],
+            [None, "yellow", "green"],
+        ]
+        original = deepcopy(board)
+
+        result = build_occupancy_mask(board)
+        self.assertFalse(result.get("verified", True))
+        self.assertEqual(result["height"], 3)
+        self.assertEqual(result["width"], 3)
+        self.assertEqual(result["foreground_total"], 4)  # red, blue, blue, yellow
+        self.assertIn("red", result["foreground_counts"])
+        self.assertEqual(result["foreground_counts"]["red"], 1)
+        # Mask marks background and None as 0
+        self.assertEqual(result["mask"][0], [1, 0, 0])
+        self.assertEqual(result["mask"][1], [1, 0, 1])
+        self.assertEqual(result["mask"][2], [0, 1, 0])
+        # Input not mutated
+        self.assertEqual(board, original)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            build_occupancy_mask("not a list")
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([])
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([[]])
+        with self.assertRaises(TypeError):
+            build_occupancy_mask([["red", 1]])
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([["red", ""]])
+        with self.assertRaises(ValueError):
+            build_occupancy_mask([["red"], ["blue", "blue"]])  # non-rectangular
+
+
 if __name__ == "__main__":
     unittest.main()
