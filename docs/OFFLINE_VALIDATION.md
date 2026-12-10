@@ -26,7 +26,7 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
 
-****1440 tests ran, 0 failures, 17 skipped****
+****1451 tests ran, 0 failures, 17 skipped****
 - Added synthetic fail-closed regressions for `firing_evaluator.trace_firing_path` / `evaluate_firing_target` (valid advisory results, no mutation, rejects non-GameState, bad entry_cell, unsupported direction, bad shooter_colour; in-memory only; no private fixtures).
 - Aligned synthetic CLI fixture in `test_reachability_auditor` so `board_snapshot_id` matches `snapshot_id` (existing identity check remains strict).
 - Added synthetic fail-closed regressions for `decision_planner.plan_next_decision` (safety flags always false on valid and powerup paths, state and input reports not mutated, rejects non-dict reports and non-GameState inputs, accepts empty-dict reports, invalid powerup inventory remains advisory; in-memory only; no private fixtures).
