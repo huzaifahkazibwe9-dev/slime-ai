@@ -26,8 +26,8 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
 
-****1457 tests ran, 0 failures, 17 skipped****
-- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `readiness_coordinator.assess` on pure in-memory GameState with empty evidence; confirms `game_taps_enabled` and `autonomous_play_ready` remain false, live execution blockers present, no mutation, and fail-closed TypeError on invalid inputs. No private fixtures.
+****1458 tests ran, 0 failures, 17 skipped****
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `board_transition_auditor.audit_transition` on pure in-memory boards (valid removal-only, no mutation, fail-closed) on top of the prior chain that included `readiness_coordinator.assess` on pure in-memory GameState with empty evidence; confirms `game_taps_enabled` and `autonomous_play_ready` remain false, live execution blockers present, no mutation, and fail-closed TypeError on invalid inputs. No private fixtures.
 - Aligned synthetic CLI fixture in `test_reachability_auditor` so `board_snapshot_id` matches `snapshot_id` (existing identity check remains strict).
 - Added synthetic fail-closed regressions for `decision_planner.plan_next_decision` (safety flags always false on valid and powerup paths, state and input reports not mutated, rejects non-dict reports and non-GameState inputs, accepts empty-dict reports, invalid powerup inventory remains advisory; in-memory only; no private fixtures).
 - Added synthetic fail-closed regressions for conveyor_consistency_auditor.build_consistency_report (valid advisory report with safety flags false, rejects non-dict timeline/original, invalid keys/items, non-list snapshots, invalid ammo including bool/float/negative, accepts zero ammo, inputs not mutated, error paths keep flags false; in-memory only; no private fixtures).

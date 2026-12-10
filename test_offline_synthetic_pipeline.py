@@ -144,5 +144,49 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             assess(state, "not a dict", {}, {}, {})
 
 
+
+    def test_board_transition_auditor_on_synthetic_boards(self):
+        """Chain board_transition_auditor.audit_transition into the offline pipeline."""
+        from board_transition_auditor import audit_transition
+
+        before = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        # Valid removal-only transition
+        after_valid = [
+            ["red", None, None],
+            [None, None, "blue"],
+            [None, "green", None],
+        ]
+        original_before = deepcopy(before)
+        original_after = deepcopy(after_valid)
+
+        result = audit_transition(before, after_valid)
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["added"], 0)
+        self.assertEqual(result["recoloured"], 0)
+        self.assertGreater(result["removed"], 0)
+        # Boards not mutated
+        self.assertEqual(before, original_before)
+        self.assertEqual(after_valid, original_after)
+
+        # Invalid: added tile
+        after_added = deepcopy(before)
+        after_added[0][2] = "yellow"
+        invalid = audit_transition(before, after_added)
+        self.assertFalse(invalid["valid"])
+        self.assertIn("New occupied tiles appeared", invalid["errors"])
+
+        # Fail-closed
+        with self.assertRaises(TypeError):
+            audit_transition("not a list", before)
+        with self.assertRaises(ValueError):
+            audit_transition([], before)
+        with self.assertRaises(TypeError):
+            audit_transition([[True]], [[None]])
+
+
 if __name__ == "__main__":
     unittest.main()
