@@ -5,7 +5,7 @@ Items marked **Blocked** require human evidence or private data that is not pres
 
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
-- [x] Latest verified local baseline: **1468 tests ran, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-10; after evidence_coordinator+occupancy_mask and storage_rule_audit+conveyor_consistency chains)
+- [x] Latest verified local baseline: **1469 tests ran, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-10; after edge_confidence.analyze_board chain)
 - [x] CI matrix covers Python 3.10, 3.11, 3.12 and 3.14
 - [ ] 17 evidence-gated tests remain skipped (private Level 39 / conveyor fixtures not in public repo)
 

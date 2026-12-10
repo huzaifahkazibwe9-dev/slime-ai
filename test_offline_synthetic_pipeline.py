@@ -494,6 +494,49 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             bad_grid["grid_size"] = [True, 3]
             persistent_transition(baseline, bad_grid, second)
 
+    def test_edge_confidence_on_synthetic_board_keeps_flags_false(self):
+        """Chain edge_confidence.analyze_board into the offline pipeline.
+        Confirms advisory edge-confidence report with tile_removals_verified,
+        board_transition_verified and game_taps_enabled remaining false,
+        all cells preserved, boundary/interior classification correct,
+        inputs not mutated, and fail-closed TypeError/ValueError on invalid
+        boards. In-memory only; no private fixtures.
+        """
+        from edge_confidence import analyze_board
+
+        board = [
+            ["red", "blue", "green"],
+            ["blue", "red", "blue"],
+            ["green", "blue", "red"],
+        ]
+        original_board = deepcopy(board)
+
+        result = analyze_board(board)
+        self.assertEqual(result["grid_size"], [3, 3])
+        self.assertEqual(result["total_cells"], 9)
+        self.assertEqual(result["boundary_cells"], 8)
+        self.assertEqual(result["interior_cells"], 1)
+        self.assertTrue(result["all_cells_preserved"])
+        self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["board_transition_verified"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertEqual(result["cells"][1][1]["confidence"], "provisional")
+        self.assertFalse(result["cells"][1][1]["is_boundary"])
+        self.assertEqual(result["cells"][0][0]["confidence"], "requires_confirmation")
+        self.assertTrue(result["cells"][0][0]["is_boundary"])
+        self.assertEqual(board, original_board)
+
+        with self.assertRaises(TypeError):
+            analyze_board("not a list")
+        with self.assertRaises(ValueError):
+            analyze_board([])
+        with self.assertRaises(TypeError):
+            analyze_board([["red", 1]])
+        with self.assertRaises(ValueError):
+            analyze_board([["red", ""]])
+        with self.assertRaises(ValueError):
+            analyze_board([["red"], ["blue", "blue"]])
+
 if __name__ == "__main__":
     unittest.main()
 

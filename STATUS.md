@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with evidence_coordinator+occupancy_mask and storage_rule_audit+conveyor_consistency chains; verified 1468-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with edge_confidence.analyze_board on pure in-memory board; verified 1469-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -49,13 +49,13 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `evidence_coordinator.audit_transition` with `occupancy_mask.build_occupancy_mask` on pure in-memory boards (≥5x5 for EDGE_WIDTH); confirms INTERIOR_CHANGE_REQUIRES_REVIEW, transition_verified / tile_removals_verified / game_taps_enabled remain false, occupancy stays provisional, inputs not mutated, and fail-closed TypeError/ValueError on invalid boards. No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `storage_rule_audit.audit_storage_rules` and `conveyor_consistency_auditor.build_consistency_report`; confirms reactivation_policy UNVERIFIED_KEEP_DISABLED, live_execution_enabled / gameplay_rule_verified / gameplay_taps_enabled remain false, and fail-closed TypeError on invalid timeline/original inputs. No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain persistent_transition, rgb_transition_audit, region_graph, occupancy_mask, color_topology, colour_mapping_auditor, board_transition_auditor, readiness assess, edge_change_guard, and ammo_reconciliation on pure in-memory data with safety flags false.
-- Latest verified local baseline (2026-12-10): **1468 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after evidence_coordinator+occupancy_mask and storage_rule_audit+conveyor_consistency chains)
+- Latest verified local baseline (2026-12-10): **1469 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after edge_confidence.analyze_board chain on pure in-memory board)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1468-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1469-test baseline
 - Remaining gaps and blocked items are explicitly listed
 
 ---
