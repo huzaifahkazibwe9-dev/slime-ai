@@ -4446,6 +4446,70 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Current board still unchanged after occupancy
         self.assertEqual(current, curr_copy)
 
+    def test_synthetic_observation_region_audit_advisory_chain(self):
+        """Chain observation_region_audit.audit_observation on a synthetic
+        screenshot observation. Confirms advisory region report with all
+        verification and gameplay flags remaining false, inputs not mutated,
+        and fail-closed TypeError/ValueError on invalid data. In-memory only;
+        no private fixtures or live paths.
+        """
+        import copy
+        from observation_region_audit import audit_observation
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        observation = {
+            "image_size": [300, 200],
+            "grid_size": [3, 2],
+            "bounds": [10, 10, 290, 190],
+            "board": [
+                ["cyan", "cyan", "white"],
+                ["cyan", "white", "white"],
+            ],
+            "raw_rgb": [
+                [[10, 180, 230], [10, 180, 230], [245, 245, 245]],
+                [[10, 180, 230], [245, 245, 245], [245, 245, 245]],
+            ],
+            "counts": {"cyan": 3, "white": 3},
+            "source_sha256": "c" * 64,
+            "snapshot_id": "sha256:" + "c" * 64,
+            "board_snapshot_id": "sha256:" + "c" * 64,
+            "gameplay_verified": False,
+            "vision_classification_verified": False,
+            "game_taps_enabled": False,
+        }
+        obs_copy = copy.deepcopy(observation)
+
+        report = audit_observation(observation)
+        self.assertEqual(report["total_cells"], 6)
+        self.assertEqual(report["region_count"], 2)
+        self.assertFalse(report["colour_truth_verified"])
+        self.assertFalse(report["shooter_mapping_verified"])
+        self.assertFalse(report["planning_authorized"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        # Inputs not mutated
+        self.assertEqual(observation, obs_copy)
+
+        # Chain to occupancy on the board
+        occupancy = build_occupancy_mask(observation["board"])
+        self.assertFalse(occupancy["verified"])
+        self.assertGreater(occupancy["foreground_total"], 0)
+        self.assertEqual(observation, obs_copy)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises((TypeError, ValueError)):
+            audit_observation(None)
+        with self.assertRaises((TypeError, ValueError)):
+            audit_observation("not-a-dict")
+        with self.assertRaises((TypeError, ValueError)):
+            audit_observation({})
+        with self.assertRaises((TypeError, ValueError)):
+            audit_observation({"grid_size": [1, 1]})  # incomplete
+
+        # Safety invariant
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 
 if __name__ == "__main__":
     unittest.main()
