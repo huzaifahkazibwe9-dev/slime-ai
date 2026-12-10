@@ -30,6 +30,7 @@ def make_synthetic_state():
 class OfflineSyntheticPipelineTests(unittest.TestCase):
     def test_accessibility_and_color_match_keep_safety_flags_false(self):
         state = make_synthetic_state()
+        state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
 
         accessibility = audit_accessibility(state)
@@ -58,6 +59,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
 
     def test_decision_planner_on_synthetic_state_keeps_flags_false(self):
         state = make_synthetic_state()
+        state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
 
         # Empty reports are accepted and remain advisory.
@@ -86,6 +88,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         from ammo_reconciliation import reconcile_simulated_ammo, validate_ammo_observation
 
         state = make_synthetic_state()
+        state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
 
         # Identical boards → UNCHANGED, flags false
@@ -114,6 +117,31 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         bad = reconcile_simulated_ammo(initial_ammo=-1, shots_used=0, reported_remaining=0)
         self.assertFalse(bad["consistent"])
         self.assertEqual(bad["status"], "INVALID_AMMUNITION_COUNTS")
+
+
+    def test_readiness_assess_on_synthetic_state_keeps_flags_false(self):
+        """Chain readiness_coordinator.assess into the offline pipeline."""
+        from readiness_coordinator import assess
+
+        state = make_synthetic_state()
+        state.colour_mappings_verified = False
+        original_board = deepcopy(state.board)
+
+        # Empty evidence → diagnostic may be partial, but taps/autonomous always false
+        result = assess(state, audit={}, calibration={}, identity={}, firing={})
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["autonomous_play_ready"])
+        self.assertIsInstance(result["live_execution_blockers"], list)
+        self.assertGreater(len(result["live_execution_blockers"]), 0)
+        self.assertEqual(state.board, original_board)
+        self.assertIn("checks", result)
+        self.assertFalse(result["checks"]["live_execution_path_implemented"])
+
+        # Fail-closed on non-GameState
+        with self.assertRaises(TypeError):
+            assess("not a state", {}, {}, {}, {})
+        with self.assertRaises(TypeError):
+            assess(state, "not a dict", {}, {}, {})
 
 
 if __name__ == "__main__":
