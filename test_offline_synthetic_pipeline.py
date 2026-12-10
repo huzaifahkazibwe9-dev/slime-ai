@@ -701,6 +701,57 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_board([["a"] * 34])  # wrong size
 
+
+    def test_conveyor_geometry_on_synthetic_centers_keeps_flags_false(self):
+        """Chain conveyor_geometry.calculate_firing_geometry into the offline pipeline.
+        Confirms advisory geometry report with game_taps_enabled remaining false,
+        verified_screen_position reflecting the explicit flag only, inputs not
+        mutated (pure function), and fail-closed TypeError/ValueError on invalid
+        numeric pairs, unknown segments, and non-positive dimensions. No private
+        fixtures. Offline/advisory only.
+        """
+        from conveyor_geometry import calculate_firing_geometry
+
+        screen_center = (540, 2000)
+        image_size = (1080, 2220)
+        original_center = screen_center
+        original_size = image_size
+
+        result = calculate_firing_geometry(
+            screen_center, "bottom", image_size, position_verified=True
+        )
+        self.assertEqual(result["segment"], "bottom")
+        self.assertEqual(result["direction"], "up")
+        self.assertIsInstance(result["first_board_cell"], tuple)
+        self.assertEqual(len(result["first_board_cell"]), 2)
+        self.assertTrue(result["verified_direction"])
+        self.assertTrue(result["verified_screen_position"])
+        self.assertFalse(result["game_taps_enabled"])
+        # Inputs not mutated (pure)
+        self.assertEqual(screen_center, original_center)
+        self.assertEqual(image_size, original_size)
+
+        # Unverified position stays false
+        unverified = calculate_firing_geometry(
+            screen_center, "right", image_size, position_verified=False
+        )
+        self.assertFalse(unverified["verified_screen_position"])
+        self.assertFalse(unverified["game_taps_enabled"])
+        self.assertEqual(unverified["direction"], "left")
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry("not a pair", "bottom", image_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(screen_center, 123, image_size)
+        with self.assertRaises(ValueError):
+            calculate_firing_geometry(screen_center, "unknown", image_size)
+        with self.assertRaises(ValueError):
+            calculate_firing_geometry(screen_center, "bottom", (0, 2220))
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(screen_center, "bottom", image_size, board_bounds=(True, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            calculate_firing_geometry(screen_center, "bottom", image_size, grid_size=(0, 35))
+
 if __name__ == "__main__":
     unittest.main()
-
