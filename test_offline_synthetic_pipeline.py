@@ -359,6 +359,71 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_region_graph([["red"], ["blue", "blue"]])  # non-rectangular
 
+    def test_rgb_transition_audit_on_synthetic_observations_keeps_flags_false(self):
+        """Chain rgb_transition_audit.audit_rgb into the offline pipeline.
+        Confirms advisory visual transition report with visual_transition_verified,
+        tile_removals_verified and game_taps_enabled remaining false, inputs not
+        mutated, and fail-closed TypeError/ValueError on invalid RGB data.
+        In-memory only; no private fixtures.
+        """
+        from rgb_transition_audit import audit_rgb
+        from copy import deepcopy
+
+        def make_obs(rgb_grid):
+            return {
+                "image_size": [1080, 2220],
+                "grid_size": [3, 3],
+                "bounds": [0, 0, 100, 100],
+                "raw_rgb": rgb_grid,
+            }
+
+        rgb = [
+            [[255, 0, 0], [255, 0, 0], [0, 0, 0]],
+            [[0, 0, 255], [0, 0, 0], [0, 0, 255]],
+            [[0, 0, 0], [0, 255, 0], [0, 255, 0]],
+        ]
+        original_rgb = deepcopy(rgb)
+        prev = make_obs(rgb)
+        # Identical → no significant change
+        curr = make_obs(deepcopy(rgb))
+        result = audit_rgb(prev, curr)
+        self.assertEqual(result["status"], "NO_SIGNIFICANT_RGB_CHANGE")
+        self.assertFalse(result["visual_transition_verified"])
+        self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertEqual(result["changed_cells"], 0)
+        # Inputs not mutated
+        self.assertEqual(prev["raw_rgb"], original_rgb)
+        self.assertEqual(curr["raw_rgb"], original_rgb)
+
+        # Interior change
+        changed_rgb = deepcopy(rgb)
+        changed_rgb[1][1] = [0, 255, 0]
+        changed = make_obs(changed_rgb)
+        result_change = audit_rgb(prev, changed)
+        self.assertEqual(result_change["status"], "INTERIOR_RGB_CHANGES_DETECTED")
+        self.assertGreater(result_change["interior_changes"], 0)
+        self.assertFalse(result_change["visual_transition_verified"])
+        self.assertFalse(result_change["game_taps_enabled"])
+
+        # Fail-closed on invalid
+        with self.assertRaises(TypeError):
+            audit_rgb("not a dict", prev)
+        with self.assertRaises(TypeError):
+            audit_rgb(prev, None)
+        with self.assertRaises(ValueError):
+            bad = make_obs(deepcopy(rgb))
+            bad["raw_rgb"][0][0] = [True, 0, 0]  # bool channel
+            audit_rgb(prev, bad)
+        with self.assertRaises(ValueError):
+            bad = make_obs(deepcopy(rgb))
+            bad["raw_rgb"][1][1] = [float("nan"), 0, 0]
+            audit_rgb(prev, bad)
+        with self.assertRaises(ValueError):
+            mismatched = make_obs(deepcopy(rgb))
+            mismatched["image_size"] = [720, 1280]
+            audit_rgb(prev, mismatched)
+
 if __name__ == "__main__":
     unittest.main()
 
