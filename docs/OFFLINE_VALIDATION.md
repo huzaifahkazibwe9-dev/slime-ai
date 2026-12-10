@@ -26,8 +26,8 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-10):
 
-****1455 tests ran, 0 failures, 17 skipped****
-- Added synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) chaining `accessibility_auditor.audit_accessibility`, `color_matcher.build_color_match_report`, and `decision_planner.plan_next_decision` on pure in-memory GameState; confirms safety flags remain false, no mutation, and fail-closed rejection of invalid inputs. No private fixtures.
+****1456 tests ran, 0 failures, 17 skipped****
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `edge_change_guard.inspect_edge_changes` and `ammo_reconciliation` helpers on pure in-memory GameState; confirms safety flags remain false, no mutation, and fail-closed rejection of invalid inputs. No private fixtures.
 - Aligned synthetic CLI fixture in `test_reachability_auditor` so `board_snapshot_id` matches `snapshot_id` (existing identity check remains strict).
 - Added synthetic fail-closed regressions for `decision_planner.plan_next_decision` (safety flags always false on valid and powerup paths, state and input reports not mutated, rejects non-dict reports and non-GameState inputs, accepts empty-dict reports, invalid powerup inventory remains advisory; in-memory only; no private fixtures).
 - Added synthetic fail-closed regressions for conveyor_consistency_auditor.build_consistency_report (valid advisory report with safety flags false, rejects non-dict timeline/original, invalid keys/items, non-list snapshots, invalid ammo including bool/float/negative, accepts zero ammo, inputs not mutated, error paths keep flags false; in-memory only; no private fixtures).
