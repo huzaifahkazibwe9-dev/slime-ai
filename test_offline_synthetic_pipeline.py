@@ -537,6 +537,73 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyze_board([["red"], ["blue", "blue"]])
 
+    def test_identity_tracker_on_synthetic_observations_keeps_fail_closed(self):
+        """Chain identity_tracker.validate_observations into the offline pipeline.
+        Confirms advisory identity validation returns errors for unverified
+        observations, accepts verified ones when references match, does not
+        mutate inputs, and fail-closed TypeError on invalid data.
+        No private fixtures; no gameplay flags set.
+        """
+        from identity_tracker import validate_observations
+
+        shooters = {
+            "s1": {"id": "s1", "color": "red"},
+            "s2": {"id": "s2", "color": "blue"},
+        }
+        positions = {
+            "pos1": {"id": "pos1", "lane": 1},
+            "pos2": {"id": "pos2", "lane": 2},
+        }
+        original_shooters = deepcopy(shooters)
+        original_positions = deepcopy(positions)
+
+        # Valid verified observations → empty errors
+        good_obs = [
+            {
+                "frame_id": "f1",
+                "position_id": "pos1",
+                "shooter_id": "s1",
+                "verified": True,
+            },
+            {
+                "frame_id": "f2",
+                "position_id": "pos2",
+                "shooter_id": "s2",
+                "verified": True,
+            },
+        ]
+        errors = validate_observations(good_obs, shooters, positions)
+        self.assertEqual(errors, [])
+        self.assertEqual(shooters, original_shooters)
+        self.assertEqual(positions, original_positions)
+
+        # Unverified → error
+        unverified = [{
+            "frame_id": "f1",
+            "position_id": "pos1",
+            "shooter_id": "s1",
+            "verified": False,
+        }]
+        errors = validate_observations(unverified, shooters, positions)
+        self.assertTrue(any("unverified identity" in e for e in errors))
+
+        # Unknown position → error
+        unknown_pos = [{
+            "frame_id": "f1",
+            "position_id": "unknown",
+            "shooter_id": "s1",
+            "verified": True,
+        }]
+        errors = validate_observations(unknown_pos, shooters, positions)
+        self.assertTrue(any("unknown position" in e for e in errors))
+
+        # Fail-closed
+        with self.assertRaises(TypeError):
+            validate_observations("not a list")
+        with self.assertRaises(TypeError):
+            validate_observations([], "not a dict", positions)
+        with self.assertRaises(TypeError):
+            validate_observations(["not a dict"], shooters, positions)
+
 if __name__ == "__main__":
     unittest.main()
-
