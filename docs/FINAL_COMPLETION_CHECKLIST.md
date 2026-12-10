@@ -5,7 +5,7 @@ Items marked **Blocked** require human evidence or private data that is not pres
 
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
-- [x] Latest verified local baseline: **1451 tests ran, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-10)
+- [x] Latest verified local baseline: **1455 tests ran, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-10)
 - [x] CI matrix covers Python 3.10, 3.11, 3.12 and 3.14
 - [ ] 17 evidence-gated tests remain skipped (private Level 39 / conveyor fixtures not in public repo)
 
@@ -15,6 +15,7 @@ Items marked **Blocked** require human evidence or private data that is not pres
 - [x] Fail-closed TypeError/ValueError on malformed inputs before filesystem access in key modules
 
 ## Remaining offline work
+- [x] Synthetic offline end-to-end pipeline regressions added (in-memory chain of auditors/planners with safety flags false)
 - [ ] Broader end-to-end fixture coverage (blocked on private Level 39 evidence)
 - [ ] Additional edge-case regressions for remaining advisory modules
 - [ ] Continuous documentation of blockers in STATUS.md

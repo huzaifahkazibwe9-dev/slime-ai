@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for dynamic_board_simulator.inspect_lane / simulate_dynamic_board; verified 1451-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; added synthetic offline end-to-end pipeline regressions; verified 1455-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,8 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-10): ****1451 tests ran, 0 failures, 17 skipped (after adding 11 synthetic dynamic_board_simulator fail-closed regressions on top of the 1440-test firing-evaluator baseline)**** (python -m unittest discover)
-- Added synthetic fail-closed regressions for dynamic_board_simulator.inspect_lane / simulate_dynamic_board (rejects non-GameState, invalid shooter_id types/empty/whitespace, unknown shooter, non-positive/bool max_shots, non-bool consume_state; valid path does not mutate source when consume_state=False; in-memory only; no private fixtures).
+- Latest verified local baseline (2026-12-10): ****1455 tests ran, 0 failures, 17 skipped (after adding 4 synthetic offline end-to-end pipeline regressions on top of the 1451-test dynamic_board_simulator baseline)**** (python -m unittest discover)
+- Added synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) chaining accessibility_auditor, color_matcher, and decision_planner on in-memory GameState; confirms safety flags remain false, no board mutation, and fail-closed TypeError/ValueError on invalid inputs. No private fixtures.
 - Added synthetic fail-closed regressions for firing_evaluator.trace_firing_path and evaluate_firing_target (valid advisory paths, no board mutation, rejects non-GameState / bad entry_cell / unsupported direction / bad shooter_colour; in-memory only; no private fixtures).
 - Aligned synthetic CLI fixture in test_reachability_auditor so board_snapshot_id is consistent with snapshot_id (satisfies existing fail-closed identity check without weakening it).
 - Added synthetic fail-closed regressions for reachability_auditor.audit / _audit_core (rejects non-dict board_data/calibration/observations with clear TypeError; rejects missing or non-list board; rejects unverified calibration; empty-shooters path keeps game_taps_enabled and gameplay_verified false; in-memory only; no private fixtures).
