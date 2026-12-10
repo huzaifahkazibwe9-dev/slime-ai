@@ -753,5 +753,57 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_firing_geometry(screen_center, "bottom", image_size, grid_size=(0, 35))
 
+    def test_sequential_firing_simulator_on_synthetic_board_keeps_actions_false(self):
+        """Chain sequential_firing_simulator.simulate_sequence into the offline pipeline.
+        Confirms advisory sequential simulation on pure in-memory board and shooter
+        dicts: original board not mutated, gameplay_actions_performed remains False,
+        and fail-closed TypeError/ValueError on invalid board, non-list shooters,
+        missing shooter fields, bad directions, or non-integer ammo. No private
+        fixtures. Offline/advisory only.
+        """
+        from sequential_firing_simulator import simulate_sequence
+
+        # Pure in-memory 3x3 board
+        board = [
+            ["red", "blue", None],
+            ["red", None, "green"],
+            [None, "blue", "green"],
+        ]
+        original_board = deepcopy(board)
+
+        shooters = [
+            {"direction": "top_down", "lane": 0, "colour": "red", "ammo": 2},
+            {"direction": "left_right", "lane": 1, "colour": "green", "ammo": 1},
+        ]
+        original_shooters = deepcopy(shooters)
+
+        result = simulate_sequence(board, shooters)
+
+        self.assertEqual(result["shooters_simulated"], 2)
+        self.assertGreaterEqual(result["total_shots_used"], 0)
+        self.assertFalse(result["gameplay_actions_performed"])
+        self.assertTrue(result["original_board_unchanged"])
+        # Caller's inputs not mutated
+        self.assertEqual(board, original_board)
+        self.assertEqual(shooters, original_shooters)
+        # Final board is a separate object
+        self.assertIsNot(result["final_board"], board)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            simulate_sequence("not a board", shooters)
+        with self.assertRaises(TypeError):
+            simulate_sequence(board, "not a list")
+        with self.assertRaises(ValueError):
+            simulate_sequence([], shooters)
+        with self.assertRaises(ValueError):
+            simulate_sequence(board, [{"direction": "top_down", "lane": 0, "colour": "red"}])  # missing ammo
+        with self.assertRaises(ValueError):
+            simulate_sequence(board, [{"direction": "diagonal", "lane": 0, "colour": "red", "ammo": 1}])
+        with self.assertRaises(TypeError):
+            simulate_sequence(board, [{"direction": "top_down", "lane": 0, "colour": "red", "ammo": True}])
+        with self.assertRaises(ValueError):
+            simulate_sequence(board, [{"direction": "top_down", "lane": 0, "colour": "", "ammo": 1}])
+
 if __name__ == "__main__":
     unittest.main()
