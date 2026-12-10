@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for decision_planner.plan_next_decision; verified 1431-test baseline)
+Last updated: 2026-12-10 (reliability-offline-hardening-2026-11; added synthetic fail-closed regressions for firing_evaluator.trace_firing_path / evaluate_firing_target and aligned CLI fixture identity; verified 1440-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,7 +46,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - `docs/OFFLINE_VALIDATION.md` documents offline test/diagnostic commands
-- Latest verified local baseline (2026-12-10): ****1431 tests ran, 0 failures, 17 skipped (after adding 8 synthetic decision planner regressions on top of the 1423-test reachability baseline)**** (python -m unittest discover)
+- Latest verified local baseline (2026-12-10): ****1440 tests ran, 0 failures, 17 skipped (after adding 9 synthetic firing-evaluator regressions and a fixture identity alignment on top of the 1431-test decision-planner baseline)**** (python -m unittest discover)
+- Added synthetic fail-closed regressions for firing_evaluator.trace_firing_path and evaluate_firing_target (valid advisory paths, no board mutation, rejects non-GameState / bad entry_cell / unsupported direction / bad shooter_colour; in-memory only; no private fixtures).
+- Aligned synthetic CLI fixture in test_reachability_auditor so board_snapshot_id is consistent with snapshot_id (satisfies existing fail-closed identity check without weakening it).
 - Added synthetic fail-closed regressions for reachability_auditor.audit / _audit_core (rejects non-dict board_data/calibration/observations with clear TypeError; rejects missing or non-list board; rejects unverified calibration; empty-shooters path keeps game_taps_enabled and gameplay_verified false; in-memory only; no private fixtures).
 - Added synthetic fail-closed regressions for conveyor_consistency_auditor.build_consistency_report (valid advisory report with safety flags false, rejects non-dict timeline/original, invalid keys/items, non-list snapshots, invalid ammo including bool/float/negative, accepts zero ammo, inputs not mutated, error paths keep flags false; in-memory only; no private fixtures).
 - Added synthetic fail-closed regressions for conveyor_timeline.build_timeline_report (valid advisory report with safety flags false, rejects non-dict observations / non-string keys / non-dict items / missing positions / invalid ammo including bool and float / negative, accepts zero ammo, inputs not mutated; in-memory only; no private fixtures).

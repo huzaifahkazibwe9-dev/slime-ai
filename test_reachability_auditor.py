@@ -242,6 +242,7 @@ class ReachabilityAuditorTests(unittest.TestCase):
                 "counts": counts,
                 "source_sha256": "e" * 64,
                 "snapshot_id": "sha256:" + "e" * 64,
+                "board_snapshot_id": "sha256:" + "e" * 64,
                 "timestamp_identified": False,
                 "gameplay_verified": False,
                 "vision_classification_verified": False,
