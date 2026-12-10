@@ -4402,5 +4402,50 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(getattr(validate_calibration, "gameplay_verified", False))
 
 
+    def test_synthetic_evidence_transition_and_occupancy_advisory_chain(self):
+        """Chain evidence_coordinator.audit_transition with occupancy on synthetic boards.
+
+        Confirms advisory transition report with transition_verified and
+        game_taps_enabled remaining false, inputs not mutated, and occupancy
+        stays provisional. In-memory only; no private fixtures or live paths.
+        """
+        import copy
+        from evidence_coordinator import audit_transition
+        from occupancy_mask import build_occupancy_mask
+
+        previous = [
+            ["red", None, "blue", None, "red"],
+            [None, "green", None, "blue", None],
+            ["red", None, "blue", None, "red"],
+            [None, "green", None, "blue", None],
+            ["red", None, "blue", None, "red"],
+        ]
+        current = [
+            ["red", None, "blue", None, "red"],
+            [None, "green", None, "blue", None],
+            ["red", None, "yellow", None, "red"],
+            [None, "green", None, "blue", None],
+            ["red", None, "blue", None, "red"],
+        ]
+        prev_copy = copy.deepcopy(previous)
+        curr_copy = copy.deepcopy(current)
+
+        report = audit_transition(previous, current)
+        self.assertEqual(report["status"], "INTERIOR_CHANGE_REQUIRES_REVIEW")
+        self.assertEqual(report["changed_cells"], 1)
+        self.assertFalse(report["transition_verified"])
+        self.assertFalse(report["tile_removals_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        # Inputs not mutated
+        self.assertEqual(previous, prev_copy)
+        self.assertEqual(current, curr_copy)
+
+        occupancy = build_occupancy_mask(current)
+        self.assertFalse(occupancy["verified"])
+        self.assertGreater(occupancy["foreground_total"], 0)
+        # Current board still unchanged after occupancy
+        self.assertEqual(current, curr_copy)
+
+
 if __name__ == "__main__":
     unittest.main()
