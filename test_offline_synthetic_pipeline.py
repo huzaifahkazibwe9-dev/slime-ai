@@ -927,6 +927,55 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             bad = GameState(board=[], shooters={})
             simulate_bonded_group(bad, "A")
 
+    def test_dynamic_board_simulator_on_synthetic_state_keeps_flags_false(self):
+        """Chain dynamic_board_simulator.simulate_dynamic_board into the offline pipeline.
+        Confirms advisory dry-run on pure in-memory GameState (safety flags remain false,
+        source state unchanged by default, inputs not mutated, region graphs rebuilt)
+        and fail-closed TypeError/ValueError on invalid state, shooter id, max_shots,
+        or consume_state. No private fixtures. Offline/advisory only.
+        """
+        from dynamic_board_simulator import simulate_dynamic_board
+        from game_state import GameState, Shooter
+
+        shooter = Shooter("S1", "red", 3, "right", x=-1, y=0, accessible=True)
+        state = GameState(
+            board=[["red", "red", None], [None, "blue", "blue"]],
+            shooters={"S1": shooter},
+        )
+        original_board = deepcopy(state.board)
+        original_ammo = shooter.ammo
+
+        report = simulate_dynamic_board(state, "S1")
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["source_state_unchanged"])
+        self.assertTrue(report["source_state_integrity_checked"])
+        self.assertTrue(report["dynamic_regions_rebuilt_after_removal"])
+        self.assertGreaterEqual(report["pixels_removed"], 0)
+        self.assertEqual(report["shooter_id"], "S1")
+        # Source inputs not mutated
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["S1"].ammo, original_ammo)
+        # Final board is a separate object
+        self.assertIsNot(report["final_board"], state.board)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            simulate_dynamic_board("not a state", "S1")
+        with self.assertRaises(ValueError):
+            simulate_dynamic_board(state, "UNKNOWN")
+        with self.assertRaises(ValueError):
+            simulate_dynamic_board(state, "S1", max_shots=0)
+        with self.assertRaises(ValueError):
+            simulate_dynamic_board(state, "S1", max_shots=True)
+        with self.assertRaises(TypeError):
+            simulate_dynamic_board(state, "S1", consume_state=1)
+        with self.assertRaises(ValueError):
+            bad = GameState(board=[], shooters={})
+            simulate_dynamic_board(bad, "S1")
+
 if __name__ == "__main__":
     unittest.main()
 
