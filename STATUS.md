@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with observation_pipeline.evaluate_observations on pure in-memory observation dicts; verified 1486-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with planning_gate.evaluate_planning on pure in-memory incomplete report dict; verified 1487-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,8 +46,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
-- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `observation_pipeline.evaluate_observations` on pure in-memory observation dicts; confirms advisory transition report (transition_verified / tile_removals_verified / game_taps_enabled remain false), inputs not mutated, NO_BOARD_CHANGE or INTERIOR_CHANGE_NEEDS_REVIEW statuses as appropriate, and fail-closed TypeError on invalid inputs. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1486 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after observation_pipeline.evaluate_observations chain on pure in-memory observation dicts)
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `planning_gate.evaluate_planning` on pure in-memory incomplete report dicts; confirms advisory report (planning_evidence_verified / gameplay_verified / game_taps_enabled / actions_performed remain false), inputs not mutated, decision NO_VERIFIED_PLANNING_CANDIDATES, and fail-closed TypeError on invalid inputs. No private fixtures. Offline/advisory only.
+- Latest verified local baseline (2026-12-11): **1487 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after planning_gate.evaluate_planning chain on pure in-memory incomplete report dict)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation

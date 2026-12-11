@@ -1572,5 +1572,51 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             evaluate_observations(previous, "not-a-dict")
 
 
+    def test_planning_gate_on_synthetic_report_keeps_flags_false(self):
+        """Chain planning_gate.evaluate_planning into the offline pipeline.
+        Confirms advisory report on pure in-memory incomplete report dict
+        (planning_evidence_verified / gameplay_verified / game_taps_enabled /
+        actions_performed remain false, inputs not mutated, decision is
+        NO_VERIFIED_PLANNING_CANDIDATES, and fail-closed TypeError on invalid
+        inputs). No private fixtures. Offline/advisory only.
+        """
+        from planning_gate import evaluate_planning
+
+        report = {
+            "results": [],
+            "board_snapshot_id": None,
+            "capture_session_id": None,
+            "captured_at": None,
+            "timestamp_identified": False,
+            "same_board_state_confirmed": False,
+            "conveyor_identity_verified": False,
+            "gameplay_verified": False,
+        }
+        original = deepcopy(report)
+
+        result = evaluate_planning(report)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("planning_evidence_verified", True))
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("actions_performed", True))
+        self.assertEqual(result.get("decision"), "NO_VERIFIED_PLANNING_CANDIDATES")
+        self.assertEqual(result.get("counts", {}).get("eligible_scenarios"), 0)
+        # Input not mutated
+        self.assertEqual(report, original)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            evaluate_planning("not a dict")
+        with self.assertRaises(TypeError):
+            evaluate_planning(report, candidate_report="not a dict")
+        with self.assertRaises(TypeError):
+            evaluate_planning(report, conveyor_calibration=42)
+        with self.assertRaises(TypeError):
+            evaluate_planning(None)
+
+
+
 if __name__ == "__main__":
     unittest.main()
+
