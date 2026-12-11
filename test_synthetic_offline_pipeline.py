@@ -4574,6 +4574,63 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Safety invariant
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+    def test_synthetic_colour_mapping_audit_extended_advisory_chain(self):
+        """Extend colour_mapping_auditor.audit with more fail-closed cases and occupancy chain.
+
+        Confirms TypeError/ValueError on malformed RGB, empty labels, mismatched dimensions,
+        advisory report with gameplay flags remaining false, inputs not mutated, and
+        provisional occupancy. In-memory only; no private fixtures or live paths.
+        """
+        import copy
+        from colour_mapping_auditor import audit
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        board_data = {
+            "board": [["red", None, "blue"]],
+            "raw_rgb": [[[255, 0, 0], [0, 0, 0], [0, 0, 255]]],
+            "grid_size": [1, 3],
+        }
+        shooter_data = {
+            "visible_shooters": [{
+                "id": "s1",
+                "color": {"name": "red", "rgb": [250, 5, 5]},
+            }]
+        }
+        mapping_data = {"mappings": {}}
+
+        board_copy = copy.deepcopy(board_data)
+        shooter_copy = copy.deepcopy(shooter_data)
+
+        report = audit(board_data, shooter_data, mapping_data)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertEqual(len(report["results"]), 1)
+        self.assertFalse(report["results"][0]["verified"])
+        self.assertIn("warning", report)
+        # Inputs not mutated
+        self.assertEqual(board_data, board_copy)
+        self.assertEqual(shooter_data, shooter_copy)
+
+        # Chain to occupancy
+        occupancy = build_occupancy_mask(board_data["board"])
+        self.assertFalse(occupancy["verified"])
+        self.assertGreater(occupancy["foreground_total"], 0)
+
+        # Additional fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            audit({"board": [["red"]], "raw_rgb": [[[255, 0, 0]]], "grid_size": [1, 1]}, {"visible_shooters": [{"id": "s", "color": {"name": "red", "rgb": [1, 2]}}]}, {"mappings": {}})  # bad RGB length
+        with self.assertRaises((TypeError, ValueError)):
+            audit({"board": [[""]], "raw_rgb": [[[255, 0, 0]]], "grid_size": [1, 1]}, {"visible_shooters": [{"id": "s", "color": {"name": "red", "rgb": [255, 0, 0]}}]}, {"mappings": {}})  # empty label
+        with self.assertRaises((TypeError, ValueError)):
+            audit({"board": [["red"]], "raw_rgb": [[[255, 0, float("inf")]]], "grid_size": [1, 1]}, {"visible_shooters": [{"id": "s", "color": {"name": "red", "rgb": [255, 0, 0]}}]}, {"mappings": {}})  # non-finite
+        with self.assertRaises((TypeError, ValueError)):
+            audit({"board": [["red"], ["blue"]], "raw_rgb": [[[255, 0, 0]]], "grid_size": [2, 1]}, {"visible_shooters": []}, {"mappings": {}})  # mismatched rows
+
+        # Safety invariant
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+
 
 if __name__ == "__main__":
     unittest.main()
