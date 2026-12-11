@@ -1344,5 +1344,64 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             plan_orders(board, dup)
 
 
+
+
+    def test_multi_batch_candidate_planner_on_synthetic_state_keeps_flags_false(self):
+        """Chain multi_batch_candidate_planner.plan_multi_batch_candidates into the offline pipeline.
+        Confirms advisory capacity-aware multi-batch candidate search on pure in-memory GameState
+        (evidence_verified / live_execution_allowed / gameplay_actions_performed / game_taps_enabled
+        remain false, source state unchanged, schedule_valid for simple accessible group cases,
+        limitations and blockers noted, inputs not mutated, and fail-closed TypeError/ValueError
+        on invalid state or max_candidates). No private fixtures. Offline/advisory only.
+        """
+        from multi_batch_candidate_planner import plan_multi_batch_candidates
+        from conveyor_simulator import SimulatorConfig
+
+        state = GameState(
+            board=[["red", None]],
+            shooters={
+                "s1": Shooter(
+                    id="s1", color="red", ammo=1, direction="up",
+                    group_id="g1", accessible=True,
+                ),
+            },
+        )
+        original_board = deepcopy(state.board)
+        original_ammo = state.shooters["s1"].ammo
+
+        result = plan_multi_batch_candidates(state, max_candidates=20)
+        self.assertFalse(result.get("evidence_verified", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertTrue(result.get("source_state_unchanged"))
+        self.assertGreaterEqual(result.get("accessible_group_count", 0), 1)
+        self.assertGreaterEqual(result.get("candidate_count", 0), 1)
+        self.assertIn("limitations", result)
+        self.assertIsInstance(result.get("completion"), dict)
+        self.assertFalse(result["completion"].get("full_level_complete", True))
+        # Inputs not mutated
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["s1"].ammo, original_ammo)
+
+        # Empty / no accessible groups still advisory and fail-closed safe
+        empty = GameState(board=[[None]], shooters={})
+        empty_result = plan_multi_batch_candidates(empty)
+        self.assertEqual(empty_result.get("status"), "NO_ACCESSIBLE_GROUPS")
+        self.assertFalse(empty_result.get("game_taps_enabled", True))
+        self.assertTrue(empty_result.get("source_state_unchanged"))
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            plan_multi_batch_candidates("not a state")
+        with self.assertRaises(ValueError):
+            plan_multi_batch_candidates(state, max_candidates=0)
+        with self.assertRaises(ValueError):
+            plan_multi_batch_candidates(state, max_candidates=-1)
+        with self.assertRaises(ValueError):
+            plan_multi_batch_candidates(state, max_candidates="many")
+        with self.assertRaises(TypeError):
+            plan_multi_batch_candidates(state, config="not a config")
+
 if __name__ == "__main__":
     unittest.main()

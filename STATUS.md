@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with shooter_order_planner.plan_orders on pure in-memory board and shooter dicts; verified 1483-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with shooter_order_planner.plan_orders on pure in-memory board and shooter dicts; verified 1484-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -53,7 +53,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `shooter_order_planner.plan_orders` on pure in-memory board and shooter dicts; confirms gameplay_actions_performed remains false, inputs not mutated, orders evaluated, best result advisory, and fail-closed TypeError/ValueError on invalid board, shooters, or capacity. No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) chain many advisory modules on pure in-memory data including evidence_coordinator, occupancy_mask, storage_rule_audit, persistent_transition, rgb_transition_audit, region_graph, color_topology, colour_mapping_auditor, board_transition_auditor, readiness assess, edge_change_guard, ammo_reconciliation, identity_tracker, powerups, firing_simulator, conveyor_geometry, sequential_firing_simulator, reachability_auditor, bonded_group_simulator, dynamic_board_simulator, and firing_evaluator.evaluate_firing_target / trace_firing_path
 - firing_evaluator chain confirms advisory MATCH / BLOCKED_BY_DIFFERENT_COLOUR / TARGET_FOUND_COLOUR_UNVERIFIED / NO_TARGET, source board not mutated, and fail-closed TypeError/ValueError on invalid state, entry_cell, direction, or shooter_colour. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1483 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after shooter_order_planner.plan_orders chain on pure in-memory board and shooter dicts)
+- Latest verified local baseline (2026-12-11): **1484 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after multi_batch_candidate_planner.plan_multi_batch_candidates chain on pure in-memory GameState)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation
