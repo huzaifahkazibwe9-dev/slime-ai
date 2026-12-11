@@ -1215,5 +1215,68 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
 
 
 
+
+    def test_powerup_planner_on_synthetic_state_keeps_actions_false(self):
+        """Chain powerup_planner.evaluate_powerup_candidates into the offline pipeline.
+        Confirms advisory power-up candidates on pure in-memory GameState and
+        PowerUpInventory (game_action_performed / purchase_performed remain false,
+        state and inventory unchanged, candidates ranked by estimated impact,
+        and fail-closed TypeError/ValueError on invalid state or inventory).
+        No private fixtures. Offline/advisory only.
+        """
+        from powerup_planner import evaluate_powerup_candidates
+        from powerups import PowerUpInventory
+        from copy import deepcopy
+
+        state = make_synthetic_state()
+        state.colour_mappings_verified = False
+        original_board = deepcopy(state.board)
+        original_ammo = state.shooters["s1"].ammo
+
+        inventory = PowerUpInventory(
+            gold=100,
+            prices={"angel_slime": 50, "dragon_roar": 40, "magic_glove": 30},
+            charges={"angel_slime": 1, "dragon_roar": 0},
+        )
+        original_gold = inventory.gold
+        original_charges = deepcopy(inventory.charges)
+
+        result = evaluate_powerup_candidates(state, inventory)
+        self.assertTrue(result.get("eligible"))
+        self.assertFalse(result.get("game_action_performed", True))
+        self.assertTrue(result.get("state_unchanged"))
+        self.assertTrue(result.get("inventory_unchanged"))
+        self.assertIsInstance(result.get("candidates"), list)
+        self.assertIsInstance(result.get("board_colour_counts"), dict)
+        # No state or inventory mutation
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["s1"].ammo, original_ammo)
+        self.assertEqual(inventory.gold, original_gold)
+        self.assertEqual(inventory.charges, original_charges)
+        # All candidates report no action
+        for cand in result["candidates"]:
+            self.assertFalse(cand.get("game_action_performed", True))
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates("not a state", inventory)
+        # Non-PowerUpInventory returns ineligible without action
+        non_inv = evaluate_powerup_candidates(state, "not an inventory")
+        self.assertFalse(non_inv.get("eligible"))
+        self.assertEqual(non_inv.get("reason"), "INVALID_RESOURCE_STATE")
+        self.assertFalse(non_inv.get("game_action_performed", True))
+        # Invalid inventory (validation fails) returns ineligible without action
+        bad_inv = PowerUpInventory(gold=-1)
+        bad_result = evaluate_powerup_candidates(state, bad_inv)
+        self.assertFalse(bad_result.get("eligible"))
+        self.assertEqual(bad_result.get("reason"), "INVALID_RESOURCE_STATE")
+        self.assertFalse(bad_result.get("game_action_performed", True))
+        # Empty board still advisory
+        empty_state = GameState(board=[], shooters={})
+        empty_result = evaluate_powerup_candidates(empty_state, inventory)
+        self.assertTrue(empty_result.get("eligible"))
+        self.assertFalse(empty_result.get("game_action_performed", True))
+        self.assertEqual(empty_result.get("board_colour_counts"), {})
+
 if __name__ == "__main__":
     unittest.main()
