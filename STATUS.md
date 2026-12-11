@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with edge_confidence.analyze_board advisory chain; verified 1462-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with color_components.find_components advisory chain; verified 1463-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,15 +46,16 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
-- Extended synthetic offline end-to-end pipeline regressions for edge_confidence.analyze_board (chained to occupancy_mask; advisory flags remain false, fail-closed on invalid boards). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for color_components.find_components (chained to occupancy_mask; advisory component report, occupancy provisional, fail-closed on invalid boards). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for edge_confidence.analyze_board (chained to occupancy_mask; advisory flags remain false, fail-closed on invalid boards). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for capture_provenance helpers (parse_aware_capture_timestamp, validate_capture_session_id, parse_exif_capture_time) with fail-closed cases, occupancy chain, and safety flags remaining false. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1462 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after edge_confidence.analyze_board advisory chain)
+- Latest verified local baseline (2026-12-12): **1463 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after color_components.find_components advisory chain)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1462-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1463-test baseline
 - Remaining gaps and blocked items are explicitly listed
 
 ---

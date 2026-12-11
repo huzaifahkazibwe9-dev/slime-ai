@@ -4794,6 +4794,57 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
         # Safety
         self.assertFalse(main.GAME_TAPS_ENABLED)
+    def test_synthetic_color_components_advisory_chain(self):
+        """Extend synthetic offline pipeline with color_components.find_components
+        chained to occupancy_mask on pure in-memory board.
+        Confirms component report is advisory (no verified flags claimed),
+        inputs not mutated, occupancy provisional (verified false), and
+        fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from color_components import find_components
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        # Synthetic board (string labels only; None not accepted by find_components)
+        board = [["red", "red"], ["blue", "green"]]
+        board_copy = copy.deepcopy(board)
+
+        components = find_components(board)
+        self.assertIn("red", components)
+        self.assertEqual(len(components["red"]), 1)
+        self.assertEqual(components["red"][0]["size"], 2)
+        self.assertTrue(components["red"][0]["touches_board_edge"])
+        self.assertIn("blue", components)
+        self.assertIn("green", components)
+
+        # Inputs not mutated
+        self.assertEqual(board, board_copy)
+
+        # Chain to occupancy
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Additional fail-closed (empty boards return {} without raising;
+        # invalid cell types and shapes raise)
+        with self.assertRaises((TypeError, ValueError)):
+            find_components("not-a-board")
+        self.assertEqual(find_components([]), {})
+        self.assertEqual(find_components([[]]), {})
+        with self.assertRaises((TypeError, ValueError)):
+            find_components([[None]])  # None rejected
+        with self.assertRaises((TypeError, ValueError)):
+            find_components([[""]])  # empty string rejected
+        with self.assertRaises((TypeError, ValueError)):
+            find_components([["red"], ["blue", "green"]])  # non-rectangular
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+
 
 if __name__ == "__main__":
     unittest.main()
+

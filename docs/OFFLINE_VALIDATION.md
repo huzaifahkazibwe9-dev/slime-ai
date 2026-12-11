@@ -26,9 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-11):
 
-**1462 tests ran, 0 failures, 17 skipped**
+**1463 tests ran, 0 failures, 17 skipped**
 
-- Extended synthetic offline end-to-end pipeline regressions for edge_confidence.analyze_board chained to occupancy_mask on pure in-memory board (advisory report, tile_removals_verified / board_transition_verified / game_taps_enabled remain false, inputs not mutated, occupancy provisional, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for color_components.find_components chained to occupancy_mask on pure in-memory board (advisory component report, inputs not mutated, occupancy provisional with verified false, fail-closed TypeError/ValueError on invalid data including None/empty/non-rectangular). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for edge_confidence.analyze_board chained to occupancy_mask on pure in-memory board (advisory report, tile_removals_verified / board_transition_verified / game_taps_enabled remain false, inputs not mutated, occupancy provisional, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for capture_provenance helpers on pure in-memory values (valid/invalid timestamps and session IDs, EXIF offset handling, advisory chain to occupancy, gameplay flags remain false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit with additional fail-closed RGB/label/dimension cases, occupancy chain (advisory report, gameplay_verified / gameplay_taps_enabled remain false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `observation_pipeline.evaluate_observations` on pure in-memory observation dicts (advisory transition report, transition_verified / tile_removals_verified / game_taps_enabled remain false, inputs not mutated, fail-closed TypeError on invalid inputs). No private fixtures. Offline/advisory only.
