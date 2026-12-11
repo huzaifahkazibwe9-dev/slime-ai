@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with firing_evaluator.evaluate_firing_target on pure in-memory GameState; verified 1478-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with evolving_board_planner.plan_evolving_board on pure in-memory GameState; verified 1478-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -46,9 +46,10 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `evolving_board_planner.plan_evolving_board` on pure in-memory GameState; confirms advisory beam-search plan (evidence_verified / live_execution_allowed / gameplay_actions_performed / game_taps_enabled remain false), source state unchanged, blockers include conveyor schedule and dynamic accessibility notes, inputs not mutated, and fail-closed TypeError/ValueError on invalid state or search parameters. No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) chain many advisory modules on pure in-memory data including evidence_coordinator, occupancy_mask, storage_rule_audit, persistent_transition, rgb_transition_audit, region_graph, color_topology, colour_mapping_auditor, board_transition_auditor, readiness assess, edge_change_guard, ammo_reconciliation, identity_tracker, powerups, firing_simulator, conveyor_geometry, sequential_firing_simulator, reachability_auditor, bonded_group_simulator, dynamic_board_simulator, and firing_evaluator.evaluate_firing_target / trace_firing_path
 - firing_evaluator chain confirms advisory MATCH / BLOCKED_BY_DIFFERENT_COLOUR / TARGET_FOUND_COLOUR_UNVERIFIED / NO_TARGET, source board not mutated, and fail-closed TypeError/ValueError on invalid state, entry_cell, direction, or shooter_colour. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1478 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after firing_evaluator.evaluate_firing_target chain on pure in-memory data)
+- Latest verified local baseline (2026-12-11): **1478 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after evolving_board_planner.plan_evolving_board chain on pure in-memory data)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation

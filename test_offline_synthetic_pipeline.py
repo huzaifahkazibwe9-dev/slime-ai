@@ -976,6 +976,58 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             bad = GameState(board=[], shooters={})
             simulate_dynamic_board(bad, "S1")
 
+    def test_evolving_board_planner_on_synthetic_state_keeps_flags_false(self):
+        """Chain evolving_board_planner.plan_evolving_board into the offline pipeline.
+        Confirms advisory beam-search plan on pure in-memory GameState (safety flags
+        remain false, source state unchanged, inputs not mutated, blockers include
+        conveyor and dynamic accessibility notes) and fail-closed TypeError/ValueError
+        on invalid state or search parameters. No private fixtures. Offline/advisory only.
+        """
+        from evolving_board_planner import plan_evolving_board
+        from game_state import GameState, Shooter
+
+        state = GameState(
+            board=[["red", "red", None], [None, "blue", "blue"]],
+            shooters={
+                "S1": Shooter("S1", "red", 3, "right", accessible=True),
+            },
+        )
+        original_board = deepcopy(state.board)
+        original_ammo = state.shooters["S1"].ammo
+
+        report = plan_evolving_board(state, max_nodes=50, beam_width=5)
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["source_state_unchanged"])
+        self.assertTrue(report["source_state_integrity_checked"])
+        self.assertFalse(report["full_level_complete"])
+        self.assertIn("CONVEYOR_SCHEDULE_NOT_VALIDATED", report["blockers"])
+        self.assertIn("DYNAMIC_ACCESSIBILITY_UNVERIFIED", report["blockers"])
+        self.assertIsInstance(report["sequence"], list)
+        self.assertGreaterEqual(report["nodes_examined"], 0)
+        # Source inputs not mutated
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["S1"].ammo, original_ammo)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            plan_evolving_board("not a state")
+        with self.assertRaises(ValueError):
+            bad = GameState(board=[], shooters={})
+            plan_evolving_board(bad)
+        with self.assertRaises(TypeError):
+            plan_evolving_board(state, max_nodes=True)
+        with self.assertRaises(ValueError):
+            plan_evolving_board(state, max_nodes=0)
+        with self.assertRaises(TypeError):
+            plan_evolving_board(state, beam_width="wide")
+        with self.assertRaises(ValueError):
+            plan_evolving_board(state, max_depth=0)
+        with self.assertRaises(TypeError):
+            plan_evolving_board(state, accessibility_resolver="not callable")
+
 if __name__ == "__main__":
     unittest.main()
 
