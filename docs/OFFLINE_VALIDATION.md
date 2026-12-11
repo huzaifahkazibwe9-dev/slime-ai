@@ -26,9 +26,9 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-11):
 
-**1488 tests ran, 0 failures, 17 skipped**
+**1489 tests ran, 0 failures, 17 skipped**
 
-- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `readiness_coordinator.assess` on pure in-memory GameState and empty evidence dicts (advisory report, game_taps_enabled / autonomous_play_ready remain false, inputs not mutated, diagnostic_ready false for non-35x35 board, fail-closed TypeError on invalid inputs). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `orchestration.evidence_status` on pure in-memory incomplete report dicts (advisory report, evidence_gate_passed / game_taps_enabled / actions_performed remain false, inputs not mutated, fail-closed TypeError on invalid inputs). No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `observation_pipeline.evaluate_observations` on pure in-memory observation dicts (advisory transition report, transition_verified / tile_removals_verified / game_taps_enabled remain false, inputs not mutated, fail-closed TypeError on invalid inputs). No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `snapshot_sync.synchronise_audit` on pure in-memory board and observation metadata (advisory report, game_taps_enabled remains false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
 
