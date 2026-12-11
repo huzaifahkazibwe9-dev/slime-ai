@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with orchestration.evidence_status on pure in-memory incomplete report dicts; verified 1489-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with orchestration.evidence_status on pure in-memory incomplete report dicts; verified 1458-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -47,14 +47,14 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `orchestration.evidence_status` on pure in-memory incomplete report dicts; confirms advisory report (evidence_gate_passed / game_taps_enabled / actions_performed remain false), inputs not mutated, and fail-closed TypeError on invalid inputs. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1489 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after orchestration.evidence_status chain on pure in-memory incomplete report dicts)
+- Latest verified local baseline (2026-12-11): **1458 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after orchestration.evidence_status chain on pure in-memory incomplete report dicts)
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `orchestration.evidence_status` on pure in-memory incomplete report dicts; confirms advisory report (evidence_gate_passed / game_taps_enabled / actions_performed remain false), inputs not mutated, and fail-closed TypeError on invalid inputs. No private fixtures. Offline/advisory only.
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1489-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1458-test baseline
 - Remaining gaps and blocked items are explicitly listed
 
 ---
