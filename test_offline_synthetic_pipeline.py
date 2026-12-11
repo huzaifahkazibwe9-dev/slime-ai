@@ -58,17 +58,47 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         self.assertFalse(color_report.get("confirmed_targets", False))
 
     def test_decision_planner_on_synthetic_state_keeps_flags_false(self):
+        """Chain decision_planner.plan_next_decision into the offline pipeline.
+        Confirms advisory unified decision on pure in-memory GameState
+        (gameplay_verified / game_taps_enabled / actions_performed remain false,
+        ordinary_move_evidence_gated true, source state unchanged,
+        inputs not mutated, and fail-closed TypeError on invalid state or reports).
+        No private fixtures. Offline/advisory only.
+        """
         state = make_synthetic_state()
         state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
+        original_shooters = deepcopy(state.shooters)
 
         # Empty reports are accepted and remain advisory.
-        decision = plan_next_decision(state, planning_report={})
+        decision = plan_next_decision(
+            state,
+            planning_report={},
+            identity_audit={},
+            candidate_report={},
+            snapshot_report={},
+        )
         self.assertIsInstance(decision, dict)
-        self.assertFalse(decision.get("game_taps_enabled", False))
-        self.assertFalse(decision.get("gameplay_verified", False))
-        self.assertFalse(decision.get("actions_performed", False))
+        self.assertFalse(decision.get("gameplay_verified", True))
+        self.assertFalse(decision.get("game_taps_enabled", True))
+        self.assertFalse(decision.get("actions_performed", True))
+        self.assertTrue(decision.get("ordinary_move_evidence_gated"))
+        self.assertIsNone(decision.get("powerup_advice"))
+        # Inputs not mutated
         self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters, original_shooters)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            plan_next_decision("not a state")
+        with self.assertRaises(TypeError):
+            plan_next_decision(state, planning_report="not a dict")
+        with self.assertRaises(TypeError):
+            plan_next_decision(state, identity_audit=42)
+        with self.assertRaises(TypeError):
+            plan_next_decision(state, candidate_report=[])
+        with self.assertRaises(TypeError):
+            plan_next_decision(state, snapshot_report=True)
 
     def test_rejects_non_gamestate_before_any_work(self):
         with self.assertRaises(TypeError):
