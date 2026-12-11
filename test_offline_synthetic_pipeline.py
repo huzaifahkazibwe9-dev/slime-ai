@@ -1512,8 +1512,65 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
                 max_age_seconds=-1,
             )
 
+    def test_observation_pipeline_on_synthetic_observations_keeps_flags_false(self):
+        """Chain observation_pipeline.evaluate_observations into the offline pipeline.
+        Confirms advisory transition report on pure in-memory observation dicts
+        (transition_verified / tile_removals_verified / game_taps_enabled remain
+        false, inputs not mutated, appropriate statuses for unchanged and interior
+        change cases, and fail-closed TypeError on invalid inputs).
+        No private fixtures. Offline/advisory only.
+        """
+        from observation_pipeline import evaluate_observations
+
+        def make_observation(board, image_size=(1080, 2220),
+                             grid_size=(35, 35), bounds=(201, 431, 881, 1113)):
+            return {
+                "board": board,
+                "image_size": list(image_size),
+                "grid_size": list(grid_size),
+                "bounds": list(bounds),
+            }
+
+        board = [["white"] * 3 for _ in range(3)]
+        previous = make_observation(board)
+        current = make_observation([row[:] for row in board])
+        original_previous = deepcopy(previous)
+        original_current = deepcopy(current)
+
+        result = evaluate_observations(previous, current)
+        self.assertIsInstance(result, dict)
+        self.assertEqual(result.get("status"), "NO_BOARD_CHANGE")
+        self.assertFalse(result.get("transition_verified", True))
+        self.assertFalse(result.get("tile_removals_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertEqual(result.get("changed_cells"), 0)
+        # Inputs not mutated
+        self.assertEqual(previous, original_previous)
+        self.assertEqual(current, original_current)
+
+        # Interior change remains advisory and needs review
+        changed_board = [row[:] for row in board]
+        changed_board[1][1] = "green"
+        changed = make_observation(changed_board)
+        original_changed = deepcopy(changed)
+        interior_result = evaluate_observations(previous, changed)
+        self.assertEqual(interior_result.get("status"), "INTERIOR_CHANGE_NEEDS_REVIEW")
+        self.assertFalse(interior_result.get("transition_verified", True))
+        self.assertFalse(interior_result.get("tile_removals_verified", True))
+        self.assertFalse(interior_result.get("game_taps_enabled", True))
+        self.assertGreater(interior_result.get("changed_cells", 0), 0)
+        self.assertEqual(changed, original_changed)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            evaluate_observations("not a dict", current)
+        with self.assertRaises(TypeError):
+            evaluate_observations(previous, None)
+        with self.assertRaises(TypeError):
+            evaluate_observations([], [])
+        with self.assertRaises(TypeError):
+            evaluate_observations(previous, "not-a-dict")
 
 
 if __name__ == "__main__":
     unittest.main()
-
