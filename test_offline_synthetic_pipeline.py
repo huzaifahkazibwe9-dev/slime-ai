@@ -1028,6 +1028,66 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             plan_evolving_board(state, accessibility_resolver="not callable")
 
+    def test_capacity_aware_evolving_schedule_on_synthetic_state_keeps_flags_false(self):
+        """Chain capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule
+        into the offline pipeline. Confirms advisory capacity-aware schedule on pure
+        in-memory GameState (safety flags remain false, source state unchanged,
+        inputs not mutated, blockers include uncalibrated timing and dynamic
+        accessibility) and fail-closed TypeError/ValueError on invalid state,
+        config, or search parameters. No private fixtures. Offline/advisory only.
+        """
+        from capacity_aware_evolving_planner import plan_capacity_aware_evolving_schedule
+        from game_state import GameState, Shooter
+        from conveyor_simulator import SimulatorConfig
+
+        state = GameState(
+            board=[["red", "red", None], [None, "blue", "blue"]],
+            shooters={
+                "S1": Shooter("S1", "red", 3, "right", accessible=True),
+            },
+        )
+        original_board = deepcopy(state.board)
+        original_ammo = state.shooters["S1"].ammo
+
+        report = plan_capacity_aware_evolving_schedule(
+            state, max_nodes=40, beam_width=4
+        )
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["source_state_unchanged"])
+        self.assertTrue(report["source_state_integrity_checked"])
+        self.assertFalse(report["full_level_complete"])
+        self.assertFalse(report["live_level_completion_verified"])
+        self.assertIn("DYNAMIC_ACCESSIBILITY_UNVERIFIED", report["blockers"])
+        self.assertIn("CONVEYOR_TIMING_UNCALIBRATED", report["blockers"])
+        self.assertIsInstance(report["batches"], list)
+        self.assertIsInstance(report["board_plan"]["sequence"], list)
+        # Source inputs not mutated
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["S1"].ammo, original_ammo)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule("not a state")
+        with self.assertRaises(ValueError):
+            bad = GameState(board=[], shooters={})
+            plan_capacity_aware_evolving_schedule(bad)
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(state, config="not a config")
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(state, max_nodes=True)
+        with self.assertRaises(ValueError):
+            plan_capacity_aware_evolving_schedule(state, max_nodes=0)
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(state, beam_width="wide")
+        with self.assertRaises(ValueError):
+            plan_capacity_aware_evolving_schedule(state, max_depth=0)
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(state, accessibility_resolver="not callable")
+        with self.assertRaises(TypeError):
+            plan_capacity_aware_evolving_schedule(state, board_plan="not a dict")
+
 if __name__ == "__main__":
     unittest.main()
-
