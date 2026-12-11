@@ -31,6 +31,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
     def test_accessibility_and_color_match_keep_safety_flags_false(self):
         state = make_synthetic_state()
         state.colour_mappings_verified = False
+        state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
 
         accessibility = audit_accessibility(state)
@@ -66,6 +67,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         No private fixtures. Offline/advisory only.
         """
         state = make_synthetic_state()
+        state.colour_mappings_verified = False
         state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
         original_shooters = deepcopy(state.shooters)
@@ -119,6 +121,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
 
         state = make_synthetic_state()
         state.colour_mappings_verified = False
+        state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
 
         # Identical boards → UNCHANGED, flags false
@@ -154,6 +157,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         from readiness_coordinator import assess
 
         state = make_synthetic_state()
+        state.colour_mappings_verified = False
         state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
 
@@ -1260,6 +1264,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
 
         state = make_synthetic_state()
         state.colour_mappings_verified = False
+        state.colour_mappings_verified = False
         original_board = deepcopy(state.board)
         original_ammo = state.shooters["s1"].ammo
 
@@ -1615,8 +1620,53 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate_planning(None)
 
+    def test_readiness_coordinator_on_synthetic_state_keeps_flags_false(self):
+        """Chain readiness_coordinator.assess into the offline pipeline.
+        Confirms advisory readiness report on pure in-memory GameState and
+        empty evidence dicts (game_taps_enabled / autonomous_play_ready remain
+        false, inputs not mutated, diagnostic_ready depends on board size and
+        validity, and fail-closed TypeError on invalid inputs).
+        No private fixtures. Offline/advisory only.
+        """
+        from readiness_coordinator import assess
+
+        state = make_synthetic_state()
+        state.colour_mappings_verified = False
+        original_board = deepcopy(state.board)
+        original_shooters = deepcopy(state.shooters)
+        audit = {}
+        calibration = {}
+        identity = {}
+        firing = {}
+        original_audit = deepcopy(audit)
+
+        result = assess(state, audit, calibration, identity, firing)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("autonomous_play_ready", True))
+        self.assertIn("checks", result)
+        self.assertIn("diagnostic_ready", result)
+        # Small synthetic board is not 35x35 / 1225 tiles
+        self.assertFalse(result["diagnostic_ready"])
+        self.assertFalse(result["checks"]["board_dimensions_35x35"])
+        self.assertFalse(result["checks"]["all_1225_starting_tiles_preserved"])
+        # Inputs not mutated
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters, original_shooters)
+        self.assertEqual(audit, original_audit)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            assess("not a state", audit, calibration, identity, firing)
+        with self.assertRaises(TypeError):
+            assess(state, "not a dict", calibration, identity, firing)
+        with self.assertRaises(TypeError):
+            assess(state, audit, [], identity, firing)
+        with self.assertRaises(TypeError):
+            assess(state, audit, calibration, None, firing)
+        with self.assertRaises(TypeError):
+            assess(state, audit, calibration, identity, 42)
 
 
 if __name__ == "__main__":
     unittest.main()
-
