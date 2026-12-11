@@ -1089,5 +1089,59 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             plan_capacity_aware_evolving_schedule(state, board_plan="not a dict")
 
+    def test_multi_batch_schedule_on_synthetic_records_keeps_flags_false(self):
+        """Chain multi_batch_planner.simulate_batch_schedule into the offline pipeline.
+        Confirms advisory multi-batch schedule on pure in-memory shooter records and
+        batches (safety flags remain false, inputs not mutated, schedule_valid True
+        for simple valid case, limitations noted) and fail-closed TypeError/ValueError
+        on invalid records, batches, storage_occupied, or config. No private fixtures.
+        Offline/advisory only.
+        """
+        from multi_batch_planner import simulate_batch_schedule
+        from conveyor_simulator import SimulatorConfig
+        from copy import deepcopy
+
+        shooter_records = [
+            {"id": "s1", "group_id": "g1", "ammo": 3, "color": "red"},
+            {"id": "s2", "group_id": "g1", "ammo": 2, "color": "red"},
+        ]
+        batches = [
+            {"groups": ["g1"], "shots": {"s1": 1, "s2": 1}},
+        ]
+        original_records = deepcopy(shooter_records)
+        original_batches = deepcopy(batches)
+
+        report = simulate_batch_schedule(shooter_records, batches)
+        self.assertTrue(report.get("schedule_valid"))
+        self.assertFalse(report.get("live_execution_allowed", True))
+        self.assertFalse(report.get("gameplay_actions_performed", True))
+        self.assertFalse(report.get("live_actions_performed", True))
+        self.assertFalse(report.get("live_taps_enabled", True))
+        self.assertFalse(report.get("timing_calibrated_to_game", True))
+        self.assertIsInstance(report.get("batch_reports"), list)
+        self.assertGreaterEqual(report.get("batches_completed", 0), 1)
+        self.assertIn("limitations", report)
+        # Inputs not mutated
+        self.assertEqual(shooter_records, original_records)
+        self.assertEqual(batches, original_batches)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule("not a list", batches)
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule(shooter_records, "not a list")
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([{"id": "s1"}], batches, storage_occupied="bad")
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule(shooter_records, batches, config="not a config")
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule(shooter_records, batches, allow_storage_reactivation="yes")
+        # Non-dict in list
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule(["not a dict"], batches)
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule(shooter_records, ["not a dict"])
+
+
 if __name__ == "__main__":
     unittest.main()
