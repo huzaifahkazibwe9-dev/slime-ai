@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; strengthened synthetic offline end-to-end pipeline decision_planner.plan_next_decision chain on pure in-memory GameState; verified 1484-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with snapshot_sync.synchronise_audit on pure in-memory metadata; verified 1485-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -54,7 +54,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Strengthened synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `decision_planner.plan_next_decision` on pure in-memory GameState; confirms advisory unified decision (gameplay_verified / game_taps_enabled / actions_performed remain false), ordinary_move_evidence_gated true, source state unchanged, inputs not mutated, and fail-closed TypeError on invalid state or reports. No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) chain many advisory modules on pure in-memory data including evidence_coordinator, occupancy_mask, storage_rule_audit, persistent_transition, rgb_transition_audit, region_graph, color_topology, colour_mapping_auditor, board_transition_auditor, readiness assess, edge_change_guard, ammo_reconciliation, identity_tracker, powerups, firing_simulator, conveyor_geometry, sequential_firing_simulator, reachability_auditor, bonded_group_simulator, dynamic_board_simulator, and firing_evaluator.evaluate_firing_target / trace_firing_path
 - firing_evaluator chain confirms advisory MATCH / BLOCKED_BY_DIFFERENT_COLOUR / TARGET_FOUND_COLOUR_UNVERIFIED / NO_TARGET, source board not mutated, and fail-closed TypeError/ValueError on invalid state, entry_cell, direction, or shooter_colour. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1484 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after strengthening decision_planner.plan_next_decision chain on pure in-memory GameState)
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `snapshot_sync.synchronise_audit` on pure in-memory board/observation metadata dicts; confirms advisory report (game_taps_enabled remains false, inputs not mutated, fail-closed TypeError/ValueError on invalid inputs). No private fixtures. Offline/advisory only.
+- Latest verified local baseline (2026-12-11): **1485 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after snapshot_sync.synchronise_audit chain on pure in-memory metadata)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation

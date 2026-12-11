@@ -26,7 +26,9 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-11):
 
-**1484 tests ran, 0 failures, 17 skipped**
+**1485 tests ran, 0 failures, 17 skipped**
+
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `snapshot_sync.synchronise_audit` on pure in-memory board and observation metadata (advisory report, game_taps_enabled remains false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
 
 - Added `test_offline_evidence_storage_pipeline.py` chaining `evidence_coordinator.audit_transition` with `occupancy_mask.build_occupancy_mask` on pure in-memory boards (≥5x5 for EDGE_WIDTH); confirms INTERIOR_CHANGE_REQUIRES_REVIEW, transition_verified / tile_removals_verified / game_taps_enabled remain false, occupancy stays provisional, inputs not mutated, fail-closed on invalid boards. No private fixtures.
 - Same module chains `storage_rule_audit.audit_storage_rules` and `conveyor_consistency_auditor.build_consistency_report`; confirms reactivation_policy UNVERIFIED_KEEP_DISABLED, live_execution_enabled / gameplay flags remain false, fail-closed on invalid inputs. No private fixtures.

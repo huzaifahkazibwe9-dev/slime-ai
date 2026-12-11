@@ -1433,5 +1433,87 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             plan_multi_batch_candidates(state, config="not a config")
 
+    def test_snapshot_sync_on_synthetic_metadata_keeps_flags_false(self):
+        """Chain snapshot_sync.synchronise_audit into the offline pipeline.
+        Confirms advisory sync report on pure in-memory board/observation dicts
+        (game_taps_enabled remains false, inputs not mutated, fail-closed TypeError
+        on non-dict inputs, and freshness check is advisory only).
+        No private fixtures. Offline/advisory only.
+        """
+        from datetime import datetime, timedelta, timezone
+        from snapshot_sync import synchronise_audit, validate_capture_freshness
+
+        now = datetime.now(timezone.utc)
+        board = {
+            "snapshot_id": "sha256:" + "a" * 64,
+            "capture_session_id": "synthetic-session-001",
+            "timestamp_identified": True,
+            "captured_at": (now - timedelta(seconds=10)).isoformat(),
+        }
+        observations = {
+            "board_snapshot_id": "sha256:" + "a" * 64,
+            "capture_session_id": "synthetic-session-001",
+            "timestamp_identified": True,
+            "captured_at": (now - timedelta(seconds=20)).isoformat(),
+            "same_board_state_confirmed": True,
+        }
+        original_board = deepcopy(board)
+        original_obs = deepcopy(observations)
+
+        report = synchronise_audit(board, observations)
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertIn("synchronised", report)
+        self.assertIn("capture_freshness", report)
+        self.assertIn("checks", report)
+        self.assertIn("warning", report)
+        # Safety is independent of whether metadata happens to match
+        self.assertFalse(report["game_taps_enabled"])
+        # Inputs not mutated
+        self.assertEqual(board, original_board)
+        self.assertEqual(observations, original_obs)
+
+        # Mismatched IDs still advisory and taps disabled
+        mismatched = deepcopy(observations)
+        mismatched["board_snapshot_id"] = "sha256:" + "b" * 64
+        mismatch_report = synchronise_audit(board, mismatched)
+        self.assertFalse(mismatch_report.get("synchronised", True))
+        self.assertFalse(mismatch_report.get("game_taps_enabled", True))
+
+        # Freshness helper is pure and advisory
+        freshness = validate_capture_freshness(
+            board["captured_at"],
+            observations["captured_at"],
+            now=now,
+        )
+        self.assertIsInstance(freshness, dict)
+        self.assertIn("fresh", freshness)
+        self.assertFalse(freshness.get("game_taps_enabled", True) if "game_taps_enabled" in freshness else False)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            synchronise_audit("not a dict", observations)
+        with self.assertRaises(TypeError):
+            synchronise_audit(board, "not a dict")
+        with self.assertRaises(TypeError):
+            synchronise_audit(None, observations)
+        with self.assertRaises(TypeError):
+            validate_capture_freshness(123, "2026-01-01T00:00:00+00:00")
+        with self.assertRaises(ValueError):
+            validate_capture_freshness(
+                board["captured_at"],
+                observations["captured_at"],
+                now=datetime(2026, 1, 1),  # naive datetime
+            )
+        with self.assertRaises(ValueError):
+            validate_capture_freshness(
+                board["captured_at"],
+                observations["captured_at"],
+                max_age_seconds=-1,
+            )
+
+
+
 if __name__ == "__main__":
     unittest.main()
+
