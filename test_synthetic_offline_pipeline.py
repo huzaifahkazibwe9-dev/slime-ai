@@ -4632,5 +4632,66 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
 
+    def test_synthetic_capture_provenance_advisory_chain(self):
+        """Chain capture_provenance helpers on pure in-memory values.
+        Confirms advisory/validation behaviour, inputs not mutated, and
+        fail-closed TypeError/ValueError on invalid data. No filesystem,
+        no private fixtures, safety flags remain false.
+        """
+        import copy
+        from capture_provenance import (
+            parse_aware_capture_timestamp,
+            validate_capture_session_id,
+            parse_exif_capture_time,
+        )
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        # Valid timestamp
+        ts = "2026-12-11T18:00:00+00:00"
+        parsed = parse_aware_capture_timestamp(ts)
+        self.assertTrue(parsed.startswith("2026-12-11"))
+        self.assertIn("+00:00", parsed)
+
+        # Valid session
+        session = "session-abc-123"
+        validated = validate_capture_session_id(session)
+        self.assertEqual(validated, session)
+
+        # None accepted
+        self.assertIsNone(parse_aware_capture_timestamp(None))
+        self.assertIsNone(validate_capture_session_id(None))
+
+        # EXIF with offset
+        exif = {36867: "2026:12:11 18:00:00", 36881: "+00:00"}
+        exif_copy = copy.deepcopy(exif)
+        exif_ts = parse_exif_capture_time(exif)
+        self.assertIsNotNone(exif_ts)
+        self.assertEqual(exif, exif_copy)  # not mutated
+
+        # Chain to occupancy for consistency with other tests
+        board = [["red", None]]
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+
+        # Fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            parse_aware_capture_timestamp(123)
+        with self.assertRaises((TypeError, ValueError)):
+            parse_aware_capture_timestamp("not-a-date")
+        with self.assertRaises((TypeError, ValueError)):
+            parse_aware_capture_timestamp("2026-12-11T18:00:00")  # no offset
+        with self.assertRaises((TypeError, ValueError)):
+            validate_capture_session_id(42)
+        with self.assertRaises((TypeError, ValueError)):
+            validate_capture_session_id("")  # empty
+        with self.assertRaises((TypeError, ValueError)):
+            validate_capture_session_id("bad session!")  # invalid chars
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+
 if __name__ == "__main__":
     unittest.main()
+
