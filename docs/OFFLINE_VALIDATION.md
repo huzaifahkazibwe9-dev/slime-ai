@@ -26,7 +26,7 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-11):
 
-****1475 tests ran, 0 failures, 17 skipped****
+****1476 tests ran, 0 failures, 17 skipped****
 
 - Added `test_offline_evidence_storage_pipeline.py` chaining `evidence_coordinator.audit_transition` with `occupancy_mask.build_occupancy_mask` on pure in-memory boards (≥5x5 for EDGE_WIDTH); confirms INTERIOR_CHANGE_REQUIRES_REVIEW, transition_verified / tile_removals_verified / game_taps_enabled remain false, occupancy stays provisional, inputs not mutated, fail-closed on invalid boards. No private fixtures.
 - Same module chains `storage_rule_audit.audit_storage_rules` and `conveyor_consistency_auditor.build_consistency_report`; confirms reactivation_policy UNVERIFIED_KEEP_DISABLED, live_execution_enabled / gameplay flags remain false, fail-closed on invalid inputs. No private fixtures.
@@ -35,6 +35,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-1
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for powerups inventory and effect description on pure in-memory data (purchase_performed / game_action_performed remain false, inputs not mutated, fail-closed on invalid resources). No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for firing_simulator.simulate on pure in-memory 35x35 boards (caller board not mutated, no gameplay flags, advisory only, fail-closed on invalid). No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for conveyor_geometry.calculate_firing_geometry on pure in-memory screen centers (advisory geometry, game_taps_enabled false, verified_screen_position only when explicit, inputs not mutated, fail-closed on invalid pairs/segments/dimensions). No private fixtures.
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for bonded_group_simulator.simulate_bonded_group on pure in-memory GameState (advisory dry-run, safety flags false, source state unchanged by default, inputs not mutated, fail-closed on invalid state/id/consume_state). No private fixtures.
 - Storage rule audit remains fail-closed and reports `UNVERIFIED_KEEP_DISABLED`.
 - 17 tests remain skipped because private Level 39 / conveyor evidence fixtures are not in the public repository.
 

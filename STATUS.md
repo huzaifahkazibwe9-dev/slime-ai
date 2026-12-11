@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with reachability_auditor.trace_lane on pure in-memory data; verified 1475-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with bonded_group_simulator.simulate_bonded_group on pure in-memory GameState; verified 1476-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -55,14 +55,15 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain conveyor_geometry.calculate_firing_geometry on pure in-memory screen centers; confirms advisory geometry report with game_taps_enabled remaining false, verified_screen_position reflecting the explicit flag only, inputs not mutated, and fail-closed TypeError/ValueError on invalid numeric pairs, unknown segments, and non-positive dimensions. No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `sequential_firing_simulator.simulate_sequence` on pure in-memory boards and shooter dicts; confirms original board unchanged, gameplay_actions_performed remains False, inputs not mutated, and fail-closed TypeError/ValueError on invalid data. No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `reachability_auditor.trace_lane` on pure in-memory boards; confirms advisory lane status (no gameplay flags), board not mutated, and fail-closed TypeError/ValueError on invalid boards, cells, directions or colours. No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `bonded_group_simulator.simulate_bonded_group` on pure in-memory GameState; confirms advisory dry-run (gameplay_verified / evidence_verified / live_execution_allowed / gameplay_actions_performed / game_taps_enabled remain false), source state unchanged by default, inputs not mutated, and fail-closed TypeError/ValueError on invalid state, shooter id, or consume_state. No private fixtures. Offline/advisory only.
 
-- Latest verified local baseline (2026-12-11): **1475 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after reachability_auditor.trace_lane chain on pure in-memory data)
+- Latest verified local baseline (2026-12-11): **1476 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after bonded_group_simulator.simulate_bonded_group chain on pure in-memory data)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1474-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1476-test baseline
 - Remaining gaps and blocked items are explicitly listed
 
 ---
