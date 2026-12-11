@@ -855,6 +855,78 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trace_lane([["red", ""]], (0, 0), "right", "red")
 
+    def test_bonded_group_simulator_on_synthetic_state_keeps_flags_false(self):
+        """Chain bonded_group_simulator.simulate_bonded_group into the offline pipeline.
+        Confirms advisory dry-run on pure in-memory GameState (safety flags remain false,
+        source state unchanged by default, inputs not mutated) and fail-closed
+        TypeError/ValueError on invalid state, shooter id, or consume_state.
+        No private fixtures. Offline/advisory only.
+        """
+        from bonded_group_simulator import simulate_bonded_group
+        from game_state import GameState, Shooter
+
+        a = Shooter("A", "red", 2, "right", -1, 0, accessible=True)
+        b = Shooter("B", "red", 2, "right", -1, 1, accessible=True)
+        a.bonded_ids = ["B"]
+        b.bonded_ids = ["A"]
+        state = GameState(
+            board=[["red", "blue"], ["red", "red"]],
+            shooters={"A": a, "B": b},
+        )
+        original_board = deepcopy(state.board)
+        original_conveyor = list(state.conveyor)
+        original_ammo = {k: v.ammo for k, v in state.shooters.items()}
+
+        report = simulate_bonded_group(state, "A")
+        self.assertEqual(report["status"], "SIMULATED")
+        self.assertEqual(report["shooter_ids"], ["A", "B"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["source_state_unchanged"])
+        # Source inputs not mutated
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.conveyor, original_conveyor)
+        self.assertEqual(
+            {k: v.ammo for k, v in state.shooters.items()},
+            original_ammo,
+        )
+
+        # Capacity / not selectable remains advisory
+        limited = GameState(
+            board=[["red", "blue"], ["red", "red"]],
+            shooters={
+                "A": Shooter("A", "red", 2, "right", accessible=True, bonded_ids=["B"]),
+                "B": Shooter("B", "red", 2, "right", accessible=True, bonded_ids=["A"]),
+                **{
+                    f"X{i}": Shooter(f"X{i}", "blue", 1, "right", accessible=False)
+                    for i in range(4)
+                },
+            },
+            conveyor=[f"X{i}" for i in range(4)],
+        )
+        not_sel = simulate_bonded_group(limited, "A")
+        self.assertEqual(not_sel["status"], "GROUP_NOT_SELECTABLE")
+        self.assertFalse(not_sel["game_taps_enabled"])
+        self.assertFalse(not_sel["live_execution_allowed"])
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            simulate_bonded_group("not a state", "A")
+        with self.assertRaises(TypeError):
+            simulate_bonded_group(state, True)
+        with self.assertRaises(TypeError):
+            simulate_bonded_group(state, "")
+        with self.assertRaises(ValueError):
+            simulate_bonded_group(state, "UNKNOWN")
+        with self.assertRaises(TypeError):
+            simulate_bonded_group(state, "A", consume_state=1)
+        with self.assertRaises(ValueError):
+            bad = GameState(board=[], shooters={})
+            simulate_bonded_group(bad, "A")
+
 if __name__ == "__main__":
     unittest.main()
 
