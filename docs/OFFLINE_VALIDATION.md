@@ -26,7 +26,7 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-11):
 
-**1460 tests ran, 0 failures, 17 skipped**
+**1461 tests ran, 0 failures, 17 skipped**
 
 - Extended synthetic offline end-to-end pipeline regressions for capture_provenance helpers on pure in-memory values (valid/invalid timestamps and session IDs, EXIF offset handling, advisory chain to occupancy, gameplay flags remain false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit with additional fail-closed RGB/label/dimension cases, occupancy chain (advisory report, gameplay_verified / gameplay_taps_enabled remain false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.

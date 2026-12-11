@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with capture_provenance advisory chain; verified 1460-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with accessibility_auditor extended advisory chain; verified 1461-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -47,7 +47,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
 - Extended synthetic offline end-to-end pipeline regressions for capture_provenance helpers (parse_aware_capture_timestamp, validate_capture_session_id, parse_exif_capture_time) with fail-closed cases, occupancy chain, and safety flags remaining false. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1460 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after capture_provenance advisory chain)
+- Latest verified local baseline (2026-12-11): **1461 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after accessibility_auditor extended advisory chain)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation

@@ -4689,9 +4689,63 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             validate_capture_session_id("bad session!")  # invalid chars
 
         # Safety
-        self.assertFalse(main.GAME_TAPS_ENABLED)
 
+
+
+
+
+    def test_synthetic_accessibility_auditor_extended_advisory_chain(self):
+        """Extend synthetic offline pipeline with accessibility_auditor.audit_accessibility
+        chained to occupancy_mask on pure in-memory GameState.
+        Confirms advisory report with evidence_verified / live_execution_allowed /
+        gameplay_actions_performed / game_taps_enabled remaining false,
+        inputs not mutated, occupancy provisional, and fail-closed TypeError
+        on invalid data. No private fixtures. Offline/advisory only.
+        """
+        import copy
+        from accessibility_auditor import audit_accessibility
+        from occupancy_mask import build_occupancy_mask
+        from game_state import GameState, Shooter
+        import main
+
+        # Synthetic state
+        shooters = {
+            "A": Shooter(id="A", color="red", ammo=2, accessible=True, panel_center=(10, 10), direction="up"),
+        }
+        board = [["red", None], [None, "blue"]]
+        state = GameState(board=board, shooters=shooters)
+        state_copy = copy.deepcopy(state)
+        obs = {}
+        obs_copy = copy.deepcopy(obs)
+
+        report = audit_accessibility(state, obs)
+        self.assertEqual(report["groups_checked"], 1)
+        self.assertEqual(report["eligible_groups"], 0)
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["source_state_unchanged"])
+        self.assertIn("NO_VERIFIED_TAPPABILITY_OBSERVATION", report["results"][0]["reasons"])
+
+        # Inputs not mutated
+        self.assertEqual(state.board, state_copy.board)
+        self.assertEqual(state.shooters["A"].ammo, state_copy.shooters["A"].ammo)
+        self.assertEqual(obs, obs_copy)
+
+        # Chain to occupancy
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Additional fail-closed
+        with self.assertRaises((TypeError, ValueError)):
+            audit_accessibility("bad", {})
+        with self.assertRaises((TypeError, ValueError)):
+            audit_accessibility(state, "not-dict")
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
 
 if __name__ == "__main__":
     unittest.main()
-
