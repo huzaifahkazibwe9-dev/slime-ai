@@ -1143,5 +1143,77 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             simulate_batch_schedule(shooter_records, ["not a dict"])
 
 
+
+    def test_dynamic_multi_batch_on_synthetic_state_keeps_flags_false(self):
+        """Chain dynamic_multi_batch.simulate_dynamic_multi_batch into the offline pipeline.
+        Confirms advisory dynamic multi-batch simulation on pure in-memory GameState
+        (evidence_verified / live_execution_allowed / gameplay_actions_performed /
+        game_taps_enabled remain false), source state unchanged, schedule_valid for
+        simple valid case, limitations noted, and fail-closed TypeError/ValueError
+        on invalid state, batches, or config. No private fixtures. Offline/advisory only.
+        """
+        from dynamic_multi_batch import simulate_dynamic_multi_batch
+        from conveyor_simulator import SimulatorConfig
+        from copy import deepcopy
+
+        board = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        s1 = Shooter(
+            id="s1", color="red", ammo=3, direction="up",
+            bonded_ids=["s2"], group_id="g1", accessible=True,
+        )
+        s2 = Shooter(
+            id="s2", color="red", ammo=2, direction="up",
+            bonded_ids=["s1"], group_id="g1", accessible=True,
+        )
+        state = GameState(board=board, shooters={"s1": s1, "s2": s2})
+        batches = [{"groups": ["g1"]}]
+        original_board = deepcopy(state.board)
+        original_ammo = state.shooters["s1"].ammo
+
+        report = simulate_dynamic_multi_batch(state, batches)
+        self.assertEqual(report.get("status"), "SIMULATED")
+        self.assertTrue(report.get("schedule_valid"))
+        self.assertFalse(report.get("evidence_verified", True))
+        self.assertFalse(report.get("live_execution_allowed", True))
+        self.assertFalse(report.get("gameplay_actions_performed", True))
+        self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertTrue(report.get("source_state_unchanged"))
+        self.assertTrue(report.get("source_state_integrity_checked"))
+        self.assertFalse(report.get("full_level_complete", True))
+        self.assertFalse(report.get("live_level_completion_verified", True))
+        self.assertFalse(report.get("conveyor_timing_calibrated", True))
+        self.assertIsInstance(report.get("group_simulations"), list)
+        self.assertIn("limitations", report)
+        # Source inputs not mutated
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.shooters["s1"].ammo, original_ammo)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch("not a state", batches)
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(state, "not a list")
+        with self.assertRaises(ValueError):
+            bad = GameState(board=[], shooters={})
+            simulate_dynamic_multi_batch(bad, batches)
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(state, batches, config="not a config")
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(state, batches, allow_storage_reactivation="yes")
+        with self.assertRaises(TypeError):
+            simulate_dynamic_multi_batch(state, batches, accessibility_resolver="not callable")
+        # Non-dict batch yields incomplete simulation (fail-closed advisory)
+        bad_report = simulate_dynamic_multi_batch(state, ["not a dict"])
+        self.assertEqual(bad_report.get("status"), "SIMULATION_INCOMPLETE")
+        self.assertFalse(bad_report.get("schedule_valid"))
+        self.assertEqual(bad_report.get("failure", {}).get("reason"), "BATCH_MUST_BE_A_MAPPING")
+        self.assertFalse(bad_report.get("game_taps_enabled", True))
+
+
+
 if __name__ == "__main__":
     unittest.main()

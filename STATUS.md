@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule on pure in-memory GameState; verified 1479-test baseline)
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with dynamic_multi_batch.simulate_dynamic_multi_batch on pure in-memory GameState; verified 1481-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -48,15 +48,16 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `evolving_board_planner.plan_evolving_board` on pure in-memory GameState; confirms advisory beam-search plan (evidence_verified / live_execution_allowed / gameplay_actions_performed / game_taps_enabled remain false), source state unchanged, blockers include conveyor schedule and dynamic accessibility notes, inputs not mutated, and fail-closed TypeError/ValueError on invalid state or search parameters. No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule` on pure in-memory GameState; confirms advisory capacity-aware schedule (evidence_verified / live_execution_allowed / gameplay_actions_performed / game_taps_enabled remain false), source state unchanged, blockers include uncalibrated conveyor timing and dynamic accessibility notes, inputs not mutated, and fail-closed TypeError/ValueError on invalid state, config, or search parameters. No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) to also chain `dynamic_multi_batch.simulate_dynamic_multi_batch` on pure in-memory GameState; confirms advisory dynamic multi-batch simulation (evidence_verified / live_execution_allowed / gameplay_actions_performed / game_taps_enabled remain false), source state unchanged, schedule_valid for simple valid cases, limitations noted, inputs not mutated, and fail-closed TypeError/ValueError on invalid state, batches, or config. No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) chain many advisory modules on pure in-memory data including evidence_coordinator, occupancy_mask, storage_rule_audit, persistent_transition, rgb_transition_audit, region_graph, color_topology, colour_mapping_auditor, board_transition_auditor, readiness assess, edge_change_guard, ammo_reconciliation, identity_tracker, powerups, firing_simulator, conveyor_geometry, sequential_firing_simulator, reachability_auditor, bonded_group_simulator, dynamic_board_simulator, and firing_evaluator.evaluate_firing_target / trace_firing_path
 - firing_evaluator chain confirms advisory MATCH / BLOCKED_BY_DIFFERENT_COLOUR / TARGET_FOUND_COLOUR_UNVERIFIED / NO_TARGET, source board not mutated, and fail-closed TypeError/ValueError on invalid state, entry_cell, direction, or shooter_colour. No private fixtures. Offline/advisory only.
-- Latest verified local baseline (2026-12-11): **1480 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after multi_batch_planner.simulate_batch_schedule chain on pure in-memory data)
+- Latest verified local baseline (2026-12-11): **1481 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after dynamic_multi_batch.simulate_dynamic_multi_batch chain on pure in-memory GameState)
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1479-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1481-test baseline
 - Remaining gaps and blocked items are explicitly listed
 
 ---

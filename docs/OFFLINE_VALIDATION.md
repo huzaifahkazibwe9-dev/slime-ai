@@ -26,7 +26,7 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-11):
 
-**1480 tests ran, 0 failures, 17 skipped**
+**1481 tests ran, 0 failures, 17 skipped**
 
 - Added `test_offline_evidence_storage_pipeline.py` chaining `evidence_coordinator.audit_transition` with `occupancy_mask.build_occupancy_mask` on pure in-memory boards (≥5x5 for EDGE_WIDTH); confirms INTERIOR_CHANGE_REQUIRES_REVIEW, transition_verified / tile_removals_verified / game_taps_enabled remain false, occupancy stays provisional, inputs not mutated, fail-closed on invalid boards. No private fixtures.
 - Same module chains `storage_rule_audit.audit_storage_rules` and `conveyor_consistency_auditor.build_consistency_report`; confirms reactivation_policy UNVERIFIED_KEEP_DISABLED, live_execution_enabled / gameplay flags remain false, fail-closed on invalid inputs. No private fixtures.
@@ -40,6 +40,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-1
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `evolving_board_planner.plan_evolving_board` on pure in-memory GameState (advisory beam-search plan, safety flags false, source state unchanged, blockers include conveyor schedule and dynamic accessibility notes, inputs not mutated, fail-closed on invalid state or search parameters). No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule` on pure in-memory GameState (advisory capacity-aware schedule, safety flags false, source state unchanged, blockers include uncalibrated conveyor timing and dynamic accessibility notes, inputs not mutated, fail-closed on invalid state, config, or search parameters). No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `multi_batch_planner.simulate_batch_schedule` on pure in-memory shooter records and batches (advisory schedule, safety flags false, inputs not mutated, fail-closed on invalid records/batches/config/storage). No private fixtures.
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `dynamic_multi_batch.simulate_dynamic_multi_batch` on pure in-memory GameState (advisory dynamic multi-batch simulation, safety flags false, source state unchanged, schedule_valid for simple valid cases, limitations noted, inputs not mutated, fail-closed on invalid state/batches/config). No private fixtures.
 - Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for dynamic_board_simulator.simulate_dynamic_board on pure in-memory GameState (advisory dry-run, safety flags false, source state unchanged by default, region graphs rebuilt, inputs not mutated, fail-closed on invalid state/id/max_shots/consume_state). No private fixtures.
 - Storage rule audit remains fail-closed and reports `UNVERIFIED_KEEP_DISABLED`.
 - 17 tests remain skipped because private Level 39 / conveyor evidence fixtures are not in the public repository.
