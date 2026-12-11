@@ -1,1 +1,76 @@
-# PLACEHOLDER_AGAIN_DO_NOT
+# Slime AI — Offline Milestone Status
+
+Last updated: 2026-12-11 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with firing_evaluator.evaluate_firing_target on pure in-memory GameState; verified 1478-test baseline)
+
+This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
+It is deliberately conservative. Nothing is marked complete without evidence.
+
+## Legend
+- **Complete** — Independently verified offline with tests or fixtures
+- **Partial** — Substantial progress, remaining gaps documented
+- **Blocked** — Requires human evidence, real Android device data, or external input
+- **Not started**
+
+---
+
+## 1. Android device validation
+**Status: Blocked**
+
+- Screenshot ingestion and device compatibility code exists
+- Reproducible validation procedures are partially documented in README
+- **Blocked on**: Actual device evidence from the target Android phone (screenshots, timings, failure modes under real Termux conditions)
+- Do not claim device validation without real device evidence
+
+## 2. Shooter detection validation
+**Status: Partial / Blocked**
+
+- Detection pipeline, sample-quality checks, and low-confidence filtering exist
+- Measurement reporting is present
+- Human-review annotation package is not yet complete
+- **Blocked on**: Human-reviewed ground-truth labels for shooter identities, colours, and ammunition values
+- Never invent ground-truth labels
+
+## 3. End-to-end integration (offline)
+**Status: Partial**
+
+- Screenshot ingestion to board perception to conveyor simulation to planning to solver evaluation path exists
+- Evidence gates and provenance checks are in place
+- Dry-run orchestration is implemented
+- Remaining work: tighter fixture coverage, clearer failure modes when evidence is incomplete, more regression tests around the full offline pipeline
+- Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
+
+## 4. Reliability
+**Status: Partial**
+
+- Large number of unit tests already exist
+- Safety flags (game taps disabled) are consistently enforced
+- Data-integrity and fail-closed behaviour is strong in many modules
+- docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
+- Extended synthetic offline end-to-end pipeline regressions (test_offline_synthetic_pipeline.py) chain many advisory modules on pure in-memory data including evidence_coordinator, occupancy_mask, storage_rule_audit, persistent_transition, rgb_transition_audit, region_graph, color_topology, colour_mapping_auditor, board_transition_auditor, readiness assess, edge_change_guard, ammo_reconciliation, identity_tracker, powerups, firing_simulator, conveyor_geometry, sequential_firing_simulator, reachability_auditor, bonded_group_simulator, dynamic_board_simulator, and firing_evaluator.evaluate_firing_target / trace_firing_path
+- firing_evaluator chain confirms advisory MATCH / BLOCKED_BY_DIFFERENT_COLOUR / TARGET_FOUND_COLOUR_UNVERIFIED / NO_TARGET, source board not mutated, and fail-closed TypeError/ValueError on invalid state, entry_cell, direction, or shooter_colour. No private fixtures. Offline/advisory only.
+- Latest verified local baseline (2026-12-11): **1478 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after firing_evaluator.evaluate_firing_target chain on pure in-memory data)
+- Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
+
+## 5. Documentation
+**Status: Partial**
+
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1478-test baseline
+- Remaining gaps and blocked items are explicitly listed
+
+---
+
+## Current focus (this branch)
+
+Priority order for offline-verifiable work:
+1. Strengthen regression tests around evidence gates and provenance
+2. Improve documentation of remaining offline gaps
+3. Add or tighten fixtures for the end-to-end offline path
+4. Keep STATUS.md accurate after every meaningful change
+
+## Rules reminder
+- Never enable gameplay taps or live automation
+- Never fabricate device results or human labels
+- Never claim 100% completion without evidence
+- Work only on feature branches and open draft PRs
+
+---
