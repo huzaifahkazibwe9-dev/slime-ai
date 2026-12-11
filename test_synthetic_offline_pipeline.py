@@ -4747,5 +4747,53 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Safety
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+    def test_synthetic_edge_confidence_advisory_chain(self):
+        """Extend synthetic offline pipeline with edge_confidence.analyze_board
+        chained to occupancy_mask on pure in-memory board.
+        Confirms advisory report with tile_removals_verified / board_transition_verified /
+        game_taps_enabled remaining false, inputs not mutated, occupancy provisional,
+        and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from edge_confidence import analyze_board
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        # Synthetic board
+        board = [["red", "blue"], ["green", "yellow"]]
+        board_copy = copy.deepcopy(board)
+
+        report = analyze_board(board)
+        self.assertEqual(report["grid_size"], [2, 2])
+        self.assertEqual(report["total_cells"], 4)
+        self.assertEqual(report["boundary_cells"], 4)
+        self.assertEqual(report["interior_cells"], 0)
+        self.assertTrue(report["all_cells_preserved"])
+        self.assertFalse(report["tile_removals_verified"])
+        self.assertFalse(report["board_transition_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+
+        # Inputs not mutated
+        self.assertEqual(board, board_copy)
+
+        # Chain to occupancy
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Additional fail-closed
+        with self.assertRaises((TypeError, ValueError)):
+            analyze_board("not-a-board")
+        with self.assertRaises((TypeError, ValueError)):
+            analyze_board([])
+        with self.assertRaises((TypeError, ValueError)):
+            analyze_board([[""]])
+        with self.assertRaises((TypeError, ValueError)):
+            analyze_board([["red"], ["blue", "green"]])  # non-rectangular
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 if __name__ == "__main__":
     unittest.main()
