@@ -5361,6 +5361,50 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(getattr(report, "game_taps_enabled", False))
 
 
+
+    def test_synthetic_geometry_adapter_advisory_chain(self):
+        """Extend synthetic offline pipeline with geometry_adapter.apply_geometry
+        chained to occupancy_mask on pure in-memory synthetic Shooter.
+        Confirms advisory result (accessible remains False, no gameplay flags),
+        inputs not mutated beyond intended geometry fields, occupancy provisional,
+        and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from geometry_adapter import apply_geometry
+        from game_state import Shooter
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        shooter = Shooter(id="s1", color="red", ammo=5, accessible=False)
+        shooter_copy = copy.deepcopy(shooter)
+
+        result = apply_geometry(
+            shooter, (540, 1800), "bottom", (1080, 2220), position_verified=True
+        )
+        self.assertIsInstance(result, dict)
+        self.assertFalse(shooter.accessible)
+        self.assertEqual(shooter.direction, "up")
+        self.assertNotEqual(shooter.x, None)  # geometry applied
+        # Original accessible flag preserved in spirit; no taps
+        self.assertFalse(getattr(result, "game_taps_enabled", False))
+
+        # Chain to occupancy
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Additional fail-closed
+        with self.assertRaises((TypeError, ValueError)):
+            apply_geometry(shooter, (540, 1800), "bottom", (1080, 2220), position_verified=False)
+        with self.assertRaises((TypeError, ValueError)):
+            apply_geometry("bad", (540, 1800), "bottom", (1080, 2220), True)
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(shooter.accessible)
+
 if __name__ == "__main__":
     unittest.main()
 

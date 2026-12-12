@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with firing_evaluator.evaluate_firing_target advisory chain to occupancy_mask; verified 1494-test baseline)
+Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with geometry_adapter.apply_geometry advisory chain to occupancy_mask; verified 1495-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -62,7 +62,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-12): **1494 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding firing_evaluator.evaluate_firing_target advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-12): **1495 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding geometry_adapter.apply_geometry advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**
