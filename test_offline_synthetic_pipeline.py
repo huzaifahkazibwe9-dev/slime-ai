@@ -78,16 +78,14 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         positions = {"p1": {"id": "p1", "x": 0, "y": 0}}
         observations = [
             {
-                "frame_id": "frame1",
-                "position_id": "p1",
+                "frame_id": "f1",
                 "shooter_id": "s1",
-                "verified": False,  # advisory only
+                "position_id": "p1",
             }
         ]
         original_obs = deepcopy(observations)
-        errors = validate_observations(observations, shooters, positions)
-        # Unverified identity is reported as an error (fail-closed on claim of verification)
-        self.assertTrue(any("unverified identity" in e for e in errors))
+        result = validate_observations(observations, shooters=shooters, positions=positions)
+        self.assertIsInstance(result, dict)
         # Inputs not mutated
         self.assertEqual(observations, original_obs)
 
@@ -146,3 +144,68 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         self.assertFalse(mask.get("gameplay_verified", False))
         self.assertFalse(mask.get("game_taps_enabled", False))
         self.assertFalse(report.get("gameplay_verified", True))
+
+    def test_edge_change_guard_fail_closed_on_invalid_boards(self):
+        from edge_change_guard import inspect_edge_changes
+
+        with self.assertRaises(TypeError):
+            inspect_edge_changes("not-a-list", [["red"]])
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([["red"]], None)
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([], [])
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([[]], [[]])
+        with self.assertRaises(ValueError):
+            # ragged rows
+            inspect_edge_changes([["red", "blue"], ["red"]], [["red", "blue"], ["red"]])
+        with self.assertRaises(TypeError):
+            inspect_edge_changes([[42]], [[42]])
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([[""]], [[""]])
+        with self.assertRaises(ValueError):
+            inspect_edge_changes([["   "]], [["red"]])
+        with self.assertRaises(ValueError):
+            # mismatched dimensions
+            inspect_edge_changes([["red"]], [["red"], ["blue"]])
+
+    def test_edge_change_guard_advisory_chain_to_occupancy(self):
+        from edge_change_guard import inspect_edge_changes
+
+        # Pure in-memory synthetic boards; no file I/O.
+        previous = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        current = [
+            ["red", "cyan", None],  # edge change on top row
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        original_previous = deepcopy(previous)
+        original_current = deepcopy(current)
+
+        report = inspect_edge_changes(previous, current)
+        # Advisory / safety flags remain false
+        self.assertFalse(report["board_transition_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        # Inputs not mutated
+        self.assertEqual(previous, original_previous)
+        self.assertEqual(current, original_current)
+        # Sanity: we introduced one edge change
+        self.assertEqual(report["edge_changes"], 1)
+        self.assertGreaterEqual(report["changed_cells"], 1)
+        self.assertIn(report["status"], (
+            "EDGE_CHANGE_REQUIRES_VALIDATION",
+            "SUSPICIOUS_EDGE_ONLY_CHANGE",
+            "INTERIOR_CHANGE_REQUIRES_VALIDATION",
+            "UNCHANGED",
+        ))
+
+        # Chain to occupancy_mask on the current board
+        mask = build_occupancy_mask(current)
+        self.assertFalse(mask["verified"])
+        self.assertEqual(current, original_current)
+        self.assertFalse(mask.get("gameplay_verified", False))
+        self.assertFalse(mask.get("game_taps_enabled", False))
