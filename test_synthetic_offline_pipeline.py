@@ -5317,6 +5317,51 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(report.get("game_taps_enabled", True))
 
 
+
+
+    def test_synthetic_firing_evaluator_advisory_chain(self):
+        """Extend synthetic offline pipeline with firing_evaluator.evaluate_firing_target
+        chained to occupancy_mask on pure in-memory synthetic GameState.
+        Confirms advisory result (no gameplay flags claimed), inputs not mutated,
+        occupancy provisional (verified=False), and fail-closed TypeError/ValueError
+        on invalid data. No private fixtures. Offline/advisory only.
+        """
+        import copy
+        from firing_evaluator import evaluate_firing_target
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        state = self.minimal_state
+        state_copy = copy.deepcopy(state)
+
+        report = evaluate_firing_target(state, (0, 1), "up", shooter_colour="red")
+        self.assertIsInstance(report, dict)
+        self.assertIn("status", report)
+        self.assertNotIn("game_taps_enabled", report)  # does not claim taps
+        self.assertNotIn("gameplay_verified", report)
+        self.assertEqual(state.board, state_copy.board)
+        self.assertEqual(list(state.shooters.keys()), list(state_copy.shooters.keys()))
+
+        # Chain to occupancy
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Additional fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            evaluate_firing_target(state, (0, 1), "diagonal")
+        with self.assertRaises((TypeError, ValueError)):
+            evaluate_firing_target(state, (0,), "up")
+        with self.assertRaises((TypeError, ValueError)):
+            evaluate_firing_target(state, (0, 1), "up", shooter_colour=False)
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(getattr(report, "game_taps_enabled", False))
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
