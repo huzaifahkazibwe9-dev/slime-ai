@@ -15,6 +15,9 @@ from decision_planner import plan_next_decision
 from orchestration import evidence_status
 from identity_tracker import validate_observations
 from occupancy_mask import build_occupancy_mask
+from region_graph import build_region_graph
+
+
 
 
 def make_synthetic_state():
@@ -97,3 +100,49 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         # No gameplay verification claimed
         self.assertFalse(mask.get("gameplay_verified", False))
         self.assertFalse(mask.get("game_taps_enabled", False))
+
+    def test_region_graph_fail_closed_on_invalid_board(self):
+        with self.assertRaises(TypeError):
+            build_region_graph("not-a-list")
+        with self.assertRaises(TypeError):
+            build_region_graph(None)
+        with self.assertRaises(ValueError):
+            build_region_graph([])
+        with self.assertRaises(ValueError):
+            build_region_graph([[]])
+        with self.assertRaises(ValueError):
+            build_region_graph([["red", "blue"], ["red"]])  # ragged
+        with self.assertRaises(TypeError):
+            build_region_graph([[42]])  # non-string colour
+        with self.assertRaises(ValueError):
+            build_region_graph([[""]])  # empty colour
+        with self.assertRaises(ValueError):
+            build_region_graph([["   "]])  # whitespace
+
+    def test_region_graph_advisory_chain_to_occupancy(self):
+        # Pure in-memory synthetic board; no file I/O.
+        board = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        original_board = deepcopy(board)
+        report = build_region_graph(board)
+        # Advisory flags remain false
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        # Inputs not mutated
+        self.assertEqual(board, original_board)
+        # Sanity on structure
+        self.assertGreater(report["region_count"], 0)
+        self.assertTrue(report["checks"]["all_occupied_cells_assigned"])
+        self.assertTrue(report["checks"]["region_sizes_sum_to_board"])
+
+        # Chain to occupancy_mask
+        mask = build_occupancy_mask(board)
+        self.assertFalse(mask["verified"])
+        self.assertEqual(board, original_board)
+        # No gameplay verification claimed
+        self.assertFalse(mask.get("gameplay_verified", False))
+        self.assertFalse(mask.get("game_taps_enabled", False))
+        self.assertFalse(report.get("gameplay_verified", True))

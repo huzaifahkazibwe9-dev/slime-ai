@@ -26,9 +26,12 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
 
-**1348 tests ran, 0 failures, 17 skipped**
+**1350 tests ran, 0 failures, 17 skipped**
 
-- Extended synthetic offline end-to-end pipeline regressions for identity_tracker.validate_observations (fail-closed TypeError on non-list/non-dict inputs; advisory chain to occupancy_mask on pure in-memory board confirming unverified identity errors reported, occupancy verified=False, inputs not mutated, no gameplay_verified or game_taps_enabled). No private fixtures. Offline/advisory only.
+
+- Extended synthetic offline end-to-end pipeline regressions for region_graph.build_region_graph (fail-closed TypeError/ValueError on non-list/empty/ragged/non-string/empty/whitespace colour boards; advisory chain to occupancy_mask on pure in-memory board confirming gameplay_verified/game_taps_enabled false, region checks pass, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for identity_tracker.validate_observations (fail-closed TypeError on non-list/non-dict inputs; advisory chain to occupancy_mask on pure in-memory board confirming unverified identity errors reported, occupancy verified=False, inputs not mutated, no gameplay_verified or game_taps_enabled). No private fixtures. Offline/advisory only.
+
 - Prior: Extended synthetic offline end-to-end pipeline regressions for conveyor_geometry.calculate_firing_geometry chained to occupancy_mask on pure in-memory values (advisory geometry report, game_taps_enabled false, verified_screen_position reflecting input only, inputs not mutated, occupancy provisional, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for color_components.find_components chained to occupancy_mask on pure in-memory board (advisory component report, inputs not mutated, occupancy provisional with verified false, fail-closed TypeError/ValueError on invalid data including None/empty/non-rectangular). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for edge_confidence.analyze_board chained to occupancy_mask on pure in-memory board (advisory report, tile_removals_verified / board_transition_verified / game_taps_enabled remain false, inputs not mutated, occupancy provisional, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
