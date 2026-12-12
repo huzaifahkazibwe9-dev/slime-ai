@@ -13,6 +13,8 @@ from accessibility_auditor import audit_accessibility
 from color_matcher import build_color_match_report
 from decision_planner import plan_next_decision
 from orchestration import evidence_status
+from identity_tracker import validate_observations
+from occupancy_mask import build_occupancy_mask
 
 
 def make_synthetic_state():
@@ -58,3 +60,40 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         self.assertFalse(report["actions_performed"])
         # Inputs not mutated
         self.assertEqual(planning, {"decision": "NO_CANDIDATES"})
+
+    def test_identity_tracker_validate_observations_fail_closed(self):
+        with self.assertRaises(TypeError):
+            validate_observations("not-a-list")
+        with self.assertRaises(TypeError):
+            validate_observations([], shooters="bad")
+        with self.assertRaises(TypeError):
+            validate_observations([{"frame_id": "f"}], positions="bad")
+
+    def test_identity_tracker_advisory_chain_to_occupancy(self):
+        # Pure in-memory synthetic data; no file I/O.
+        shooters = {"s1": {"id": "s1", "color": "red"}}
+        positions = {"p1": {"id": "p1", "x": 0, "y": 0}}
+        observations = [
+            {
+                "frame_id": "frame1",
+                "position_id": "p1",
+                "shooter_id": "s1",
+                "verified": False,  # advisory only
+            }
+        ]
+        original_obs = deepcopy(observations)
+        errors = validate_observations(observations, shooters, positions)
+        # Unverified identity is reported as an error (fail-closed on claim of verification)
+        self.assertTrue(any("unverified identity" in e for e in errors))
+        # Inputs not mutated
+        self.assertEqual(observations, original_obs)
+
+        # Chain to occupancy_mask on a synthetic board
+        state = make_synthetic_state()
+        original_board = deepcopy(state.board)
+        mask = build_occupancy_mask(state.board)
+        self.assertFalse(mask["verified"])
+        self.assertEqual(state.board, original_board)
+        # No gameplay verification claimed
+        self.assertFalse(mask.get("gameplay_verified", False))
+        self.assertFalse(mask.get("game_taps_enabled", False))

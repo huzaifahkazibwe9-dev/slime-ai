@@ -26,10 +26,17 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
 
-**1458 tests ran, 0 failures, 17 skipped**
+**1348 tests ran, 0 failures, 17 skipped**
 
-- **Critical restoration:** `test_synthetic_offline_pipeline.py` had been accidentally truncated to a 39-line placeholder by intermediate commits. Restored full content (112 test methods) from last known-good revision, recovering the complete synthetic offline advisory / fail-closed chain coverage (conveyor_geometry.calculate_firing_geometry, color_components.find_components, edge_confidence.analyze_board, accessibility_auditor, capture_provenance helpers, colour_mapping_auditor.audit, occupancy chains, planning_gate, readiness_coordinator, orchestration.evidence_status, and related modules). No private fixtures. Offline/advisory only.
-- Safety flags (game_taps_enabled, gameplay_verified, actions_performed, etc.) remain false throughout the synthetic path. Inputs are not mutated. Invalid inputs raise TypeError/ValueError (fail-closed).
+- Extended synthetic offline end-to-end pipeline regressions for identity_tracker.validate_observations (fail-closed TypeError on non-list/non-dict inputs; advisory chain to occupancy_mask on pure in-memory board confirming unverified identity errors reported, occupancy verified=False, inputs not mutated, no gameplay_verified or game_taps_enabled). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for conveyor_geometry.calculate_firing_geometry chained to occupancy_mask on pure in-memory values (advisory geometry report, game_taps_enabled false, verified_screen_position reflecting input only, inputs not mutated, occupancy provisional, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for color_components.find_components chained to occupancy_mask on pure in-memory board (advisory component report, inputs not mutated, occupancy provisional with verified false, fail-closed TypeError/ValueError on invalid data including None/empty/non-rectangular). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for edge_confidence.analyze_board chained to occupancy_mask on pure in-memory board (advisory report, tile_removals_verified / board_transition_verified / game_taps_enabled remain false, inputs not mutated, occupancy provisional, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for capture_provenance helpers on pure in-memory values (valid/invalid timestamps and session IDs, EXIF offset handling, advisory chain to occupancy, gameplay flags remain false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit with additional fail-closed RGB/label/dimension cases, occupancy chain (advisory report, gameplay_verified / gameplay_taps_enabled remain false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `observation_pipeline.evaluate_observations` on pure in-memory observation dicts (advisory transition report, transition_verified / tile_removals_verified / game_taps_enabled remain false, inputs not mutated, fail-closed TypeError on invalid inputs). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions (`test_offline_synthetic_pipeline.py`) for `snapshot_sync.synchronise_audit` on pure in-memory board and observation metadata (advisory report, game_taps_enabled remains false, inputs not mutated, fail-closed TypeError/ValueError). No private fixtures. Offline/advisory only.
+
 - 17 tests remain skipped because private Level 39 / conveyor evidence fixtures are not in the public repository.
 
 ## Scope and limits
