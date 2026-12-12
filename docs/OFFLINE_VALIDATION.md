@@ -26,9 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
 
-**1491 tests ran, 0 failures, 17 skipped**
+**1492 tests ran, 0 failures, 17 skipped**
 
-- Extended synthetic offline end-to-end pipeline regressions for readiness_coordinator.assess (fail-closed TypeError on non-GameState and non-dict audit/calibration/identity/firing; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming diagnostic_ready, all live flags false, original board unchanged, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for observation_pipeline.evaluate_observations (fail-closed TypeError on non-dict previous/current; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 observation boards confirming game_taps_enabled/transition_verified/tile_removals_verified false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for readiness_coordinator.assess (fail-closed TypeError on non-GameState and non-dict audit/calibration/identity/firing; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming diagnostic_ready, all live flags false, original board unchanged, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for solver.simulate_shot (fail-closed TypeError on non-GameState and invalid shooter_id including bool/empty; advisory chain to occupancy_mask on pure in-memory synthetic data; safety flags remain false). No private fixtures. Offline/advisory only.
 
 ## Safety invariants verified offline

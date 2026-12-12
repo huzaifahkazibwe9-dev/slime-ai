@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with readiness_coordinator.assess advisory chain to occupancy_mask; verified 1491-test baseline)
+Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with observation_pipeline.evaluate_observations advisory chain to occupancy_mask; verified 1492-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -47,7 +47,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
-- Latest: Extended synthetic offline end-to-end pipeline regressions for readiness_coordinator.assess (fail-closed TypeError on non-GameState and non-dict inputs; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming diagnostic_ready, all live flags false, original board unchanged, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for observation_pipeline.evaluate_observations (fail-closed TypeError on non-dict previous/current; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 observation boards confirming game_taps_enabled/transition_verified/tile_removals_verified false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for readiness_coordinator.assess (fail-closed TypeError on non-GameState and non-dict inputs; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming diagnostic_ready, all live flags false, original board unchanged, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for solver.simulate_shot (fail-closed TypeError on non-GameState / invalid shooter_id including bool/empty; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming no gameplay flags, inputs mutated only by the simulated shot, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for shooter_order_planner.plan_orders (fail-closed TypeError/ValueError on non-list board/shooters, empty shooters, invalid conveyor_capacity; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_actions_performed false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for powerup_planner.evaluate_powerup_candidates (fail-closed TypeError on non-GameState / invalid board; non-PowerUpInventory returns ineligible; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming game_action_performed false, state_unchanged/inventory_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
@@ -59,7 +60,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-12): **1491 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding readiness_coordinator.assess advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-12): **1492 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding observation_pipeline.evaluate_observations advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**
