@@ -26,10 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
 
-**1489 tests ran, 0 failures, 17 skipped**
+**1490 tests ran, 0 failures, 17 skipped**
 
-- Extended synthetic offline end-to-end pipeline regressions for solver.simulate_shot (fail-closed TypeError on non-GameState and invalid shooter_id including bool/empty; advisory chain to occupancy_mask on pure in-memory synthetic data; safety flags remain false). No private fixtures. Offline/advisory only.
-- Prior: Extended synthetic offline end-to-end pipeline regressions for powerup_planner.evaluate_powerup_candidates (fail-closed TypeError on non-GameState and invalid board; advisory chain to occupancy_mask on pure in-memory synthetic data; safety flags remain false). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for firing_simulator.simulate (fail-closed TypeError/ValueError on non-list board, invalid direction/lane/ammo/colour; advisory chain to occupancy_mask on pure in-memory synthetic data; original board unchanged, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for solver.simulate_shot (fail-closed TypeError on non-GameState and invalid shooter_id including bool/empty; advisory chain to occupancy_mask on pure in-memory synthetic data; safety flags remain false). No private fixtures. Offline/advisory only.
 
 ## Safety invariants verified offline
 

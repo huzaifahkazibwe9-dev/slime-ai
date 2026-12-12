@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with solver.simulate_shot advisory chain to occupancy_mask; verified 1489-test baseline)
+Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with firing_simulator.simulate advisory chain to occupancy_mask; verified 1490-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -47,7 +47,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
-- Latest: Extended synthetic offline end-to-end pipeline regressions for solver.simulate_shot (fail-closed TypeError on non-GameState / invalid shooter_id including bool/empty; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming no gameplay flags, inputs mutated only by the simulated shot, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for firing_simulator.simulate (fail-closed TypeError/ValueError on non-list board, invalid direction/lane/ammo/colour; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 board confirming original board unchanged, private simulated copy, occupancy verified=False, no gameplay flags). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for solver.simulate_shot (fail-closed TypeError on non-GameState / invalid shooter_id including bool/empty; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming no gameplay flags, inputs mutated only by the simulated shot, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for shooter_order_planner.plan_orders (fail-closed TypeError/ValueError on non-list board/shooters, empty shooters, invalid conveyor_capacity; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_actions_performed false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for powerup_planner.evaluate_powerup_candidates (fail-closed TypeError on non-GameState / invalid board; non-PowerUpInventory returns ineligible; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming game_action_performed false, state_unchanged/inventory_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for conveyor_simulator.create_simulator (fail-closed TypeError/ValueError on non-list records, non-dict items, invalid storage_occupied/config, invalid Shooter fields; advisory chain to occupancy_mask on pure in-memory synthetic data confirming simulation_only True, live_actions_performed/live_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
@@ -58,12 +59,12 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-12): **1489 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding solver.simulate_shot advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-12): **1490 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding firing_simulator.simulate advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1489-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1490-test baseline
 
 - Remaining gaps and blocked items are explicitly listed
 
