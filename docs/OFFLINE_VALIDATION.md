@@ -24,11 +24,12 @@ python -m unittest discover -v
 
 ## Current verified baseline
 
-Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
+Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
 
-**1495 tests ran, 0 failures, 17 skipped**
+**1496 tests ran, 0 failures, 17 skipped**
 
-- Extended synthetic offline end-to-end pipeline regressions for geometry_adapter.apply_geometry (fail-closed TypeError/ValueError on invalid shooter/screen_center/segment/image_size/position_verified; advisory chain to occupancy_mask on pure in-memory synthetic Shooter confirming no gameplay flags claimed, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for edge_confidence.analyze_board (fail-closed TypeError/ValueError on non-list board, empty/ragged rows, non-string/empty cells; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 board confirming game_taps_enabled/tile_removals_verified/board_transition_verified false, all_cells_preserved true, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for geometry_adapter.apply_geometry (fail-closed TypeError/ValueError on invalid shooter/screen_center/segment/image_size/position_verified; advisory chain to occupancy_mask on pure in-memory synthetic Shooter confirming no gameplay flags claimed, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for decision_planner.plan_next_decision (fail-closed TypeError on non-GameState and non-dict reports; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming gameplay_verified/game_taps_enabled/actions_performed false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 
 - Extended synthetic offline end-to-end pipeline regressions for observation_pipeline.evaluate_observations (fail-closed TypeError on non-dict previous/current; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 observation boards confirming game_taps_enabled/transition_verified/tile_removals_verified false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
