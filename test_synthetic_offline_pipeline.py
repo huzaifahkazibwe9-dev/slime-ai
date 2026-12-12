@@ -5048,6 +5048,63 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertFalse(main.GAME_TAPS_ENABLED)
             self.assertFalse(report.get("game_taps_enabled", False))
 
+    def test_synthetic_multi_batch_planner_advisory_chain(self):
+            """Extend synthetic offline pipeline with simulate_batch_schedule
+            chained to occupancy_mask on pure in-memory synthetic records.
+            Confirms advisory schedule report with schedule_valid, live_execution_allowed,
+            gameplay_actions_performed and live_taps_enabled remaining false,
+            inputs not mutated, occupancy provisional (verified=False), and
+            fail-closed TypeError on invalid data. No private fixtures.
+            Offline/advisory only.
+            """
+            import copy
+            from multi_batch_planner import simulate_batch_schedule
+            from occupancy_mask import build_occupancy_mask
+            import main
+
+            shooter_records = [{"id": "s1", "group_id": "g1", "colour": "red", "ammo": 2}]
+            batches = [{"groups": ["g1"]}]
+            records_copy = copy.deepcopy(shooter_records)
+            batches_copy = copy.deepcopy(batches)
+
+            report = simulate_batch_schedule(
+                shooter_records,
+                batches,
+                storage_occupied=0,
+                allow_storage_reactivation=False,
+            )
+            self.assertTrue(report["schedule_valid"])
+            self.assertEqual(report["batches_completed"], 1)
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_actions_performed"])
+            self.assertFalse(report.get("live_taps_enabled", False))
+            self.assertFalse(report.get("live_actions_performed", False))
+
+            # Inputs not mutated
+            self.assertEqual(shooter_records, records_copy)
+            self.assertEqual(batches, batches_copy)
+
+            # Chain to occupancy
+            occupancy_board = [["red", "blue"], ["green", "yellow"]]
+            occupancy = build_occupancy_mask(occupancy_board)
+            self.assertFalse(occupancy["verified"])
+            self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+            # Fail-closed cases
+            with self.assertRaises(TypeError):
+                simulate_batch_schedule(None, batches)
+            with self.assertRaises(TypeError):
+                simulate_batch_schedule(shooter_records, "not-a-list")
+            with self.assertRaises(TypeError):
+                simulate_batch_schedule(shooter_records, batches, storage_occupied=-1)
+            with self.assertRaises(TypeError):
+                simulate_batch_schedule(shooter_records, batches, allow_storage_reactivation="yes")
+            with self.assertRaises(TypeError):
+                simulate_batch_schedule(shooter_records, batches, config="not-config")
+
+            # Safety
+            self.assertFalse(main.GAME_TAPS_ENABLED)
+            self.assertFalse(report.get("live_taps_enabled", False))
 
 if __name__ == "__main__":
     unittest.main()

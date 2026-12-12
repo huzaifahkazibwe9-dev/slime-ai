@@ -58,7 +58,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-12): **1478 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding persistent_transition advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-12): **1479 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding multi_batch_planner.simulate_batch_schedule advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**
