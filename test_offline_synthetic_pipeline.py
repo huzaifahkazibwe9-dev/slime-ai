@@ -385,3 +385,74 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         # No gameplay verification claimed
         self.assertFalse(mask.get("gameplay_verified", False))
         self.assertFalse(mask.get("game_taps_enabled", False))
+
+
+    def test_board_transition_auditor_fail_closed_on_invalid_boards(self):
+        from board_transition_auditor import audit_transition
+
+        # Non-list boards
+        with self.assertRaises(TypeError):
+            audit_transition("not-a-list", [["red"]])
+        with self.assertRaises(TypeError):
+            audit_transition([["red"]], "not-a-list")
+        # Empty or mismatched row counts
+        with self.assertRaises(ValueError):
+            audit_transition([], [["red"]])
+        with self.assertRaises(ValueError):
+            audit_transition([["red"]], [])
+        with self.assertRaises(ValueError):
+            audit_transition([["red"]], [["red"], ["blue"]])
+        # Non-list rows
+        with self.assertRaises(TypeError):
+            audit_transition(["not-a-row"], [["red"]])
+        with self.assertRaises(TypeError):
+            audit_transition([["red"]], ["not-a-row"])
+        # Non-rectangular
+        with self.assertRaises(ValueError):
+            audit_transition([["red", "blue"]], [["red"]])
+        with self.assertRaises(ValueError):
+            audit_transition([["red"]], [["red", "blue"]])
+        # Invalid cell types
+        with self.assertRaises(TypeError):
+            audit_transition([[1]], [["red"]])
+        with self.assertRaises(TypeError):
+            audit_transition([["red"]], [[True]])
+        # Empty/whitespace strings
+        with self.assertRaises(ValueError):
+            audit_transition([[""]], [["red"]])
+        with self.assertRaises(ValueError):
+            audit_transition([["red"]], [["   "]])
+
+    def test_board_transition_auditor_advisory_chain_to_occupancy(self):
+        from board_transition_auditor import audit_transition
+
+        # Pure in-memory synthetic data; no file I/O.
+        before = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        after = [
+            ["red", None, None],
+            ["blue", None, "blue"],
+            [None, "green", None],
+        ]
+        original_before = deepcopy(before)
+        original_after = deepcopy(after)
+        report = audit_transition(before, after)
+        # Structural / advisory only; no gameplay verification claimed
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["removed"], 2)
+        self.assertEqual(report["added"], 0)
+        self.assertEqual(report["recoloured"], 0)
+        self.assertEqual(report["errors"], [])
+        # Inputs not mutated
+        self.assertEqual(before, original_before)
+        self.assertEqual(after, original_after)
+        # Chain to occupancy_mask on the after board (provisional)
+        mask = build_occupancy_mask(after)
+        self.assertFalse(mask["verified"])
+        self.assertEqual(after, original_after)
+        # No gameplay verification claimed
+        self.assertFalse(mask.get("gameplay_verified", False))
+        self.assertFalse(mask.get("game_taps_enabled", False))
