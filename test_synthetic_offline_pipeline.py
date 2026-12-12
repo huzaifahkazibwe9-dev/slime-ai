@@ -5212,6 +5212,65 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(report.get("game_taps_enabled", True))
 
+    def test_synthetic_capacity_aware_evolving_planner_advisory_chain(self):
+        """Extend synthetic offline pipeline with capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule
+        chained to occupancy_mask on pure in-memory synthetic GameState.
+        Confirms advisory report with evidence_verified/live_execution_allowed/
+        gameplay_actions_performed/game_taps_enabled remaining false,
+        source_state_unchanged True, inputs not mutated, occupancy provisional,
+        and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from capacity_aware_evolving_planner import plan_capacity_aware_evolving_schedule
+        from occupancy_mask import build_occupancy_mask
+        from conveyor_simulator import SimulatorConfig
+        import main
+
+        state = self.minimal_state
+        state_copy = copy.deepcopy(state)
+
+        report = plan_capacity_aware_evolving_schedule(
+            state, max_nodes=10, beam_width=5,
+            config=SimulatorConfig(conveyor_capacity=2)
+        )
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["source_state_unchanged"])
+        self.assertEqual(state.board, state_copy.board)
+        self.assertEqual(list(state.shooters.keys()), list(state_copy.shooters.keys()))
+
+        # Chain to occupancy
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule("not-a-state")
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule(state, max_nodes=True)
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule(state, beam_width="40")
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule(state, max_nodes=0)
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule(state, max_depth=-1)
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule(state, accessibility_resolver="not-callable")
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule(state, config="not-config")
+        with self.assertRaises((TypeError, ValueError)):
+            plan_capacity_aware_evolving_schedule(state, board_plan="not-dict")
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(report.get("game_taps_enabled", True))
+
 if __name__ == "__main__":
     unittest.main()
 

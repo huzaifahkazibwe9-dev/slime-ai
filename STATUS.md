@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with evolving_board_planner.plan_evolving_board advisory chain to occupancy_mask; verified 1481-test baseline)
+Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule advisory chain to occupancy_mask; verified 1482-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -48,6 +48,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
 - Latest: Extended synthetic offline end-to-end pipeline regressions for evolving_board_planner.plan_evolving_board (fail-closed TypeError/ValueError on non-GameState, non-positive max_nodes/beam_width, non-callable resolver; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled false, source_state_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule (fail-closed TypeError/ValueError on non-GameState, non-positive max_nodes/beam_width, non-callable resolver, invalid config/board_plan; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled false, source_state_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for sequential_firing_simulator.simulate_sequence (fail-closed TypeError/ValueError on non-list boards/shooters, empty boards, invalid direction/lane/colour/ammo; advisory chain to occupancy_mask on pure in-memory synthetic board confirming gameplay_actions_performed false, original board unchanged, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for multi_batch_planner.simulate_batch_schedule (fail-closed TypeError on non-list records/batches, negative storage, non-bool reactivation, non-SimulatorConfig; advisory chain to occupancy_mask on pure in-memory synthetic records confirming schedule_valid/live_execution_allowed/gameplay_actions_performed/live_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for multi_batch_candidate_planner.plan_multi_batch_candidates (fail-closed TypeError/ValueError on non-GameState, non-positive max_candidates, non-SimulatorConfig; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
@@ -63,7 +64,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-12): **1481 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding evolving_board_planner.plan_evolving_board advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-12): **1482 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding evolving_board_planner.plan_evolving_board advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**

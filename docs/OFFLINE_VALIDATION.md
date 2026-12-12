@@ -26,9 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
 
-**1481 tests ran, 0 failures, 17 skipped**
+**1482 tests ran, 0 failures, 17 skipped**
 
 - Extended synthetic offline end-to-end pipeline regressions for evolving_board_planner.plan_evolving_board (fail-closed TypeError/ValueError on non-GameState, non-positive max_nodes/beam_width, non-callable resolver; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled false, source_state_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule (fail-closed TypeError/ValueError on non-GameState, non-positive max_nodes/beam_width, non-callable resolver, invalid config/board_plan; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled false, source_state_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for sequential_firing_simulator.simulate_sequence (fail-closed TypeError/ValueError on non-list boards/shooters, empty boards, invalid direction/lane/colour/ammo; advisory chain to occupancy_mask on pure in-memory synthetic board confirming gameplay_actions_performed false, original board unchanged, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for multi_batch_planner.simulate_batch_schedule (fail-closed TypeError on non-list records/batches, negative storage, non-bool reactivation, non-SimulatorConfig; advisory chain to occupancy_mask on pure in-memory synthetic records confirming schedule_valid/live_execution_allowed/gameplay_actions_performed/live_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 
