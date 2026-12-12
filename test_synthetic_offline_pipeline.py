@@ -5161,6 +5161,57 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(report.get("gameplay_actions_performed", True))
 
+    def test_synthetic_evolving_board_planner_advisory_chain(self):
+        """Extend synthetic offline pipeline with evolving_board_planner.plan_evolving_board
+        chained to occupancy_mask on pure in-memory synthetic GameState.
+        Confirms advisory report with evidence_verified/live_execution_allowed/
+        gameplay_actions_performed/game_taps_enabled remaining false,
+        source_state_unchanged True, inputs not mutated, occupancy provisional,
+        and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from evolving_board_planner import plan_evolving_board
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        state = self.minimal_state
+        state_copy = copy.deepcopy(state)
+
+        report = plan_evolving_board(state, max_nodes=10, beam_width=5)
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report["evidence_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["source_state_unchanged"])
+        self.assertEqual(state.board, state_copy.board)
+        self.assertEqual(list(state.shooters.keys()), list(state_copy.shooters.keys()))
+
+        # Chain to occupancy
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            plan_evolving_board("not-a-state")
+        with self.assertRaises((TypeError, ValueError)):
+            plan_evolving_board(state, max_nodes=True)
+        with self.assertRaises((TypeError, ValueError)):
+            plan_evolving_board(state, beam_width="40")
+        with self.assertRaises((TypeError, ValueError)):
+            plan_evolving_board(state, max_nodes=0)
+        with self.assertRaises((TypeError, ValueError)):
+            plan_evolving_board(state, max_depth=-1)
+        with self.assertRaises((TypeError, ValueError)):
+            plan_evolving_board(state, accessibility_resolver="not-callable")
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(report.get("game_taps_enabled", True))
+
 if __name__ == "__main__":
     unittest.main()
 
