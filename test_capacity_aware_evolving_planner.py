@@ -126,6 +126,18 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid sequence"):
             plan_capacity_aware_evolving_schedule(state, board_plan=board_plan)
 
+    def test_precomputed_board_plan_rejects_non_dict_and_non_list_sequence(self):
+        """Non-dict board_plan and non-list sequence raise TypeError (fail-closed)."""
+        state = make_state()
+        for bad in (True, 1, "plan", [], (), object()):
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(state, board_plan=bad)
+        for bad_seq in (None, "seq", {}, 1, object()):
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(
+                    state, board_plan={"sequence": bad_seq}
+                )
+
     def test_resolver_string_result_is_rejected(self):
         with self.assertRaises(TypeError):
             plan_capacity_aware_evolving_schedule(
@@ -165,6 +177,59 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         self.assertFalse(report["schedule_valid"])
         self.assertFalse(report["full_level_complete"])
         self.assertFalse(report["game_taps_enabled"])
+
+    def test_invalid_config_type_is_rejected(self):
+        for bad in ("not-config", 1, [], {}, object()):
+            with self.assertRaises(TypeError) as cm:
+                plan_capacity_aware_evolving_schedule(
+                    make_state(), config=bad, max_nodes=5, beam_width=5
+                )
+            self.assertIn("SimulatorConfig", str(cm.exception))
+
+    def test_non_callable_accessibility_resolver_is_rejected(self):
+        for bad in ("resolver", 123, [], {}, object()):
+            with self.assertRaises(TypeError) as cm:
+                plan_capacity_aware_evolving_schedule(
+                    make_state(),
+                    accessibility_resolver=bad,
+                    max_nodes=5,
+                    beam_width=5,
+                )
+            self.assertIn("callable", str(cm.exception))
+
+
+    def test_search_limits_reject_non_integer_types(self):
+        """Non-integer (including bool) search limits raise TypeError; non-positive raise ValueError."""
+        state = make_state()
+        for bad in (True, False, 1.5, "10", [], None):
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=bad, beam_width=5
+                )
+            with self.assertRaises(TypeError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=5, beam_width=bad
+                )
+            if bad is not None:
+                with self.assertRaises(TypeError):
+                    plan_capacity_aware_evolving_schedule(
+                        state, max_nodes=5, beam_width=5, max_depth=bad
+                    )
+        # None is valid for max_depth.
+        # Non-positive integers raise ValueError.
+        for bad_int in (0, -1):
+            with self.assertRaises(ValueError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=bad_int, beam_width=5
+                )
+            with self.assertRaises(ValueError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=5, beam_width=bad_int
+                )
+            with self.assertRaises(ValueError):
+                plan_capacity_aware_evolving_schedule(
+                    state, max_nodes=5, beam_width=5, max_depth=bad_int
+                )
 
 
 if __name__ == "__main__":

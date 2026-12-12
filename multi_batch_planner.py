@@ -9,6 +9,27 @@ def simulate_batch_schedule(
     config=None,
     allow_storage_reactivation=False,
 ):
+    """Simulate a multi-batch schedule. Fail-closed on invalid types.
+
+    Offline advisory only. No gameplay actions.
+    """
+    if not isinstance(shooter_records, list):
+        raise TypeError("shooter_records must be a list of dicts")
+    for i, rec in enumerate(shooter_records):
+        if not isinstance(rec, dict):
+            raise TypeError(f"shooter_records[{i}] must be a dict, got {type(rec).__name__}")
+    if not isinstance(batches, list):
+        raise TypeError("batches must be a list of dicts")
+    for i, batch in enumerate(batches):
+        if not isinstance(batch, dict):
+            raise TypeError(f"batches[{i}] must be a dict, got {type(batch).__name__}")
+    if not isinstance(storage_occupied, int) or isinstance(storage_occupied, bool) or storage_occupied < 0:
+        raise TypeError("storage_occupied must be a non-negative int")
+    if not isinstance(allow_storage_reactivation, bool):
+        raise TypeError("allow_storage_reactivation must be a bool")
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
+
     config = config or SimulatorConfig()
     records = [dict(item) for item in shooter_records]
     sim = create_simulator(records, storage_occupied, config)

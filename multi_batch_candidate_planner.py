@@ -136,6 +136,8 @@ def plan_multi_batch_candidates(
     ):
         raise ValueError("max_candidates must be a positive integer")
 
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
     config = config or SimulatorConfig()
     original = copy.deepcopy(state)
     groups = _collect_groups(state)

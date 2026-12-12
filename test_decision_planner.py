@@ -52,6 +52,36 @@ class UnifiedDecisionPlannerTests(unittest.TestCase):
         self.assertFalse(result["powerup_advice"]["eligible"])
         self.assertFalse(result["game_taps_enabled"])
 
+    def test_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError):
+            plan_next_decision("not a state")
+        with self.assertRaises(TypeError):
+            plan_next_decision(None)
+        with self.assertRaises(TypeError):
+            plan_next_decision({"board": []})
+
+    def test_rejects_non_dict_reports(self):
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.state, planning_report="bad")
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.state, identity_audit=True)
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.state, candidate_report=[])
+        with self.assertRaises(TypeError):
+            plan_next_decision(self.state, snapshot_report=1)
+
+    def test_accepts_none_reports(self):
+        with patch("decision_planner.plan_next_move", return_value=None):
+            result = plan_next_decision(
+                self.state,
+                planning_report=None,
+                identity_audit=None,
+                candidate_report=None,
+                snapshot_report=None,
+            )
+        self.assertIsNone(result["ordinary_move"])
+        self.assertFalse(result["game_taps_enabled"])
+
 
 if __name__ == "__main__":
     unittest.main()

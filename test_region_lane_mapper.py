@@ -1,7 +1,7 @@
 
 import unittest
 from region_graph import build_region_graph
-from region_lane_mapper import map_lane_regions, audit_observation
+from region_lane_mapper import map_lane_regions, audit_observation, build_observation_confidence
 
 
 class RegionLaneMapperTests(unittest.TestCase):
@@ -156,6 +156,91 @@ class RegionLaneMapperTests(unittest.TestCase):
         self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["planning_authorized"])
         self.assertFalse(report["game_taps_enabled"])
+
+    def test_build_observation_confidence_rejects_invalid_colour_labels(self):
+        # Non-string cells raise TypeError
+        for bad in (True, None, 1, [], {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    build_observation_confidence([["red", bad]])
+        # Empty and whitespace-only strings remain ValueError
+        for empty in ("", "   "):
+            with self.subTest(empty=empty):
+                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                    build_observation_confidence([["red", empty]])
+
+    def test_build_observation_confidence_rejects_non_list_rows_and_board(self):
+        for bad_board in (None, "board", {}, 1, True):
+            with self.subTest(bad_board=bad_board):
+                with self.assertRaises(TypeError):
+                    build_observation_confidence(bad_board)
+        for bad_row in ("row", {}, 1, True, None):
+            with self.subTest(bad_row=bad_row):
+                with self.assertRaises(TypeError):
+                    build_observation_confidence([["red"], bad_row])
+        # Empty board is ValueError
+        with self.assertRaises(ValueError):
+            build_observation_confidence([])
+
+    def test_build_observation_confidence_accepts_internal_whitespace(self):
+        matrix = build_observation_confidence([["red blue", "cyan"]])
+        self.assertEqual(matrix, [["requires_confirmation", "requires_confirmation"]])
+
+
+    def test_map_lane_regions_rejects_non_list_board(self):
+        for bad in (None, "board", {}, 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(bad, self.graph, {"results": []})
+
+    def test_map_lane_regions_rejects_non_dict_graph(self):
+        for bad in (None, "graph", [], 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(self.board, bad, {"results": []})
+
+    def test_map_lane_regions_rejects_non_dict_reachability(self):
+        for bad in (None, "reach", [], 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(self.board, self.graph, bad)
+
+    def test_map_lane_regions_rejects_non_list_confidence(self):
+        for bad in ("conf", {}, 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    map_lane_regions(self.board, self.graph, {"results": []}, bad)
+
+
+    def test_audit_files_rejects_non_path_inputs(self):
+        from region_lane_mapper import audit_files
+        for bad in (None, 42, [], {}, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_files(calibration_path=bad)
+                with self.assertRaises(TypeError):
+                    audit_files(observations_path=bad)
+        for bad in (42, [], {}, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_files(board_path=bad)
+
+    def test_audit_files_rejects_non_object_json(self):
+        import tempfile
+        import json
+        from pathlib import Path
+        from region_lane_mapper import audit_files
+        with tempfile.TemporaryDirectory() as tmp:
+            cal = Path(tmp) / "cal.json"
+            cal.write_text(json.dumps(["not", "an", "object"]))
+            obs = Path(tmp) / "obs.json"
+            obs.write_text(json.dumps({"ok": True}))
+            with self.assertRaises(ValueError):
+                audit_files(calibration_path=cal, observations_path=obs)
+            cal.write_text(json.dumps({"ok": True}))
+            obs.write_text(json.dumps([1, 2, 3]))
+            with self.assertRaises(ValueError):
+                audit_files(calibration_path=cal, observations_path=obs)
 
 
 if __name__ == "__main__":

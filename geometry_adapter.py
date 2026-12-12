@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 
 from conveyor_geometry import calculate_firing_geometry
+from game_state import Shooter
 
 CALIBRATION_FILE = Path("data/conveyor_calibration.json")
 
@@ -15,6 +16,18 @@ def apply_geometry(
     image_size,
     position_verified=False,
 ):
+    if not isinstance(shooter, Shooter):
+        raise TypeError("shooter must be a Shooter instance")
+    if not isinstance(segment, str):
+        raise TypeError("segment must be a string")
+    if not isinstance(screen_center, (list, tuple)) or len(screen_center) != 2:
+        raise TypeError("screen_center must be a sequence of two numbers")
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in screen_center):
+        raise TypeError("screen_center must be a sequence of two numbers")
+    if not isinstance(image_size, (list, tuple)) or len(image_size) != 2:
+        raise TypeError("image_size must be a sequence of two numbers")
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in image_size):
+        raise TypeError("image_size must be a sequence of two numbers")
     if position_verified is not True:
         raise ValueError("Conveyor position must be explicitly verified")
 
@@ -37,8 +50,6 @@ def apply_geometry(
 
 
 def run_tests():
-    from game_state import Shooter
-
     data = json.loads(CALIBRATION_FILE.read_text())
     image_size = tuple(data["image_size"])
 

@@ -18,14 +18,14 @@ DEFAULT_CONVEYOR_CAPACITY = 5
 
 
 def prepare_groups(shooters, conveyor_capacity=DEFAULT_CONVEYOR_CAPACITY):
-    if not isinstance(shooters, list) or not shooters:
+    if not isinstance(shooters, list):
+        raise TypeError("shooters must be a list of shooter dicts")
+    if not shooters:
         raise ValueError("Supply a non-empty list of shooters.")
 
-    if (
-        not isinstance(conveyor_capacity, int)
-        or isinstance(conveyor_capacity, bool)
-        or conveyor_capacity < 1
-    ):
+    if not isinstance(conveyor_capacity, int) or isinstance(conveyor_capacity, bool):
+        raise TypeError("conveyor_capacity must be a positive integer")
+    if conveyor_capacity < 1:
         raise ValueError("Conveyor capacity must be a positive integer.")
 
     if len(shooters) > conveyor_capacity:
@@ -84,6 +84,17 @@ def plan_orders(
     conveyor_capacity=DEFAULT_CONVEYOR_CAPACITY,
 ):
     """Search group orders; members of a bonded group stay together."""
+
+    if not isinstance(board, list):
+        raise TypeError("board must be a list of rows")
+    if not isinstance(shooters, list):
+        raise TypeError("shooters must be a list of shooter dicts")
+    if (
+        not isinstance(conveyor_capacity, int)
+        or isinstance(conveyor_capacity, bool)
+        or conveyor_capacity < 1
+    ):
+        raise TypeError("conveyor_capacity must be a positive integer")
 
     groups = prepare_groups(shooters, conveyor_capacity)
     group_keys = list(groups)

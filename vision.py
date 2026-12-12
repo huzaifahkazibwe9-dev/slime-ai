@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 import colorsys
 import json
+import math
 import statistics
 
 IMAGE = Path("screenshots/level39.jpg")
@@ -33,6 +34,21 @@ SYMBOLS = {
 
 
 def median_rgb(img, x, y):
+    """Return the median RGB of a 3x3 neighborhood. Fail closed on invalid inputs."""
+    if not hasattr(img, "getpixel") or not hasattr(img, "size"):
+        raise TypeError("img must be a PIL Image-like object with getpixel and size")
+    if type(x) is bool or type(y) is bool or not isinstance(x, int) or not isinstance(y, int):
+        raise TypeError("x and y must be integers")
+    if x < 1 or y < 1:
+        raise ValueError("x and y must be at least 1 to support a 3x3 neighborhood")
+    try:
+        width, height = img.size
+    except Exception as exc:
+        raise TypeError("img.size must be a 2-tuple of positive integers") from exc
+    if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+        raise ValueError("image dimensions must be positive integers")
+    if x + 1 >= width or y + 1 >= height:
+        raise ValueError("3x3 neighborhood exceeds image bounds")
     pixels = [
         img.getpixel((px, py))
         for py in range(y - 1, y + 2)
@@ -48,6 +64,16 @@ def median_rgb(img, x, y):
 
 
 def classify_rgb(rgb):
+    """Classify an RGB triple into a colour label. Fail closed on invalid inputs."""
+    if not isinstance(rgb, (list, tuple)):
+        raise TypeError("rgb must be a length-3 sequence")
+    if len(rgb) != 3:
+        raise ValueError("rgb must be a length-3 sequence")
+    for i, channel in enumerate(rgb):
+        if type(channel) is bool or not isinstance(channel, (int, float)):
+            raise TypeError(f"rgb[{i}] must be a finite number")
+        if not math.isfinite(channel):
+            raise ValueError(f"rgb[{i}] must be finite")
     r, g, b = [v / 255 for v in rgb]
     hue, saturation, value = colorsys.rgb_to_hsv(r, g, b)
     degrees = hue * 360

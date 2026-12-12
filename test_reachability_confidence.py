@@ -233,6 +233,76 @@ class ReachabilityConfidenceTests(unittest.TestCase):
         self.assertFalse(report["confidence_audit"]["gameplay_verified"])
         self.assertFalse(report["confidence_audit"]["game_taps_enabled"])
 
+    def test_observation_confidence_rejects_invalid_colour_labels(self):
+        # Non-string cells raise TypeError
+        for bad in (True, None, 1, [], {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence([["red", bad]])
+        # Empty and whitespace-only strings remain ValueError
+        for empty in ("", "   "):
+            with self.subTest(empty=empty):
+                with self.assertRaisesRegex(ValueError, "Invalid colour label"):
+                    observation_confidence([["red", empty]])
+
+    def test_observation_confidence_accepts_internal_whitespace_labels(self):
+        # Internal whitespace is preserved; only empty/whitespace-only are rejected.
+        matrix = observation_confidence([["red blue", "cyan"]])
+        self.assertEqual(matrix, [["requires_confirmation", "requires_confirmation"]])
+
+    def test_observation_confidence_marks_boundary_vs_interior(self):
+        matrix = observation_confidence([
+            ["a", "b", "c"],
+            ["d", "e", "f"],
+            ["g", "h", "i"],
+        ])
+        self.assertEqual(matrix[0], ["requires_confirmation"] * 3)
+        self.assertEqual(matrix[1], ["requires_confirmation", "provisional", "requires_confirmation"])
+        self.assertEqual(matrix[2], ["requires_confirmation"] * 3)
+
+    def test_annotate_report_rejects_non_dict_report(self):
+        for bad in (None, [], "report", 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    annotate_report(bad, [["confirmed"]])
+
+    def test_annotate_report_rejects_non_list_matrix(self):
+        for bad in (None, {}, "matrix", 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    annotate_report(sample_report(), bad)
+
+    def test_observation_confidence_rejects_non_list_board(self):
+        for bad in (None, {}, "board", 1, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence(bad)
+
+    def test_observation_confidence_rejects_empty_board(self):
+        with self.assertRaises(ValueError):
+            observation_confidence([])
+
+
+    def test_observation_confidence_rejects_non_list_rows(self):
+        """Non-list rows raise TypeError (fail-closed)."""
+        for bad in (None, "row", 1, True, {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence([bad])
+                with self.assertRaises(TypeError):
+                    observation_confidence([["red"], bad])
+
+    def test_observation_confidence_rejects_non_string_cells(self):
+        """Non-string cells raise TypeError; empty/whitespace remain ValueError."""
+        for bad in (None, 1, True, [], {}, b"red"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    observation_confidence([[bad]])
+        # Empty and whitespace-only strings remain ValueError
+        for empty in ("", "   ", "\t"):
+            with self.subTest(empty=empty):
+                with self.assertRaises(ValueError):
+                    observation_confidence([[empty]])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

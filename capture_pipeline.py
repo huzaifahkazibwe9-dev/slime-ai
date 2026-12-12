@@ -13,6 +13,8 @@ from capture_provenance import (
 
 
 def load_capture_config(path):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     path = Path(path)
     data = json.loads(path.read_text())
     if not isinstance(data, dict):
@@ -35,6 +37,10 @@ def load_capture_config(path):
 
 
 def run_capture_pipeline(screenshot, config_path):
+    if not isinstance(screenshot, (str, Path)):
+        raise TypeError("screenshot must be a string or Path")
+    if not isinstance(config_path, (str, Path)):
+        raise TypeError("config_path must be a string or Path")
     screenshot = str(Path(screenshot).expanduser().resolve())
     config = load_capture_config(config_path)
     common = [

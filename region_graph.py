@@ -4,24 +4,32 @@ from pathlib import Path
 
 
 def build_region_graph(board):
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list")
+    if not board:
         raise ValueError("Board must be non-empty.")
 
     h = len(board)
-    if not isinstance(board[0], list) or not board[0]:
+    if not isinstance(board[0], list):
+        raise TypeError("Board rows must be lists")
+    if not board[0]:
         raise ValueError("Board rows must be non-empty.")
 
     w = len(board[0])
     occupied_cells = 0
     empty_cells = 0
     for row in board:
-        if not isinstance(row, list) or len(row) != w:
+        if not isinstance(row, list):
+            raise TypeError("Board rows must be lists")
+        if len(row) != w:
             raise ValueError("Board must be rectangular.")
         for value in row:
             if value is None:
                 empty_cells += 1
-            elif not isinstance(value, str) or not value:
-                raise ValueError("Every cell must have a colour label.")
+            elif not isinstance(value, str):
+                raise TypeError("Every occupied cell must have a string colour label")
+            elif not value.strip():
+                raise ValueError("Every cell must have a non-empty colour label.")
             else:
                 occupied_cells += 1
 
@@ -145,18 +153,31 @@ def build_region_graph(board):
     }
 
 
-def audit_file():
-    source = json.loads(Path("data/vision_level39.json").read_text())
-    report = build_region_graph(source["board"])
+def audit_file(source_path="data/vision_level39.json", output_path="data/region_graph_latest.json"):
+    """Audit a board observation file and write a region-graph report.
+
+    Fail closed: source_path and output_path must be str or Path.
+    Type checks run before any filesystem access. Never enables gameplay taps.
+    """
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
+
+    source = json.loads(Path(source_path).read_text())
+    if not isinstance(source, dict):
+        raise ValueError("source JSON must be an object")
+    board = source.get("board")
+    report = build_region_graph(board)
 
     report["checks"]["source_colour_counts_match"] = (
         dict(sorted(Counter(
-            cell for row in source["board"] for cell in row
+            cell for row in board for cell in row if cell is not None
         ).items()))
         == dict(sorted(source.get("counts", {}).items()))
     )
 
-    path = Path("data/region_graph_latest.json")
+    path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2))
 
@@ -184,7 +205,7 @@ def audit_file():
 
     print("Gameplay verified:", report["gameplay_verified"])
     print("Game taps enabled:", report["game_taps_enabled"])
-    print("Report: data/region_graph_latest.json")
+    print("Report:", path)
 
     if not all(report["checks"].values()):
         raise SystemExit("Region graph audit failed.")

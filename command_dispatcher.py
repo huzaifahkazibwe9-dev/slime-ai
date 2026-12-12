@@ -15,7 +15,13 @@ TAP_ENABLED = False
 
 
 def send_command(command):
+    # Fail closed on non-string or empty commands.
+    if not isinstance(command, str):
+        raise TypeError("Command must be a string")
     command = command.strip().upper()
+    if not command:
+        print("REJECTED: Empty command.")
+        return False
 
     if command == "TAP" and not TAP_ENABLED:
         print("BLOCKED: Game tapping is not enabled.")

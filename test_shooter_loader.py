@@ -300,5 +300,15 @@ class ShooterLoaderStructureTests(unittest.TestCase):
         }
         self.assertEqual(set(self.load_payload(payload)), {"A"})
 
+    def test_rejects_non_path_inputs(self):
+        from shooter_loader import load_shooters, load_panel_slots
+        invalid = [None, 42, 3.14, True, False, [], {}, object()]
+        for bad in invalid:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(TypeError, "path must be a string or Path"):
+                    load_shooters(bad)
+                with self.assertRaisesRegex(TypeError, "path must be a string or Path"):
+                    load_panel_slots(bad)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

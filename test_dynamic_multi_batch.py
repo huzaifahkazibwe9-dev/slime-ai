@@ -230,6 +230,20 @@ class Build11AETests(unittest.TestCase):
                 accessibility_resolver=lambda current: {"A": True},
             )
 
+    def test_invalid_config_and_reactivation_types_raise_typeerror(self):
+        state = make_state()
+        batches = [{"groups": ["A"]}]
+        for bad_config in ("bad", 1, [], {}, True):
+            with self.subTest(bad_config=bad_config):
+                with self.assertRaises(TypeError):
+                    simulate_dynamic_multi_batch(state, batches, config=bad_config)
+        for bad_flag in (1, "true", None, [], 0):
+            with self.subTest(bad_flag=bad_flag):
+                with self.assertRaises(TypeError):
+                    simulate_dynamic_multi_batch(
+                        state, batches, allow_storage_reactivation=bad_flag
+                    )
+
     def test_dynamic_accessibility_is_not_invented_without_resolver(self):
         state = make_state()
         state.shooters["B"].accessible = False

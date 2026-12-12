@@ -80,6 +80,17 @@ class CapturePipelineConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "integer coordinates"):
                 load_capture_config(path)
 
+    def test_rejects_non_path_inputs(self):
+        invalid = [None, 42, 3.14, True, False, [], {}, object()]
+        for bad in invalid:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(TypeError, "path must be a string or Path"):
+                    load_capture_config(bad)
+                with self.assertRaisesRegex(TypeError, "screenshot must be a string or Path"):
+                    run_capture_pipeline(bad, "dummy.json")
+                with self.assertRaisesRegex(TypeError, "config_path must be a string or Path"):
+                    run_capture_pipeline("dummy.jpg", bad)
+
 
 if __name__ == "__main__":
     unittest.main()

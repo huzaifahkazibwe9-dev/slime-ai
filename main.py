@@ -25,6 +25,14 @@ def section(title):
 
 
 def run_diagnostics(observation_path=None, shooter_path=None, level=39):
+    if type(level) is not int:
+        raise TypeError("level must be an integer")
+    if level < 1:
+        raise ValueError("level must be a positive integer")
+    if observation_path is not None and not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path")
+    if shooter_path is not None and not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path")
     section("SLIME AI CENTRAL DIAGNOSTIC")
 
     print("Project:", PROJECT_DIR)

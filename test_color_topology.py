@@ -1,5 +1,8 @@
 import unittest
-from color_topology import analyze_board
+import tempfile
+import json
+from pathlib import Path
+from color_topology import analyze_board, audit_file
 
 
 class ColourTopologyTests(unittest.TestCase):
@@ -36,6 +39,64 @@ class ColourTopologyTests(unittest.TestCase):
         self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["pixel_removal_verified"])
         self.assertFalse(report["game_taps_enabled"])
+
+    def test_rejects_whitespace_only_colour(self):
+        with self.assertRaises(ValueError) as ctx:
+            analyze_board([["a", "   "], ["b", "c"]])
+        self.assertIn("non-empty colour label", str(ctx.exception))
+
+    def test_rejects_empty_colour(self):
+        with self.assertRaises(ValueError):
+            analyze_board([["a", ""], ["b", "c"]])
+
+    def test_rejects_none_colour(self):
+        with self.assertRaises(TypeError):
+            analyze_board([["a", None], ["b", "c"]])
+
+    def test_rejects_non_string_colour(self):
+        with self.assertRaises(TypeError):
+            analyze_board([["a", 42], ["b", "c"]])
+
+    def test_rejects_non_list_board(self):
+        for bad in (None, "board", 42, {"a": 1}, True):
+            with self.assertRaises(TypeError):
+                analyze_board(bad)
+
+    def test_rejects_empty_board(self):
+        with self.assertRaises(ValueError):
+            analyze_board([])
+
+    def test_rejects_empty_row(self):
+        with self.assertRaises(ValueError):
+            analyze_board([[]])
+
+    def test_single_cell_component(self):
+        report = analyze_board([["red"]])
+        self.assertEqual(report["total_cells"], 1)
+        self.assertEqual(report["components"][0]["size"], 1)
+        self.assertEqual(report["components"][0]["edge_cells"], 1)
+        self.assertTrue(report["components"][0]["edge_contact"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_accepts_colour_with_surrounding_whitespace(self):
+        # Only pure whitespace is rejected; labels with non-whitespace content are preserved as-is.
+        report = analyze_board([[" red "]])
+        self.assertEqual(report["components"][0]["colour"], " red ")
+        self.assertEqual(report["components"][0]["size"], 1)
+
+    def test_audit_file_rejects_non_path_inputs(self):
+        for bad in (None, 42, [], {}, True):
+            with self.assertRaises(TypeError):
+                audit_file(source_path=bad)
+            with self.assertRaises(TypeError):
+                audit_file(output_path=bad)
+
+    def test_audit_file_rejects_non_object_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src.json"
+            src.write_text(json.dumps(["not", "an", "object"]))
+            with self.assertRaises(ValueError):
+                audit_file(source_path=src, output_path=Path(tmp) / "out.json")
 
 
 if __name__ == "__main__":

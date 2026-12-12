@@ -15,6 +15,8 @@ REPORT = DATA_DIR / "orchestration_latest.json"
 
 class SlimeController:
     def __init__(self, data_dir=None):
+        if data_dir is not None and not isinstance(data_dir, (str, Path)):
+            raise TypeError("data_dir must be a string or Path or None")
         self.data_dir = Path(data_dir) if data_dir else DATA_DIR
         self.report_path = self.data_dir / "orchestration_latest.json"
         self.paused = False
@@ -111,7 +113,22 @@ class SlimeController:
             }
 
     def execute(self, command):
-        command = str(command).strip().upper()
+        # Fail closed on non-string or empty commands (consistent with command_dispatcher).
+        if not isinstance(command, str):
+            return {
+                "accepted": False,
+                "reason": "Command must be a string.",
+                "touch_events_sent": False,
+                "live_execution_allowed": False,
+            }
+        command = command.strip().upper()
+        if not command:
+            return {
+                "accepted": False,
+                "reason": "Empty command.",
+                "touch_events_sent": False,
+                "live_execution_allowed": False,
+            }
 
         if command == "STATUS":
             return self.status()

@@ -117,9 +117,15 @@ class ShooterDetectorCalibrationTests(unittest.TestCase):
 
     def test_panel_inventory_rejects_invalid_dimensions(self):
         from shooter_detector import build_panel_slot_inventory
-        for dimensions in [(0, 999), (1536, 0), (True, 999), (1536.0, 999)]:
+        # Non-positive integers remain ValueError
+        for dimensions in [(0, 999), (1536, 0)]:
             with self.subTest(dimensions=dimensions):
                 with self.assertRaises(ValueError):
+                    build_panel_slot_inventory(*dimensions)
+        # Type mismatches raise TypeError
+        for dimensions in [(True, 999), (1536.0, 999), ("1536", 999), (1536, None)]:
+            with self.subTest(dimensions=dimensions):
+                with self.assertRaises(TypeError):
                     build_panel_slot_inventory(*dimensions)
 
     def test_scaled_panel_sample_coordinates(self):
@@ -315,6 +321,35 @@ class ShooterDetectorCalibrationTests(unittest.TestCase):
             path.write_text('{"verified_by_user": true, "bonded_groups": [["A", "B"], ["A", "C"]]}')
             with self.assertRaisesRegex(ValueError, "multiple bonded groups"):
                 load_user_confirmed_bonded_groups(path, ["A", "B", "C"])
+
+
+
+    def test_typeerror_fail_closed_on_dimension_and_bounds_types(self):
+        """Non-integer types raise TypeError; range errors remain ValueError."""
+        from shooter_detector import (
+            validate_panel_image_size,
+            build_panel_slot_inventory,
+            assess_color_sample,
+            extract_panel_crop,
+        )
+        # Dimensions
+        for bad in (True, 1.5, "100", None, [100]):
+            with self.subTest(width=bad):
+                with self.assertRaises(TypeError):
+                    validate_panel_image_size(bad, 999)
+                with self.assertRaises(TypeError):
+                    build_panel_slot_inventory(bad, 999)
+        # Sample coordinates
+        image = Image.new("RGB", (100, 100), (0, 0, 0))
+        for bad in (True, 10.0, "5"):
+            with self.subTest(coord=bad):
+                with self.assertRaises(TypeError):
+                    assess_color_sample(image, bad, 20)
+        # Bounds (extract_panel_crop)
+        for bad_bounds in ([1, 2, 3], (1, 2, 3.0, 4), True, "bounds"):
+            with self.subTest(bounds=bad_bounds):
+                with self.assertRaises(TypeError):
+                    extract_panel_crop("dummy.jpg", bad_bounds)
 
 
 if __name__ == "__main__":

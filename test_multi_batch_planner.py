@@ -123,5 +123,38 @@ class MultiBatchTests(unittest.TestCase):
         self.assertFalse(r["gameplay_actions_performed"])
 
 
+
+    def test_invalid_shooter_records_type_raises(self):
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule("not-a-list", [])
+
+    def test_invalid_shooter_record_item_raises(self):
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([{"id": "A"}, "not-dict"], [])
+
+    def test_invalid_batches_type_raises(self):
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], "not-a-list")
+
+    def test_invalid_batch_item_raises(self):
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [{"groups": []}, 123])
+
+    def test_invalid_storage_occupied_raises(self):
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], storage_occupied=-1)
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], storage_occupied=True)
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], storage_occupied=1.5)
+
+    def test_invalid_allow_storage_reactivation_raises(self):
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], allow_storage_reactivation=1)
+
+    def test_invalid_config_raises(self):
+        with self.assertRaises(TypeError):
+            simulate_batch_schedule([], [], config="bad")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

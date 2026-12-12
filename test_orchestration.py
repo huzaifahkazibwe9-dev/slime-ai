@@ -8,6 +8,7 @@ from orchestration import (
     evidence_status,
     resolve_candidate_report_path,
     run_multi_batch_diagnostic,
+    read_report,
 )
 import multi_batch_candidate_planner
 
@@ -62,6 +63,30 @@ class OrchestrationTests(unittest.TestCase):
                 selected, root / "conveyor_identity_candidates.json"
             )
             self.assertEqual(source, "missing")
+
+    def test_read_report_and_resolve_path_fail_closed_on_non_path_inputs(self):
+        """Synthetic offline regression: TypeError before any Path() or filesystem access."""
+        invalid_types = [None, 42, [], {}, True, object()]
+        for bad in invalid_types:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    read_report(bad)
+                with self.assertRaises(TypeError):
+                    resolve_candidate_report_path(bad)
+
+        # explicit_path=None is valid; only non-path non-None raises
+        for bad in [42, [], {}, True, object()]:
+            with self.subTest(explicit=type(bad).__name__):
+                with self.assertRaises(TypeError):
+                    resolve_candidate_report_path("data", explicit_path=bad)
+
+        # Valid path-like still works (no private fixtures)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            selected, source = resolve_candidate_report_path(root)
+            self.assertEqual(source, "missing")
+            # Non-existent report returns None without raising
+            self.assertIsNone(read_report(root / "nonexistent.json"))
 
     def test_missing_evidence_blocks(self):
         result = evidence_status(None, None, None, None)
@@ -586,6 +611,33 @@ class OrchestrationTests(unittest.TestCase):
         self.assertEqual(result["status"], "CAPACITY_AWARE_DIAGNOSTIC_ERROR")
         self.assertFalse(result["full_level_complete"])
         self.assertFalse(result["game_taps_enabled"])
+
+    def test_multi_batch_diagnostic_rejects_non_gamestate(self):
+        from orchestration import run_multi_batch_diagnostic
+        with self.assertRaises(TypeError):
+            run_multi_batch_diagnostic(None)
+        with self.assertRaises(TypeError):
+            run_multi_batch_diagnostic("not a state")
+        with self.assertRaises(TypeError):
+            run_multi_batch_diagnostic({})
+
+    def test_evolving_board_diagnostic_rejects_non_gamestate(self):
+        from orchestration import run_evolving_board_diagnostic
+        with self.assertRaises(TypeError):
+            run_evolving_board_diagnostic(None)
+        with self.assertRaises(TypeError):
+            run_evolving_board_diagnostic(42)
+        with self.assertRaises(TypeError):
+            run_evolving_board_diagnostic([])
+
+    def test_capacity_aware_diagnostic_rejects_non_gamestate(self):
+        from orchestration import run_capacity_aware_evolving_diagnostic
+        with self.assertRaises(TypeError):
+            run_capacity_aware_evolving_diagnostic(None)
+        with self.assertRaises(TypeError):
+            run_capacity_aware_evolving_diagnostic("bad")
+        with self.assertRaises(TypeError):
+            run_capacity_aware_evolving_diagnostic(object())
 
 
 if __name__ == "__main__":

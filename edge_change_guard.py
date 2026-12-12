@@ -1,4 +1,21 @@
+def _valid_cell(value):
+    """Accept None (empty) or a non-empty, non-whitespace string colour label.
+
+    Returns True if valid, raises TypeError for non-string non-None, or
+    returns False for empty/whitespace strings (semantic ValueError later).
+    """
+    if value is None:
+        return True
+    if type(value) is not str:
+        raise TypeError("Cell must be None or a string colour label")
+    if not value.strip():
+        return False
+    return True
+
+
 def inspect_edge_changes(previous, current):
+    if not isinstance(previous, list) or not isinstance(current, list):
+        raise TypeError("Boards must be lists of rows")
     if not previous or not current:
         raise ValueError("Boards cannot be empty")
 
@@ -13,6 +30,21 @@ def inspect_edge_changes(previous, current):
 
     if any(len(row) != cols for row in previous + current):
         raise ValueError("Boards must be rectangular")
+
+    for board_name, board in (("previous", previous), ("current", current)):
+        for r, row in enumerate(board):
+            for c, value in enumerate(row):
+                try:
+                    valid = _valid_cell(value)
+                except TypeError as exc:
+                    raise TypeError(
+                        f"Invalid cell type at ({r},{c}) in {board_name}: {exc}"
+                    ) from exc
+                if not valid:
+                    raise ValueError(
+                        f"Invalid cell value at ({r},{c}) in {board_name}: "
+                        "must be None or a non-empty non-whitespace string"
+                    )
 
     changes = []
 
