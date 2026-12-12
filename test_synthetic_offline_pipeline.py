@@ -5106,5 +5106,61 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             self.assertFalse(main.GAME_TAPS_ENABLED)
             self.assertFalse(report.get("live_taps_enabled", False))
 
+    def test_synthetic_sequential_firing_simulator_advisory_chain(self):
+        """Extend synthetic offline pipeline with sequential_firing_simulator.simulate_sequence
+        chained to occupancy_mask on pure in-memory synthetic board and shooters.
+        Confirms advisory sequence report with gameplay_actions_performed remaining false,
+        original board unchanged, inputs not mutated, occupancy provisional (verified=False),
+        and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from sequential_firing_simulator import simulate_sequence
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        board = [["cyan", None], ["white", "cyan"]]
+        shooters = [
+            {"direction": "top_down", "lane": 0, "colour": "cyan", "ammo": 2, "id": "s1"},
+            {"direction": "top_down", "lane": 0, "colour": "white", "ammo": 1, "id": "s2"},
+        ]
+        board_copy = copy.deepcopy(board)
+        shooters_copy = copy.deepcopy(shooters)
+
+        report = simulate_sequence(board, shooters)
+        self.assertEqual(report["shooters_simulated"], 2)
+        self.assertGreaterEqual(report["total_pixels_removed"], 1)
+        self.assertFalse(report["gameplay_actions_performed"])
+        self.assertTrue(report["original_board_unchanged"])
+        self.assertEqual(board, board_copy)
+        self.assertEqual(shooters, shooters_copy)
+
+        # Chain to occupancy
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_sequence("not-a-list", shooters)
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_sequence(board, "not-a-list")
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_sequence([], shooters)
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_sequence(board, [{"direction": "invalid", "lane": 0, "colour": "cyan", "ammo": 1}])
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_sequence(board, [{"direction": "top_down", "lane": True, "colour": "cyan", "ammo": 1}])
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_sequence(board, [{"direction": "top_down", "lane": 0, "colour": "", "ammo": 1}])
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_sequence(board, [{"direction": "top_down", "lane": 0, "colour": "cyan", "ammo": -1}])
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(report.get("gameplay_actions_performed", True))
+
 if __name__ == "__main__":
     unittest.main()
+
