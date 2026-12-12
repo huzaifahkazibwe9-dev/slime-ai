@@ -5271,6 +5271,52 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(report.get("game_taps_enabled", True))
 
+    def test_synthetic_bonded_group_simulator_advisory_chain(self):
+        """Extend synthetic offline pipeline with bonded_group_simulator.simulate_bonded_group
+        chained to occupancy_mask on pure in-memory synthetic GameState.
+        Confirms advisory report with gameplay_verified/live_execution_allowed/
+        game_taps_enabled remaining false (early return for non-selectable group),
+        inputs not mutated, occupancy provisional, and fail-closed TypeError/ValueError
+        on invalid data. No private fixtures. Offline/advisory only.
+        """
+        import copy
+        from bonded_group_simulator import simulate_bonded_group
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        state = self.minimal_state
+        state_copy = copy.deepcopy(state)
+
+        report = simulate_bonded_group(state, "s1")
+        self.assertIsInstance(report, dict)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertEqual(state.board, state_copy.board)
+        self.assertEqual(list(state.shooters.keys()), list(state_copy.shooters.keys()))
+        self.assertIn("status", report)
+
+        # Chain to occupancy
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_bonded_group("not-a-state", "s1")
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_bonded_group(state, 123)
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_bonded_group(state, "")
+        with self.assertRaises((TypeError, ValueError)):
+            simulate_bonded_group(state, "unknown")
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(report.get("game_taps_enabled", True))
+
+
 if __name__ == "__main__":
     unittest.main()
 
