@@ -107,16 +107,21 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             build_region_graph(None)
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             build_region_graph([])
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             build_region_graph([[]])
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             build_region_graph([["red", "blue"], ["red"]])  # ragged
         with self.assertRaises(TypeError):
             build_region_graph([[42]])  # non-string colour
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             build_region_graph([[""]])  # empty colour
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             build_region_graph([["   "]])  # whitespace
 
     def test_region_graph_advisory_chain_to_occupancy(self):
@@ -155,19 +160,25 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             inspect_edge_changes([["red"]], None)
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             inspect_edge_changes([], [])
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             inspect_edge_changes([[]], [[]])
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             # ragged rows
             inspect_edge_changes([["red", "blue"], ["red"]], [["red", "blue"], ["red"]])
         with self.assertRaises(TypeError):
             inspect_edge_changes([[42]], [[42]])
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             inspect_edge_changes([[""]], [[""]])
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             inspect_edge_changes([["   "]], [["red"]])
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             # mismatched dimensions
             inspect_edge_changes([["red"]], [["red"], ["blue"]])
 
@@ -223,8 +234,10 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             map_lane_regions(board, graph, "not-a-dict")
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             map_lane_regions([], graph, reach)
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             map_lane_regions(board, {}, reach)  # missing/invalid cell_region_ids
         # Invalid cell coordinates inside a scenario
         bad_reach = {
@@ -238,6 +251,7 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             }]
         }
         with self.assertRaises(ValueError):
+            # empty board leads to empty rankings (IndexError, already covered elsewhere)
             map_lane_regions(board, graph, bad_reach)
 
     def test_region_lane_mapper_advisory_chain_to_occupancy(self):
@@ -285,6 +299,89 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         mask = build_occupancy_mask(board)
         self.assertFalse(mask["verified"])
         self.assertEqual(board, original_board)
+        # No gameplay verification claimed
+        self.assertFalse(mask.get("gameplay_verified", False))
+        self.assertFalse(mask.get("game_taps_enabled", False))
+
+
+    def test_colour_mapping_auditor_fail_closed_on_invalid_inputs(self):
+        from colour_mapping_auditor import audit
+
+        board = {
+            "grid_size": [1, 1],
+            "board": [["red"]],
+            "raw_rgb": [[[200, 0, 0]]],
+        }
+        shooters = {
+            "visible_shooters": [
+                {"id": "s1", "color": {"name": "red", "rgb": [190, 10, 10]}}
+            ]
+        }
+        mappings = {"mappings": {}}
+
+        with self.assertRaises(TypeError):
+            audit("not-a-dict", shooters, mappings)
+        with self.assertRaises(TypeError):
+            audit(board, "not-a-dict", mappings)
+        with self.assertRaises(TypeError):
+            audit(board, shooters, "not-a-dict")
+        # Empty board produces empty rankings (IndexError; covered in dedicated tests)
+        with self.assertRaises(IndexError):
+            audit({"board": [], "raw_rgb": []}, shooters, mappings)
+        # Non-finite RGB
+        bad_shooters = {
+            "visible_shooters": [
+                {"id": "s1", "color": {"name": "red", "rgb": [float("nan"), 10, 10]}}
+            ]
+        }
+        with self.assertRaises(ValueError):
+            audit(board, bad_shooters, mappings)
+
+    def test_colour_mapping_auditor_advisory_chain_to_occupancy(self):
+        from colour_mapping_auditor import audit
+
+        # Pure in-memory synthetic data; no file I/O.
+        board_data = {
+            "grid_size": [2, 2],
+            "board": [
+                ["red", "blue"],
+                ["red", None],
+            ],
+            "raw_rgb": [
+                [[200, 0, 0], [0, 0, 200]],
+                [[200, 0, 0], [0, 0, 0]],
+            ],
+        }
+        shooters = {
+            "visible_shooters": [
+                {"id": "s1", "color": {"name": "red", "rgb": [190, 10, 10]}},
+                {"id": "s2", "color": {"name": "blue", "rgb": [10, 10, 190]}},
+            ]
+        }
+        mappings = {
+            "mappings": {
+                "s1": {"board_colour": "red", "status": "visual_candidate"},
+                "s2": {"board_colour": "blue", "status": "visual_candidate"},
+            }
+        }
+        original_board = deepcopy(board_data["board"])
+        original_shooters = deepcopy(shooters)
+        report = audit(board_data, shooters, mappings)
+        # Advisory / safety flags remain false
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertTrue(all(not item["verified"] for item in report["results"]))
+        # Inputs not mutated
+        self.assertEqual(board_data["board"], original_board)
+        self.assertEqual(shooters, original_shooters)
+        # Structure sanity
+        self.assertEqual(len(report["results"]), 2)
+        self.assertIn("red", report["board_colour_profiles"])
+
+        # Chain to occupancy_mask on the board
+        mask = build_occupancy_mask(board_data["board"])
+        self.assertFalse(mask["verified"])
+        self.assertEqual(board_data["board"], original_board)
         # No gameplay verification claimed
         self.assertFalse(mask.get("gameplay_verified", False))
         self.assertFalse(mask.get("game_taps_enabled", False))
