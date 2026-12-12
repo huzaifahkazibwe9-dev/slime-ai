@@ -4900,6 +4900,85 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(report.get("game_taps_enabled", False))
 
+    def test_synthetic_persistent_transition_advisory_chain(self):
+        """Extend synthetic offline pipeline with persistent_transition
+        chained to occupancy_mask on pure in-memory synthetic RGB observations.
+        Confirms advisory persistent/transient report with tile_removals_verified,
+        board_transition_verified and game_taps_enabled remaining false,
+        inputs not mutated, occupancy provisional (verified=False), and
+        fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from persistent_transition import persistent_transition
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        def make_board(rows=2, cols=2, value=None):
+            if value is None:
+                value = [128, 128, 128]
+            return [[list(value) for _ in range(cols)] for _ in range(rows)]
+
+        def make_obs(board):
+            return {
+                "image_size": [100, 100],
+                "grid_size": [len(board), len(board[0])],
+                "bounds": [0, 0, 100, 100],
+                "raw_rgb": board,
+            }
+
+        # Pure synthetic observations (no change)
+        base_board = make_board()
+        baseline = make_obs(base_board)
+        first = make_obs(copy.deepcopy(base_board))
+        second = make_obs(copy.deepcopy(base_board))
+
+        baseline_copy = copy.deepcopy(baseline)
+        first_copy = copy.deepcopy(first)
+        second_copy = copy.deepcopy(second)
+
+        report = persistent_transition(baseline, first, second)
+        self.assertEqual(report["status"], "NO_PERSISTENT_CHANGE")
+        self.assertEqual(report["persistent_changes"], 0)
+        self.assertEqual(report["transient_or_unstable_changes"], 0)
+        self.assertFalse(report["tile_removals_verified"])
+        self.assertFalse(report["board_transition_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertTrue(report["persistent_changes_are_candidates_only"])
+
+        # Inputs not mutated
+        self.assertEqual(baseline, baseline_copy)
+        self.assertEqual(first, first_copy)
+        self.assertEqual(second, second_copy)
+
+        # Chain to occupancy on a matching synthetic board
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            persistent_transition("not-a-dict", first, second)
+        with self.assertRaises((TypeError, ValueError)):
+            persistent_transition(baseline, None, second)
+        with self.assertRaises((TypeError, ValueError)):
+            persistent_transition(baseline, first, 42)
+        bad_obs = make_obs(make_board())
+        bad_obs["bounds"] = [1, 1, 99, 99]
+        with self.assertRaises((TypeError, ValueError)):
+            persistent_transition(baseline, bad_obs, second)
+        bad_rgb = make_obs(make_board())
+        bad_rgb["raw_rgb"][0][0] = [True, 0, 0]
+        with self.assertRaises((TypeError, ValueError)):
+            persistent_transition(baseline, bad_rgb, second)
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(report.get("game_taps_enabled", False))
+
+
+
 if __name__ == "__main__":
     unittest.main()
 

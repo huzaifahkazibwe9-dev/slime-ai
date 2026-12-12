@@ -26,7 +26,9 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
 
-**1476 tests ran, 0 failures, 17 skipped**
+**1477 tests ran, 0 failures, 17 skipped**
+
+- Extended synthetic offline end-to-end pipeline regressions for persistent_transition (fail-closed TypeError/ValueError on non-dict observations, incompatible calibration, invalid RGB; advisory chain to occupancy_mask on pure in-memory synthetic RGB observations confirming tile_removals_verified/board_transition_verified/game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 
 - Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError/IndexError on invalid dict inputs, non-finite RGB, empty rankings; advisory chain to occupancy_mask on pure in-memory board confirming gameplay_verified/gameplay_taps_enabled false, results unverified, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for region_lane_mapper.map_lane_regions (fail-closed TypeError/ValueError on invalid board/graph/reachability; advisory chain to occupancy_mask on pure in-memory board confirming gameplay_verified/game_taps_enabled/planning_authorized false, checks pass, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
