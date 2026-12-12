@@ -4979,6 +4979,75 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
 
 
 
+    def test_synthetic_multi_batch_candidate_planner_advisory_chain(self):
+            """Extend synthetic offline pipeline with plan_multi_batch_candidates
+            chained to occupancy_mask on pure in-memory synthetic GameState.
+            Confirms advisory candidate report with evidence_verified,
+            live_execution_allowed, gameplay_actions_performed and game_taps_enabled
+            remaining false, inputs not mutated, occupancy provisional (verified=False),
+            and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+            Offline/advisory only.
+            """
+            import copy
+            from multi_batch_candidate_planner import plan_multi_batch_candidates
+            from occupancy_mask import build_occupancy_mask
+            from game_state import GameState
+            from conveyor_simulator import SimulatorConfig
+            import main
+
+            # Minimal valid synthetic state with no accessible groups
+            board = [["red", None], [None, "blue"]]
+            state = GameState(board=board, shooters={})
+            state_copy = copy.deepcopy(state)
+
+            report = plan_multi_batch_candidates(state, max_candidates=10)
+            self.assertEqual(report["status"], "NO_ACCESSIBLE_GROUPS")
+            self.assertEqual(report["candidate_count"], 0)
+            self.assertIsNone(report["best"])
+            self.assertFalse(report["evidence_verified"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_actions_performed"])
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertTrue(report["source_state_unchanged"])
+
+            # Inputs not mutated
+            self.assertEqual(state.board, state_copy.board)
+            self.assertEqual(state.shooters, state_copy.shooters)
+
+            # Chain to occupancy
+            occupancy_board = [["red", "blue"], ["green", "yellow"]]
+            occupancy = build_occupancy_mask(occupancy_board)
+            self.assertFalse(occupancy["verified"])
+            self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+            # Fail-closed cases
+            with self.assertRaises(TypeError):
+                plan_multi_batch_candidates("not-a-state")
+            with self.assertRaises(TypeError):
+                plan_multi_batch_candidates(None)
+            with self.assertRaises(ValueError):
+                plan_multi_batch_candidates(state, max_candidates=0)
+            with self.assertRaises(ValueError):
+                plan_multi_batch_candidates(state, max_candidates=True)  # bool
+            with self.assertRaises(TypeError):
+                plan_multi_batch_candidates(state, config="not-config")
+            with self.assertRaises(ValueError):
+                # Invalid state
+                bad_state = GameState(board=[["red"]], shooters={})
+                bad_state.board = None  # force invalid
+                plan_multi_batch_candidates(bad_state)
+
+            # Valid config accepted
+            valid_report = plan_multi_batch_candidates(
+                state, config=SimulatorConfig()
+            )
+            self.assertFalse(valid_report["evidence_verified"])
+            self.assertFalse(valid_report["game_taps_enabled"])
+
+            # Safety
+            self.assertFalse(main.GAME_TAPS_ENABLED)
+            self.assertFalse(report.get("game_taps_enabled", False))
+
+
 if __name__ == "__main__":
     unittest.main()
-

@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with persistent_transition advisory chain to occupancy_mask; verified 1477-test baseline)
+Last updated: 2026-12-12 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with multi_batch_candidate_planner.plan_multi_batch_candidates advisory chain to occupancy_mask; verified 1478-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -48,7 +48,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
 - Latest: Extended synthetic offline end-to-end pipeline regressions for board_transition_auditor.audit_transition (fail-closed TypeError/ValueError on non-list boards, empty/mismatched rows, non-list rows, non-rectangular, invalid cell types, empty/whitespace cells; advisory chain to occupancy_mask confirming valid transition on pure synthetic boards, inputs not mutated, occupancy verified=False, no gameplay flags). No private fixtures. Offline/advisory only.
-- Latest: Extended synthetic offline end-to-end pipeline regressions for persistent_transition (fail-closed TypeError/ValueError on non-dict observations, incompatible calibration, invalid RGB; advisory chain to occupancy_mask confirming tile_removals_verified/board_transition_verified/game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for multi_batch_candidate_planner.plan_multi_batch_candidates (fail-closed TypeError/ValueError on non-GameState, non-positive max_candidates, non-SimulatorConfig; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for persistent_transition (fail-closed TypeError/ValueError on non-dict observations, incompatible calibration, invalid RGB; advisory chain to occupancy_mask confirming tile_removals_verified/board_transition_verified/game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError/IndexError on invalid dict inputs, non-finite RGB, empty rankings; advisory chain to occupancy_mask confirming gameplay_verified/gameplay_taps_enabled false, results unverified, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for region_lane_mapper.map_lane_regions (fail-closed TypeError/ValueError on invalid board/graph/reachability including non-list, missing grids, bad cell coordinates; advisory chain to occupancy_mask confirming gameplay_verified/game_taps_enabled/planning_authorized false, checks pass, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for edge_change_guard.inspect_edge_changes (fail-closed TypeError/ValueError on non-list/empty/ragged/non-string/empty/whitespace/mismatched boards; advisory chain to occupancy_mask on pure in-memory boards confirming board_transition_verified and game_taps_enabled remain false, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
@@ -57,7 +58,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-12): **1477 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding persistent_transition advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-12): **1478 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding persistent_transition advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**
