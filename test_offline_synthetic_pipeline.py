@@ -16,6 +16,7 @@ from orchestration import evidence_status
 from identity_tracker import validate_observations
 from occupancy_mask import build_occupancy_mask
 from region_graph import build_region_graph
+from region_lane_mapper import map_lane_regions
 
 
 
@@ -85,7 +86,8 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         ]
         original_obs = deepcopy(observations)
         result = validate_observations(observations, shooters=shooters, positions=positions)
-        self.assertIsInstance(result, dict)
+        self.assertIsInstance(result, list)
+        self.assertTrue(any("unverified identity" in err for err in result))
         # Inputs not mutated
         self.assertEqual(observations, original_obs)
 
@@ -207,5 +209,82 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
         mask = build_occupancy_mask(current)
         self.assertFalse(mask["verified"])
         self.assertEqual(current, original_current)
+        self.assertFalse(mask.get("gameplay_verified", False))
+        self.assertFalse(mask.get("game_taps_enabled", False))
+
+    def test_region_lane_mapper_fail_closed_on_invalid_inputs(self):
+        board = [["red", "blue"], ["red", "blue"]]
+        graph = build_region_graph(board)
+        reach = {"results": []}
+        with self.assertRaises(TypeError):
+            map_lane_regions("not-a-list", graph, reach)
+        with self.assertRaises(TypeError):
+            map_lane_regions(board, "not-a-dict", reach)
+        with self.assertRaises(TypeError):
+            map_lane_regions(board, graph, "not-a-dict")
+        with self.assertRaises(ValueError):
+            map_lane_regions([], graph, reach)
+        with self.assertRaises(ValueError):
+            map_lane_regions(board, {}, reach)  # missing/invalid cell_region_ids
+        # Invalid cell coordinates inside a scenario
+        bad_reach = {
+            "results": [{
+                "scenarios": [{
+                    "exposed_matching_cells": [{"row": "bad", "column": 0}],
+                    "matching_tiles_behind_blocker": [],
+                    "lane_cells": [],
+                    "first_blocker": None,
+                }]
+            }]
+        }
+        with self.assertRaises(ValueError):
+            map_lane_regions(board, graph, bad_reach)
+
+    def test_region_lane_mapper_advisory_chain_to_occupancy(self):
+        # Pure in-memory synthetic data; no file I/O.
+        board = [
+            ["red", "red", None],
+            ["blue", None, "blue"],
+            [None, "green", "green"],
+        ]
+        original_board = deepcopy(board)
+        graph = build_region_graph(board)
+        reachability = {
+            "results": [{
+                "position_id": "synth",
+                "direction": "up",
+                "scenarios": [{
+                    "target_colour": "red",
+                    "status": "advisory",
+                    "exposed_matching_cells": [
+                        {"row": 0, "column": 0, "colour": "red"}
+                    ],
+                    "matching_tiles_behind_blocker": [],
+                    "lane_cells": [],
+                    "first_blocker": None,
+                }],
+            }]
+        }
+        original_reach = deepcopy(reachability)
+        report = map_lane_regions(board, graph, reachability)
+        # Advisory flags remain false
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["planning_authorized"])
+        self.assertFalse(report["shooter_identity_verified"])
+        self.assertFalse(report["colour_mapping_verified"])
+        # Inputs not mutated
+        self.assertEqual(board, original_board)
+        self.assertEqual(reachability, original_reach)
+        # Structure sanity
+        self.assertEqual(report["mapped_positions"], 1)
+        self.assertTrue(report["checks"]["region_coordinate_grid_matches_board"])
+        self.assertTrue(report["checks"]["all_mapped_cells_have_region_ids"])
+
+        # Chain to occupancy_mask
+        mask = build_occupancy_mask(board)
+        self.assertFalse(mask["verified"])
+        self.assertEqual(board, original_board)
+        # No gameplay verification claimed
         self.assertFalse(mask.get("gameplay_verified", False))
         self.assertFalse(mask.get("game_taps_enabled", False))

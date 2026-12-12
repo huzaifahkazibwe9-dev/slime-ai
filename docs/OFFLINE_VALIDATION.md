@@ -26,9 +26,10 @@ python -m unittest discover -v
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-12):
 
-**1352 tests ran, 0 failures, 17 skipped**
+**1354 tests ran, 0 failures, 17 skipped**
 
-- Extended synthetic offline end-to-end pipeline regressions for edge_change_guard.inspect_edge_changes (fail-closed TypeError/ValueError on non-list/empty/ragged/non-string/empty/whitespace/mismatched boards; advisory chain to occupancy_mask on pure in-memory boards confirming board_transition_verified / game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for region_lane_mapper.map_lane_regions (fail-closed TypeError/ValueError on invalid board/graph/reachability; advisory chain to occupancy_mask on pure in-memory board confirming gameplay_verified/game_taps_enabled/planning_authorized false, checks pass, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for edge_change_guard.inspect_edge_changes (fail-closed TypeError/ValueError on non-list/empty/ragged/non-string/empty/whitespace/mismatched boards; advisory chain to occupancy_mask on pure in-memory boards confirming board_transition_verified / game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Extended synthetic offline end-to-end pipeline regressions for region_graph.build_region_graph (fail-closed TypeError/ValueError on non-list/empty/ragged/non-string/empty/whitespace colour boards; advisory chain to occupancy_mask on pure in-memory board confirming gameplay_verified/game_taps_enabled false, region checks pass, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for identity_tracker.validate_observations (fail-closed TypeError on non-list/non-dict inputs; advisory chain to occupancy_mask on pure in-memory board confirming unverified identity errors reported, occupancy verified=False, inputs not mutated, no gameplay_verified or game_taps_enabled). No private fixtures. Offline/advisory only.
 
