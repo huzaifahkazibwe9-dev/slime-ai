@@ -25,7 +25,7 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
-- Extended synthetic offline end-to-end pipeline regressions for conveyor_timeline.build_timeline_report (fail-closed TypeError/ValueError on non-dict observations, empty/non-string keys, non-dict items, missing required positions, invalid ammo; advisory chain to occupancy_mask on pure in-memory synthetic data confirming identity_verified, timestamps_known and gameplay_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError on non-dict board_data/shooter_data/mapping_data, invalid board/raw_rgb structure, invalid RGB samples, invalid colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified, gameplay_taps_enabled and per-result verified remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Extended synthetic offline end-to-end pipeline regressions for color_matcher.build_color_match_report (fail-closed TypeError/ValueError on non-dict board_data/shooter_data, empty/non-rectangular raw_rgb, invalid RGB samples, invalid threshold; advisory chain to occupancy_mask on pure in-memory synthetic data confirming confirmed_targets, gameplay_colour_mapping_verified and game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 

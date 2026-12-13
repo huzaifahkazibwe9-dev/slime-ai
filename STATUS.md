@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with conveyor_timeline.build_timeline_report advisory chain to occupancy_mask; verified 1514-test baseline)
+Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with colour_mapping_auditor.audit advisory chain to occupancy_mask; verified 1515-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -41,7 +41,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Extended synthetic offline end-to-end pipeline regressions for conveyor_timeline.build_timeline_report (fail-closed TypeError/ValueError on non-dict observations, empty/non-string keys, non-dict items, missing required positions, invalid ammo; advisory chain to occupancy_mask on pure in-memory synthetic data confirming identity_verified, timestamps_known and gameplay_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError on non-dict board_data/shooter_data/mapping_data, invalid board/raw_rgb structure, invalid RGB samples, invalid colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified, gameplay_taps_enabled and per-result verified remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 **Status: Partial**
 
