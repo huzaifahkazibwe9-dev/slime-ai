@@ -25,6 +25,8 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
+- Extended synthetic offline end-to-end pipeline regressions for conveyor_timeline.build_timeline_report (fail-closed TypeError/ValueError on non-dict observations, empty/non-string keys, non-dict items, missing required positions, invalid ammo; advisory chain to occupancy_mask on pure in-memory synthetic data confirming identity_verified, timestamps_known and gameplay_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
 - Extended synthetic offline end-to-end pipeline regressions for color_matcher.build_color_match_report (fail-closed TypeError/ValueError on non-dict board_data/shooter_data, empty/non-rectangular raw_rgb, invalid RGB samples, invalid threshold; advisory chain to occupancy_mask on pure in-memory synthetic data confirming confirmed_targets, gameplay_colour_mapping_verified and game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Extended synthetic offline end-to-end pipeline regressions for color_topology.analyze_board (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, non-string/empty/whitespace colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified, pixel_removal_verified and game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
@@ -45,7 +47,7 @@ Prior: Extended synthetic offline end-to-end pipeline regressions for edge_chang
 - Extended synthetic offline end-to-end pipeline regressions for ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo (fail-closed TypeError on invalid position_id/observations; advisory chain to occupancy_mask on pure in-memory synthetic data confirming verified only with explicit confirmation, reconciliation status advisory, inputs not mutated, occupancy provisional, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior advisory chains on this branch include annotation_validator, planning_gate, colour_mapping_auditor, vision_validator, resource_manager, accessibility_auditor, board_transition_auditor, edge_confidence, geometry_adapter, decision_planner, observation_pipeline, readiness_coordinator, solver, and related modules (in-memory only; no private fixtures).
 
-**1513 tests ran, 0 failures, 17 skipped**
+**1514 tests ran, 0 failures, 17 skipped**
 
 ## Safety invariants verified offline
 
