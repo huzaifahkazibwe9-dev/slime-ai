@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with rgb_transition_audit advisory chain to occupancy_mask; verified 1507-test baseline)
+Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with region_graph.build_region_graph advisory chain to occupancy_mask; verified 1508-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -47,7 +47,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
-- Latest: Extended synthetic offline end-to-end pipeline regressions for rgb_transition_audit.audit_rgb (fail-closed TypeError/ValueError on non-dict observations, invalid threshold, non-list/non-rectangular RGB grids, invalid RGB samples; advisory chain to occupancy_mask on pure in-memory synthetic data confirming visual_transition_verified and tile_removals_verified remain False, game_taps_enabled False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for region_graph.build_region_graph (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, non-string/empty/bool colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified and game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
+Prior: Extended synthetic offline end-to-end pipeline regressions for rgb_transition_audit.audit_rgb (fail-closed TypeError/ValueError on non-dict observations, invalid threshold, non-list/non-rectangular RGB grids, invalid RGB samples; advisory chain to occupancy_mask on pure in-memory synthetic data confirming visual_transition_verified and tile_removals_verified remain False, game_taps_enabled False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 Prior: Extended synthetic offline end-to-end pipeline regressions for identity_tracker.validate_observations (fail-closed TypeError/ValueError on non-list observations or non-dict shooters/positions; advisory chain to occupancy_mask on pure in-memory synthetic data confirming errors empty only with explicit verified=True, inputs not mutated, occupancy provisional, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for edge_change_guard.inspect_edge_changes (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, invalid cell types/values; advisory chain to occupancy_mask on pure in-memory synthetic boards confirming board_transition_verified and game_taps_enabled remain False, gameplay_verified not claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
@@ -58,12 +60,12 @@ Prior: Extended synthetic offline end-to-end pipeline regressions for identity_t
 - Prior: Extended synthetic offline end-to-end pipeline regressions for vision_validator.classify_rgb (fail-closed TypeError/ValueError on non-sequence or non-finite RGB; advisory chain to occupancy_mask on pure in-memory synthetic observation confirming classification provisional, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-13): **1507 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding rgb_transition_audit advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-13): **1508 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding region_graph advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1507-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1508-test baseline
 
 - Remaining gaps and blocked items are explicitly listed
 
