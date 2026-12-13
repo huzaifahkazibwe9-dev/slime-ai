@@ -29,7 +29,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-1
 
 Prior: planning_gate.evaluate_planning advisory chain.
 
-**1503 tests ran, 0 failures, 17 skipped**
+**1504 tests ran, 0 failures, 17 skipped**
 
 - Extended synthetic offline end-to-end pipeline regressions for resource_manager.ResourceManager.set_mode / can_process (fail-closed TypeError/ValueError/PermissionError on invalid mode/task; PLAY blocked while taps disabled; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for accessibility_auditor.audit_accessibility (fail-closed TypeError on non-GameState and non-dict observations; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming eligible_groups, all safety flags false, source_state_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
