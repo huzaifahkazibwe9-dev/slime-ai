@@ -25,8 +25,10 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
+- Extended synthetic offline end-to-end pipeline regressions for observation_region_audit.audit_observation (fail-closed TypeError/ValueError on non-dict data, invalid grid_size/board; advisory chain to occupancy_mask on pure in-memory synthetic screenshot observation confirming colour_truth_verified/shooter_mapping_verified/planning_authorized/gameplay_verified/game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 
-**1499 tests ran, 0 failures, 17 skipped**
+
+**1500 tests ran, 0 failures, 17 skipped**
 
 - Extended synthetic offline end-to-end pipeline regressions for resource_manager.ResourceManager.set_mode / can_process (fail-closed TypeError/ValueError/PermissionError on invalid mode/task; PLAY blocked while taps disabled; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for accessibility_auditor.audit_accessibility (fail-closed TypeError on non-GameState and non-dict observations; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming eligible_groups, all safety flags false, source_state_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
