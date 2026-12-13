@@ -25,9 +25,9 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
-- Extended synthetic offline end-to-end pipeline regressions for planning_gate.evaluate_planning (fail-closed TypeError/ValueError on non-dict report, non-dict candidate_report or conveyor_calibration; advisory chain to occupancy_mask on pure in-memory synthetic report confirming gameplay_verified/game_taps_enabled/actions_performed remain False, planning_evidence_verified False on incomplete evidence, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo (fail-closed TypeError on invalid position_id/observations; advisory chain to occupancy_mask on pure in-memory synthetic data confirming verified only with explicit confirmation, reconciliation status advisory, inputs not mutated, occupancy provisional, all safety flags false). No private fixtures. Offline/advisory only.
 
-Prior: colour_mapping_auditor.audit advisory chain.
+Prior: planning_gate.evaluate_planning advisory chain.
 
 **1503 tests ran, 0 failures, 17 skipped**
 
