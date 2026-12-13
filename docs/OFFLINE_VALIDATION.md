@@ -49,7 +49,9 @@ Prior: Extended synthetic offline end-to-end pipeline regressions for edge_chang
 - Extended synthetic offline end-to-end pipeline regressions for ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo (fail-closed TypeError on invalid position_id/observations; advisory chain to occupancy_mask on pure in-memory synthetic data confirming verified only with explicit confirmation, reconciliation status advisory, inputs not mutated, occupancy provisional, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior advisory chains on this branch include annotation_validator, planning_gate, colour_mapping_auditor, vision_validator, resource_manager, accessibility_auditor, board_transition_auditor, edge_confidence, geometry_adapter, decision_planner, observation_pipeline, readiness_coordinator, solver, and related modules (in-memory only; no private fixtures).
 
-**1516 tests ran, 0 failures, 17 skipped**
+- Latest: Extended synthetic offline end-to-end pipeline regressions for vision_validator.audit_data (fail-closed TypeError on non-dict data; returns advisory error dict on malformed grid_size; advisory chain to occupancy_mask on pure in-memory synthetic data confirming vision_classification_verified/gameplay_colour_mapping_verified/gameplay_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
+**1517 tests ran, 0 failures, 17 skipped**
 
 ## Safety invariants verified offline
 

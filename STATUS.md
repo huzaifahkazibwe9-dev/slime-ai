@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with conveyor_consistency_auditor.build_consistency_report advisory chain to occupancy_mask; verified 1516-test baseline)
+Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with vision_validator.audit_data advisory chain to occupancy_mask; verified 1517-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -74,12 +74,13 @@ Prior: Extended synthetic offline end-to-end pipeline regressions for identity_t
 - Prior: Extended synthetic offline end-to-end pipeline regressions for vision_validator.classify_rgb (fail-closed TypeError/ValueError on non-sequence or non-finite RGB; advisory chain to occupancy_mask on pure in-memory synthetic observation confirming classification provisional, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-13): **1516 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding conveyor_timeline.build_timeline_report advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-14): **1517 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding vision_validator.audit_data advisory chain to occupancy_mask)
+- Latest: Extended synthetic offline end-to-end pipeline regressions for vision_validator.audit_data (fail-closed TypeError on non-dict data; returns advisory error dict on malformed grid_size; advisory chain to occupancy_mask on pure in-memory synthetic data confirming vision_classification_verified/gameplay_colour_mapping_verified/gameplay_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 ## 5. Documentation
 **Status: Partial**
 
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1516-test baseline
+- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the 1517-test baseline
 
 - Remaining gaps and blocked items are explicitly listed
 
