@@ -25,6 +25,8 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
+- Extended synthetic offline end-to-end pipeline regressions for color_topology.analyze_board (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, non-string/empty/whitespace colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified, pixel_removal_verified and game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
 - Extended synthetic offline end-to-end pipeline regressions for planner.plan_next_move (fail-closed TypeError on non-GameState or non-dict reports; advisory chain to occupancy_mask on pure in-memory synthetic data confirming None result on incomplete evidence, no gameplay_verified or game_taps_enabled claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Extended synthetic offline end-to-end pipeline regressions for reachability_auditor.trace_lane (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, non-string/bool cells, invalid first_cell/direction/target_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming no gameplay_verified or game_taps_enabled claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
