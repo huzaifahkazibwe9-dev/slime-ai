@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with reachability_auditor.trace_lane advisory chain to occupancy_mask; verified 1510-test baseline)
+Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with planner.plan_next_move advisory chain to occupancy_mask; verified 1511-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -47,7 +47,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
-- Latest: Extended synthetic offline end-to-end pipeline regressions for reachability_auditor.trace_lane (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, non-string/bool cells, invalid first_cell/direction/target_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming no gameplay_verified or game_taps_enabled claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for planner.plan_next_move (fail-closed TypeError on non-GameState or non-dict reports; advisory chain to occupancy_mask on pure in-memory synthetic data confirming None result on incomplete evidence, no gameplay_verified or game_taps_enabled claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
+Prior: Extended synthetic offline end-to-end pipeline regressions for reachability_auditor.trace_lane (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, non-string/bool cells, invalid first_cell/direction/target_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming no gameplay_verified or game_taps_enabled claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 
 
@@ -64,7 +66,7 @@ Prior: Extended synthetic offline end-to-end pipeline regressions for identity_t
 - Prior: Extended synthetic offline end-to-end pipeline regressions for vision_validator.classify_rgb (fail-closed TypeError/ValueError on non-sequence or non-finite RGB; advisory chain to occupancy_mask on pure in-memory synthetic observation confirming classification provisional, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-13): **1510 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding reachability_auditor.trace_lane advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-13): **1511 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding planner.plan_next_move advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**
