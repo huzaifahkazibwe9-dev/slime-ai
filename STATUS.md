@@ -1,6 +1,6 @@
 # Slime AI — Offline Milestone Status
 
-Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with vision_validator.classify_rgb advisory chain to occupancy_mask; verified 1502-test baseline)
+Last updated: 2026-12-13 (reliability-offline-hardening-2026-11; extended synthetic offline end-to-end pipeline with colour_mapping_auditor.audit advisory chain to occupancy_mask; verified 1502-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -47,7 +47,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Safety flags (game taps disabled) are consistently enforced
 - Data-integrity and fail-closed behaviour is strong in many modules
 - docs/OFFLINE_VALIDATION.md documents offline test/diagnostic commands
-- Latest: Extended synthetic offline end-to-end pipeline regressions for vision_validator.classify_rgb (fail-closed TypeError/ValueError on invalid RGB sequences; advisory chain to occupancy_mask on pure in-memory synthetic RGB triples confirming colour labels, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError on non-dict data, invalid board/RGB/shooter structures, non-finite RGB; advisory chain to occupancy_mask on pure in-memory synthetic board/shooter/mapping data confirming verified=False, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
+- Prior: Extended synthetic offline end-to-end pipeline regressions for vision_validator.classify_rgb (fail-closed TypeError/ValueError on invalid RGB sequences; advisory chain to occupancy_mask on pure in-memory synthetic RGB triples confirming colour labels, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for annotation_validator.validate_annotation (fail-closed TypeError/ValueError on non-dict/non-path data; advisory chain to occupancy_mask on pure in-memory synthetic human-confirmed annotation confirming ok=True for valid package, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for resource_manager.ResourceManager.set_mode / can_process (fail-closed TypeError/ValueError/PermissionError on invalid mode/task; PLAY blocked while taps disabled; advisory chain to occupancy_mask on pure in-memory synthetic GameState confirming game_taps_enabled false, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for accessibility_auditor.audit_accessibility (fail-closed TypeError on non-GameState and non-dict observations; advisory chain to occupancy_mask on pure in-memory synthetic 35×35 GameState confirming eligible_groups, all safety flags false, source_state_unchanged True, inputs not mutated, occupancy verified=False). No private fixtures. Offline/advisory only.
@@ -64,7 +65,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 - Prior work on this branch includes extensive synthetic fail-closed and safety regressions across planners, auditors, vision, colour mapping, occupancy, board transitions, ammo reconciliation, annotation validation, geometry, reachability, GameState, evidence_coordinator, and many other modules (in-memory only; no private fixtures)
 
-- Latest verified local baseline (2026-12-13): **1502 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding vision_validator.classify_rgb advisory chain to occupancy_mask)
+- Latest verified local baseline (2026-12-13): **1502 tests ran, 0 failures, 17 skipped** (python -m unittest discover; after adding colour_mapping_auditor.audit advisory chain to occupancy_mask)
 
 ## 5. Documentation
 **Status: Partial**

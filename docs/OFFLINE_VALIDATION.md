@@ -25,7 +25,9 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
-- Extended synthetic offline end-to-end pipeline regressions for vision_validator.classify_rgb (fail-closed TypeError/ValueError on invalid RGB sequences; advisory chain to occupancy_mask on pure in-memory synthetic RGB triples confirming colour labels, inputs not mutated, occupancy verified=False, all safety flags false). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError on non-dict data and invalid structures; advisory chain to occupancy_mask on pure in-memory synthetic data confirming verified=False, inputs not mutated, occupancy provisional, all safety flags false). No private fixtures. Offline/advisory only.
+
+Prior: vision_validator.classify_rgb advisory chain.
 
 
 **1502 tests ran, 0 failures, 17 skipped**

@@ -5458,6 +5458,75 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Safety
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(getattr(validate_annotation, "game_taps_enabled", False))
+
+    def test_synthetic_colour_mapping_auditor_advisory_chain(self):
+        """Extend synthetic offline pipeline with colour_mapping_auditor.audit
+        chained to occupancy_mask on pure in-memory synthetic board/shooter/mapping data.
+        Confirms advisory colour-proximity report (verified remains False),
+        inputs not mutated, occupancy provisional (verified=False), all safety flags
+        false, and fail-closed TypeError/ValueError on invalid data.
+        No private fixtures. Offline/advisory only.
+        """
+        import copy
+        from colour_mapping_auditor import audit
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        board_data = {
+            "board": [["red", "blue"], [None, "green"]],
+            "raw_rgb": [[[255, 0, 0], [0, 0, 255]], [[0, 0, 0], [0, 255, 0]]],
+            "grid_size": [2, 2],
+        }
+        shooter_data = {
+            "visible_shooters": [
+                {"id": "s1", "color": {"name": "red", "rgb": [255, 0, 0]}}
+            ]
+        }
+        mapping_data = {
+            "mappings": {"s1": {"board_colour": "red", "status": "candidate"}}
+        }
+        board_copy = copy.deepcopy(board_data)
+        shooter_copy = copy.deepcopy(shooter_data)
+        mapping_copy = copy.deepcopy(mapping_data)
+
+        report = audit(board_data, shooter_data, mapping_data)
+        self.assertIsInstance(report, dict)
+        self.assertIn("results", report)
+        self.assertGreater(len(report["results"]), 0)
+        self.assertFalse(report["results"][0]["verified"])
+        self.assertFalse(report.get("gameplay_verified", True))
+        self.assertFalse(report.get("gameplay_taps_enabled", True))
+        self.assertFalse(report.get("game_taps_enabled", False))
+
+        # Inputs not mutated
+        self.assertEqual(board_data, board_copy)
+        self.assertEqual(shooter_data, shooter_copy)
+        self.assertEqual(mapping_data, mapping_copy)
+
+        # Chain to occupancy on the board colours
+        occupancy = build_occupancy_mask(board_data["board"])
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+
+        # Fail-closed cases
+        with self.assertRaises((TypeError, ValueError)):
+            audit("not-dict", shooter_data, mapping_data)
+        with self.assertRaises((TypeError, ValueError)):
+            audit(board_data, "not-dict", mapping_data)
+        with self.assertRaises((TypeError, ValueError)):
+            audit(board_data, shooter_data, "not-dict")
+        with self.assertRaises((TypeError, ValueError)):
+            audit({"board": "bad", "raw_rgb": [], "grid_size": [1, 1]}, shooter_data, mapping_data)
+        with self.assertRaises((TypeError, ValueError)):
+            audit(board_data, {"visible_shooters": "bad"}, mapping_data)
+        with self.assertRaises((TypeError, ValueError)):
+            bad_rgb = copy.deepcopy(board_data)
+            bad_rgb["raw_rgb"][0][0] = [float("nan"), 0, 0]
+            audit(bad_rgb, shooter_data, mapping_data)
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(getattr(audit, "game_taps_enabled", False))
 if __name__ == "__main__":
     unittest.main()
 
