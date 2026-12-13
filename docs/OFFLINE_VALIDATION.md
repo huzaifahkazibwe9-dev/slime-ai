@@ -25,7 +25,9 @@ python -m unittest discover -v
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-14):
-- Extended synthetic offline end-to-end pipeline regressions for conveyor_identity_matcher.validate_visual_observations / validate_visual_provenance / validate_observation_provenance (fail-closed TypeError/ValueError on non-list observations, non-collection expected_positions, non-dict visual; advisory chain to occupancy_mask on pure in-memory synthetic data confirming errors empty only on valid data, identity_verified and gameplay_taps_enabled remain unclaimed/False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for GameState construction (fail-closed TypeError on non-list board, non-dict shooters, non-Shooter values, non-list conveyor/storage; advisory chain to occupancy_mask on pure in-memory synthetic data confirming construction succeeds, no gameplay_verified/game_taps_enabled/actions_performed claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
+- Prior: Extended synthetic offline end-to-end pipeline regressions for conveyor_identity_matcher.validate_visual_observations / validate_visual_provenance / validate_observation_provenance (fail-closed TypeError/ValueError on non-list observations, non-collection expected_positions, non-dict visual; advisory chain to occupancy_mask on pure in-memory synthetic data confirming errors empty only on valid data, identity_verified and gameplay_taps_enabled remain unclaimed/False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for conveyor_consistency_auditor.build_consistency_report (fail-closed TypeError/ValueError on non-dict timeline/original, invalid snapshots, empty/non-string position ids, non-dict observations; advisory chain to occupancy_mask on pure in-memory synthetic data confirming identity_verified and gameplay_taps_enabled remain False, overall_status candidate-only, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
@@ -53,7 +55,7 @@ Prior: Extended synthetic offline end-to-end pipeline regressions for edge_chang
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for vision_validator.audit_data (fail-closed TypeError on non-dict data; returns advisory error dict on malformed grid_size; advisory chain to occupancy_mask on pure in-memory synthetic data confirming vision_classification_verified/gameplay_colour_mapping_verified/gameplay_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
-**1518 tests ran, 0 failures, 17 skipped**
+**1519 tests ran, 0 failures, 17 skipped**
 
 ## Safety invariants verified offline
 
