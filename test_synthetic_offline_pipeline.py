@@ -5405,6 +5405,59 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(shooter.accessible)
 
+
+    def test_synthetic_annotation_validator_advisory_chain(self):
+        """Extend synthetic offline pipeline with annotation_validator.validate_annotation
+        chained to occupancy_mask on pure in-memory synthetic data.
+        Confirms advisory result (ok=True for valid human-confirmed package,
+        all safety/gameplay flags false), inputs not mutated, occupancy provisional,
+        and fail-closed TypeError/ValueError on invalid data. No private fixtures.
+        Offline/advisory only.
+        """
+        import copy
+        from annotation_validator import validate_annotation
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        valid = {
+            "annotation_version": "1.0",
+            "capture_session_id": "session-test-001",
+            "board_snapshot_id": "sha256:" + "a" * 64,
+            "annotated_at": "2026-11-26T12:00:00+00:00",
+            "annotator": "test-human",
+            "human_confirmed": True,
+            "shooters": [
+                {"id": "s1", "color": "red", "ammo": 10, "slot_index": 0}
+            ],
+        }
+        valid_copy = copy.deepcopy(valid)
+
+        ok, errors = validate_annotation(valid)
+        self.assertTrue(ok, errors)
+        self.assertEqual(errors, [])
+        # Inputs not mutated
+        self.assertEqual(valid, valid_copy)
+
+        # Chain to occupancy on a synthetic board derived from annotation colours
+        occupancy_board = [["red", "blue"], ["green", "yellow"]]
+        occupancy = build_occupancy_mask(occupancy_board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+        self.assertEqual(valid, valid_copy)
+
+        # Fail-closed on invalid inputs
+        with self.assertRaises((TypeError, ValueError)):
+            validate_annotation(None)
+        with self.assertRaises((TypeError, ValueError)):
+            validate_annotation(123)
+        with self.assertRaises((TypeError, ValueError)):
+            validate_annotation(["not", "a", "dict"])
+        with self.assertRaises((TypeError, ValueError)):
+            validate_annotation(object())
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(getattr(validate_annotation, "game_taps_enabled", False))
 if __name__ == "__main__":
     unittest.main()
 
