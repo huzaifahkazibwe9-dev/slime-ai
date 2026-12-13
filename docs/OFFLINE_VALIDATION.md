@@ -1,1 +1,39 @@
-# PLACEHOLDER
+# Offline Validation Guide
+
+This document describes the supported offline validation path for Slime AI.
+It does **not** claim device validation or gameplay verification.
+
+## Requirements
+
+- Python 3.10+
+- Dependencies from `requirements.txt` (`Pillow`, `numpy`)
+- No live game interaction is performed by any command below
+
+## Quick offline checks
+
+```bash
+# Syntax check of deployment scripts
+bash -n build_pipeline.sh deploy_termux.sh
+
+# Compile all Python modules
+python -m compileall -q .
+
+# Run the full unit test suite
+python -m unittest discover -v
+```
+
+## Current verified baseline
+
+Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-13):
+- Extended synthetic offline end-to-end pipeline regressions for edge_change_guard.inspect_edge_changes (fail-closed TypeError/ValueError on non-list boards, empty boards, non-rectangular boards, invalid cell types/values; advisory chain to occupancy_mask on pure in-memory synthetic boards confirming board_transition_verified and game_taps_enabled remain False, gameplay_verified not claimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo (fail-closed TypeError on invalid position_id/observations; advisory chain to occupancy_mask on pure in-memory synthetic data confirming verified only with explicit confirmation, reconciliation status advisory, inputs not mutated, occupancy provisional, all safety flags false). No private fixtures. Offline/advisory only.
+- Prior advisory chains on this branch include annotation_validator, planning_gate, colour_mapping_auditor, vision_validator, resource_manager, accessibility_auditor, board_transition_auditor, edge_confidence, geometry_adapter, decision_planner, observation_pipeline, readiness_coordinator, solver, and related modules (in-memory only; no private fixtures).
+
+**1505 tests ran, 0 failures, 17 skipped**
+
+## Safety invariants verified offline
+
+- `game_taps_enabled` remains false across synthetic and unit paths
+- Modules that emit advisory reports do not claim `gameplay_verified = True` on synthetic data
+- Fail-closed TypeError/ValueError behaviour is exercised for malformed inputs in key modules before any filesystem or network access
+- 17 unit tests remain skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
