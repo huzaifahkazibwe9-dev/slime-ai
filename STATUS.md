@@ -1,4 +1,4 @@
-Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; added powerups advisory chain; verified 1558-test baseline)
+Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; added geometry_validation advisory chain; verified 1560-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,7 +38,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Extended synthetic offline end-to-end pipeline regressions for powerups.describe_power_up_use / PowerUpInventory.purchase_plan (advisory results with purchase_performed and game_action_performed remaining false, no gameplay_verified claimed; fail-closed TypeError/ValueError on non-string name, negative/invalid gold/prices/charges; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled claimed). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for geometry_validation.validate_calibration (advisory report with actual_firing_verified and gameplay_access_enabled remaining false, all coordinate checks passed on synthetic calibration; fail-closed TypeError/ValueError on non-dict data, unconfirmed calibration, invalid sizes, bool/negative dimensions, non-list shooters, empty ids; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
+
+- Prior: Extended synthetic offline end-to-end pipeline regressions for powerups.describe_power_up_use / PowerUpInventory.purchase_plan (advisory results with purchase_performed and game_action_performed remaining false, no gameplay_verified claimed; fail-closed TypeError/ValueError on non-string name, negative/invalid gold/prices/charges; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled claimed). No private fixtures. Offline/advisory only.
 
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for firing_observation.validate_observation (fail-closed TypeError on non-string/empty position_id, non-string direction, non-bool directly_observed, non-list/tuple cell, non-int ammo; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
