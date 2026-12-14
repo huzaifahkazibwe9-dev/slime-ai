@@ -24,6 +24,8 @@ python -m unittest discover
 
 ## Current verified baseline
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-15):
+- Extended synthetic offline end-to-end pipeline regressions for firing_adapter.evaluate_lane_target (advisory result with no gameplay_actions_performed/game_taps_enabled/evidence_verified claimed, source inputs not mutated; fail-closed TypeError/ValueError on non-GameState, non-string direction, unsupported direction, non-int/bool lane, out-of-range lane, invalid shooter_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
+
 - Extended synthetic offline end-to-end pipeline regressions for orchestration.run_multi_batch_diagnostic (advisory report with evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remaining false, source_state_unchanged True; fail-closed TypeError on non-GameState; invalid max_candidates captured as diagnostic error status; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for execution_engine.run_dry_simulation (advisory report with evidence_verified/live_execution_allowed/gameplay_actions_performed remaining false, source_state_unchanged True; fail-closed TypeError/ValueError on non-GameState, non-positive max_candidates, bool max_candidates; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
@@ -67,7 +69,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-1
 - Fixed Pillow deprecation: screenshot_diff.cell_sample now uses Image.get_flattened_data() (with getdata fallback) so the suite is free of DeprecationWarning under current Pillow and ready for Pillow 14.
 - Extended synthetic offline end-to-end pipeline regressions for reachability_confidence.annotate_report (fail-closed TypeError/ValueError on non-dict report, non-list/empty/non-rectangular confidence matrix, dimension mismatch; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified/game_taps_enabled/confidence_verification_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
-**1564 tests ran, 0 failures, 17 skipped**
+**1566 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
