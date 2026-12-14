@@ -24,7 +24,9 @@ python -m unittest discover
 
 ## Current verified baseline
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-14):
-- Extended synthetic offline end-to-end pipeline regressions for vision.classify_rgb / median_rgb (fail-closed TypeError/ValueError on non-sequence RGB, wrong-length, bool/non-finite channels, non-image, non-int coordinates, out-of-bounds neighborhood; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for powerups.describe_power_up_use / PowerUpInventory.purchase_plan (advisory results with purchase_performed and game_action_performed remaining false, no gameplay_verified claimed; fail-closed TypeError/ValueError on non-string name, negative/invalid gold/prices/charges; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled claimed). No private fixtures. Offline/advisory only.
+
+- Prior: Extended synthetic offline end-to-end pipeline regressions for capture_provenance and command_dispatcher (advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for firing_observation.validate_observation (fail-closed TypeError on non-string/empty position_id, non-string direction, non-bool directly_observed, non-list/tuple cell, non-int ammo; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
