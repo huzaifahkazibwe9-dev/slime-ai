@@ -1,4 +1,4 @@
-Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; added color_components advisory chain; verified 1545-test baseline)
+Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; added storage_rule_audit advisory chain; verified 1547-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,7 +38,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Extended synthetic offline end-to-end pipeline regressions for color_components.find_components (fail-closed TypeError/ValueError on non-list board, non-list rows, non-rectangular board, non-string/empty colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified remains False/unclaimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for storage_rule_audit.audit_storage_rules (advisory report with live_execution_enabled and gameplay_rule_verified remaining false, reactivation_policy UNVERIFIED_KEEP_DISABLED, fail-closed SystemExit on policy violation; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled claimed). No private fixtures. Offline/advisory only.
+
+- Prior: Extended synthetic offline end-to-end pipeline regressions for color_components.find_components (fail-closed TypeError/ValueError on non-list board, non-list rows, non-rectangular board, non-string/empty colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified remains False/unclaimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for snapshot_sync.synchronise_audit / validate_capture_freshness (fail-closed TypeError/ValueError on non-dict board/observations, non-string timestamps, naive datetime; advisory chain to occupancy_mask on pure in-memory synthetic data confirming game_taps_enabled remains False, no gameplay_verified claimed, inputs not mutated, occupancy provisional, planning_allowed_by_sync only when synchronised). No private fixtures. Offline/advisory only.
 

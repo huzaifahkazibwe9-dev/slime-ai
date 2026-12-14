@@ -25,7 +25,9 @@ python -m unittest discover
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-14):
-- Extended synthetic offline end-to-end pipeline regressions for color_components.find_components (fail-closed TypeError/ValueError on non-list board, non-list rows, non-rectangular board, non-string/empty colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified remains False/unclaimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Extended synthetic offline end-to-end pipeline regressions for storage_rule_audit.audit_storage_rules (advisory report with live_execution_enabled and gameplay_rule_verified remaining false, reactivation_policy UNVERIFIED_KEEP_DISABLED, fail-closed SystemExit on policy violation; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled claimed). No private fixtures. Offline/advisory only.
+
+- Prior: Extended synthetic offline end-to-end pipeline regressions for color_components.find_components (fail-closed TypeError/ValueError on non-list board, non-list rows, non-rectangular board, non-string/empty colour labels; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified remains False/unclaimed, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for snapshot_sync.synchronise_audit / validate_capture_freshness (fail-closed TypeError/ValueError on non-dict board/observations, non-string timestamps, naive datetime; advisory chain to occupancy_mask on pure in-memory synthetic data confirming game_taps_enabled remains False, no gameplay_verified claimed, inputs not mutated, occupancy provisional, planning_allowed_by_sync only when synchronised). No private fixtures. Offline/advisory only.
 
@@ -47,7 +49,7 @@ Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-1
 - Fixed Pillow deprecation: screenshot_diff.cell_sample now uses Image.get_flattened_data() (with getdata fallback) so the suite is free of DeprecationWarning under current Pillow and ready for Pillow 14.
 - Extended synthetic offline end-to-end pipeline regressions for reachability_confidence.annotate_report (fail-closed TypeError/ValueError on non-dict report, non-list/empty/non-rectangular confidence matrix, dimension mismatch; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified/game_taps_enabled/confidence_verification_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
-**1545 tests ran, 0 failures, 17 skipped**
+**1547 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
