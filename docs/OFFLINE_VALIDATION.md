@@ -57,7 +57,7 @@ Prior: Extended synthetic offline end-to-end pipeline regressions for edge_chang
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for vision_validator.audit_data (fail-closed TypeError on non-dict data; returns advisory error dict on malformed grid_size; advisory chain to occupancy_mask on pure in-memory synthetic data confirming vision_classification_verified/gameplay_colour_mapping_verified/gameplay_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
-**1520 tests ran, 0 failures, 17 skipped**
+**1521 tests ran, 0 failures, 17 skipped**
 
 ## Safety invariants verified offline
 
