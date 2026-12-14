@@ -25,13 +25,15 @@ python -m unittest discover
 ## Current verified baseline
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-14):
+- Extended synthetic offline end-to-end pipeline regressions for multi_batch_planner.simulate_batch_schedule (fail-closed TypeError on non-list shooter_records/batches, non-dict items, non-int storage_occupied, non-bool allow_storage_reactivation, non-SimulatorConfig config; advisory chain to occupancy_mask on pure in-memory synthetic data confirming live_execution_allowed/gameplay_actions_performed/timing_calibrated_to_game remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
 - Extended synthetic offline end-to-end pipeline regressions for evolving_board_planner.plan_evolving_board (fail-closed TypeError/ValueError on non-GameState, non-int/non-positive max_nodes/beam_width, non-callable accessibility_resolver; advisory chain to occupancy_mask on pure in-memory synthetic data confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Fixed screenshot_diff.colour_difference non-finite ValueError and path TypeError messages that regressed after the Pillow getdata deprecation change. Added synthetic bonded_group_simulator advisory chain. Behaviour of cell_sample unchanged.
 - Fixed Pillow deprecation: screenshot_diff.cell_sample now uses Image.get_flattened_data() (with getdata fallback) so the suite is free of DeprecationWarning under current Pillow and ready for Pillow 14.
 - Extended synthetic offline end-to-end pipeline regressions for reachability_confidence.annotate_report (fail-closed TypeError/ValueError on non-dict report, non-list/empty/non-rectangular confidence matrix, dimension mismatch; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified/game_taps_enabled/confidence_verification_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
-**1525 tests ran, 0 failures, 17 skipped**
+**1527 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
