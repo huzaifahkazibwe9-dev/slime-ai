@@ -8,7 +8,10 @@ def parse_exif_capture_time(exif):
 
     EXIF DateTimeOriginal without OffsetTimeOriginal is a local wall-clock
     value, not an absolute timestamp, so it is deliberately rejected.
+    Non-mapping inputs are treated as absent provenance (returns None).
     """
+    if not isinstance(exif, dict):
+        return None
     raw = exif.get(36867) or exif.get(306)
     offset = exif.get(36881)  # OffsetTimeOriginal
     if not isinstance(raw, str) or not isinstance(offset, str):
