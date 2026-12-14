@@ -1,4 +1,4 @@
-Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; fixed Pillow getdata deprecation in screenshot_diff.cell_sample for future Pillow 14 compatibility; verified 1521-test baseline unchanged)
+Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; fixed screenshot_diff colour_difference non-finite ValueError and path error messages that regressed after Pillow deprecation change; added bonded_group_simulator advisory chain; verified 1523-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -39,7 +39,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Replaced deprecated PIL.Image.getdata() with get_flattened_data() (fallback retained) in screenshot_diff.cell_sample to eliminate DeprecationWarning and prepare for Pillow 14 removal. Behaviour unchanged; cell_sample unit tests still pass. No private fixtures. Offline only.
+- Latest: Fixed regressions in screenshot_diff.colour_difference (non-finite numbers now raise ValueError as expected by tests; path validation emits specific before_path/after_path messages) introduced while replacing getdata(). Added synthetic offline advisory-chain regression for bonded_group_simulator.simulate_bonded_group (fail-closed TypeError/ValueError on invalid GameState/shooter_id; chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified/evidence_verified/live_execution_allowed/game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Prior: Replaced deprecated PIL.Image.getdata() with get_flattened_data() (fallback retained) in screenshot_diff.cell_sample to eliminate DeprecationWarning and prepare for Pillow 14 removal. Behaviour unchanged; cell_sample unit tests still pass. No private fixtures. Offline only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for planning_gate.evaluate_planning (fail-closed TypeError on non-dict report/candidate_report/conveyor_calibration; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified/game_taps_enabled/actions_performed remain False, planning_evidence_verified False on incomplete evidence, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 - Prior: Extended synthetic offline end-to-end pipeline regressions for reachability_confidence.annotate_report (fail-closed TypeError/ValueError on non-dict report, non-list/empty/non-rectangular confidence matrix, dimension mismatch; advisory chain to occupancy_mask on pure in-memory synthetic data confirming gameplay_verified/game_taps_enabled/confidence_verification_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 

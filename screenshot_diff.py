@@ -91,15 +91,19 @@ def colour_difference(a, b):
         if len(value) != 3:
             raise ValueError(f"{name} must be a length-3 sequence")
         for i, channel in enumerate(value):
-            if type(channel) is bool or not isinstance(channel, (int, float)) or not math.isfinite(channel):
+            if type(channel) is bool or not isinstance(channel, (int, float)):
                 raise TypeError(f"{name}[{i}] must be a finite number (not bool)")
+            if not math.isfinite(channel):
+                raise ValueError(f"{name}[{i}] must be a finite number")
 
     return sum(abs(x - y) for x, y in zip(a, b)) / 3.0
 
 
 def compare(before_path, after_path):
-    if not isinstance(before_path, (str, Path)) or not isinstance(after_path, (str, Path)):
-        raise TypeError("before_path and after_path must be str or Path")
+    if not isinstance(before_path, (str, Path)):
+        raise TypeError("before_path must be a string or Path")
+    if not isinstance(after_path, (str, Path)):
+        raise TypeError("after_path must be a string or Path")
     before = Image.open(before_path).convert("RGB")
     after = Image.open(after_path).convert("RGB")
 
