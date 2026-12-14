@@ -1,4 +1,4 @@
-Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; added multi_batch_planner advisory chain; verified 1527-test baseline)
+Last updated: 2026-12-14 (reliability-offline-hardening-2026-11; added multi_batch_candidate_planner advisory chain; verified 1529-test baseline)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -39,7 +39,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Extended synthetic offline end-to-end pipeline regressions for multi_batch_planner.simulate_batch_schedule (fail-closed TypeError on non-list shooter_records/batches, non-dict items, non-int storage_occupied, non-bool allow_storage_reactivation, non-SimulatorConfig config; advisory chain to occupancy_mask on pure in-memory synthetic data confirming live_execution_allowed/gameplay_actions_performed/timing_calibrated_to_game remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for multi_batch_candidate_planner.plan_multi_batch_candidates (fail-closed TypeError/ValueError on non-GameState, non-positive max_candidates, non-SimulatorConfig config; advisory chain to occupancy_mask on pure in-memory synthetic data confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
+
+- Prior: Extended synthetic offline end-to-end pipeline regressions for multi_batch_planner.simulate_batch_schedule (fail-closed TypeError on non-list shooter_records/batches, non-dict items, non-int storage_occupied, non-bool allow_storage_reactivation, non-SimulatorConfig config; advisory chain to occupancy_mask on pure in-memory synthetic data confirming live_execution_allowed/gameplay_actions_performed/timing_calibrated_to_game remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
 - Prior: Extended synthetic offline end-to-end pipeline regressions for evolving_board_planner.plan_evolving_board (fail-closed TypeError/ValueError on non-GameState, non-int/non-positive max_nodes/beam_width, non-callable accessibility_resolver; advisory chain to occupancy_mask on pure in-memory synthetic data confirming evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remain False, inputs not mutated, occupancy provisional). No private fixtures. Offline/advisory only.
 
