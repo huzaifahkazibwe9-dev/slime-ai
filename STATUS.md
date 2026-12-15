@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic orchestration evolving-board diagnostics advisory chain; verified 1593-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add additional synthetic edge-case regressions for firing_observation.validate_observation; verified 1595-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Extended synthetic offline end-to-end pipeline regressions for firing_observation.validate_observation. Confirms advisory (False, msg) results for semantic rejections (unknown position, wrong direction/lane, no ammo decrease, out-of-board, unconfirmed, malformed cell, non-int coordinates) without claiming consistency/verification; additional fail-closed TypeError on whitespace position_id and bool ammo; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, source board not mutated, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1595 tests.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for region_detector.find_connected_regions (pure function extracted from private-fixture script). Confirms advisory region list with no verified/gameplay flags claimed, fail-closed TypeError/ValueError on non-list/empty/non-rectangular/non-string-cell boards, background-only yields empty, source board not mutated; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1591 tests.
 - Latest: Extended synthetic offline end-to-end pipeline regressions for orchestration.run_evolving_board_diagnostic and run_capacity_aware_evolving_diagnostic. Confirms advisory reports with evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remaining False, full_level_complete False; fail-closed TypeError on non-GameState; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, source state not mutated, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1593 tests.
 
