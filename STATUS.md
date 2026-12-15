@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic region_detector advisory chain; verified 1591-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic orchestration evolving-board diagnostics advisory chain; verified 1593-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -39,6 +39,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 ## 4. Reliability
 - Latest: Extended synthetic offline end-to-end pipeline regressions for region_detector.find_connected_regions (pure function extracted from private-fixture script). Confirms advisory region list with no verified/gameplay flags claimed, fail-closed TypeError/ValueError on non-list/empty/non-rectangular/non-string-cell boards, background-only yields empty, source board not mutated; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1591 tests.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for orchestration.run_evolving_board_diagnostic and run_capacity_aware_evolving_diagnostic. Confirms advisory reports with evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remaining False, full_level_complete False; fail-closed TypeError on non-GameState; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, source state not mutated, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1593 tests.
+
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for learner.Learner (advisory success/confidence results with no gameplay_verified or game_taps_enabled claimed; fail-closed TypeError/ValueError on non-string inputs and invalid source; advisory chain to occupancy_mask on pure temporary synthetic data confirming occupancy provisional, source inputs not mutated, GAME_TAPS_ENABLED remains False). Uses only temporary synthetic DB via path patch. No private fixtures. Offline/advisory only. Updates baseline to 1590 tests.
 
