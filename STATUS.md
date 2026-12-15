@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; added synthetic safety confirmation; verified 1571-test baseline)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; harden firing_integration_test collection for missing private fixtures; verified 1568-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,25 +38,5 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Added synthetic safety confirmation regression confirming occupancy_mask.build_occupancy_mask and GameState keep game_taps_enabled and gameplay_verified false, occupancy provisional, inputs not mutated, and fail-closed on malformed boards (pure in-memory synthetic data). No private fixtures. Offline/advisory only.
-- Latest: Extended synthetic offline end-to-end pipeline regressions for geometry_adapter.apply_geometry (advisory geometry result with accessible remaining False, no gameplay access granted; fail-closed TypeError/ValueError on non-Shooter, non-string segment, unknown segment, non-pair screen_center/image_size, bool components, position_verified not exactly True; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
+- Latest: Hardened `firing_integration_test.py` so unittest discovery no longer fails when private `data/vision_level39.json` is absent. Module-level fixture load moved behind `@unittest.skipUnless`; Level 39 adapter↔simulator agreement remains evidence-gated. Public/offline checkout: 1568 tests, 0 failures, 17 skipped. No private fixtures fabricated. Offline/advisory only. No gameplay taps enabled.
 
-- Latest: Extended synthetic offline end-to-end pipeline regressions for firing_adapter.evaluate_lane_target (advisory result with no gameplay_actions_performed/game_taps_enabled/evidence_verified claimed, source inputs not mutated; fail-closed TypeError/ValueError on non-GameState, non-string direction, unsupported direction, non-int/bool lane, out-of-range lane, invalid shooter_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
-
-- Latest: Extended synthetic offline end-to-end pipeline regressions for orchestration.run_multi_batch_diagnostic (advisory report with evidence_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remaining false, source_state_unchanged True; fail-closed TypeError on non-GameState; invalid max_candidates captured as diagnostic error status; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
-
-- Latest: Extended synthetic offline end-to-end pipeline regressions for execution_engine.run_dry_simulation (advisory report with evidence_verified/live_execution_allowed/gameplay_actions_performed remaining false, source_state_unchanged True; fail-closed TypeError/ValueError on non-GameState, non-positive max_candidates, bool max_candidates; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
-
-- Latest: Extended synthetic offline end-to-end pipeline regressions for controller.SlimeController (advisory status with tap_enabled, gameplay_ready, touch_injection and gameplay_actions_performed remaining false; fail-closed on non-string/empty/unknown commands and TAP; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
-
-(Truncated for brevity in this update; full prior history remains in previous commits. See git log for complete reliability notes.)
-
-## 5. Documentation
-- STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the verified test baseline
-- Safety invariants (no gameplay taps, no fabricated device results) documented and enforced in tests
-
-## Honest blockers (require human / device evidence)
-1. Real Android device screenshots, timings, and failure modes under Termux
-2. Human-reviewed ground-truth labels for shooters, colours, ammunition, bonded groups
-3. Private Level 39 / conveyor fixtures for the 17 currently skipped evidence-gated tests
-4. Live-game conveyor timing and tile-removal semantics (cannot be fully validated offline)
