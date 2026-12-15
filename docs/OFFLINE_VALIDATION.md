@@ -23,6 +23,8 @@ python -m unittest discover
 ```
 
 ## Current verified baseline
+- Latest: Extended synthetic offline end-to-end pipeline regressions for accessibility_utils.normalize_accessible_ids (advisory ID set with no gameplay flags claimed; fail-closed TypeError on string/bytes/dict/non-iterable observed; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Updates baseline to 1573 tests. No private fixtures. Offline/advisory only.
+
 - Latest: Added synthetic safety confirmation regression (occupancy_mask and GameState keep taps disabled and occupancy provisional on pure in-memory data; fail-closed on malformed boards). Updates baseline to 1571 tests. No private fixtures. Offline/advisory only.
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-15):
 - Extended synthetic offline end-to-end pipeline regressions for firing_adapter.evaluate_lane_target (advisory result with no gameplay_actions_performed/game_taps_enabled/evidence_verified claimed, source inputs not mutated; fail-closed TypeError/ValueError on non-GameState, non-string direction, unsupported direction, non-int/bool lane, out-of-range lane, invalid shooter_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.

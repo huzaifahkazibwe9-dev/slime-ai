@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; harden firing_integration_test collection for missing private fixtures; verified 1568-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic accessibility_utils advisory chain; verified 1573-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Extended synthetic offline end-to-end pipeline regressions for accessibility_utils.normalize_accessible_ids (advisory ID set with no gameplay flags claimed; fail-closed TypeError on string/bytes/dict/non-iterable observed; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
+
 - Latest: Hardened `firing_integration_test.py` so unittest discovery no longer fails when private `data/vision_level39.json` is absent. Module-level fixture load moved behind `@unittest.skipUnless`; Level 39 adapter↔simulator agreement remains evidence-gated. Public/offline checkout: 1568 tests, 0 failures, 17 skipped. No private fixtures fabricated. Offline/advisory only. No gameplay taps enabled.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for geometry_adapter.apply_geometry (advisory geometry result with accessible remaining False, no gameplay access granted; fail-closed TypeError/ValueError on non-Shooter, non-string segment, unknown segment, non-pair screen_center/image_size, bool components, position_verified not exactly True; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
