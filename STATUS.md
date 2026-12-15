@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic dynamic_board_simulator advisory chain; verified 1579-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic board_loader advisory chain; verified 1581-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Extended synthetic offline end-to-end pipeline regressions for board_loader.load_board (advisory result with game_taps_enabled, verified, tile_removals_verified, board_transition_verified remaining False; fail-closed TypeError/ValueError on non-path inputs and malformed vision payloads; advisory chain to occupancy_mask on pure temporary synthetic JSON confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic JSON. No private fixtures. Offline/advisory only.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for dynamic_board_simulator.simulate_dynamic_board (advisory report with gameplay_verified/live_execution_allowed/gameplay_actions_performed/game_taps_enabled remaining False, source_state_unchanged True; fail-closed TypeError/ValueError on non-GameState, invalid shooter_id, unknown shooter, non-positive/bool max_shots, non-bool consume_state; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for screenshot_observation_loader.load_observed_level (advisory GameState and audit with all verification/taps flags remaining False, colour_truth_verified/vision_occupancy_verified/board_transition_verified/shooter_positions_gameplay_verified/initial_occupancy_confirmed remaining False; fail-closed TypeError/ValueError on non-int level, non-path observation/shooter paths, malformed observation payloads; advisory chain to occupancy_mask on pure temporary synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic JSON. No private fixtures. Offline/advisory only.
