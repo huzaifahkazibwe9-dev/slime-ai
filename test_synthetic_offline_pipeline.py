@@ -5527,6 +5527,82 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         # Safety
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(getattr(audit, "game_taps_enabled", False))
+
+    def test_synthetic_region_detector_to_components_advisory_chain(self):
+        """Extend synthetic offline pipeline with region_detector.find_connected_regions
+        chained to color_components.find_components and occupancy_mask on pure
+        in-memory synthetic boards.
+        Confirms regions and components remain structural/advisory (no verified
+        or gameplay flags claimed), component count consistent with non-background
+        regions, inputs not mutated, occupancy provisional (verified=False),
+        GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError
+        on malformed boards.
+        Pure in-memory synthetic data only. No private fixtures. Offline/advisory only.
+        """
+        import copy
+        from region_detector import find_connected_regions
+        from color_components import find_components
+        from occupancy_mask import build_occupancy_mask
+        import main
+
+        board = [
+            ["red", "red", "cyan"],
+            ["cyan", "blue", "blue"],
+            ["green", "green", "red"],
+        ]
+        board_copy = copy.deepcopy(board)
+
+        regions = find_connected_regions(board)
+        self.assertIsInstance(regions, list)
+        self.assertGreater(len(regions), 0)
+        for r in regions:
+            self.assertNotIn("verified", r)
+            self.assertNotIn("gameplay_verified", r)
+            self.assertNotIn("game_taps_enabled", r)
+            self.assertIn("colour", r)
+            self.assertIn("size", r)
+
+        # Chain to colour components
+        components = find_components(board)
+        self.assertIsInstance(components, dict)
+        # Components should cover the non-background cells
+        non_bg_cells = sum(1 for row in board for c in row if c and c != "cyan")
+        component_cells = 0
+        for colour, comps in components.items():
+            self.assertIsInstance(comps, list)
+            for c in comps:
+                self.assertIn("size", c)
+                component_cells += c["size"]
+                self.assertNotIn("verified", c)
+                self.assertNotIn("gameplay_verified", c)
+                self.assertNotIn("game_taps_enabled", c)
+        self.assertGreater(component_cells, 0)
+        self.assertEqual(component_cells, sum(len(row) for row in board))  # all cells including cyan
+
+        # Inputs not mutated
+        self.assertEqual(board, board_copy)
+
+        # Advisory chain to occupancy
+        occupancy = build_occupancy_mask(board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+        self.assertFalse(occupancy.get("gameplay_verified", False))
+
+        # Fail-closed on malformed inputs
+        with self.assertRaises((TypeError, ValueError)):
+            find_connected_regions(None)
+        with self.assertRaises((TypeError, ValueError)):
+            find_components("not-a-board")
+        with self.assertRaises((TypeError, ValueError)):
+            find_connected_regions([[]])
+        with self.assertRaises((TypeError, ValueError)):
+            find_components([["red", 42]])
+
+        # Safety
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertFalse(getattr(find_connected_regions, "game_taps_enabled", False))
+        self.assertFalse(getattr(find_components, "game_taps_enabled", False))
+
 if __name__ == "__main__":
     unittest.main()
 

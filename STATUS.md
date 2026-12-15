@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic multi-module advisory pipeline regression chaining ammo_reconciliation, colour_mapping_auditor and occupancy_mask; verified 1607-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic region-detector-to-components advisory chain; verified 1608-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,15 +38,15 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Extended synthetic offline end-to-end pipeline regressions for perception-to-planning stack (color_matcher → occupancy_mask → region_graph → edge_confidence → planning_gate). Confirms colour-match candidates remain unconfirmed, occupancy provisional (verified=False), region graph structural only, edge confidence advisory, planning evidence gated with decision NO_VERIFIED_PLANNING_CANDIDATES; inputs not mutated; GAME_TAPS_ENABLED remains False; fail-closed TypeError/ValueError on malformed pipeline inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1605 tests.
+- Latest: Extended synthetic offline end-to-end pipeline with region_detector.find_connected_regions chained to color_components.find_components and occupancy_mask on pure in-memory synthetic boards. Confirms regions and components remain structural/advisory (no verified or gameplay flags claimed), component cell counts consistent with board, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed boards. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1608 tests.
 
-- Latest: Extended synthetic offline end-to-end pipeline with a multi-module advisory chain (occupancy_mask.build_occupancy_mask, region_graph.build_region_graph, color_components.find_components, edge_confidence.analyze_board) on pure in-memory synthetic boards. Confirms all outputs remain provisional/advisory (verified, tile_removals_verified, board_transition_verified and game_taps_enabled remain false), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed boards. No private fixtures. Offline/advisory only. Updates baseline to 1603 tests.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for ammo_reconciliation, colour_mapping_auditor and occupancy_mask multi-module advisory chain. Confirms advisory results (verified only with explicit confirmation, gameplay_verified/gameplay_taps_enabled remain false), inputs not mutated, occupancy provisional, GAME_TAPS_ENABLED remains False, fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1607 tests.
 
 (Truncated for brevity in this update; full prior history remains in previous commits. See git log for complete reliability notes.)
 
-Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-15):
+Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1607 tests ran, 0 failures, 17 skipped**
+**1608 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
