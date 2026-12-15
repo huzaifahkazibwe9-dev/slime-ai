@@ -23,6 +23,8 @@ python -m unittest discover
 ```
 
 ## Current verified baseline
+- Latest: Extended synthetic offline end-to-end pipeline regressions for stable_core_auditor pure functions (audit_pair and sha256). Confirms advisory pair results with no planning_authorized or game_taps_enabled claimed by the pure function, fail-closed TypeError on non-path inputs to sha256, identical boards produce zero core changes, mutated boards detect changes, source arrays not mutated; advisory chain to occupancy_mask on pure temporary synthetic data confirming occupancy provisional, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1589 tests.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for capture_pipeline.load_capture_config (advisory config dict with no gameplay_verified/game_taps_enabled/evidence_verified claimed; fail-closed TypeError/ValueError on non-path inputs, non-object JSON, malformed panel_bounds (bool/float/wrong length), missing/invalid capture_session_id, missing/naive captured_at; run_capture_pipeline type checks before any subprocess; advisory chain to occupancy_mask on pure temporary synthetic JSON confirming occupancy provisional, source config not mutated, GAME_TAPS_ENABLED remains False). No private fixtures. Offline/advisory only. Updates baseline to 1588 tests.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for shooter_detector pure functions (validate_panel_image_size, assess_color_sample, identify_color). Confirms advisory quality flags only (DISTINCT_SAMPLE / LOW_CONFIDENCE_SAMPLE, colour name), no identity/colour/gameplay verification claimed, fail-closed TypeError/ValueError on non-integer dimensions/coordinates, wrong aspect ratio, edge samples; advisory chain to occupancy_mask on pure temporary synthetic images and RGB values confirming occupancy provisional, source image not mutated, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1587 tests.
@@ -49,7 +51,7 @@ python -m unittest discover
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-15):
 - Extended synthetic offline end-to-end pipeline regressions for firing_adapter.evaluate_lane_target (advisory result with no gameplay_actions_performed/game_taps_enabled/evidence_verified claimed, source inputs not mutated; fail-closed TypeError/ValueError on non-GameState, non-string direction, unsupported direction, non-int/bool lane, out-of-range lane, invalid shooter_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
-**1587 tests ran, 0 failures, 17 skipped**
+**1589 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
