@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic shooter_detector advisory chain; verified 1587-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic capture_pipeline advisory chain; verified 1588-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Extended synthetic offline end-to-end pipeline regressions for capture_pipeline.load_capture_config (advisory config dict with no gameplay_verified/game_taps_enabled/evidence_verified claimed; fail-closed TypeError/ValueError on non-path inputs, non-object JSON, malformed panel_bounds (bool/float/wrong length), missing/invalid capture_session_id, missing/naive captured_at; run_capture_pipeline type checks before any subprocess; advisory chain to occupancy_mask on pure temporary synthetic JSON confirming occupancy provisional, source config not mutated, GAME_TAPS_ENABLED remains False). No private fixtures. Offline/advisory only. Updates baseline to 1588 tests.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for shooter_detector pure functions (validate_panel_image_size, assess_color_sample, identify_color). Confirms advisory quality flags only (DISTINCT_SAMPLE / LOW_CONFIDENCE_SAMPLE, colour name), no identity/colour/gameplay verification claimed, fail-closed TypeError/ValueError on non-integer dimensions/coordinates, wrong aspect ratio, edge samples; advisory chain to occupancy_mask on pure temporary synthetic images and RGB values confirming occupancy provisional, source image not mutated, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1587 tests.
 
 - Latest: Added additional edge-case regressions for ammo_reconciliation (bool/float rejection, zero counts, overshoot clamping, missing provenance, mismatched position_id, whitespace ID fail-closed, negative ammo stored as None). Confirms verified remains False without explicit confirmation, reconciliation never claims consistency on invalid counts, occupancy chain stays provisional, inputs not mutated, GAME_TAPS_ENABLED remains False. Pure in-memory synthetic data. Updates baseline to 1587 tests. No private fixtures. Offline/advisory only.
