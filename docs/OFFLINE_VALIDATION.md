@@ -23,6 +23,8 @@ python -m unittest discover
 ```
 
 ## Current verified baseline
+- Latest: Extended synthetic offline end-to-end pipeline regressions for screenshot_observation_loader.load_observed_level (advisory GameState and audit with all verification/taps flags remaining False, colour_truth_verified/vision_occupancy_verified/board_transition_verified/shooter_positions_gameplay_verified/initial_occupancy_confirmed remaining False; fail-closed TypeError/ValueError on non-int level, non-path observation/shooter paths, malformed observation payloads; advisory chain to occupancy_mask on pure temporary synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic JSON. Updates baseline to 1578 tests. No private fixtures. Offline/advisory only.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for resource_manager.ResourceManager (advisory status with game_taps_enabled remaining False, PLAY mode blocked by PermissionError, no gameplay flags claimed; fail-closed TypeError/ValueError on non-string mode/task and unknown mode; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Updates baseline to 1576 tests. No private fixtures. Offline/advisory only.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for shooter_loader.load_shooters (advisory Shooter objects with accessible remaining False, no gameplay flags claimed; fail-closed TypeError/ValueError on non-path inputs and malformed detection payloads including non-list shooters, invalid IDs/colours, undersized bonded groups; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic JSON. Updates baseline to 1575 tests. No private fixtures. Offline/advisory only.
@@ -33,7 +35,7 @@ python -m unittest discover
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-15):
 - Extended synthetic offline end-to-end pipeline regressions for firing_adapter.evaluate_lane_target (advisory result with no gameplay_actions_performed/game_taps_enabled/evidence_verified claimed, source inputs not mutated; fail-closed TypeError/ValueError on non-GameState, non-string direction, unsupported direction, non-int/bool lane, out-of-range lane, invalid shooter_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
-**1576 tests ran, 0 failures, 17 skipped**
+**1578 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 

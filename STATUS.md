@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic resource_manager advisory chain; verified 1576-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic screenshot_observation_loader advisory chain; verified 1578-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Extended synthetic offline end-to-end pipeline regressions for screenshot_observation_loader.load_observed_level (advisory GameState and audit with all verification/taps flags remaining False, colour_truth_verified/vision_occupancy_verified/board_transition_verified/shooter_positions_gameplay_verified/initial_occupancy_confirmed remaining False; fail-closed TypeError/ValueError on non-int level, non-path observation/shooter paths, malformed observation payloads; advisory chain to occupancy_mask on pure temporary synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic JSON. No private fixtures. Offline/advisory only.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for resource_manager.ResourceManager (advisory status with game_taps_enabled remaining False, PLAY mode blocked by PermissionError, no gameplay flags claimed; fail-closed TypeError/ValueError on non-string mode/task and unknown mode; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for shooter_loader.load_shooters (advisory Shooter objects with accessible remaining False, no gameplay flags claimed; fail-closed TypeError/ValueError on non-path inputs and malformed detection payloads including non-list shooters, invalid IDs/colours, undersized bonded groups; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic JSON. No private fixtures. Offline/advisory only.
