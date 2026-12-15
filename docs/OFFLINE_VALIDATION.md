@@ -23,7 +23,7 @@ python -m unittest discover
 ```
 
 ## Current verified baseline
-- Latest: Extended synthetic offline end-to-end pipeline regressions for power-up inventory and description edge cases. Confirms can_afford returns None for unobserved/unknown, purchase_plan advisory rejections for unknown/insufficient/invalid states, describe_power_up_use rejects missing/zero/negative/bool slots, missing board circle, missing colour, whitespace/unknown names; bool gold rejected; planning never mutates inventory or claims purchase/action; advisory chain to occupancy_mask confirming provisional occupancy, source not mutated, GAME_TAPS_ENABLED remains False. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1601 tests.
+- Latest: Extended synthetic offline end-to-end pipeline regressions for power-up inventory and description edge cases. Confirms can_afford returns None for unobserved/unknown, purchase_plan advisory rejections for unknown/insufficient/invalid states, describe_power_up_use rejects missing/zero/negative/bool slots, missing board circle, missing colour, whitespace/unknown names; bool gold rejected; planning never mutates inventory or claims purchase/action; advisory chain to occupancy_mask confirming provisional occupancy, source not mutated, GAME_TAPS_ENABLED remains False. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1603 tests.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for ResourceManager mode transitions. Confirms case-insensitive ANALYSE/LEARN, PLAY blocked while taps disabled, pause blocks all can_process, PAUSED exit only via resume/stop to IDLE, empty/whitespace mode rejection, unknown tasks return False; status never claims taps/background/timer; advisory chain to occupancy_mask confirming provisional occupancy, source not mutated, GAME_TAPS_ENABLED remains False. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1600 tests.
 
@@ -33,7 +33,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-15):
 
-**1601 tests ran, 0 failures, 17 skipped**
+**1603 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 

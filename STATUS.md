@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic power-up inventory and description edge regressions; verified 1601-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic multi-module advisory pipeline regression chaining occupancy, region graph, colour components and edge confidence; verified 1603-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -40,13 +40,19 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Latest: Extended synthetic offline end-to-end pipeline regressions for occupancy_mask.build_occupancy_mask. Confirms provisional occupancy (verified=False), fail-closed on malformed nested/non-string/whitespace cells, single-cell/all-None/large-board edges, source not mutated, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1599 tests. (Superseded by 1600-test ResourceManager edge regressions above.)
 
 ## 4. Reliability
-- Latest: Extended synthetic offline end-to-end pipeline regressions for power-up inventory and description edge cases. Confirms can_afford returns None for unobserved/unknown, purchase_plan advisory rejections for unknown/insufficient/invalid states, describe_power_up_use rejects missing/zero/negative/bool slots, missing board circle, missing colour, whitespace/unknown names; bool gold rejected; planning never mutates inventory or claims purchase/action; advisory chain to occupancy_mask confirming provisional occupancy, source not mutated, GAME_TAPS_ENABLED remains False. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1601 tests.
+- Latest: Extended synthetic offline end-to-end pipeline with a multi-module advisory chain (occupancy_mask.build_occupancy_mask, region_graph.build_region_graph, color_components.find_components, edge_confidence.analyze_board) on pure in-memory synthetic boards. Confirms all outputs remain provisional/advisory (verified, tile_removals_verified, board_transition_verified and game_taps_enabled remain false), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed boards. No private fixtures. Offline/advisory only. Updates baseline to 1603 tests.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for ResourceManager mode transitions. Confirms case-insensitive ANALYSE/LEARN, PLAY blocked while taps disabled, pause blocks all can_process, PAUSED exit only via resume/stop to IDLE, empty/whitespace mode rejection, unknown tasks return False; status never claims taps/background/timer; advisory chain to occupancy_mask confirming provisional occupancy, source not mutated, GAME_TAPS_ENABLED remains False. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1600 tests.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for firing_observation.validate_observation. Confirms advisory (False, msg) results for semantic rejections (unknown position, wrong direction/lane, no ammo decrease, out-of-board, unconfirmed, malformed cell, non-int coordinates) without claiming consistency/verification; additional fail-closed TypeError on whitespace position_id and bool ammo; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, source board not mutated, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1595 tests.
 
 (Truncated for brevity in this update; full prior history remains in previous commits. See git log for complete reliability notes.)
+
+Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
+
+**1603 tests ran, 0 failures, 17 skipped**
+
+The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
 ## 5. Documentation
 - STATUS.md, OFFLINE_VALIDATION.md, and FINAL_COMPLETION_CHECKLIST.md kept current with the verified test baseline
