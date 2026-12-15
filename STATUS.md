@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; added geometry_adapter advisory chain; verified 1568-test baseline)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; added synthetic safety confirmation; verified 1571-test baseline)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic safety confirmation regression confirming occupancy_mask.build_occupancy_mask and GameState keep game_taps_enabled and gameplay_verified false, occupancy provisional, inputs not mutated, and fail-closed on malformed boards (pure in-memory synthetic data). No private fixtures. Offline/advisory only.
 - Latest: Extended synthetic offline end-to-end pipeline regressions for geometry_adapter.apply_geometry (advisory geometry result with accessible remaining False, no gameplay access granted; fail-closed TypeError/ValueError on non-Shooter, non-string segment, unknown segment, non-pair screen_center/image_size, bool components, position_verified not exactly True; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for firing_adapter.evaluate_lane_target (advisory result with no gameplay_actions_performed/game_taps_enabled/evidence_verified claimed, source inputs not mutated; fail-closed TypeError/ValueError on non-GameState, non-string direction, unsupported direction, non-int/bool lane, out-of-range lane, invalid shooter_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
