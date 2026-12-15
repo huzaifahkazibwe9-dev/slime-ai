@@ -23,6 +23,8 @@ python -m unittest discover
 ```
 
 ## Current verified baseline
+- Latest: Extended synthetic offline end-to-end pipeline regressions for shooter_loader.load_shooters (advisory Shooter objects with accessible remaining False, no gameplay flags claimed; fail-closed TypeError/ValueError on non-path inputs and malformed detection payloads including non-list shooters, invalid IDs/colours, undersized bonded groups; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic JSON. Updates baseline to 1575 tests. No private fixtures. Offline/advisory only.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for accessibility_utils.normalize_accessible_ids (advisory ID set with no gameplay flags claimed; fail-closed TypeError on string/bytes/dict/non-iterable observed; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Updates baseline to 1573 tests. No private fixtures. Offline/advisory only.
 
 - Latest: Added synthetic safety confirmation regression (occupancy_mask and GameState keep taps disabled and occupancy provisional on pure in-memory data; fail-closed on malformed boards). Updates baseline to 1571 tests. No private fixtures. Offline/advisory only.
