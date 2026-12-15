@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic stable_core_auditor advisory chain; verified 1589-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic learner advisory chain; verified 1590-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Extended synthetic offline end-to-end pipeline regressions for learner.Learner (advisory success/confidence results with no gameplay_verified or game_taps_enabled claimed; fail-closed TypeError/ValueError on non-string inputs and invalid source; advisory chain to occupancy_mask on pure temporary synthetic data confirming occupancy provisional, source inputs not mutated, GAME_TAPS_ENABLED remains False). Uses only temporary synthetic DB via path patch. No private fixtures. Offline/advisory only. Updates baseline to 1590 tests.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for stable_core_auditor pure functions (audit_pair and sha256). Confirms advisory pair results with no planning_authorized or game_taps_enabled claimed by the pure function, fail-closed TypeError on non-path inputs to sha256, identical boards produce zero core changes, mutated boards detect changes, source arrays not mutated; advisory chain to occupancy_mask on pure temporary synthetic data confirming occupancy provisional, GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only. Updates baseline to 1589 tests.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for capture_pipeline.load_capture_config (advisory config dict with no gameplay_verified/game_taps_enabled/evidence_verified claimed; fail-closed TypeError/ValueError on non-path inputs, non-object JSON, malformed panel_bounds (bool/float/wrong length), missing/invalid capture_session_id, missing/naive captured_at; run_capture_pipeline type checks before any subprocess; advisory chain to occupancy_mask on pure temporary synthetic JSON confirming occupancy provisional, source config not mutated, GAME_TAPS_ENABLED remains False). No private fixtures. Offline/advisory only. Updates baseline to 1588 tests.
