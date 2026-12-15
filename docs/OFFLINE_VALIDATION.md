@@ -45,7 +45,7 @@ python -m unittest discover
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-15):
 - Extended synthetic offline end-to-end pipeline regressions for firing_adapter.evaluate_lane_target (advisory result with no gameplay_actions_performed/game_taps_enabled/evidence_verified claimed, source inputs not mutated; fail-closed TypeError/ValueError on non-GameState, non-string direction, unsupported direction, non-int/bool lane, out-of-range lane, invalid shooter_colour; advisory chain to occupancy_mask on pure in-memory synthetic data confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). No private fixtures. Offline/advisory only.
 
-**1585 tests ran, 0 failures, 17 skipped**
+**1586 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 

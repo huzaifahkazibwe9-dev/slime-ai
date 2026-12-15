@@ -1,4 +1,4 @@
-Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add synthetic calibrate_shooter_panel advisory chain; verified 1585-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-15 (reliability-offline-hardening-2026-11; add additional ammo_reconciliation edge regressions; verified 1586-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added additional edge-case regressions for ammo_reconciliation (bool/float rejection, zero counts, overshoot clamping, missing provenance, mismatched position_id, whitespace ID fail-closed, negative ammo stored as None). Confirms verified remains False without explicit confirmation, reconciliation never claims consistency on invalid counts, occupancy chain stays provisional, inputs not mutated, GAME_TAPS_ENABLED remains False. Pure in-memory synthetic data. Updates baseline to 1586 tests. No private fixtures. Offline/advisory only.
+
 - Latest: Extended synthetic offline end-to-end pipeline regressions for calibrate_shooter_panel.create_preview (advisory metadata result with no game_taps_enabled/gameplay_verified/evidence_verified claimed; fail-closed TypeError/ValueError on non-path inputs, invalid step/max_width; advisory chain to occupancy_mask on pure temporary synthetic images confirming occupancy provisional, source image not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic PNG images. Updates baseline to 1585 tests. No private fixtures. Offline/advisory only.
 
 - Latest: Extended synthetic offline end-to-end pipeline regressions for screenshot_diff.compare (advisory result with actual_firing_verified and gameplay_access_enabled remaining False; fail-closed TypeError/ValueError on non-path inputs and mismatched image sizes; advisory chain to occupancy_mask on pure temporary synthetic images confirming occupancy provisional, inputs not mutated, no game_taps_enabled or gameplay_verified claimed). Uses only temporary synthetic PNG images. Updates baseline to 1584 tests. No private fixtures. Offline/advisory only.

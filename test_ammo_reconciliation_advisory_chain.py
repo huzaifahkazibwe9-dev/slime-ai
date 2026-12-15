@@ -95,5 +95,66 @@ class AmmoReconciliationAdvisoryChainTests(unittest.TestCase):
         self.assertFalse(recon.get("game_taps_enabled", False))
 
 
+    def test_synthetic_ammo_reconciliation_additional_edges(self):
+        """Additional fail-closed and boundary edges for ammunition reconciliation.
+
+        Covers bool rejection (bool is int subclass), zero counts, overshoot,
+        missing provenance fields, whitespace IDs, and mismatched position
+        without claiming verified or enabling taps. Pure synthetic data only.
+        """
+        # Bool is rejected by type-is-int check (fail closed, no consistency claim)
+        bool_invalid = reconcile_simulated_ammo(True, 0, 0)
+        self.assertFalse(bool_invalid["consistent"])
+        self.assertEqual(bool_invalid["status"], "INVALID_AMMUNITION_COUNTS")
+        self.assertIsNone(bool_invalid["expected_remaining"])
+
+        float_invalid = reconcile_simulated_ammo(5.0, 1, 4)
+        self.assertFalse(float_invalid["consistent"])
+        self.assertEqual(float_invalid["status"], "INVALID_AMMUNITION_COUNTS")
+
+        # Zero is valid non-negative
+        zero = reconcile_simulated_ammo(0, 0, 0)
+        self.assertTrue(zero["consistent"])
+        self.assertEqual(zero["status"], "RECONCILED")
+        self.assertEqual(zero["expected_remaining"], 0)
+
+        # Overshoot produces mismatch and clamps expected to 0
+        overshoot = reconcile_simulated_ammo(3, 5, 0)
+        self.assertFalse(overshoot["consistent"])
+        self.assertEqual(overshoot["status"], "AMMUNITION_DELTA_MISMATCH")
+        self.assertEqual(overshoot["expected_remaining"], 0)
+
+        # Missing provenance fields keep verified False
+        incomplete_obs = {"position_id": "bottom_1"}
+        incomplete = validate_ammo_observation("bottom_1", 5, incomplete_obs)
+        self.assertFalse(incomplete["verified"])
+        self.assertFalse(incomplete["checks"]["explicit_user_confirmation"])
+        self.assertFalse(incomplete["checks"]["capture_session_present"])
+        self.assertIsNone(incomplete.get("game_taps_enabled"))
+
+        # Mismatched position_id keeps verified False
+        mismatch_pos = validate_ammo_observation("other_pos", 5, self.observations)
+        self.assertFalse(mismatch_pos["verified"])
+        self.assertFalse(mismatch_pos["checks"]["position_identity_matches"])
+
+        # Whitespace-only position_id fails closed
+        with self.assertRaises(TypeError):
+            validate_ammo_observation("   ", 5, self.observations)
+
+        # Negative ammo in observation is not verified and stored as None
+        neg = validate_ammo_observation("bottom_1", -1, self.observations)
+        self.assertFalse(neg["verified"])
+        self.assertIsNone(neg["ammo"])
+        self.assertFalse(neg["checks"]["ammo_is_non_negative_integer"])
+
+        # Chain still provisional
+        occupancy = build_occupancy_mask(self.board)
+        self.assertFalse(occupancy["verified"])
+        self.assertFalse(occupancy.get("game_taps_enabled", False))
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertEqual(self.board, self.original_board)
+        self.assertEqual(self.observations, self.original_observations)
+
+
 if __name__ == "__main__":
     unittest.main()
