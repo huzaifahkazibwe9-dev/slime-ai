@@ -24,6 +24,8 @@ python -m unittest discover
 
 ## Current verified baseline
 
+- Latest: Added synthetic orchestration-occupancy advisory chain. Chains orchestration.evidence_status to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms evidence_gate_passed remains False on incomplete reports, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1657 tests.
+
 - Latest: Added synthetic sequential-firing-region-occupancy advisory chain. Chains sequential_firing_simulator.simulate_sequence to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulate_sequence uses private copy (original board unchanged), regions are structural only (no verification flags), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1656 tests.
 
 - Latest: Added synthetic edge-reachability-confidence-occupancy advisory chain. Chains edge_confidence.analyze_board to reachability_confidence.observation_confidence / annotate_report and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms edge report advisory (game_taps_enabled / tile_removals_verified / board_transition_verified false), observation_confidence structural only (boundary requires_confirmation, interior provisional; never confirmed from screenshots), annotate_report advisory (gameplay_verified and confidence_verification_enabled remain False), occupancy provisional (verified=False), board not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1654 tests.
@@ -34,7 +36,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1656 tests ran, 0 failures, 17 skipped**
+**1657 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
