@@ -23,7 +23,9 @@ python -m unittest discover
 ```
 
 ## Current verified baseline
-- Latest: Added synthetic identity-snapshot-occupancy advisory chain. Chains identity_tracker.validate_observations to snapshot_sync.synchronise_audit and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (identity errors empty only with explicit verified=True, snapshot sync game_taps_enabled False with warning, occupancy provisional verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1635 tests.
+- Latest: Added synthetic geometry-reachability-occupancy advisory chain. Chains geometry_validation.validate_calibration to reachability_auditor.trace_lane and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (actual_firing_verified and gameplay_access_enabled remain False, lane report has no gameplay flags, occupancy provisional verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1637 tests.
+
+- Latest: Added synthetic identity-snapshot-occupancy advisory chain. Chains identity_tracker.validate_observations to snapshot_sync.synchronise_audit and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (identity errors empty only with explicit verified=True, snapshot sync game_taps_enabled False with warning, occupancy provisional verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1637 tests.
 
 - Latest: Added synthetic resource-readiness-occupancy advisory chain. Chains resource_manager.ResourceManager status/mode control to readiness_coordinator.assess and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/diagnostic outputs only (PLAY mode blocked, autonomous_play_ready False, game_taps_enabled False), inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/PermissionError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1633 tests.
 
@@ -54,7 +56,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1635 tests ran, 0 failures, 17 skipped**
+**1637 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
