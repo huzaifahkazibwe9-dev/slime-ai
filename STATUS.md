@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic dynamic-board lane-to-occupancy advisory chain; verified 1620-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic edge-transition-occupancy advisory chain; verified 1623-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -39,10 +39,12 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 ## 4. Reliability
 
-- Latest: Added synthetic dynamic-board lane-to-occupancy advisory chain. Chains dynamic_board_simulator.inspect_lane to region_graph.build_region_graph and occupancy_mask.build_occupancy_mask on pure in-memory synthetic GameState data. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1620 tests.
+- Latest: Added synthetic edge-transition-occupancy advisory chain. Chains edge_change_guard.inspect_edge_changes to board_transition_auditor.audit_transition and occupancy_mask.build_occupancy_mask on pure in-memory synthetic boards. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1623 tests.
+
+- Latest: Added synthetic dynamic-board lane-to-occupancy advisory chain. Chains dynamic_board_simulator.inspect_lane to region_graph.build_region_graph and occupancy_mask.build_occupancy_mask on pure in-memory synthetic GameState data. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1623 tests.
 
 
-- Latest: Added synthetic conveyor identity-consistency-geometry advisory chain. Chains conveyor_identity_matcher validators to conveyor_consistency_auditor.build_consistency_report and conveyor_geometry.calculate_firing_geometry on pure in-memory synthetic data. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1620 tests.
+- Latest: Added synthetic conveyor identity-consistency-geometry advisory chain. Chains conveyor_identity_matcher validators to conveyor_consistency_auditor.build_consistency_report and conveyor_geometry.calculate_firing_geometry on pure in-memory synthetic data. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1623 tests.
 
 
 - Latest: Added synthetic geometry-to-firing advisory chain. Chains conveyor_geometry.calculate_firing_geometry to firing_adapter.evaluate_lane_target and firing_evaluator.trace_firing_path on pure in-memory synthetic data. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1615 tests.
@@ -59,7 +61,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1615 tests ran, 0 failures, 17 skipped**
+**1623 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
