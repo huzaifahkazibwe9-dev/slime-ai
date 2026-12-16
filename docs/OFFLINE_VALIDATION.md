@@ -24,6 +24,8 @@ python -m unittest discover
 
 ## Current verified baseline
 
+- Latest: Added synthetic color-topology-to-region-graph advisory chain. Chains color_topology.analyze_board to region_graph.build_region_graph and occupancy_mask on pure in-memory synthetic boards. Confirms structural/advisory outputs only, cell-count consistency between topology components and region graph regions, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed boards. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1613 tests.
+
 - Latest: Added synthetic region-detector-to-components advisory chain. Chains region_detector.find_connected_regions to color_components.find_components and occupancy_mask on pure in-memory synthetic boards. Confirms structural/advisory outputs only, cell-count consistency between non-background regions and components, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed boards. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1610 tests.
 
 - Latest: Extended synthetic offline end-to-end pipeline with region_detector.find_connected_regions chained to color_components.find_components and occupancy_mask on pure in-memory synthetic boards. Confirms structural/advisory outputs only, cell-count consistency, inputs not mutated, occupancy provisional, GAME_TAPS_ENABLED remains False, fail-closed on malformed boards. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1610 tests.
@@ -34,7 +36,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1610 tests ran, 0 failures, 17 skipped**
+**1613 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
