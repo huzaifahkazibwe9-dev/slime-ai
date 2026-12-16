@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic color-components-topology-occupancy advisory chain; verified 1639-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic firing-colour-occupancy advisory chain; verified 1641-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,7 +38,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Added synthetic color-components-topology-occupancy advisory chain. Chains color_components.find_components to color_topology.analyze_board and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms structural/advisory outputs only (gameplay_verified and game_taps_enabled remain False), cell-count consistency between components and topology, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed boards. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1639 tests.
+- Latest: Added synthetic firing-colour-occupancy advisory chain. Chains firing_evaluator.evaluate_firing_target to colour_mapping_auditor.audit and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (no gameplay flags claimed as true), inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1641 tests.
+
+- Latest: Added synthetic color-components-topology-occupancy advisory chain. Chains color_components.find_components to color_topology.analyze_board and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms structural/advisory outputs only (gameplay_verified and game_taps_enabled remain False), cell-count consistency between components and topology, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed boards. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1641 tests.
 
 - Latest: Added synthetic geometry-reachability-occupancy advisory chain. Chains geometry_validation.validate_calibration to reachability_auditor.trace_lane and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (actual_firing_verified and gameplay_access_enabled remain False, lane report has no gameplay flags, occupancy provisional verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1637 tests.
 
@@ -46,7 +48,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1639 tests ran, 0 failures, 17 skipped**
+**1641 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
