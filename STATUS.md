@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic geometry-to-firing advisory chain; verified 1615-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic conveyor identity-consistency-geometry advisory chain; verified 1617-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+
+- Latest: Added synthetic conveyor identity-consistency-geometry advisory chain. Chains conveyor_identity_matcher validators to conveyor_consistency_auditor.build_consistency_report and conveyor_geometry.calculate_firing_geometry on pure in-memory synthetic data. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1617 tests.
+
 
 - Latest: Added synthetic geometry-to-firing advisory chain. Chains conveyor_geometry.calculate_firing_geometry to firing_adapter.evaluate_lane_target and firing_evaluator.trace_firing_path on pure in-memory synthetic data. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1615 tests.
 
