@@ -23,7 +23,9 @@ python -m unittest discover
 ```
 
 ## Current verified baseline
-- Latest: Added synthetic ammo-resource-occupancy advisory chain. Chains ammo_reconciliation.reconcile_simulated_ammo to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms ammo status advisory only, PLAY mode PermissionError, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1648 tests.
+- Latest: Added synthetic board-transition-resource-occupancy advisory chain. Chains board_transition_auditor.audit_transition to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms transition report advisory only (valid with one removal, no gameplay flags claimed), PLAY mode PermissionError, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1649 tests.
+
+- Latest: Added synthetic ammo-resource-occupancy advisory chain. Chains ammo_reconciliation.reconcile_simulated_ammo to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms ammo status advisory only, PLAY mode PermissionError, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1649 tests.
 
 - Latest: Added synthetic ammo-conservation-occupancy advisory chain. Chains ammo_reconciliation.reconcile_simulated_ammo (and validate_ammo_observation) to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms conservation status is advisory only (no gameplay claims), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs to validators. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1647 tests.
 
@@ -37,7 +39,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1648 tests ran, 0 failures, 17 skipped**
+**1649 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
