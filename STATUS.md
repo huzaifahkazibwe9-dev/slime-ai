@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic resource-readiness-occupancy advisory chain; verified 1633-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic identity-snapshot-occupancy advisory chain; verified 1635-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic identity-snapshot-occupancy advisory chain. Chains identity_tracker.validate_observations to snapshot_sync.synchronise_audit and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (identity errors empty only with explicit verified=True, snapshot sync game_taps_enabled False with warning, occupancy provisional verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1635 tests.
+
 - Latest: Added synthetic resource-readiness-occupancy advisory chain. Chains resource_manager.ResourceManager status/mode control to readiness_coordinator.assess and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/diagnostic outputs only (PLAY mode blocked, autonomous_play_ready False, game_taps_enabled False), inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/PermissionError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1633 tests.
 
 - Latest: Added synthetic orchestration evidence-status advisory chain. Chains orchestration.evidence_status to occupancy_mask.build_occupancy_mask on pure in-memory synthetic evidence dicts. Confirms advisory/structural outputs only (game_taps_enabled and actions_performed remain False, evidence_gate_passed False on incomplete evidence), inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1631 tests.
@@ -67,7 +69,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1633 tests ran, 0 failures, 17 skipped**
+**1635 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
