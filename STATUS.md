@@ -1,4 +1,4 @@
-Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic firing-region-occupancy advisory chain; verified 1652-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic edge-reachability-confidence-occupancy advisory chain; verified 1654-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -39,26 +39,13 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 ## 4. Reliability
 
-- Latest: Added synthetic firing-region-occupancy advisory chain. Chains firing_simulator.simulate to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulate uses private copy (original board unchanged), regions are structural only (no verification flags), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1652 tests.
-
-- Latest: Added synthetic powerups-resource-transition advisory chain. Chains powerups.PowerUpInventory.purchase_plan / describe_power_up_use to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and board_transition_auditor.audit_transition on pure in-memory synthetic data. Confirms purchase/use advisory only (purchase_performed and game_action_performed remain False), PLAY mode PermissionError, transition report advisory (valid with one removal, no gameplay flags claimed), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError/PermissionError on malformed or disallowed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1650 tests.
-- Latest: Added synthetic board-transition-resource-occupancy advisory chain. Chains board_transition_auditor.audit_transition to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms transition report advisory only (valid with one removal, no gameplay flags claimed), PLAY mode PermissionError, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1650 tests.
-
-- Latest: Added synthetic ammo-resource-occupancy advisory chain. Chains ammo_reconciliation.reconcile_simulated_ammo to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms ammo status advisory only, PLAY mode PermissionError, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1650 tests.
-
-- Latest: Added synthetic ammo-conservation-occupancy advisory chain. Chains ammo_reconciliation.reconcile_simulated_ammo (and validate_ammo_observation) to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms conservation status is advisory only (no gameplay claims), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs to validators. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1647 tests.
-
-- Latest: Added synthetic conveyor-tick-occupancy advisory chain. Chains conveyor_simulator.create_simulator / select_group / tick / report to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulator advances only as expected for the synthetic tick, occupancy provisional (verified=False), inputs not mutated beyond the simulator's own state, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1647 tests.
-
-- Latest: Added synthetic solver-region-occupancy advisory chain. Chains solver.simulate_shot to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulation mutates only as expected for the shot, regions structural, occupancy provisional (verified=False), inputs not mutated beyond the shot, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1645 tests.
-
-- Latest: Added synthetic observation-region-occupancy advisory chain. Chains observation_pipeline.evaluate_observations to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (transition_verified, game_taps_enabled, tile_removals_verified remain false), inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1644 tests.
+- Latest: Added synthetic edge-reachability-confidence-occupancy advisory chain. Chains edge_confidence.analyze_board to reachability_confidence.observation_confidence / annotate_report and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms edge report advisory (game_taps_enabled / tile_removals_verified / board_transition_verified false), observation_confidence structural only (boundary requires_confirmation, interior provisional; never confirmed from screenshots), annotate_report advisory (gameplay_verified and confidence_verification_enabled remain False), occupancy provisional (verified=False), board not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1654 tests.
 
 (Truncated for brevity; full prior history remains in previous commits.)
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1652 tests ran, 0 failures, 17 skipped**
+**1654 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
