@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic edge-transition-occupancy advisory chain; verified 1623-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic powerup-sequential-occupancy advisory chain; verified 1626-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -61,7 +61,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1623 tests ran, 0 failures, 17 skipped**
+**1626 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 

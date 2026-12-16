@@ -46,7 +46,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1623 tests ran, 0 failures, 17 skipped**
+**1626 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
