@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic powerups-resource-transition advisory chain; verified 1650-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic firing-region-occupancy advisory chain; verified 1652-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -39,6 +39,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 ## 4. Reliability
 
+- Latest: Added synthetic firing-region-occupancy advisory chain. Chains firing_simulator.simulate to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulate uses private copy (original board unchanged), regions are structural only (no verification flags), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1652 tests.
+
 - Latest: Added synthetic powerups-resource-transition advisory chain. Chains powerups.PowerUpInventory.purchase_plan / describe_power_up_use to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and board_transition_auditor.audit_transition on pure in-memory synthetic data. Confirms purchase/use advisory only (purchase_performed and game_action_performed remain False), PLAY mode PermissionError, transition report advisory (valid with one removal, no gameplay flags claimed), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError/PermissionError on malformed or disallowed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1650 tests.
 - Latest: Added synthetic board-transition-resource-occupancy advisory chain. Chains board_transition_auditor.audit_transition to resource_manager.ResourceManager mode control (ANALYSE/PLAY blocked) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms transition report advisory only (valid with one removal, no gameplay flags claimed), PLAY mode PermissionError, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1650 tests.
 
@@ -56,7 +58,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1650 tests ran, 0 failures, 17 skipped**
+**1652 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
