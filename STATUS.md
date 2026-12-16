@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic persistent-transition-occupancy advisory chain; verified 1629-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic orchestration evidence-status advisory chain; verified 1631-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic orchestration evidence-status advisory chain. Chains orchestration.evidence_status to occupancy_mask.build_occupancy_mask on pure in-memory synthetic evidence dicts. Confirms advisory/structural outputs only (game_taps_enabled and actions_performed remain False, evidence_gate_passed False on incomplete evidence), inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1631 tests.
+
 
 - Latest: Added synthetic persistent-transition-occupancy advisory chain. Chains persistent_transition.persistent_transition to occupancy_mask.build_occupancy_mask on pure in-memory synthetic RGB observations and board. Confirms advisory/structural outputs only, inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1629 tests.
 
@@ -63,7 +65,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1629 tests ran, 0 failures, 17 skipped**
+**1631 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
