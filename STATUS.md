@@ -1,4 +1,4 @@
-Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic solver-region-occupancy advisory chain; verified 1645-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-16 (reliability-offline-hardening-2026-11; add synthetic conveyor-tick-occupancy advisory chain; verified 1646-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic conveyor-tick-occupancy advisory chain. Chains conveyor_simulator.create_simulator / select_group / tick / report to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulator advances only as expected for the synthetic tick, occupancy provisional (verified=False), inputs not mutated beyond the simulator's own state, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1646 tests.
+
 - Latest: Added synthetic solver-region-occupancy advisory chain. Chains solver.simulate_shot to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulation mutates only as expected for the shot, regions structural, occupancy provisional (verified=False), inputs not mutated beyond the shot, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1645 tests.
 
 - Latest: Added synthetic observation-region-occupancy advisory chain. Chains observation_pipeline.evaluate_observations to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms advisory/structural outputs only (transition_verified, game_taps_enabled, tile_removals_verified remain false), inputs not mutated, occupancy provisional (verified=False), GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1644 tests.
@@ -46,7 +48,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-16):
 
-**1645 tests ran, 0 failures, 17 skipped**
+**1646 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
