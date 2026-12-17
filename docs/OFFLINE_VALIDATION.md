@@ -10,6 +10,8 @@ It does **not** claim device validation or gameplay verification.
 - No live game interaction is performed by any command below
 
 ## Quick offline checks
+- Latest: Added synthetic sequential-firing-readiness-occupancy advisory chain. Chains sequential_firing_simulator.simulate_sequence to readiness_coordinator.assess (using a derived incomplete firing dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulation uses private copy (original board unchanged), report is advisory, readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1665 tests.
+
 - Latest: Added synthetic evidence-transition-readiness-occupancy advisory chain. Chains evidence_coordinator.audit_transition to readiness_coordinator.assess (using the transition report as the audit dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms transition report remains advisory (transition_verified / tile_removals_verified / game_taps_enabled false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1663 tests.
 
 ```bash
@@ -43,7 +45,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1661 tests ran, 0 failures, 17 skipped**
+**1665 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
