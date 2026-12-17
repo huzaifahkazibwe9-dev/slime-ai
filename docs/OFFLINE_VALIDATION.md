@@ -1,3 +1,4 @@
+
 # Offline Validation Guide
 
 This document describes the supported offline validation path for Slime AI.
@@ -10,6 +11,8 @@ It does **not** claim device validation or gameplay verification.
 - No live game interaction is performed by any command below
 
 ## Quick offline checks
+- Latest: Added synthetic conveyor-readiness-occupancy advisory chain. Chains conveyor_simulator.create_simulator / report to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms conveyor simulation remains advisory (simulation_only true, live_actions_performed and live_taps_enabled false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1671 tests.
+
 - Latest: Added synthetic powerup-sequential-readiness-occupancy advisory chain. Chains powerup_planner.evaluate_powerup_candidates to sequential_firing_simulator.simulate_sequence to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms power-up evaluation remains advisory (game_action_performed false, state and inventory unchanged), sequential simulation uses private copy (original board unchanged), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs (with invalid inventory returning an advisory invalid-state dict). Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1669 tests.
 
 - Latest: Added synthetic powerup-readiness-occupancy advisory chain. Chains powerup_planner.evaluate_powerup_candidates to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms power-up evaluation remains advisory (game_action_performed false, state and inventory unchanged), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1667 tests.
@@ -49,7 +52,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1667 tests ran, 0 failures, 17 skipped**
+**1671 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
