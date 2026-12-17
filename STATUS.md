@@ -1,4 +1,4 @@
-Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic bonded-group-simulator-readiness-occupancy advisory chain; verified 1708-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic firing-simulator-readiness-occupancy advisory chain; verified 1710-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic firing-simulator-readiness-occupancy advisory chain. Chains firing_simulator.simulate to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms firing simulation remains advisory (no gameplay_verified or game_taps_enabled claimed; status is structural only), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1710 tests.
+
 - Latest: Added synthetic bonded-group-simulator-readiness-occupancy advisory chain. Chains bonded_group_simulator.simulate_bonded_group to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms bonded-group simulation remains advisory (no gameplay_verified or game_taps_enabled claimed; status is structural only), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1708 tests.
 
 - Latest: Added synthetic firing-evaluator-readiness-occupancy advisory chain. Chains firing_evaluator.evaluate_firing_target to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms firing evaluation remains advisory (no gameplay_verified or game_taps_enabled claimed; status is structural only), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1706 tests.
@@ -48,7 +50,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-18):
 
-**1708 tests ran, 0 failures, 17 skipped**
+**1710 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
