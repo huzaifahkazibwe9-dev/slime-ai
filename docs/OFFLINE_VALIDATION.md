@@ -1,3 +1,5 @@
+- Latest: Added synthetic annotation-validator-readiness-occupancy advisory chain. Chains annotation_validator.validate_annotation to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms annotation validation remains advisory (ok only with explicit human_confirmed=True on synthetic data; never claims gameplay verification), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1700 tests.
+
 - Latest: Added synthetic decision-planner-readiness-occupancy advisory chain. Chains decision_planner.plan_next_decision to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms decision planning remains advisory (gameplay_verified, game_taps_enabled and actions_performed remain false; ordinary_move_evidence_gated true), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1698 tests.
 
 - Latest: Added synthetic dynamic-multi-batch-readiness-occupancy advisory chain. Chains dynamic_multi_batch.simulate_dynamic_multi_batch to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms dynamic multi-batch simulation remains advisory (evidence_verified, live_execution_allowed, gameplay_actions_performed and game_taps_enabled remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1698 tests.
@@ -38,7 +40,7 @@ It does **not** claim device validation or gameplay verification.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1698 tests ran, 0 failures, 17 skipped**
+**1700 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
