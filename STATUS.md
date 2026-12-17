@@ -1,4 +1,4 @@
-Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic snapshot-sync-bundle-readiness-occupancy advisory chain; verified 1688-test baseline, 0 failures, 17 skipped; PR #167 body refreshed to match)
+Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic evolving-board-planner-readiness-occupancy advisory chain; verified 1690-test baseline, 0 failures, 17 skipped; PR #167 body refreshed to match)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,7 +38,9 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Added synthetic snapshot-sync-bundle-readiness-occupancy advisory chain. Chains snapshot_sync.synchronise_bundle to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms synchronise_bundle remains advisory (game_taps_enabled and actions_performed remain false even when synchronised; planning_allowed_by_sync never enables taps; mismatched provenance stays advisory), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1688 tests.
+- Latest: Added synthetic evolving-board-planner-readiness-occupancy advisory chain. Chains evolving_board_planner.plan_evolving_board to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms evolving planning remains advisory (evidence_verified, live_execution_allowed, gameplay_actions_performed and game_taps_enabled remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1690 tests.
+
+- Latest: Added synthetic snapshot-sync-bundle-readiness-occupancy advisory chain. Chains snapshot_sync.synchronise_bundle to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms synchronise_bundle remains advisory (game_taps_enabled and actions_performed remain false even when synchronised; planning_allowed_by_sync never enables taps; mismatched provenance stays advisory), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1690 tests.
 
 - Latest: Added synthetic planning-gate-readiness-occupancy advisory chain. Chains planning_gate.evaluate_planning to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms planning evaluation remains advisory (gameplay_verified, game_taps_enabled and actions_performed remain false; planning_evidence_verified false on incomplete evidence; decision NO_VERIFIED_PLANNING_CANDIDATES), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1685 tests.
 
@@ -54,7 +56,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1688 tests ran, 0 failures, 17 skipped**
+**1690 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
