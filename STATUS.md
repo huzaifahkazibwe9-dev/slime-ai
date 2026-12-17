@@ -1,4 +1,4 @@
-Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic evidence-transition-readiness-occupancy advisory chain; verified 1663-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic sequential-firing-readiness-occupancy advisory chain; verified 1665-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +38,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic sequential-firing-readiness-occupancy advisory chain. Chains sequential_firing_simulator.simulate_sequence to readiness_coordinator.assess (using a derived incomplete firing dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulation uses private copy (original board unchanged), report is advisory, readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1665 tests.
+
 - Latest: Added synthetic full-offline-pipeline advisory chain. Chains region_detector.find_connected_regions, occupancy_mask.build_occupancy_mask, planning_gate.evaluate_planning and annotation_validator.validate_annotation on pure in-memory synthetic data. Confirms regions are structural only, occupancy provisional (verified=False), planning remains evidence-gated with zero eligible candidates and all safety flags false, valid synthetic annotation is accepted but remains advisory (does not unlock planning or gameplay), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1661 tests.
 
 - Latest: Added synthetic annotation-planning-occupancy advisory chain. Chains annotation_validator.validate_annotation to planning_gate.evaluate_planning and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms valid synthetic annotation is accepted but remains advisory (does not unlock planning or gameplay), planning result stays evidence-gated with zero eligible candidates and all safety flags false, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1660 tests.
@@ -57,7 +59,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1663 tests ran, 0 failures, 17 skipped**
+**1665 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
