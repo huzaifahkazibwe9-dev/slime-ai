@@ -1,4 +1,4 @@
-Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic snapshot-sync-bundle-readiness-occupancy advisory chain; verified 1688-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic snapshot-sync-bundle-readiness-occupancy advisory chain; verified 1688-test baseline, 0 failures, 17 skipped; PR #167 body refreshed to match)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
