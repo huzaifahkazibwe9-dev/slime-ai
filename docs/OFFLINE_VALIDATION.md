@@ -24,6 +24,8 @@ python -m unittest discover
 
 ## Current verified baseline
 
+- Latest: Added synthetic decision-region-occupancy advisory chain. Chains decision_planner.plan_next_decision to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms decision report is advisory only (gameplay_verified / game_taps_enabled / actions_performed remain False), regions are structural only, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1659 tests.
+
 - Latest: Added synthetic geometry-validation-occupancy advisory chain. Chains geometry_validation.validate_calibration to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms incomplete calibration raises ValueError (not user-confirmed), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1658 tests.
 
 - Latest: Added synthetic orchestration-occupancy advisory chain. Chains orchestration.evidence_status to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms evidence_gate_passed remains False on incomplete reports, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1657 tests.
@@ -38,7 +40,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1657 tests ran, 0 failures, 17 skipped**
+**1659 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
