@@ -1,4 +1,4 @@
-Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic orchestration-occupancy advisory chain; verified 1657-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-17 (reliability-offline-hardening-2026-11; add synthetic geometry-validation-occupancy advisory chain; verified 1658-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -39,6 +39,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 ## 4. Reliability
 
+- Latest: Added synthetic geometry-validation-occupancy advisory chain. Chains geometry_validation.validate_calibration to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms incomplete calibration raises ValueError (not user-confirmed), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1658 tests.
+
 - Latest: Added synthetic orchestration-occupancy advisory chain. Chains orchestration.evidence_status to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms evidence_gate_passed remains False on incomplete reports, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1657 tests.
 
 - Latest: Added synthetic sequential-firing-region-occupancy advisory chain. Chains sequential_firing_simulator.simulate_sequence to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulate_sequence uses private copy (original board unchanged), regions are structural only (no verification flags), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1656 tests.
@@ -49,7 +51,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1657 tests ran, 0 failures, 17 skipped**
+**1658 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 

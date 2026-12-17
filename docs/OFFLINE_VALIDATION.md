@@ -24,6 +24,8 @@ python -m unittest discover
 
 ## Current verified baseline
 
+- Latest: Added synthetic geometry-validation-occupancy advisory chain. Chains geometry_validation.validate_calibration to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms incomplete calibration raises ValueError (not user-confirmed), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1658 tests.
+
 - Latest: Added synthetic orchestration-occupancy advisory chain. Chains orchestration.evidence_status to occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms evidence_gate_passed remains False on incomplete reports, occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1657 tests.
 
 - Latest: Added synthetic sequential-firing-region-occupancy advisory chain. Chains sequential_firing_simulator.simulate_sequence to region_detector.find_connected_regions and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms simulate_sequence uses private copy (original board unchanged), regions are structural only (no verification flags), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1656 tests.
