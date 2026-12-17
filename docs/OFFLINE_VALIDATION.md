@@ -10,6 +10,7 @@ It does **not** claim device validation or gameplay verification.
 - No live game interaction is performed by any command below
 
 ## Quick offline checks
+- Latest: Added synthetic full-offline-pipeline advisory chain. Chains region_detector.find_connected_regions, occupancy_mask.build_occupancy_mask, planning_gate.evaluate_planning and annotation_validator.validate_annotation on pure in-memory synthetic data. Confirms regions are structural only, occupancy provisional (verified=False), planning remains evidence-gated with zero eligible candidates and all safety flags false, valid synthetic annotation is accepted but remains advisory (does not unlock planning or gameplay), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1661 tests.
 
 ```bash
 # Syntax check of deployment scripts
@@ -42,7 +43,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1660 tests ran, 0 failures, 17 skipped**
+**1661 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
