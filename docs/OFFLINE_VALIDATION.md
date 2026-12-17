@@ -11,6 +11,8 @@ It does **not** claim device validation or gameplay verification.
 - No live game interaction is performed by any command below
 
 ## Quick offline checks
+- Latest: Added synthetic storage-readiness-occupancy advisory chain. Chains storage_rule_audit.audit_storage_rules to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms storage rule audit remains advisory (live_execution_enabled and gameplay_rule_verified remain false, reactivation_policy UNVERIFIED_KEEP_DISABLED), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1675 tests.
+
 - Latest: Added synthetic ammo-readiness-occupancy advisory chain. Chains ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms ammo observation remains advisory (verified only with explicit user confirmation, never upgrades to gameplay), reconciliation returns status dict (does not imply verified play), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1673 tests.
 
 - Latest: Added synthetic conveyor-readiness-occupancy advisory chain. Chains conveyor_simulator.create_simulator / report to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms conveyor simulation remains advisory (simulation_only true, live_actions_performed and live_taps_enabled false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1673 tests.
@@ -54,7 +56,7 @@ python -m unittest discover
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-17):
 
-**1673 tests ran, 0 failures, 17 skipped**
+**1675 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
