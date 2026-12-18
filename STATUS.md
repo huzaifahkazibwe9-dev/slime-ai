@@ -5,14 +5,18 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1758 tests collected, 1741 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1760 tests collected, 1743 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
 
-Added synthetic screenshot-ingestor-readiness-occupancy advisory chain.
+Added synthetic capture-provenance-readiness-occupancy advisory chain.
+
+Chains `capture_provenance.parse_exif_capture_time` / `parse_aware_capture_timestamp` / `validate_capture_session_id` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms capture provenance parsing remains advisory (no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
+
+Previous: synthetic screenshot-ingestor-readiness-occupancy advisory chain.
 
 Chains `screenshot_ingestor.classify_rgb` / `median_rgb` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms colour classification and median sampling remain advisory (no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
 
