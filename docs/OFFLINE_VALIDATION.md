@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1744 |
-| Passed | 1727 |
+| Tests collected | 1746 |
+| Passed | 1729 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m pytest` |
@@ -30,7 +30,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: learner readiness-occupancy chain
+Latest addition: firing-adapter readiness-occupancy chain
+(`firing_adapter.evaluate_lane_target` → `assess` → `build_occupancy_mask`).
+
+Previous: learner readiness-occupancy chain
 (`learner.Learner.record` / `confidence` → `assess` → `build_occupancy_mask`).
 
 ## What is not claimed
