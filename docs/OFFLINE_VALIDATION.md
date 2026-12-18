@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1760 |
-| Passed | 1743 |
+| Tests collected | 1762 |
+| Passed | 1745 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -30,7 +30,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: capture-provenance readiness-occupancy chain
+Latest addition: observation-region-audit readiness-occupancy chain
+(`observation_region_audit.audit_observation` → `assess` → `build_occupancy_mask`).
+
+Previous: capture-provenance readiness-occupancy chain
 (`capture_provenance.parse_exif_capture_time` / `parse_aware_capture_timestamp` / `validate_capture_session_id` → `assess` → `build_occupancy_mask`).
 
 Previous: screenshot-ingestor readiness-occupancy chain
