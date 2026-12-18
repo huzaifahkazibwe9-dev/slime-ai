@@ -2,12 +2,12 @@
 
 This document records the current offline, independently verifiable status of the slime-ai puzzle-solving system on the reliability-offline-hardening-2026-11 branch.
 
-## Verified baseline (2026-12-18)
+## Verified baseline (2026-12-19)
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1756 |
-| Passed | 1739 |
+| Tests collected | 1758 |
+| Passed | 1741 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -30,7 +30,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: observation-pipeline readiness-occupancy chain
+Latest addition: screenshot-ingestor readiness-occupancy chain
+(`screenshot_ingestor.classify_rgb` / `median_rgb` → `assess` → `build_occupancy_mask`).
+
+Previous: observation-pipeline readiness-occupancy chain
 (`observation_pipeline.evaluate_observations` → `assess` → `build_occupancy_mask`).
 
 Previous: board-loader readiness-occupancy chain
