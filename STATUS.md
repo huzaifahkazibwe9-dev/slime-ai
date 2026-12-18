@@ -5,18 +5,18 @@ Last updated: 2026-12-18
 
 ## Current offline verification baseline
 
-- Full unit suite: **1750 tests collected, 1733 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1752 tests collected, 1735 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
 
-Added synthetic conveyor-consistency-auditor-readiness-occupancy advisory chain.
+Added synthetic conveyor-geometry-readiness-occupancy advisory chain.
 
-Chains `conveyor_consistency_auditor.build_consistency_report` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms consistency report remains advisory (identity_verified and gameplay_taps_enabled remain false, overall_status candidate-only), readiness diagnostic-only, occupancy provisional, inputs not mutated, and fail-closed on malformed inputs.
+Chains `conveyor_geometry.calculate_firing_geometry` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms geometry result remains advisory (game_taps_enabled and verified_screen_position remain false, no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, and fail-closed on malformed inputs.
 
-Previous: synthetic conveyor-timeline-readiness-occupancy advisory chain.
+Previous: synthetic conveyor-consistency-auditor-readiness-occupancy advisory chain.
 
 Chains `conveyor_timeline.build_timeline_report` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms timeline report remains advisory (no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, and fail-closed on malformed inputs.
 

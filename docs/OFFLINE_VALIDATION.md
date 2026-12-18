@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1750 |
-| Passed | 1733 |
+| Tests collected | 1752 |
+| Passed | 1735 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -30,11 +30,11 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: conveyor-consistency-auditor readiness-occupancy chain
-(`conveyor_consistency_auditor.build_consistency_report` → `assess` → `build_occupancy_mask`).
+Latest addition: conveyor-geometry readiness-occupancy chain
+(`conveyor_geometry.calculate_firing_geometry` → `assess` → `build_occupancy_mask`).
 
-Previous: conveyor-timeline readiness-occupancy chain
-(`conveyor_timeline.build_timeline_report` → `assess` → `build_occupancy_mask`).
+Previous: conveyor-consistency-auditor readiness-occupancy chain
+(`conveyor_consistency_auditor.build_consistency_report` → `assess` → `build_occupancy_mask`).
 
 Previous: firing-adapter readiness-occupancy chain
 (`firing_adapter.evaluate_lane_target` → `assess` → `build_occupancy_mask`).
