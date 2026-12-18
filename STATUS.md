@@ -5,15 +5,15 @@ Last updated: 2026-12-18
 
 ## Current offline verification baseline
 
-- Full unit suite: **1740 tests collected, 1723 passed, 0 failures, 17 skipped** (python -m pytest)
+- Full unit suite: **1742 tests collected, 1725 passed, 0 failures, 17 skipped** (python -m pytest)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
 
-Added synthetic multi-batch-candidate-planner-readiness-occupancy advisory chain.  
-Chains `multi_batch_candidate_planner.plan_multi_batch_candidates` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory 35×35 synthetic data. Confirms multi-batch candidate planning remains advisory (evidence_verified, live_execution_allowed, gameplay_actions_performed and game_taps_enabled remain false), readiness diagnostic-only, occupancy provisional, inputs not mutated, and fail-closed on malformed inputs.
+Added synthetic colour-mapping-auditor-readiness-occupancy advisory chain.  
+Chains `colour_mapping_auditor.audit` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic board, shooter and mapping data. Confirms colour mapping audit remains advisory (gameplay_verified and gameplay_taps_enabled remain false), readiness diagnostic-only, occupancy provisional, inputs not mutated, and fail-closed on malformed inputs.
 
 ## Remaining offline work
 
