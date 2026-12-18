@@ -1,4 +1,5 @@
-Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic orchestration-evidence-status-readiness-occupancy advisory chain; verified 1722-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic screenshot-diff-readiness-occupancy advisory chain; verified 1724-test baseline, 0 failures, 17 skipped)
+
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,6 +39,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic screenshot-diff-readiness-occupancy advisory chain. Chains screenshot_diff.compare to readiness_coordinator.assess (using a derived incomplete advisory dict from the diff result) and occupancy_mask.build_occupancy_mask on pure temporary synthetic images and in-memory data. Confirms screenshot comparison remains advisory (actual_firing_verified and gameplay_access_enabled remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1724 tests.
+
 - Latest: Added synthetic orchestration-evidence-status-readiness-occupancy advisory chain. Chains orchestration.evidence_status to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms evidence status remains advisory (evidence_gate_passed, game_taps_enabled and actions_performed remain false on incomplete synthetic evidence), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1722 tests.
 
 - Latest: Added synthetic color-matcher-readiness-occupancy advisory chain. Chains color_matcher.match_colours (or equivalent) to readiness_coordinator.assess and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms colour matching remains advisory, readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1720 tests.
@@ -46,7 +49,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-18):
 
-**1722 tests ran, 0 failures, 17 skipped**
+**1724 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
