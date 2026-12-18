@@ -1,1 +1,50 @@
-PLACEHOLDER
+# OFFLINE_VALIDATION.md
+
+This document records the current offline, independently verifiable status of the slime-ai puzzle-solving system on the reliability-offline-hardening-2026-11 branch.
+
+## Verified baseline (2026-12-18)
+
+| Metric | Value |
+|--------|-------|
+| Tests collected | 1738 |
+| Passed | 1721 |
+| Failed | 0 |
+| Skipped | 17 |
+| Command | `python -m pytest` |
+
+Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that are not in the public repository. They are not counted as passing.
+
+## Safety invariants (verified by tests)
+
+- `GAME_TAPS_ENABLED` remains `False` in all modules and after every advisory chain.
+- No module sets `gameplay_verified = True`, `live_execution_allowed = True`, or equivalent on synthetic data.
+- Key entry points fail closed with `TypeError` / `ValueError` on malformed inputs before filesystem or side-effect access.
+- Source inputs (boards, GameState, observations) are not mutated by advisory functions.
+
+## Synthetic advisory chains
+
+Multiple modules have been chained to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` (and similar) using only pure in-memory synthetic data. Each chain confirms:
+
+- The source analysis remains advisory / provisional.
+- Readiness stays diagnostic-only (`diagnostic_ready` may be true on valid 35×35 states; `game_taps_enabled` and `autonomous_play_ready` remain false).
+- Occupancy mask remains unverified.
+- Fail-closed behaviour on bad inputs.
+
+Latest addition: dynamic board simulator readiness-occupancy chain.
+
+## What is not claimed
+
+- Real-device screenshot accuracy, timing, or conveyor behaviour.
+- Human-reviewed colour, shooter, ammunition, or bonded-group labels.
+- Live gameplay correctness or solvability of real levels.
+- Any form of automated tapping, purchasing, or game interaction.
+
+These require external hardware evidence and human annotation that are intentionally absent from the public repository.
+
+## How to reproduce
+
+```bash
+python -m pytest
+```
+
+All tests are offline and use only synthetic or public fixtures.
