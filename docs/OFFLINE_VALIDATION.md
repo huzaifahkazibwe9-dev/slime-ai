@@ -6,11 +6,11 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1746 |
-| Passed | 1729 |
+| Tests collected | 1750 |
+| Passed | 1733 |
 | Failed | 0 |
 | Skipped | 17 |
-| Command | `python -m pytest` |
+| Command | `python -m unittest discover` |
 
 Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that are not in the public repository. They are not counted as passing.
 
@@ -30,7 +30,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: conveyor-timeline readiness-occupancy chain
+Latest addition: conveyor-consistency-auditor readiness-occupancy chain
+(`conveyor_consistency_auditor.build_consistency_report` → `assess` → `build_occupancy_mask`).
+
+Previous: conveyor-timeline readiness-occupancy chain
 (`conveyor_timeline.build_timeline_report` → `assess` → `build_occupancy_mask`).
 
 Previous: firing-adapter readiness-occupancy chain
@@ -51,7 +54,7 @@ These require external hardware evidence and human annotation that are intention
 ## How to reproduce
 
 ```bash
-python -m pytest
+python -m unittest discover
 ```
 
 All tests are offline and use only synthetic or public fixtures.
