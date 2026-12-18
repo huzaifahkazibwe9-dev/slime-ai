@@ -30,7 +30,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: firing-adapter readiness-occupancy chain
+Latest addition: conveyor-timeline readiness-occupancy chain
+(`conveyor_timeline.build_timeline_report` → `assess` → `build_occupancy_mask`).
+
+Previous: firing-adapter readiness-occupancy chain
 (`firing_adapter.evaluate_lane_target` → `assess` → `build_occupancy_mask`).
 
 Previous: learner readiness-occupancy chain
