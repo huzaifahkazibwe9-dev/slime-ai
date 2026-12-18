@@ -1,4 +1,4 @@
-Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic region-graph-readiness-occupancy advisory chain; verified 1714-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic accessibility-auditor-readiness-occupancy advisory chain; verified 1716-test baseline, 0 failures, 17 skipped)
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
 It is deliberately conservative. Nothing is marked complete without evidence.
@@ -38,7 +38,10 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
-- Latest: Added synthetic region-graph-readiness-occupancy advisory chain. Chains region_graph.build_region_graph to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms region-graph analysis remains advisory (gameplay_verified and game_taps_enabled remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1714 tests.
+- Latest: Added synthetic accessibility-auditor-readiness-occupancy advisory chain. Chains accessibility_auditor.audit_accessibility to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms accessibility audit remains advisory (game_taps_enabled, live_execution_allowed, evidence_verified and gameplay_actions_performed remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1716 tests.
+
+## 4. Reliability
+- Latest: Added synthetic region-graph-readiness-occupancy advisory chain. Chains region_graph.build_region_graph to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms region-graph analysis remains advisory (gameplay_verified and game_taps_enabled remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1716 tests.
 
 - Latest: Added synthetic color-topology-readiness-occupancy advisory chain. Chains color_topology.analyze_board to readiness_coordinator.assess (using a derived incomplete advisory dict) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data. Confirms colour topology analysis remains advisory (gameplay_verified, pixel_removal_verified and game_taps_enabled remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure in-memory synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1712 tests.
 
@@ -54,7 +57,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-18):
 
-**1714 tests ran, 0 failures, 17 skipped**
+**1716 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
