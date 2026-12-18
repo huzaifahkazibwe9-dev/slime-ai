@@ -1,4 +1,4 @@
-Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic rgb-transition-audit-readiness-occupancy advisory chain; verified 1730-test baseline, 0 failures, 17 skipped)
+Last updated: 2026-12-18 (reliability-offline-hardening-2026-11; add synthetic region-detector-readiness-occupancy advisory chain; verified 1732-test baseline, 0 failures, 17 skipped)
 
 
 This file tracks progress toward a reliable, fully tested **offline** puzzle-solving system.
@@ -39,6 +39,8 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 - Note: 17 unit tests are currently skipped because private Level 39 / conveyor evidence fixtures are not present in the public repository
 
 ## 4. Reliability
+- Latest: Added synthetic region-detector-readiness-occupancy advisory chain. Chains region_detector.find_connected_regions to readiness_coordinator.assess (using a derived incomplete advisory dict from the region result) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic boards. Confirms region detection remains advisory (no verified/gameplay flags claimed on regions), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1732 tests.
+
 - Latest: Added synthetic rgb-transition-audit-readiness-occupancy advisory chain. Chains rgb_transition_audit.audit_rgb to readiness_coordinator.assess (using a derived incomplete advisory dict from the RGB result) and occupancy_mask.build_occupancy_mask on pure in-memory synthetic RGB observations and boards. Confirms RGB transition audit remains advisory (visual_transition_verified, tile_removals_verified and game_taps_enabled remain false), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1730 tests.
 
 - Latest: Added synthetic capture-pipeline-readiness-occupancy advisory chain. Chains capture_pipeline.load_capture_config to readiness_coordinator.assess (using a derived incomplete advisory dict from the config result) and occupancy_mask.build_occupancy_mask on pure temporary synthetic JSON config and in-memory boards. Confirms capture config loading remains advisory (no gameplay_verified or game_taps_enabled claimed), readiness assessment stays diagnostic-only (game_taps_enabled and autonomous_play_ready false, diagnostic_ready true on valid 35x35 state), occupancy provisional (verified=False), inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed TypeError/ValueError on malformed inputs. Pure synthetic data only. No private fixtures. Offline/advisory only. Updates baseline to 1728 tests.
@@ -55,7 +57,7 @@ It is deliberately conservative. Nothing is marked complete without evidence.
 
 Latest verified local baseline (reliability-offline-hardening-2026-11, 2026-12-18):
 
-**1730 tests ran, 0 failures, 17 skipped**
+**1732 tests ran, 0 failures, 17 skipped**
 
 The 17 skipped tests require private Level 39 / conveyor evidence fixtures that are not present in the public repository.
 
