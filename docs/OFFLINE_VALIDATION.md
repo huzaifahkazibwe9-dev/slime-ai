@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1738 |
-| Passed | 1721 |
+| Tests collected | 1740 |
+| Passed | 1723 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m pytest` |
@@ -30,7 +30,8 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: dynamic board simulator readiness-occupancy chain.
+Latest addition: multi-batch candidate planner readiness-occupancy chain
+(`plan_multi_batch_candidates` → `assess` → `build_occupancy_mask`).
 
 ## What is not claimed
 
