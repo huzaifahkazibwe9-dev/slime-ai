@@ -5,18 +5,18 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1766 tests collected, 1749 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1768 tests collected, 1751 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
 
-Added synthetic color-components-readiness-occupancy advisory chain.
+Added synthetic identity-tracker-readiness-occupancy advisory chain.
 
-Chains `color_components.find_components` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms component detection remains advisory (no verified/gameplay flags claimed on components, no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (non-list, non-rectangular, None/empty/whitespace cells rejected).
+Chains `identity_tracker.validate_observations` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms identity validation remains advisory (returns error list only; no verified/gameplay flags claimed, no side effects), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (non-list, non-dict observations, bad shooters/positions rejected).
 
-Previous: synthetic vision-validator-readiness-occupancy advisory chain.
+Previous: synthetic color-components-readiness-occupancy advisory chain.
 
 Chains `vision_validator.audit_data` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms vision validation remains advisory (vision_classification_verified, gameplay_colour_mapping_verified and gameplay_taps_enabled remain false, no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
 
