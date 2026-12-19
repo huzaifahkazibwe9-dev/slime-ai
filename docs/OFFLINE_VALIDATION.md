@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1780 |
-| Passed | 1763 |
+| Tests collected | 1783 |
+| Passed | 1766 |
 | Tests collected | 1774 |
 | Passed | 1757 |
 | Failed | 0 |
@@ -35,7 +35,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: planner readiness-occupancy chain
+Latest addition: controller readiness-occupancy chain
+(`controller.SlimeController.status` → `assess` → `build_occupancy_mask`).
+
+Previous: planner readiness-occupancy chain
 (`planner.evaluate_group` / `available_groups` → `assess` → `build_occupancy_mask`).
 
 Previous: solver readiness-occupancy chain
