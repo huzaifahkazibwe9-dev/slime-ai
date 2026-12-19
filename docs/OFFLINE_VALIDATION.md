@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1770 |
-| Passed | 1753 |
+| Tests collected | 1772 |
+| Passed | 1755 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -30,8 +30,12 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: identity-tracker readiness-occupancy chain
+Latest addition: shooter-detector readiness-occupancy chain
+(`shooter_detector.validate_panel_image_size` → `assess` → `build_occupancy_mask`).
+
+Previous: identity-tracker readiness-occupancy chain
 (`identity_tracker.validate_observations` → `assess` → `build_occupancy_mask`).
+(`shooter_detector.validate_panel_image_size` → `assess` → `build_occupancy_mask`).
 
 Previous: firing-observation readiness-occupancy chain
 (`firing_observation.validate_observation` → `assess` → `build_occupancy_mask`).
