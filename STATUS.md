@@ -5,12 +5,16 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1799 tests collected, 1782 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1801 tests collected, 1784 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added synthetic sequential-firing-simulator-readiness-occupancy advisory chain.
+
+Chains `sequential_firing_simulator.simulate_sequence` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms sequential firing simulation remains advisory (gameplay_actions_performed remains False; original board unchanged; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, invalid ammo, non-rectangular boards rejected before side effects).
+
 Added synthetic conveyor-simulator-readiness-occupancy advisory chain.
 
 Chains `conveyor_simulator.create_simulator` / `ConveyorSimulator.report` (after select_group and tick) to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms conveyor simulation remains advisory (simulation_only True; live_actions_performed and live_taps_enabled remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches and invalid configs rejected before side effects).
