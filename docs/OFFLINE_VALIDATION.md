@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1789 |
-| Passed | 1772 |
+| Tests collected | 1791 |
+| Passed | 1774 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -23,7 +23,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 
 ## Synthetic advisory chains
 
-Latest: synthetic calibrate-shooter-panel-readiness-occupancy advisory chain (calibrate_shooter_panel.create_preview -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+Latest: synthetic evidence-coordinator-audit-transition-readiness-occupancy advisory chain (evidence_coordinator.audit_transition -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+
+Previous: synthetic calibrate-shooter-panel-readiness-occupancy advisory chain (calibrate_shooter_panel.create_preview -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 
 Previous: synthetic powerup-planner-readiness-occupancy advisory chain (powerup_planner.evaluate_powerup_candidates -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 

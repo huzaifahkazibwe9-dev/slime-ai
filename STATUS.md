@@ -5,12 +5,16 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1789 tests collected, 1772 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1791 tests collected, 1774 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+
+Added synthetic evidence-coordinator-audit-transition-readiness-occupancy advisory chain.
+
+Chains `evidence_coordinator.audit_transition` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms transition audit remains advisory (transition_verified, tile_removals_verified and game_taps_enabled remain False), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, dimension mismatches, empty boards rejected before side effects).
 
 Added synthetic calibrate-shooter-panel-readiness-occupancy advisory chain.
 
