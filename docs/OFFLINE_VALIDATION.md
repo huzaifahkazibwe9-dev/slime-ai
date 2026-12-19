@@ -6,10 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1783 |
-| Passed | 1766 |
-| Tests collected | 1774 |
-| Passed | 1757 |
+| Tests collected | 1785 |
+| Passed | 1768 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -25,8 +23,7 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 
 ## Synthetic advisory chains
 
-Latest: synthetic game-state-shooter-valid-readiness-occupancy advisory chain (Shooter.valid -> readiness.assess -> occupancy_mask.build_occupancy_mask).
-
+Latest: synthetic persistent-transition-readiness-occupancy advisory chain (persistent_transition.persistent_transition -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 
 Multiple modules have been chained to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` (and similar) using only pure in-memory synthetic data. Each chain confirms:
 
@@ -35,7 +32,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: controller readiness-occupancy chain
+Latest addition: persistent-transition readiness-occupancy chain
+(`persistent_transition.persistent_transition` → `assess` → `build_occupancy_mask`).
+
+Previous: controller readiness-occupancy chain
 (`controller.SlimeController.status` → `assess` → `build_occupancy_mask`).
 
 Previous: planner readiness-occupancy chain

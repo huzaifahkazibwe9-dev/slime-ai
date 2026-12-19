@@ -5,14 +5,18 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1783 tests collected, 1766 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1785 tests collected, 1768 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
 
-Added synthetic controller-readiness-occupancy advisory chain.
+Added synthetic persistent-transition-readiness-occupancy advisory chain.
+
+Chains `persistent_transition.persistent_transition` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms persistent transition remains advisory (tile_removals_verified, board_transition_verified and game_taps_enabled remain False; persistent changes are candidates only), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
+
+Previous: synthetic controller-readiness-occupancy advisory chain.
 
 Chains `controller.SlimeController.status` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms controller status remains advisory (tap_enabled, gameplay_ready, touch_injection and gameplay_actions_performed remain False), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
 
