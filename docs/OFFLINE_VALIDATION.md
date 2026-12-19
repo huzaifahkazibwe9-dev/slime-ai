@@ -23,7 +23,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 
 ## Synthetic advisory chains
 
-Latest: synthetic persistent-transition-readiness-occupancy advisory chain (persistent_transition.persistent_transition -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+Latest: synthetic powerup-planner-readiness-occupancy advisory chain (powerup_planner.evaluate_powerup_candidates -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+
+Previous: synthetic persistent-transition-readiness-occupancy advisory chain (persistent_transition.persistent_transition -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 
 Multiple modules have been chained to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` (and similar) using only pure in-memory synthetic data. Each chain confirms:
 
@@ -32,7 +34,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: persistent-transition readiness-occupancy chain
+Latest addition: powerup-planner readiness-occupancy chain
+(`powerup_planner.evaluate_powerup_candidates` → `assess` → `build_occupancy_mask`).
+
+Previous: persistent-transition readiness-occupancy chain
 (`persistent_transition.persistent_transition` → `assess` → `build_occupancy_mask`).
 
 Previous: controller readiness-occupancy chain
