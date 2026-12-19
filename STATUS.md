@@ -5,12 +5,16 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1795 tests collected, 1778 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1797 tests collected, 1780 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added synthetic powerups-readiness-occupancy advisory chain.
+
+Chains `powerups.PowerUpInventory.purchase_plan` and `describe_power_up_use` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms power-up planning and use descriptions remain advisory (purchase_performed and game_action_performed remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches rejected before side effects).
+
 Added synthetic snapshot-sync-audit-readiness-occupancy advisory chain.
 
 Chains `snapshot_sync.synchronise_audit` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms snapshot synchronisation audit remains advisory (game_taps_enabled remains False; planning_allowed_by_sync never enables taps; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches rejected before side effects).

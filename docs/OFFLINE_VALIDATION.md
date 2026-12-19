@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1795 |
-| Passed | 1778 |
+| Tests collected | 1797 |
+| Passed | 1780 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,6 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
+Latest: synthetic powerups-readiness-occupancy advisory chain (powerups.purchase_plan / describe_power_up_use -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+
 Latest: synthetic snapshot-sync-audit-readiness-occupancy advisory chain (snapshot_sync.synchronise_audit -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 
 Latest: synthetic color-topology-region-readiness-occupancy advisory chain (color_topology.analyze_board -> region_graph.build_region_graph -> readiness.assess -> occupancy_mask.build_occupancy_mask).
