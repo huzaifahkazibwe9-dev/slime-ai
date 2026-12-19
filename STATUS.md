@@ -5,12 +5,16 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1787 tests collected, 1770 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1789 tests collected, 1772 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+
+Added synthetic calibrate-shooter-panel-readiness-occupancy advisory chain.
+
+Chains `calibrate_shooter_panel.create_preview` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data plus a temporary synthetic image. Confirms preview generation remains advisory (returns metadata only; no verified or gameplay flags claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (invalid types/step raise TypeError/ValueError before side effects).
 
 Added synthetic powerup-planner-readiness-occupancy advisory chain.
 

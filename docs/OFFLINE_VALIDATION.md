@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1785 |
-| Passed | 1768 |
+| Tests collected | 1789 |
+| Passed | 1772 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -23,7 +23,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 
 ## Synthetic advisory chains
 
-Latest: synthetic powerup-planner-readiness-occupancy advisory chain (powerup_planner.evaluate_powerup_candidates -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+Latest: synthetic calibrate-shooter-panel-readiness-occupancy advisory chain (calibrate_shooter_panel.create_preview -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+
+Previous: synthetic powerup-planner-readiness-occupancy advisory chain (powerup_planner.evaluate_powerup_candidates -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 
 Previous: synthetic persistent-transition-readiness-occupancy advisory chain (persistent_transition.persistent_transition -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 
@@ -34,7 +36,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: powerup-planner readiness-occupancy chain
+Latest addition: calibrate-shooter-panel readiness-occupancy chain
+(`calibrate_shooter_panel.create_preview` → `assess` → `build_occupancy_mask`).
+
+Previous: powerup-planner readiness-occupancy chain
 (`powerup_planner.evaluate_powerup_candidates` → `assess` → `build_occupancy_mask`).
 
 Previous: persistent-transition readiness-occupancy chain
