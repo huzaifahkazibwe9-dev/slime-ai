@@ -2,12 +2,12 @@
 
 This document records the current offline, independently verifiable status of the slime-ai puzzle-solving system on the reliability-offline-hardening-2026-11 branch.
 
-## Verified baseline (2026-12-19)
+## Verified baseline (2026-12-20)
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1803 |
-| Passed | 1786 |
+| Tests collected | 1805 |
+| Passed | 1788 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,6 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
+Latest: synthetic screenshot-observation-loader-readiness-occupancy advisory chain (screenshot_observation_loader.load_observed_level -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+
 Latest: synthetic execution-engine-readiness-occupancy advisory chain (execution_engine.run_dry_simulation -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 Previous: synthetic sequential-firing-simulator-readiness-occupancy advisory chain (sequential_firing_simulator.simulate_sequence -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 Previous: synthetic conveyor-simulator-readiness-occupancy advisory chain (conveyor_simulator.create_simulator / report -> readiness.assess -> occupancy_mask.build_occupancy_mask).

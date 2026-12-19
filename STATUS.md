@@ -1,16 +1,20 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1803 tests collected, 1786 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1805 tests collected, 1788 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added synthetic screenshot-observation-loader-readiness-occupancy advisory chain.
+
+Chains `screenshot_observation_loader.load_observed_level` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data (temporary synthetic JSON observation and shooter payloads). Confirms loaded observation remains advisory (gameplay_verified, colour_truth_verified, vision_occupancy_verified and game_taps_enabled remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, invalid level, bad payloads rejected before side effects).
+
 Added synthetic execution-engine-readiness-occupancy advisory chain.
 
 Chains `execution_engine.run_dry_simulation` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms dry-run simulation remains advisory (evidence_verified, live_execution_allowed and gameplay_actions_performed remain False; source_state_unchanged True; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, invalid max_candidates, non-GameState rejected before side effects).
