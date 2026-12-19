@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1775 |
-| Passed | 1758 |
+| Tests collected | 1778 |
+| Passed | 1761 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -30,7 +30,10 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: solver readiness-occupancy chain
+Latest addition: planner readiness-occupancy chain
+(`planner.evaluate_group` / `available_groups` → `assess` → `build_occupancy_mask`).
+
+Previous: solver readiness-occupancy chain
 (`solver.simulate_shot` → `assess` → `build_occupancy_mask`).
 
 Previous: shooter-detector readiness-occupancy chain
@@ -44,21 +47,6 @@ Previous: firing-observation readiness-occupancy chain
 
 Previous: color-components readiness-occupancy chain
 (`color_components.find_components` → `assess` → `build_occupancy_mask`).
-
-Previous: vision-validator readiness-occupancy chain
-(`vision_validator.audit_data` → `assess` → `build_occupancy_mask`).
-
-Previous: observation-region-audit readiness-occupancy chain
-(`observation_region_audit.audit_observation` → `assess` → `build_occupancy_mask`).
-
-Previous: capture-provenance readiness-occupancy chain
-(`capture_provenance` validators → `assess` → `build_occupancy_mask`).
-
-Previous: screenshot-ingestor readiness-occupancy chain
-(`screenshot_ingestor.classify_rgb` / `median_rgb` → `assess` → `build_occupancy_mask`).
-
-Previous: observation-pipeline readiness-occupancy chain
-(`observation_pipeline.evaluate_observations` → `assess` → `build_occupancy_mask`).
 
 ## How to re-verify
 
