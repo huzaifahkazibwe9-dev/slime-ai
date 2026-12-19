@@ -22,7 +22,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: synthetic screenshot-observation-loader-readiness-occupancy advisory chain (screenshot_observation_loader.load_observed_level -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+Latest: synthetic vision-validator-readiness-occupancy advisory chain (vision_validator.audit_data -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+
+Previous: synthetic screenshot-observation-loader-readiness-occupancy advisory chain (screenshot_observation_loader.load_observed_level -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 
 Latest: synthetic execution-engine-readiness-occupancy advisory chain (execution_engine.run_dry_simulation -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 Previous: synthetic sequential-firing-simulator-readiness-occupancy advisory chain (sequential_firing_simulator.simulate_sequence -> readiness.assess -> occupancy_mask.build_occupancy_mask).
