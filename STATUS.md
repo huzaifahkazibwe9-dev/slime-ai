@@ -5,15 +5,17 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1805 tests collected, 1788 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1807 tests collected, 1790 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added synthetic vision-validator-readiness-occupancy advisory chain.
+Added synthetic geometry-adapter-readiness-occupancy advisory chain.
 
-Chains `vision_validator.audit_data` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms vision validation remains advisory (vision_classification_verified, gameplay_colour_mapping_verified and gameplay_taps_enabled remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (non-dict rejected; invalid grid_size returns a failed report before side effects).
+Chains `geometry_adapter.apply_geometry` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms geometry application remains advisory (accessible remains False; no gameplay access granted; no verified flags claimed), readiness diagnostic-only, occupancy provisional, intended geometry fields updated only, other inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, unverified position, invalid segment rejected before side effects).
+
+Previous: synthetic vision-validator-readiness-occupancy advisory chain.
 
 Added synthetic screenshot-observation-loader-readiness-occupancy advisory chain.
 
