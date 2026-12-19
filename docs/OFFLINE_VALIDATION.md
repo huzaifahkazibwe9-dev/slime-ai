@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1764 |
-| Passed | 1747 |
+| Tests collected | 1766 |
+| Passed | 1749 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -30,7 +30,13 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: observation-region-audit readiness-occupancy chain
+Latest addition: color-components readiness-occupancy chain
+(`color_components.find_components` → `assess` → `build_occupancy_mask`).
+
+Previous: vision-validator readiness-occupancy chain
+(`vision_validator.audit_data` → `assess` → `build_occupancy_mask`).
+
+Previous: observation-region-audit readiness-occupancy chain
 (`observation_region_audit.audit_observation` → `assess` → `build_occupancy_mask`).
 
 Previous: capture-provenance readiness-occupancy chain
