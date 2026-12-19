@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1772 |
-| Passed | 1755 |
+| Tests collected | 1775 |
+| Passed | 1758 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -30,12 +30,14 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 - Occupancy mask remains unverified.
 - Fail-closed behaviour on bad inputs.
 
-Latest addition: shooter-detector readiness-occupancy chain
+Latest addition: solver readiness-occupancy chain
+(`solver.simulate_shot` → `assess` → `build_occupancy_mask`).
+
+Previous: shooter-detector readiness-occupancy chain
 (`shooter_detector.validate_panel_image_size` → `assess` → `build_occupancy_mask`).
 
 Previous: identity-tracker readiness-occupancy chain
 (`identity_tracker.validate_observations` → `assess` → `build_occupancy_mask`).
-(`shooter_detector.validate_panel_image_size` → `assess` → `build_occupancy_mask`).
 
 Previous: firing-observation readiness-occupancy chain
 (`firing_observation.validate_observation` → `assess` → `build_occupancy_mask`).
@@ -50,7 +52,7 @@ Previous: observation-region-audit readiness-occupancy chain
 (`observation_region_audit.audit_observation` → `assess` → `build_occupancy_mask`).
 
 Previous: capture-provenance readiness-occupancy chain
-(`capture_provenance.parse_exif_capture_time` / `parse_aware_capture_timestamp` / `validate_capture_session_id` → `assess` → `build_occupancy_mask`).
+(`capture_provenance` validators → `assess` → `build_occupancy_mask`).
 
 Previous: screenshot-ingestor readiness-occupancy chain
 (`screenshot_ingestor.classify_rgb` / `median_rgb` → `assess` → `build_occupancy_mask`).
@@ -58,31 +60,7 @@ Previous: screenshot-ingestor readiness-occupancy chain
 Previous: observation-pipeline readiness-occupancy chain
 (`observation_pipeline.evaluate_observations` → `assess` → `build_occupancy_mask`).
 
-Previous: board-loader readiness-occupancy chain
-(`board_loader.load_board` → `assess` → `build_occupancy_mask`).
-
-Previous: conveyor-geometry readiness-occupancy chain
-(`conveyor_geometry.calculate_firing_geometry` → `assess` → `build_occupancy_mask`).
-
-Previous: conveyor-consistency-auditor readiness-occupancy chain
-(`conveyor_consistency_auditor.build_consistency_report` → `assess` → `build_occupancy_mask`).
-
-Previous: firing-adapter readiness-occupancy chain
-(`firing_adapter.evaluate_lane_target` → `assess` → `build_occupancy_mask`).
-
-Previous: learner readiness-occupancy chain
-(`learner.Learner.record` / `confidence` → `assess` → `build_occupancy_mask`).
-
-## What is not claimed
-
-- Real-device screenshot accuracy, timing, or conveyor behaviour.
-- Human-reviewed colour, shooter, ammunition, or bonded-group labels.
-- Live gameplay correctness or solvability of real levels.
-- Any form of automated tapping, purchasing, or game interaction.
-
-These require external hardware evidence and human annotation that are intentionally absent from the public repository.
-
-## How to reproduce
+## How to re-verify
 
 ```bash
 python -m unittest discover
