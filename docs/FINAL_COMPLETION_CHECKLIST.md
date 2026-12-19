@@ -5,7 +5,7 @@ Items marked **Blocked** require human evidence or private data that is not pres
 
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
-- [x] Latest verified local baseline: **1797 tests collected, 1780 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic powerups-readiness-occupancy advisory chain)
+- [x] Latest verified local baseline: **1799 tests collected, 1782 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic conveyor-simulator-readiness-occupancy advisory chain)
 - [x] Previous verified local baseline: **1795 tests collected, 1778 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic snapshot-sync-audit-readiness-occupancy advisory chain)
 - [x] Previous verified local baseline: **1793 tests collected, 1776 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic color-topology-region-readiness-occupancy advisory chain)
 - [x] Previous verified local baseline: **1791 tests collected, 1774 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic evidence-coordinator-audit-transition-readiness-occupancy advisory chain)
