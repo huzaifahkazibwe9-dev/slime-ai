@@ -6,8 +6,10 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1778 |
-| Passed | 1761 |
+| Tests collected | 1780 |
+| Passed | 1763 |
+| Tests collected | 1774 |
+| Passed | 1757 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,6 +24,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
+
+Latest: synthetic game-state-shooter-valid-readiness-occupancy advisory chain (Shooter.valid -> readiness.assess -> occupancy_mask.build_occupancy_mask).
+
 
 Multiple modules have been chained to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` (and similar) using only pure in-memory synthetic data. Each chain confirms:
 
