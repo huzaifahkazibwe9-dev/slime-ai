@@ -24,30 +24,35 @@ DIRECTIONS = {
 
 
 def validate_board(board):
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list of rows")
+    if not board:
         raise ValueError("Board must be a non-empty list.")
 
-    if not isinstance(board[0], list) or not board[0]:
-        raise ValueError("Board rows must be non-empty lists.")
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
+        if not row:
+            raise ValueError("Board rows must be non-empty lists.")
 
     width = len(board[0])
-
     for row in board:
-        if not isinstance(row, list) or len(row) != width:
+        if len(row) != width:
             raise ValueError("Board must be rectangular.")
 
         for cell in row:
-            if cell is not None and (
-                not isinstance(cell, str) or not cell.strip()
-            ):
-                raise ValueError("Cells must contain colours or None.")
+            if cell is not None:
+                if not isinstance(cell, str):
+                    raise TypeError("Board cells must be strings or None")
+                if not cell.strip():
+                    raise ValueError("Cells must contain non-empty colour labels or None.")
 
     return len(board), width
 
 
 def validate_shooter(shooter):
     if not isinstance(shooter, dict):
-        raise ValueError("Every shooter must be a dictionary.")
+        raise TypeError("Every shooter must be a dictionary.")
 
     required = ("direction", "lane", "colour", "ammo")
     missing = [key for key in required if key not in shooter]
@@ -60,16 +65,22 @@ def validate_shooter(shooter):
     colour = shooter["colour"]
     ammo = shooter["ammo"]
 
+    if not isinstance(direction, str):
+        raise TypeError("Shooter direction must be a string")
     if direction not in DIRECTIONS:
         raise ValueError(f"Unsupported direction: {direction}")
 
-    if not isinstance(lane, int) or isinstance(lane, bool):
-        raise ValueError("Shooter lane must be an integer.")
+    if type(lane) is not int:
+        raise TypeError("Shooter lane must be an integer (bool rejected)")
 
-    if not isinstance(colour, str) or not colour.strip():
+    if not isinstance(colour, str):
+        raise TypeError("Shooter colour must be a string")
+    if not colour.strip():
         raise ValueError("Shooter colour must be a non-empty string.")
 
-    if not isinstance(ammo, int) or isinstance(ammo, bool) or ammo < 0:
+    if type(ammo) is not int:
+        raise TypeError("Shooter ammo must be an integer (bool rejected)")
+    if ammo < 0:
         raise ValueError("Shooter ammo must be a non-negative integer.")
 
 
@@ -170,10 +181,12 @@ def simulate_sequence(original_board, shooters):
     The caller's original board is never modified.
     """
 
-    validate_board(original_board)
-
+    if not isinstance(original_board, list):
+        raise TypeError("original_board must be a list of rows")
     if not isinstance(shooters, list):
-        raise ValueError("Shooters must be supplied as a list.")
+        raise TypeError("shooters must be a list of shooter dicts")
+
+    validate_board(original_board)
 
     working_board = copy.deepcopy(original_board)
     original_copy = copy.deepcopy(original_board)

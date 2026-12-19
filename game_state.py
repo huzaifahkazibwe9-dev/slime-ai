@@ -35,6 +35,10 @@ class Shooter:
     panel_box: Optional[tuple] = None
 
     def valid(self):
+        # id must be a non-empty string (after strip).
+        if not isinstance(self.id, str) or not self.id.strip():
+            return False
+
         # bool is a subclass of int in Python; reject it as malformed ammo.
         if self.ammo is not None and type(self.ammo) is not int:
             return False
@@ -53,7 +57,10 @@ class Shooter:
             return False
 
         if self.revealed:
-            if self.color is None or self.ammo is None:
+            # color must be a non-empty, non-whitespace string when revealed.
+            if not isinstance(self.color, str) or not self.color.strip():
+                return False
+            if self.ammo is None:
                 return False
 
         if self.id in self.bonded_ids:
@@ -79,6 +86,10 @@ class LifeState:
     def update(self, now=None):
         now = time.time() if now is None else now
 
+        # Fail closed on non-finite timestamps: leave state unchanged.
+        if not math.isfinite(now) or not math.isfinite(self.last_regeneration):
+            return self.lives
+
         if self.maximum is not None and self.lives >= self.maximum:
             return self.lives
 
@@ -97,6 +108,10 @@ class LifeState:
 
     def seconds_until_next(self, now=None):
         now = time.time() if now is None else now
+
+        # Fail closed on non-finite timestamps.
+        if not math.isfinite(now) or not math.isfinite(self.last_regeneration):
+            return 0
 
         if self.maximum is not None and self.lives >= self.maximum:
             return 0
@@ -117,6 +132,27 @@ class GameState:
     accelerated_mode: Optional[bool] = None
     rotation_speed: Optional[float] = None
     observed_remaining_shooters: Optional[int] = None
+
+    def __post_init__(self):
+        if not isinstance(self.board, list):
+            raise TypeError("board must be a list of rows")
+        for i, row in enumerate(self.board):
+            if not isinstance(row, list):
+                raise TypeError(f"board row {i} must be a list")
+        if not isinstance(self.shooters, dict):
+            raise TypeError("shooters must be a dict")
+        for sid, shooter in self.shooters.items():
+            if not isinstance(sid, str):
+                raise TypeError("shooter keys must be strings")
+            if not isinstance(shooter, Shooter):
+                raise TypeError(f"shooter {sid} must be a Shooter instance")
+        if not isinstance(self.conveyor, list):
+            raise TypeError("conveyor must be a list")
+        if not isinstance(self.storage, list):
+            raise TypeError("storage must be a list")
+        for item in self.conveyor + self.storage:
+            if not isinstance(item, str):
+                raise TypeError("conveyor and storage entries must be strings")
 
     @property
     def height(self):
@@ -252,6 +288,37 @@ class GameState:
 
         return True
 
+    def _bonded_component_for_validation(self, shooter_id):
+        """Walk the full undirected bonded component without the size early-exit.
+
+        Used only by validate() so oversized groups can be reported.
+        Selection paths continue to use bonded_group() which returns [] for
+        components larger than 3.
+        """
+        if shooter_id not in self.shooters:
+            return []
+
+        pending = [shooter_id]
+        visited = set()
+        ordered = []
+
+        while pending:
+            current = pending.pop(0)
+            if current in visited:
+                continue
+            shooter = self.shooters.get(current)
+            if shooter is None:
+                return []
+            visited.add(current)
+            ordered.append(current)
+            for member in getattr(shooter, "bonded_ids", ()):
+                if member not in self.shooters:
+                    return []
+                if member not in visited and member not in pending:
+                    pending.append(member)
+
+        return sorted(ordered)
+
     def validate(self):
         errors = []
 
@@ -259,6 +326,16 @@ class GameState:
             errors.append("Board is empty")
         elif any(len(row) != self.width for row in self.board):
             errors.append("Board rows have different widths")
+        else:
+            # Fail closed on invalid board colour labels (None remains a valid empty-cell marker).
+            for r, row in enumerate(self.board):
+                for c, cell in enumerate(row):
+                    if cell is None:
+                        continue
+                    if not isinstance(cell, str) or not cell.strip() or isinstance(cell, bool):
+                        errors.append(
+                            f"Invalid board colour label at ({c},{r}): {cell!r}"
+                        )
 
         if len(self.conveyor) > CONVEYOR_LIMIT:
             errors.append("Conveyor capacity exceeded")
@@ -289,10 +366,9 @@ class GameState:
         for shooter_id in self.shooters:
             if shooter_id in checked_groups:
                 continue
-            group = self.bonded_group(shooter_id)
+            group = self._bonded_component_for_validation(shooter_id)
             if not group:
-                # Missing references and oversized components are already
-                # reported by the per-edge checks below / above.
+                # Missing references are already reported by the per-edge checks above.
                 continue
             checked_groups.update(group)
             if len(group) > 3:

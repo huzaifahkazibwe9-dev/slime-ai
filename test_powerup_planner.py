@@ -128,3 +128,103 @@ class PowerUpPlannerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PowerUpPlannerColourValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.inventory = PowerUpInventory(
+            gold=100,
+            prices={name: 10 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+            charges={name: 1 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+        )
+
+    def test_invalid_non_string_colour_rejected(self):
+        state = GameState(board=[[123]])
+        with self.assertRaises(TypeError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour type", str(cm.exception))
+
+    def test_boolean_colour_rejected(self):
+        state = GameState(board=[[True]])
+        with self.assertRaises(TypeError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour type", str(cm.exception))
+
+    def test_empty_string_colour_rejected(self):
+        state = GameState(board=[[""]])
+        with self.assertRaises(ValueError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_whitespace_only_colour_rejected(self):
+        state = GameState(board=[["   "]])
+        with self.assertRaises(ValueError) as cm:
+            evaluate_powerup_candidates(state, self.inventory)
+        self.assertIn("Invalid colour label", str(cm.exception))
+
+    def test_none_empty_cell_accepted(self):
+        state = GameState(board=[[None, "red"], [None, None]])
+        result = evaluate_powerup_candidates(state, self.inventory)
+        # Should not raise; None cells are ignored for counting.
+        self.assertIsInstance(result, dict)
+
+    def test_internal_whitespace_label_accepted(self):
+        state = GameState(board=[["red blue"]])
+        result = evaluate_powerup_candidates(state, self.inventory)
+        self.assertIsInstance(result, dict)
+
+
+
+    def test_multi_type_regression_for_board_and_colours(self):
+        # Non-list board is now rejected at GameState construction
+        with self.assertRaises(TypeError) as cm:
+            GameState(board="not-a-list")
+        self.assertIn("board must be a list", str(cm.exception))
+        # Non-list row is now rejected at GameState construction
+        with self.assertRaises(TypeError) as cm:
+            GameState(board=["not-a-row"])
+        self.assertIn("must be a list", str(cm.exception))
+        # Multiple invalid colour types still rejected by the planner
+        for bad in (123, 3.14, True, False, b"red", ["red"], {"c": "red"}):
+            state = GameState(board=[[bad]])
+            with self.assertRaises(TypeError) as cm:
+                evaluate_powerup_candidates(state, self.inventory)
+            self.assertIn("Invalid colour type", str(cm.exception))
+
+class PowerUpPlannerTypeHardeningTests(unittest.TestCase):
+    def setUp(self):
+        self.inventory = PowerUpInventory(
+            gold=100,
+            prices={name: 10 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+            charges={name: 1 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+        )
+        self.valid_state = GameState(board=[["red"]])
+        self.valid_result = {"eligible": True, "candidates": []}
+
+    def test_evaluate_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError) as cm:
+            evaluate_powerup_candidates(None, self.inventory)
+        self.assertIn("Expected a GameState", str(cm.exception))
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates({}, self.inventory)
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates("board", self.inventory)
+
+    def test_score_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError) as cm:
+            score_powerup_candidates(None, self.inventory, self.valid_result)
+        self.assertIn("Expected a GameState", str(cm.exception))
+        with self.assertRaises(TypeError):
+            score_powerup_candidates(object(), self.inventory, self.valid_result)
+
+
+if __name__ == "__main__":
+    unittest.main()

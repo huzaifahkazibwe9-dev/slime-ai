@@ -21,7 +21,11 @@ def confidence_status(cell):
 
 
 def annotate_report(report, confidence_matrix):
-    if not isinstance(confidence_matrix, list) or not confidence_matrix:
+    if not isinstance(report, dict):
+        raise TypeError("report must be a dict")
+    if not isinstance(confidence_matrix, list):
+        raise TypeError("confidence_matrix must be a list")
+    if not confidence_matrix:
         raise ValueError("Confidence matrix must be a non-empty list")
 
     height = len(confidence_matrix)
@@ -115,15 +119,36 @@ def annotate_report(report, confidence_matrix):
 
 
 def observation_confidence(board):
-    """Return provisional labels for screenshot cells; no cell is confirmed."""
-    if not isinstance(board, list) or not board:
+    """Return provisional labels for screenshot cells; no cell is confirmed.
+
+    Screenshot boards are expected to contain non-empty colour labels.
+    Non-list rows and non-string cells raise TypeError (fail-closed).
+    Empty/whitespace-only strings raise ValueError.
+    Provisional confidence is never derived from invalid cell content.
+    """
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list")
+    if not board:
         raise ValueError("Board must be a non-empty list")
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
     height = len(board)
-    width = len(board[0]) if isinstance(board[0], list) else 0
-    if width < 1 or any(
-        not isinstance(row, list) or len(row) != width for row in board
-    ):
-        raise ValueError("Board must be rectangular")
+    width = len(board[0])
+    if width < 1 or any(len(row) != width for row in board):
+        raise ValueError("Board must be a non-empty rectangular grid")
+    for row_index, row in enumerate(board):
+        for col_index, colour in enumerate(row):
+            if not isinstance(colour, str):
+                raise TypeError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected a string."
+                )
+            if not colour.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected a non-empty string."
+                )
     return [
         [
             "requires_confirmation"

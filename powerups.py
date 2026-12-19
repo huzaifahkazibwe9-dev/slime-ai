@@ -61,7 +61,9 @@ class PowerUpInventory:
 
     def record_level_gold_reward(self, amount):
         """Record an observed level reward; reject guesses and malformed values."""
-        if type(amount) is not int or amount < 0:
+        if type(amount) is not int:
+            raise TypeError("Level gold reward must be a non-negative integer")
+        if amount < 0:
             raise ValueError("Level gold reward must be a non-negative integer")
         if self.gold is None:
             raise ValueError("Current gold balance must be observed before adding a reward")
@@ -93,6 +95,8 @@ class PowerUpInventory:
 def describe_power_up_use(name, *, selected_colour=None, board_circle=None,
                           extra_slots=None):
     """Describe a candidate effect from observed inputs; do not apply it."""
+    if not isinstance(name, str):
+        raise TypeError("power-up name must be a string")
     if name not in POWER_UPS:
         return {"eligible": False, "reason": "UNKNOWN_POWER_UP"}
     if name == "extra_tray":

@@ -2,6 +2,7 @@
 """Read-only comparison of two Slime Loop board screenshots."""
 
 import json
+import math
 import sys
 from pathlib import Path
 from PIL import Image
@@ -20,7 +21,11 @@ CHANGE_THRESHOLD = 25
 
 
 def board_geometry(image):
+    if not hasattr(image, "size") or not isinstance(image.size, (tuple, list)) or len(image.size) != 2:
+        raise TypeError("image must be a PIL Image (or object with a length-2 size attribute)")
     width, height = image.size
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0 for v in (width, height)):
+        raise ValueError("image.size must contain positive finite numbers")
     sx = width / REFERENCE_SIZE[0]
     sy = height / REFERENCE_SIZE[1]
 
@@ -35,7 +40,18 @@ def board_geometry(image):
 
 
 def cell_sample(image, bounds, col, row):
+    if not isinstance(bounds, (list, tuple)) or len(bounds) != 4:
+        raise TypeError("bounds must be a length-4 sequence of numbers")
+    if any(type(v) is bool or not isinstance(v, (int, float)) or not math.isfinite(v) for v in bounds):
+        raise TypeError("bounds elements must be finite numbers (not bool)")
     left, top, right, bottom = bounds
+    if right <= left or bottom <= top:
+        raise ValueError("bounds must have positive width and height")
+
+    if type(col) is bool or type(row) is bool or not isinstance(col, int) or not isinstance(row, int):
+        raise TypeError("col and row must be integers (not bool)")
+    if col < 0 or row < 0 or col >= COLS or row >= ROWS:
+        raise ValueError(f"col and row must be in [0, {COLS}) and [0, {ROWS})")
 
     cw = (right - left) / COLS
     ch = (bottom - top) / ROWS
@@ -51,9 +67,12 @@ def cell_sample(image, bounds, col, row):
     py0 = y0 + int((y1 - y0) * 0.30)
     py1 = y0 + int((y1 - y0) * 0.70)
 
-    pixels = list(
-        image.crop((px0, py0, px1, py1)).getdata()
-    )
+    # Prefer get_flattened_data (Pillow >= 10.4); getdata is deprecated for removal in Pillow 14.
+    cropped = image.crop((px0, py0, px1, py1))
+    if hasattr(cropped, "get_flattened_data"):
+        pixels = list(cropped.get_flattened_data())
+    else:
+        pixels = list(cropped.getdata())
 
     if not pixels:
         raise ValueError("Empty tile sample.")
@@ -65,10 +84,26 @@ def cell_sample(image, bounds, col, row):
 
 
 def colour_difference(a, b):
-    return sum(abs(a[i] - b[i]) for i in range(3)) / 3
+    """Return mean absolute channel difference. Fail closed on invalid or non-finite inputs."""
+    for name, value in (("a", a), ("b", b)):
+        if not isinstance(value, (list, tuple)):
+            raise TypeError(f"{name} must be a length-3 sequence")
+        if len(value) != 3:
+            raise ValueError(f"{name} must be a length-3 sequence")
+        for i, channel in enumerate(value):
+            if type(channel) is bool or not isinstance(channel, (int, float)):
+                raise TypeError(f"{name}[{i}] must be a finite number (not bool)")
+            if not math.isfinite(channel):
+                raise ValueError(f"{name}[{i}] must be a finite number")
+
+    return sum(abs(x - y) for x, y in zip(a, b)) / 3.0
 
 
 def compare(before_path, after_path):
+    if not isinstance(before_path, (str, Path)):
+        raise TypeError("before_path must be a string or Path")
+    if not isinstance(after_path, (str, Path)):
+        raise TypeError("after_path must be a string or Path")
     before = Image.open(before_path).convert("RGB")
     after = Image.open(after_path).convert("RGB")
 

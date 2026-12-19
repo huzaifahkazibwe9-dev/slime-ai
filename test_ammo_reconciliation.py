@@ -75,6 +75,51 @@ class AmmoReconciliationTests(unittest.TestCase):
         result = reconcile_simulated_ammo(3, -1, 4)
         self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
 
+    def test_float_ammo_is_rejected(self):
+        evidence = validate_ammo_observation(
+            "bottom_1",
+            12.0,
+            {"position_id": "bottom_1", "ammo_verified_by_user": True},
+        )
+        self.assertFalse(evidence["checks"]["ammo_is_non_negative_integer"])
+        self.assertIsNone(evidence["ammo"])
+
+    def test_whitespace_only_capture_fields_rejected(self):
+        evidence = validate_ammo_observation(
+            "bottom_1",
+            5,
+            {
+                "position_id": "bottom_1",
+                "capture_session_id": "   ",
+                "board_snapshot_id": "",
+                "observed_at": "\t\n",
+                "ammo_verified_by_user": True,
+            },
+        )
+        self.assertFalse(evidence["verified"])
+        self.assertFalse(evidence["checks"]["capture_session_present"])
+        self.assertFalse(evidence["checks"]["board_snapshot_present"])
+        self.assertFalse(evidence["checks"]["observation_timestamp_present"])
+
+    def test_non_dict_observations_raise_type_error(self):
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                validate_ammo_observation("bottom_1", 5, bad)
+
+    def test_non_integer_simulation_counts_rejected(self):
+        for bad in (12.5, True, None, "3"):
+            result = reconcile_simulated_ammo(bad, 1, 0)
+            self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
+            result = reconcile_simulated_ammo(10, bad, 9)
+            self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
+            result = reconcile_simulated_ammo(10, 1, bad)
+            self.assertEqual(result["status"], "INVALID_AMMUNITION_COUNTS")
+
+    def test_non_string_position_id_raises_type_error(self):
+        for bad in (None, 1, True, [], {}):
+            with self.assertRaises(TypeError):
+                validate_ammo_observation(bad, 5, {"position_id": "bottom_1"})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

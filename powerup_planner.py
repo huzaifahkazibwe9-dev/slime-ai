@@ -3,15 +3,37 @@
 All outputs are advisory. This module does not purchase, select, destroy,
 modify a GameState, or issue device input. Unknown stock/prices remain unknown.
 """
+from game_state import GameState
 from powerups import POWER_UPS, PowerUpInventory, describe_power_up_use
 
 
 def _colour_counts(board):
+    """Count non-None colour labels. Fail closed on invalid labels.
+
+    None is treated as an empty cell. Non-list boards/rows and non-string
+    (including bool) colours raise TypeError. Empty or whitespace-only
+    string labels raise ValueError, matching other board analyzers.
+    """
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list of rows")
     counts = {}
-    for row in board:
-        for colour in row:
-            if colour is not None:
-                counts[colour] = counts.get(colour, 0) + 1
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
+        for col_index, colour in enumerate(row):
+            if colour is None:
+                continue
+            if type(colour) is bool or not isinstance(colour, str):
+                raise TypeError(
+                    f"Invalid colour type at ({row_index}, {col_index}): "
+                    f"{type(colour).__name__}. Expected str or None."
+                )
+            if not colour.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected non-empty string or None."
+                )
+            counts[colour] = counts.get(colour, 0) + 1
     return counts
 
 
@@ -25,6 +47,8 @@ def score_powerup_candidates(state, inventory, result, *,
     Use and purchase are scored separately so an owned charge is not confused
     with an affordable shop purchase. Unknown evidence never becomes a score.
     """
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     if not isinstance(inventory, PowerUpInventory) or inventory.validate():
         return {"eligible": False, "reason": "INVALID_RESOURCE_STATE", "candidates": []}
     if not isinstance(result, dict) or result.get("eligible") is not True:
@@ -102,12 +126,13 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
     column, colour, and visibility fields. A hidden circle's colour is never
     inferred from unseen pixels.
     """
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     if not isinstance(inventory, PowerUpInventory) or inventory.validate():
         return {"eligible": False, "reason": "INVALID_RESOURCE_STATE",
                 "candidates": [], "game_action_performed": False}
     if not hasattr(state, "board") or not isinstance(state.board, list):
-        return {"eligible": False, "reason": "INVALID_GAME_STATE",
-                "candidates": [], "game_action_performed": False}
+        raise TypeError("GameState.board must be a list of rows")
 
     counts = _colour_counts(state.board)
     candidates = []

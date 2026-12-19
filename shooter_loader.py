@@ -8,6 +8,8 @@ DETECTION_FILE = Path("data/shooter_detection.json")
 
 
 def load_shooters(path=DETECTION_FILE, geometry_observations=None):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     data = json.loads(Path(path).read_text())
     if not isinstance(data, dict):
         raise ValueError("Shooter detection must be a JSON object")
@@ -160,6 +162,8 @@ def load_panel_slots(path=DETECTION_FILE):
     Slot inventory is metadata only. Unrevealed or occluded slots never become
     Shooter objects or selectable candidates through this function.
     """
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     data = json.loads(Path(path).read_text())
     if not isinstance(data, dict):
         raise ValueError("Shooter detection must be a JSON object")

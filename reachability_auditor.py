@@ -18,11 +18,43 @@ COLOUR_CANDIDATES = {
 
 
 def trace_lane(board, first_cell, direction, target_colour):
+    if not isinstance(board, list):
+        raise TypeError("board must be a list")
+
+    if not board:
+        raise ValueError("Board must be a non-empty rectangular grid")
+
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
+
     height = len(board)
     width = len(board[0]) if height else 0
 
-    if not board or any(len(row) != width for row in board):
+    if any(len(row) != width for row in board):
         raise ValueError("Board must be a non-empty rectangular grid")
+
+    if not isinstance(target_colour, str):
+        raise TypeError("target_colour must be a string")
+    if not target_colour.strip():
+        raise ValueError("target_colour must be a non-empty colour label")
+
+    # Fail closed on invalid cell labels while preserving None as an empty-cell marker.
+    for row in board:
+        for colour in row:
+            if colour is None:
+                continue
+            if not isinstance(colour, str) or isinstance(colour, bool):
+                raise TypeError(
+                    "Every board cell must be None or a non-empty colour label"
+                )
+            if not colour.strip():
+                raise ValueError(
+                    "Every board cell must be None or a non-empty colour label"
+                )
+
+    if not isinstance(first_cell, (list, tuple)) or len(first_cell) != 2 or not all(isinstance(coord, int) and not isinstance(coord, bool) for coord in first_cell):
+        raise TypeError("first_cell must be a sequence of two integers")
 
     x, y = first_cell
 
@@ -36,6 +68,8 @@ def trace_lane(board, first_cell, direction, target_colour):
         "right": (1, 0),
     }
 
+    if not isinstance(direction, str):
+        raise TypeError("direction must be a string")
     if direction not in vectors:
         raise ValueError(f"Invalid direction: {direction}")
 
@@ -93,7 +127,19 @@ def trace_lane(board, first_cell, direction, target_colour):
 
 
 def _audit_core(board_data, calibration, observations):
+    """Core reachability analysis. Fail-closed on non-dict inputs."""
+    if not isinstance(board_data, dict):
+        raise TypeError("board_data must be a dict")
+    if not isinstance(calibration, dict):
+        raise TypeError("calibration must be a dict")
+    if not isinstance(observations, dict):
+        raise TypeError("observations must be a dict")
+
+    if "board" not in board_data:
+        raise ValueError("board_data must include a 'board' key")
     board = board_data["board"]
+    if not isinstance(board, list):
+        raise TypeError("board_data['board'] must be a list")
     height = len(board)
     width = len(board[0]) if height else 0
 

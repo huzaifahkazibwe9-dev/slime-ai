@@ -137,10 +137,34 @@ class ConveyorIdentityMatcherTests(unittest.TestCase):
         errors = validate_visual_observations(data, EXPECTED)
         self.assertTrue(any("invalid colour" in x for x in errors))
 
-    def test_non_list_rejected(self):
-        self.assertTrue(
-            validate_visual_observations(None, EXPECTED)
-        )
+    def test_non_list_observations_raise_type_error(self):
+        for bad in (None, {}, "not-a-list", 42, True):
+            with self.assertRaises(TypeError):
+                validate_visual_observations(bad, EXPECTED)
+
+    def test_invalid_expected_positions_raise_type_error(self):
+        for bad in (None, "string", 42, True):
+            with self.assertRaises(TypeError):
+                validate_visual_observations(observations(), bad)
+
+    def test_non_dict_visual_raise_type_error(self):
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                validate_visual_provenance(bad)
+
+    def test_invalid_observation_provenance_types_raise_type_error(self):
+        visual = {
+            "board_snapshot_id": "sha256:" + "a" * 64,
+            "capture_session_id": "session-001",
+            "captured_at": "2026-11-23T10:00:00+03:00",
+            "timestamp_identified": True,
+        }
+        for bad in (None, {}, "not-a-list", 42):
+            with self.assertRaises(TypeError):
+                validate_observation_provenance(bad, visual)
+        for bad in (None, [], "not-a-dict", 42):
+            with self.assertRaises(TypeError):
+                validate_observation_provenance(observations(), bad)
 
 
 if __name__ == "__main__":

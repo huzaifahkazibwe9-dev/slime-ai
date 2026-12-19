@@ -23,6 +23,18 @@ EXPECTED = {
 
 def validate_observation(position_id, direction, cell, before, after,
                          directly_observed):
+    # Fail-closed type checks (consistent with other modules).
+    if not isinstance(position_id, str) or not position_id.strip():
+        raise TypeError("position_id must be a non-empty string")
+    if not isinstance(direction, str):
+        raise TypeError("direction must be a string")
+    if type(directly_observed) is not bool:
+        raise TypeError("directly_observed must be a bool")
+    if not isinstance(cell, (list, tuple)):
+        raise TypeError("cell must be a list or tuple")
+    if type(before) is not int or type(after) is not int:
+        raise TypeError("ammo values must be integers (bool rejected)")
+
     if position_id not in EXPECTED:
         return False, "Unknown calibration position."
 
@@ -37,7 +49,7 @@ def validate_observation(position_id, direction, cell, before, after,
     if direction != expected["direction"]:
         return False, "Observed direction differs from calibration."
 
-    if not isinstance(cell, (list, tuple)) or len(cell) != 2:
+    if len(cell) != 2:
         return False, "First changed cell must be [x, y]."
 
     x, y = cell

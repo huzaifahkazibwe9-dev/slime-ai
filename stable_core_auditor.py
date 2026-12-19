@@ -15,6 +15,9 @@ GRID = 35
 PERIMETER_WIDTH = 2
 
 def sha256(path):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
+    path = Path(path)
     h = hashlib.sha256()
     with path.open("rb") as f:
         for block in iter(lambda: f.read(1024 * 1024), b""):

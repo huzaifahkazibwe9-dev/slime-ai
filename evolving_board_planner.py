@@ -72,13 +72,15 @@ def plan_evolving_board(
     if errors:
         raise ValueError("Invalid GameState: " + "; ".join(errors))
     for name, value in (("max_nodes", max_nodes), ("beam_width", beam_width)):
-        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise TypeError(name + " must be a positive integer")
+        if value < 1:
             raise ValueError(name + " must be a positive integer")
-    if max_depth is not None and (
-        not isinstance(max_depth, int) or isinstance(max_depth, bool)
-        or max_depth < 1
-    ):
-        raise ValueError("max_depth must be a positive integer or None")
+    if max_depth is not None:
+        if not isinstance(max_depth, int) or isinstance(max_depth, bool):
+            raise TypeError("max_depth must be a positive integer or None")
+        if max_depth < 1:
+            raise ValueError("max_depth must be a positive integer or None")
     if accessibility_resolver is not None and not callable(accessibility_resolver):
         raise TypeError("accessibility_resolver must be callable")
 
