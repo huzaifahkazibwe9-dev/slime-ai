@@ -5,7 +5,7 @@ Last updated: 2026-12-19
 
 ## Current offline verification baseline
 
-- Full unit suite: **1768 tests collected, 1751 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1770 tests collected, 1753 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
@@ -16,9 +16,9 @@ Added synthetic identity-tracker-readiness-occupancy advisory chain.
 
 Chains `identity_tracker.validate_observations` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms identity validation remains advisory (returns error list only; no verified/gameplay flags claimed, no side effects), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (non-list, non-dict observations, bad shooters/positions rejected).
 
-Previous: synthetic color-components-readiness-occupancy advisory chain.
+Previous: synthetic firing-observation-readiness-occupancy advisory chain.
 
-Chains `vision_validator.audit_data` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms vision validation remains advisory (vision_classification_verified, gameplay_colour_mapping_verified and gameplay_taps_enabled remain false, no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
+Chains `firing_observation.validate_observation` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms observation validation remains advisory (consistent_with_calibration does not grant actual_firing_verified or gameplay access), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (non-string position/direction, non-bool directly_observed, non-int ammo, invalid cell shapes rejected).
 
 ## Remaining offline work
 

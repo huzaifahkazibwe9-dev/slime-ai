@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1768 |
-| Passed | 1751 |
+| Tests collected | 1770 |
+| Passed | 1753 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -32,6 +32,9 @@ Multiple modules have been chained to `readiness_coordinator.assess` and `occupa
 
 Latest addition: identity-tracker readiness-occupancy chain
 (`identity_tracker.validate_observations` → `assess` → `build_occupancy_mask`).
+
+Previous: firing-observation readiness-occupancy chain
+(`firing_observation.validate_observation` → `assess` → `build_occupancy_mask`).
 
 Previous: color-components readiness-occupancy chain
 (`color_components.find_components` → `assess` → `build_occupancy_mask`).
