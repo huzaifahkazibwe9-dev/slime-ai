@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1762 |
-| Passed | 1745 |
+| Tests collected | 1764 |
+| Passed | 1747 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |

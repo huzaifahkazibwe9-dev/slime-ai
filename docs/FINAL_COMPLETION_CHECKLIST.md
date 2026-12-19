@@ -5,9 +5,9 @@ Items marked **Blocked** require human evidence or private data that is not pres
 
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
-- [x] Latest verified local baseline: **1762 tests collected, 1745 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic observation-region-audit-readiness-occupancy advisory chain)
+- [x] Latest verified local baseline: **1764 tests collected, 1747 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic vision-validator-readiness-occupancy advisory chain)
+- [x] Previous verified local baseline: **1762 tests collected, 1745 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic observation-region-audit-readiness-occupancy advisory chain)
 - [x] Previous verified local baseline: **1760 tests collected, 1743 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic capture-provenance-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1758 tests collected, 1741 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic screenshot-ingestor-readiness-occupancy advisory chain)
 
 - [x] CI matrix covers Python 3.10, 3.11, 3.12 and 3.14
 - [ ] 17 evidence-gated tests remain skipped (private Level 39 / conveyor fixtures not in public repo)
