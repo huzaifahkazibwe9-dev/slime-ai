@@ -98,47 +98,132 @@ def annotate_report(report, confidence_matrix):
             else:
                 uncertain_scenarios += 1
 
-    report["confidence_summary"] = {
+    report["confidence_audit"] = {
+        "source": "board_loader.load_board confidence matrix",
         "board_cell_counts": dict(sorted(board_counts.items())),
         "annotated_scenarios": annotated_scenarios,
         "confirmed_scenarios": confirmed_scenarios,
         "uncertain_scenarios": uncertain_scenarios,
-        "confidence_eligible_scenarios": confirmed_scenarios,
+        "all_lane_cells_confirmed": (
+            annotated_scenarios > 0 and uncertain_scenarios == 0
+        ),
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "source_snapshot_id": None,
+        "snapshot_match_verified": False,
     }
     report["gameplay_verified"] = False
-    report.setdefault("game_taps_enabled", False)
-    if report.get("game_taps_enabled") is not False:
-        report["game_taps_enabled"] = False
-
+    report["game_taps_enabled"] = False
     return report
 
 
 def observation_confidence(board):
-    """Mark every cell provisional/requires_confirmation from a screenshot board.
+    """Build a confidence matrix for a provisional screenshot board.
 
-    No cell is marked confirmed. This is deliberate: screenshot colour labels
-    are provisional until independently reviewed.
+    Boundary cells require confirmation. Interior cells remain provisional.
+    No cell is marked confirmed from screenshot data alone.
     """
     if not isinstance(board, list):
-        raise TypeError("board must be a list")
+        raise TypeError("Board must be a list")
     if not board:
-        raise ValueError("board must be a non-empty list")
+        raise ValueError("Board must be a non-empty list")
     if not isinstance(board[0], list):
-        raise TypeError("board rows must be lists")
+        raise TypeError("Board rows must be lists")
+
     width = len(board[0])
-    if width == 0 or any(not isinstance(row, list) or len(row) != width for row in board):
-        raise ValueError("board must be rectangular")
+    if width == 0:
+        raise ValueError("Board must be rectangular")
 
     height = len(board)
     confidence = []
+
     for r, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError("Board rows must be lists")
+        if len(row) != width:
+            raise ValueError("Board must be rectangular")
+
         conf_row = []
         for c, colour in enumerate(row):
             if not isinstance(colour, str):
-                raise TypeError("Invalid colour label: non-string cell")
+                raise TypeError("Invalid colour label")
             if not colour.strip():
                 raise ValueError("Invalid colour label")
-            edge = r in (0, height - 1) or c in (0, width - 1)
-            conf_row.append("requires_confirmation" if edge else "provisional")
+
+            if r in (0, height - 1) or c in (0, width - 1):
+                conf_row.append("requires_confirmation")
+            else:
+                conf_row.append("provisional")
         confidence.append(conf_row)
+
     return confidence
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Annotate reachability lanes with board confidence labels"
+    )
+    parser.add_argument("--input", default=str(INPUT_FILE))
+    parser.add_argument(
+        "--board",
+        default=None,
+        help="Optional screenshot-ingestor observation JSON",
+    )
+    parser.add_argument("--output", default=str(OUTPUT_FILE))
+    args = parser.parse_args()
+
+    report = json.loads(Path(args.input).read_text())
+    confidence_snapshot_id = None
+    confidence_snapshot_match_verified = False
+    if args.board:
+        source = json.loads(Path(args.board).read_text())
+        from screenshot_observation_loader import _require_grid
+        _require_grid(source)
+        source_snapshot_id = source.get("snapshot_id")
+        report_snapshot_id = report.get("board_snapshot_id")
+        if (
+            not isinstance(source_snapshot_id, str)
+            or not source_snapshot_id
+            or not isinstance(report_snapshot_id, str)
+            or not report_snapshot_id
+            or source_snapshot_id != report_snapshot_id
+        ):
+            raise ValueError(
+                "Confidence screenshot snapshot does not match reachability audit"
+            )
+        confidence_matrix = observation_confidence(source["board"])
+        confidence_snapshot_id = source_snapshot_id
+        confidence_snapshot_match_verified = True
+    else:
+        board_data = load_board()
+        confidence_matrix = board_data.get("confidence")
+
+    if confidence_matrix is None:
+        raise ValueError("No board confidence data is available")
+
+    report = annotate_report(report, confidence_matrix)
+    report["confidence_audit"]["source_snapshot_id"] = confidence_snapshot_id
+    report["confidence_audit"]["snapshot_match_verified"] = (
+        confidence_snapshot_match_verified
+        and confidence_snapshot_id == report.get("board_snapshot_id")
+    )
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, indent=2))
+
+    audit = report["confidence_audit"]
+    print("SLIME AI — BUILD 11G CONFIDENCE REACHABILITY")
+    print("=" * 52)
+    print("Board dimensions:", report["board_dimensions"])
+    print("Board confidence counts:", audit["board_cell_counts"])
+    print("Scenarios annotated:", audit["annotated_scenarios"])
+    print("Confirmed scenarios:", audit["confirmed_scenarios"])
+    print("Uncertain scenarios:", audit["uncertain_scenarios"])
+    print("All lane cells confirmed:", audit["all_lane_cells_confirmed"])
+    print("Gameplay verified:", audit["gameplay_verified"])
+    print("Game taps enabled:", audit["game_taps_enabled"])
+    print("Report:", output_path)
+
+
+if __name__ == "__main__":
+    main()
