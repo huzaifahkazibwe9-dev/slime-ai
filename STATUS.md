@@ -5,14 +5,18 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1811 tests collected, 1794 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1813 tests collected, 1796 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added synthetic level-loader-readiness-occupancy advisory chain.
+Added synthetic palette-calibration-readiness-occupancy advisory chain.
+
+Refactored `palette_calibration` into a pure `calibrate_palette(board, rgb, shooters)` function that accepts in-memory synthetic data. Chains it to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask`. Confirms calibration remains advisory (provisional=True, gameplay_verified=False, game_taps_enabled=False; never claims verification), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type/shape/missing-field errors raised before side effects). No private Level 39 fixtures required.
+
+Previous: synthetic level-loader-readiness-occupancy advisory chain.
 
 Chains `level_loader.load_level` (screenshot observation mode) to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data (temporary synthetic JSON observation and shooter payloads). Confirms loaded observation remains advisory (gameplay_verified, colour_truth_verified, vision_occupancy_verified and game_taps_enabled remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, invalid level, bad payloads rejected before side effects).
 
