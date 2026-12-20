@@ -5,23 +5,12 @@ Items marked **Blocked** require human evidence or private data that is not pres
 
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
-- [x] Latest verified local baseline: **1817 tests collected, 1800 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding synthetic reachability-confidence-readiness-occupancy advisory chain)
+- [x] Latest verified local baseline: **1820 tests collected, 1803 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding synthetic stable-core-auditor readiness-occupancy advisory chain)
+- [x] Previous verified local baseline: **1817 tests collected, 1800 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding synthetic reachability-confidence-readiness-occupancy advisory chain)
 - [x] Previous verified local baseline: **1811 tests collected, 1794 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding synthetic level-loader-readiness-occupancy advisory chain)
 - [x] Previous verified local baseline: **1805 tests collected, 1788 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding synthetic vision-validator-readiness-occupancy advisory chain)
 - [x] Previous verified local baseline: **1803 tests collected, 1786 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic screenshot-observation-loader-readiness-occupancy advisory chain)
-
 - [x] Previous verified local baseline: **1801 tests collected, 1784 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic sequential-firing-simulator-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1799 tests collected, 1782 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic conveyor-simulator-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1795 tests collected, 1778 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic snapshot-sync-audit-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1793 tests collected, 1776 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic color-topology-region-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1791 tests collected, 1774 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic evidence-coordinator-audit-transition-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1787 tests collected, 1770 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic powerup-planner-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1783 tests collected, 1766 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic controller-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1780 tests collected, 1763 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic game-state-shooter-valid-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1772 tests collected, 1755 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic shooter-detector-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1770 tests collected, 1753 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic identity-tracker-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1768 tests collected, 1751 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic firing-observation-readiness-occupancy advisory chain)
-- [x] Previous verified local baseline: **1766 tests collected, 1749 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-19; after adding synthetic color-components-readiness-occupancy advisory chain)
 
 - [x] CI matrix covers Python 3.10, 3.11, 3.12 and 3.14
 - [ ] 17 evidence-gated tests remain skipped (private Level 39 / conveyor fixtures not in public repo)
