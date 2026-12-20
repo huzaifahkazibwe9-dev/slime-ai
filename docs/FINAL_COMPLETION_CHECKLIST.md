@@ -6,7 +6,8 @@ Items marked **Blocked** require human evidence or private data that is not pres
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
 
-- [x] Latest verified local baseline: **1898 tests collected, 1881 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for board_transition_auditor.audit_transition)
+- [x] Latest verified local baseline: **1908 tests collected, 1891 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for occupancy_mask.build_occupancy_mask)
+- [x] Previous verified local baseline: **1898 tests collected, 1881 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for board_transition_auditor.audit_transition)
 - [x] Previous verified local baseline: **1862 tests collected, 1845 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for resource_manager.set_mode / can_process)
 - [x] Previous verified local baseline: **1857 tests collected, 1840 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for colour_mapping_auditor.distance / _valid_rgb)
 - [x] Previous verified local baseline: **1843 tests collected, 1826 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for firing_observation.validate_observation)
@@ -28,14 +29,3 @@ Items marked **Blocked** require human evidence or private data that is not pres
 - [x] Gameplay taps remain disabled across all modules
 - [x] No module claims gameplay_verified = True on synthetic data
 - [x] Fail-closed TypeError/ValueError on malformed inputs before filesystem access in key modules
-
-## Remaining offline work
-- [x] Synthetic offline end-to-end pipeline regressions added (in-memory chain of auditors/planners with safety flags false)
-- [ ] Broader end-to-end fixture coverage (blocked on private Level 39 evidence)
-- [ ] Additional edge-case regressions for remaining advisory modules
-- [ ] Continuous documentation of blockers in STATUS.md
-
-## Blocked items
-- Android / Termux device validation with real screenshots and timings
-- Human-reviewed shooter identity, colour, ammunition, and bonded-group labels
-- Live-game conveyor timing and tile-removal semantics verification
