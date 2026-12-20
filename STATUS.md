@@ -5,14 +5,18 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1815 tests collected, 1798 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1817 tests collected, 1800 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added synthetic command-dispatcher-readiness-occupancy advisory chain.
+Added synthetic reachability-confidence-readiness-occupancy advisory chain.
+
+Chains `reachability_confidence.annotate_report` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms confidence annotation remains advisory (gameplay_verified, game_taps_enabled and confidence_verification_enabled remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type/shape/dimension mismatches rejected before side effects). No private Level 39 fixtures required.
+
+Previous: synthetic command-dispatcher-readiness-occupancy advisory chain.
 
 Chains `command_dispatcher.send_command` (with mocked subprocess, no device) to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms command dispatch remains advisory (TAP blocked, no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED and TAP_ENABLED remain False, and fail-closed on malformed inputs (type errors and empty/unknown commands rejected before side effects). No private Level 39 fixtures required.
 
