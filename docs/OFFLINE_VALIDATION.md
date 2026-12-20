@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1822 |
-| Passed | 1805 |
+| Tests collected | 1824 |
+| Passed | 1807 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: synthetic conveyor-identity-matcher-readiness-occupancy advisory chain (conveyor_identity_matcher.validate_visual_observations / validate_visual_provenance -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures or device interaction.
+Latest: synthetic timeline-consistency-readiness-occupancy advisory chain (conveyor_timeline.build_timeline_report -> conveyor_consistency_auditor.build_consistency_report -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures or device interaction.
+
+Previous: synthetic conveyor-identity-matcher-readiness-occupancy advisory chain (conveyor_identity_matcher.validate_visual_observations / validate_visual_provenance -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures or device interaction.
 
 Previous: synthetic stable-core-auditor readiness-occupancy advisory chain (stable_core_auditor.audit_pair -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic numpy arrays only; no private screenshots or device interaction.
 
