@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1851 |
-| Passed | 1834 |
+| Tests collected | 1862 |
+| Passed | 1845 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for vision_validator.classify_rgb / audit_data (TypeError/ValueError on malformed RGB and non-dict inputs; invalid grid_size fail-closed; remains pure advisory). Previous: additional edge-case regressions for firing_observation.validate_observation (TypeError on bad types; non-decreasing ammo rejected; remains pure advisory).
+Latest: additional edge-case regressions for resource_manager.set_mode / can_process (TypeError on non-string, ValueError on empty/whitespace; remains pure advisory).
+Previous: additional edge-case regressions for colour_mapping_auditor.distance / _valid_rgb (malformed RGB inputs fail-closed).
+Previous: additional edge-case regressions for vision_validator.classify_rgb / audit_data (TypeError/ValueError on malformed RGB and non-dict inputs; invalid grid_size fail-closed; remains pure advisory). Previous: additional edge-case regressions for firing_observation.validate_observation (TypeError on bad types; non-decreasing ammo rejected; remains pure advisory).
 
 Previous: synthetic accessibility-utils-readiness-occupancy advisory chain (accessibility_utils.normalize_accessible_ids -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures or device interaction.
 
