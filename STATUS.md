@@ -5,28 +5,24 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1822 tests collected, 1805 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1824 tests collected, 1807 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added synthetic conveyor-identity-matcher-readiness-occupancy advisory chain.
+Added synthetic timeline-consistency-readiness-occupancy advisory chain.
+
+Chains `conveyor_timeline.build_timeline_report` to `conveyor_consistency_auditor.build_consistency_report` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms timeline and consistency reports remain advisory (identity_verified, gameplay_taps_enabled remain false; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches and missing positions rejected before side effects). No private Level 39 fixtures required.
+
+Previous: synthetic conveyor-identity-matcher-readiness-occupancy advisory chain.
 
 Chains `conveyor_identity_matcher.validate_visual_observations` and `validate_visual_provenance` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms identity matching remains advisory (validators return error lists only; no identity_verified or gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches rejected before side effects). No private Level 39 fixtures required.
 
 Previous: synthetic stable-core-auditor readiness-occupancy advisory chain.
 
 Chains `stable_core_auditor.audit_pair` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic numpy arrays (no private screenshots). Confirms stable-core audit remains advisory (planning_authorized, game_taps_enabled, gameplay_verified remain False; stable_core_verified not claimed), readiness diagnostic-only, occupancy provisional, source arrays not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (TypeError/ValueError/AttributeError on bad arrays before side effects). No private Level 39 fixtures required.
-
-Previous: synthetic reachability-confidence-readiness-occupancy advisory chain.
-
-Chains `reachability_confidence.annotate_report` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms confidence annotation remains advisory (gameplay_verified, game_taps_enabled and confidence_verification_enabled remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type/shape/dimension mismatches rejected before side effects). No private Level 39 fixtures required.
-
-Previous: synthetic command-dispatcher-readiness-occupancy advisory chain.
-
-Chains `command_dispatcher.send_command` (with mocked subprocess, no device) to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms command dispatch remains advisory (TAP blocked, no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED and TAP_ENABLED remain False, and fail-closed on malformed inputs (type errors and empty/unknown commands rejected before side effects). No private Level 39 fixtures required.
 
 ## Remaining offline work
 
