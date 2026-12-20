@@ -5,13 +5,16 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1834 tests collected, 1817 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1843 tests collected, 1826 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for firing_observation.validate_observation (TypeError on empty/whitespace position_id, non-string direction, non-bool directly_observed, non-sequence cell, bool ammo; wrong-length cell and non-decreasing ammo return False; remains pure advisory; GAME_TAPS_ENABLED stays False).
+
+Previous:
 Added additional edge-case regressions for ammo_reconciliation.validate_ammo_observation (TypeError on non-string position_id or non-dict observations; zero ammo with complete provenance is valid and can be verified; incomplete fields never verified; remains advisory; GAME_TAPS_ENABLED stays False).
 
 Previous:
