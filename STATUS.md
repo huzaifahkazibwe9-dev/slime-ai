@@ -1,17 +1,20 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **1940 tests collected, 1923 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1945 tests collected, 1928 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for decision_planner.plan_next_decision (non-PowerUpInventory inventory fails closed to INVALID_RESOURCE_STATE; bool reports rejected with TypeError; safety flags always False; inputs not mutated; GAME_TAPS_ENABLED remains False).
+
+Previous:
 Added additional edge-case regressions for reachability_auditor.trace_lane and audit (TypeError on non-list board/rows/non-dict inputs, non-string/non-int first_cell components, invalid direction/target; ValueError on empty/ragged/whitespace/out-of-bounds; None cells allowed as empty; valid traces remain advisory with no gameplay flags; inputs not mutated; GAME_TAPS_ENABLED remains False).
 
 Previous:
