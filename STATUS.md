@@ -5,13 +5,15 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **1952 tests collected, 1935 passed, 0 failures, 17 skipped** (python -m unittest discover)
-- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+- Full unit suite: **1959 tests collected, 1942 passed, 0 failures, 17 skipped** (python -m unittest discover)
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for evolving_board_planner.plan_evolving_board (non-GameState and invalid GameState fail closed; non-callable resolver and invalid limit types/values rejected; resolver returning non-iterable raises TypeError; inputs not mutated; safety/game-action flags remain false; GAME_TAPS_ENABLED remains False).
+
+Previous:
 Added additional edge-case regressions for powerup_planner.score_powerup_candidates and evaluate_powerup_candidates (non-dict/ineligible results and invalid weights fail closed; non-PowerUpInventory rejected with INVALID_RESOURCE_STATE; inputs not mutated; safety/game-action flags remain false; GAME_TAPS_ENABLED remains False; malformed hidden circles ignored).
 
 Previous:

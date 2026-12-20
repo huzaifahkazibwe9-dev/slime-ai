@@ -2,12 +2,12 @@
 
 This document records the current offline, independently verifiable status of the slime-ai puzzle-solving system on the reliability-offline-hardening-2026-11 branch.
 
-## Verified baseline (2026-12-20)
+## Verified baseline (2026-12-21)
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1940 |
-| Passed | 1923 |
+| Tests collected | 1959 |
+| Passed | 1942 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for powerup_planner.score_powerup_candidates and evaluate_powerup_candidates (fail-closed on non-dict/ineligible results, invalid weights, non-inventory; inputs not mutated; safety flags false; GAME_TAPS_ENABLED remains False).
+Latest: additional edge-case regressions for evolving_board_planner.plan_evolving_board (fail-closed on non-GameState, invalid GameState, non-callable resolver, invalid limit types/values; non-iterable resolver raises TypeError; inputs not mutated; safety flags false; GAME_TAPS_ENABLED remains False).
+Previous: additional edge-case regressions for powerup_planner.score_powerup_candidates and evaluate_powerup_candidates (fail-closed on non-dict/ineligible results, invalid weights, non-inventory; inputs not mutated; safety flags false; GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for decision_planner.plan_next_decision (fail-closed on non-PowerUpInventory inventory, bool reports; safety flags remain False; inputs not mutated; GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for reachability_auditor.trace_lane and audit (fail-closed TypeError/ValueError on malformed boards, first_cell, direction, target_colour, and non-dict audit inputs; None cells allowed as empty; valid traces remain advisory with no gameplay flags; inputs not mutated; GAME_TAPS_ENABLED remains False).
 Previous:
