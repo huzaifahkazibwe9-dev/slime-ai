@@ -5,14 +5,21 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1826 tests collected, 1809 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1828 tests collected, 1811 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added synthetic shooter-loader-readiness-occupancy advisory chain.
+
+Chains `shooter_loader.load_shooters` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data (temporary detection JSON only). Confirms loading remains advisory (accessible remains False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches and invalid payloads rejected before side effects). No private Level 39 fixtures required.
+
+Previous: synthetic accessibility-utils-readiness-occupancy advisory chain.
+
 Added synthetic accessibility-utils-readiness-occupancy advisory chain.
+
 
 Chains `accessibility_utils.normalize_accessible_ids` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms normalization remains advisory (returns a set of IDs; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (strings, mappings, non-iterables rejected before side effects). No private Level 39 fixtures required.
 
