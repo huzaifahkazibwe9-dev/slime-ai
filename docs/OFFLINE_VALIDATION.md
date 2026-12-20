@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1843 |
-| Passed | 1826 |
+| Tests collected | 1851 |
+| Passed | 1834 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,7 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for firing_observation.validate_observation (TypeError on bad types; non-decreasing ammo rejected; remains pure advisory). Previous: additional edge-case regressions for ammo_reconciliation.validate_ammo_observation (TypeError on bad position_id/observations; zero ammo valid; incomplete never verified; remains advisory).
+Latest: additional edge-case regressions for vision_validator.classify_rgb / audit_data (TypeError/ValueError on malformed RGB and non-dict inputs; invalid grid_size fail-closed; remains pure advisory). Previous: additional edge-case regressions for firing_observation.validate_observation (TypeError on bad types; non-decreasing ammo rejected; remains pure advisory).
 
 Previous: synthetic accessibility-utils-readiness-occupancy advisory chain (accessibility_utils.normalize_accessible_ids -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures or device interaction.
 

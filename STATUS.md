@@ -5,17 +5,17 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1843 tests collected, 1826 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1851 tests collected, 1834 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added additional edge-case regressions for firing_observation.validate_observation (TypeError on empty/whitespace position_id, non-string direction, non-bool directly_observed, non-sequence cell, bool ammo; wrong-length cell and non-decreasing ammo return False; remains pure advisory; GAME_TAPS_ENABLED stays False).
+Added additional edge-case regressions for vision_validator.classify_rgb and audit_data (TypeError on non-sequence/non-numeric/bool channels; ValueError on wrong length/non-finite; audit_data rejects non-dict and invalid grid_size; remains pure advisory; GAME_TAPS_ENABLED stays False; safety flags remain false).
 
 Previous:
-Added additional edge-case regressions for ammo_reconciliation.validate_ammo_observation (TypeError on non-string position_id or non-dict observations; zero ammo with complete provenance is valid and can be verified; incomplete fields never verified; remains advisory; GAME_TAPS_ENABLED stays False).
+Added additional edge-case regressions for firing_observation.validate_observation (TypeError on empty/whitespace position_id, non-string direction, non-bool directly_observed, non-sequence cell, bool ammo; wrong-length cell and non-decreasing ammo return False; remains pure advisory; GAME_TAPS_ENABLED stays False).
 
 Previous:
 Added additional negative-integer edge-case regressions for ammo_reconciliation.reconcile_simulated_ammo (rejects negatives as INVALID_AMMUNITION_COUNTS; remains advisory; GAME_TAPS_ENABLED stays False).
