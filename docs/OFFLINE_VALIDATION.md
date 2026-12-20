@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1828 |
-| Passed | 1811 |
+| Tests collected | 1830 |
+| Passed | 1813 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,7 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: synthetic shooter-loader-readiness-occupancy advisory chain (shooter_loader.load_shooters -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only (temporary detection JSON); no private fixtures or device interaction.
+Latest: additional negative-integer edge-case regressions for ammo_reconciliation (reconcile_simulated_ammo rejects negatives; remains advisory). Previous: synthetic shooter-loader-readiness-occupancy advisory chain (shooter_loader.load_shooters -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only (temporary detection JSON); no private fixtures or device interaction.
 
 Previous: synthetic accessibility-utils-readiness-occupancy advisory chain (accessibility_utils.normalize_accessible_ids -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures or device interaction.
 
