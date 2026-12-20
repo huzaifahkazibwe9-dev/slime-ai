@@ -5,13 +5,16 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1889 tests collected, 1872 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1898 tests collected, 1881 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for board_transition_auditor.audit_transition (TypeError on non-list boards/rows, non-string/non-None cells; ValueError on empty/whitespace/mismatched dimensions; valid removals remain advisory with no gameplay flags; inputs not mutated; GAME_TAPS_ENABLED remains False).
+
+Previous:
 Added additional edge-case regressions for region_detector.find_connected_regions (TypeError on non-list board, non-list rows, non-string background, non-string cells; ValueError on empty/ragged/zero-width; empty/whitespace cells treated as background; valid calls return advisory regions with no verification flags; inputs not mutated; GAME_TAPS_ENABLED remains False).
 
 Previous:
