@@ -5,12 +5,19 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1807 tests collected, 1790 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1809 tests collected, 1792 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added synthetic multi-step removal integration advisory chain.
+
+Chains color_components.find_components, color_topology.analyze_board, region_graph.build_region_graph, and dynamic_board_simulator.simulate_dynamic_board to readiness_coordinator.assess and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data with deliberate multi-step matching pixel removals. Confirms all stages remain advisory (no gameplay verification, live execution, or taps claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
+
+Previous: synthetic geometry-adapter-readiness-occupancy advisory chain.
+
 Added synthetic geometry-adapter-readiness-occupancy advisory chain.
 
 Chains `geometry_adapter.apply_geometry` to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms geometry application remains advisory (accessible remains False; no gameplay access granted; no verified flags claimed), readiness diagnostic-only, occupancy provisional, intended geometry fields updated only, other inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, unverified position, invalid segment rejected before side effects).
