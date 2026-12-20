@@ -5,13 +5,16 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **1945 tests collected, 1928 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1952 tests collected, 1935 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for powerup_planner.score_powerup_candidates and evaluate_powerup_candidates (non-dict/ineligible results and invalid weights fail closed; non-PowerUpInventory rejected with INVALID_RESOURCE_STATE; inputs not mutated; safety/game-action flags remain false; GAME_TAPS_ENABLED remains False; malformed hidden circles ignored).
+
+Previous:
 Added additional edge-case regressions for decision_planner.plan_next_decision (non-PowerUpInventory inventory fails closed to INVALID_RESOURCE_STATE; bool reports rejected with TypeError; safety flags always False; inputs not mutated; GAME_TAPS_ENABLED remains False).
 
 Previous:

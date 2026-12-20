@@ -126,8 +126,6 @@ class PowerUpPlannerTests(unittest.TestCase):
         self.assertEqual(dragon[0]["decision_status"], "RESOURCE_STATE_UNCERTAIN")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class PowerUpPlannerColourValidationTests(unittest.TestCase):
@@ -224,6 +222,89 @@ class PowerUpPlannerTypeHardeningTests(unittest.TestCase):
         self.assertIn("Expected a GameState", str(cm.exception))
         with self.assertRaises(TypeError):
             score_powerup_candidates(object(), self.inventory, self.valid_result)
+
+
+
+
+
+class PowerUpPlannerAdditionalEdgeCaseTests(unittest.TestCase):
+    def setUp(self):
+        self.state = GameState(board=[["red", "blue"], ["red", None]])
+        self.inventory = PowerUpInventory(
+            gold=50,
+            prices={"dragon_roar": 10, "extra_tray": 20},
+            charges={"dragon_roar": 1},
+        )
+        self.valid_result = {
+            "eligible": True,
+            "candidates": [{
+                "name": "dragon_roar",
+                "estimated_board_pixels_affected": 2,
+                "use_eligibility": True,
+                "purchase_recommendation_eligibility": False,
+                "charge_count": 1,
+                "details": {},
+            }],
+        }
+
+    def test_score_rejects_non_dict_result(self):
+        for bad in (None, [], "report", 42, True):
+            result = score_powerup_candidates(self.state, self.inventory, bad)
+            self.assertFalse(result["eligible"])
+            self.assertEqual(result["reason"], "INVALID_CANDIDATE_REPORT")
+
+    def test_score_rejects_ineligible_result(self):
+        result = score_powerup_candidates(
+            self.state, self.inventory, {"eligible": False, "candidates": []}
+        )
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["reason"], "INVALID_CANDIDATE_REPORT")
+
+    def test_score_rejects_invalid_weights(self):
+        for bad_weight in (-0.1, True, "0.2", None):
+            result = score_powerup_candidates(
+                self.state, self.inventory, self.valid_result,
+                purchase_cost_weight=bad_weight,
+            )
+            self.assertFalse(result["eligible"])
+            self.assertEqual(result["reason"], "INVALID_SCORING_WEIGHTS")
+
+    def test_score_and_evaluate_do_not_mutate_inputs(self):
+        original_board = [row[:] for row in self.state.board]
+        original_gold = self.inventory.gold
+        original_result = dict(self.valid_result)
+        score_powerup_candidates(self.state, self.inventory, self.valid_result)
+        evaluate_powerup_candidates(self.state, self.inventory)
+        self.assertEqual(self.state.board, original_board)
+        self.assertEqual(self.inventory.gold, original_gold)
+        self.assertEqual(self.valid_result, original_result)
+
+    def test_evaluate_rejects_non_inventory(self):
+        for bad in ({}, "inv", 42, None, True):
+            result = evaluate_powerup_candidates(self.state, bad)
+            self.assertFalse(result["eligible"])
+            self.assertEqual(result["reason"], "INVALID_RESOURCE_STATE")
+            self.assertFalse(result.get("game_action_performed", True))
+
+    def test_safety_flags_remain_false(self):
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        scored = score_powerup_candidates(self.state, self.inventory, self.valid_result)
+        evaluated = evaluate_powerup_candidates(self.state, self.inventory)
+        for report in (scored, evaluated):
+            if isinstance(report, dict):
+                self.assertFalse(report.get("game_action_performed", False))
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+    def test_non_list_hidden_circles_ignored(self):
+        result = evaluate_powerup_candidates(
+            self.state, self.inventory, hidden_board_circles="not-a-list"
+        )
+        self.assertIsInstance(result, dict)
+        result2 = evaluate_powerup_candidates(
+            self.state, self.inventory, hidden_board_circles=[None, "bad", {"incomplete": True}]
+        )
+        self.assertIsInstance(result2, dict)
 
 
 if __name__ == "__main__":

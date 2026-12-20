@@ -22,7 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for decision_planner.plan_next_decision (fail-closed on non-PowerUpInventory inventory, bool reports; safety flags remain False; inputs not mutated; GAME_TAPS_ENABLED remains False).
+Latest: additional edge-case regressions for powerup_planner.score_powerup_candidates and evaluate_powerup_candidates (fail-closed on non-dict/ineligible results, invalid weights, non-inventory; inputs not mutated; safety flags false; GAME_TAPS_ENABLED remains False).
+Previous: additional edge-case regressions for decision_planner.plan_next_decision (fail-closed on non-PowerUpInventory inventory, bool reports; safety flags remain False; inputs not mutated; GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for reachability_auditor.trace_lane and audit (fail-closed TypeError/ValueError on malformed boards, first_cell, direction, target_colour, and non-dict audit inputs; None cells allowed as empty; valid traces remain advisory with no gameplay flags; inputs not mutated; GAME_TAPS_ENABLED remains False).
 Previous:
 Latest: additional edge-case regressions for occupancy_mask.build_occupancy_mask (fail-closed TypeError/ValueError on non-list rows, nested/container/bool/float cells, empty/zero-width/ragged/whitespace labels; valid masks remain provisional verified=False; inputs not mutated; GAME_TAPS_ENABLED remains False).
