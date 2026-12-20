@@ -5,13 +5,16 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1880 tests collected, 1863 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1889 tests collected, 1872 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for region_detector.find_connected_regions (TypeError on non-list board, non-list rows, non-string background, non-string cells; ValueError on empty/ragged/zero-width; empty/whitespace cells treated as background; valid calls return advisory regions with no verification flags; inputs not mutated; GAME_TAPS_ENABLED remains False).
+
+Previous:
 Added additional edge-case regressions for palette_calibration.calibrate_palette (TypeError on non-list board/shooters, non-dict shooters; ValueError on empty/ragged board, wrong RGB shape, missing/invalid shooter RGB; valid calls return provisional advisory reports with game_taps_enabled=False; inputs not mutated).
 
 Previous:

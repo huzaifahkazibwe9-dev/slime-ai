@@ -11,6 +11,8 @@ from pathlib import Path
 
 
 def find_connected_regions(board, background="cyan"):
+    if not isinstance(background, str):
+        raise TypeError("background must be a string colour label")
     """Return connected non-background colour regions on a rectangular board.
 
     Pure function: does not mutate the input board, does not touch the
