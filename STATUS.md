@@ -5,13 +5,19 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1809 tests collected, 1792 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1811 tests collected, 1794 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added synthetic level-loader-readiness-occupancy advisory chain.
+
+Chains `level_loader.load_level` (screenshot observation mode) to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data (temporary synthetic JSON observation and shooter payloads). Confirms loaded observation remains advisory (gameplay_verified, colour_truth_verified, vision_occupancy_verified and game_taps_enabled remain False; no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type mismatches, invalid level, bad payloads rejected before side effects).
+
+Previous: synthetic multi-step removal integration advisory chain.
+
 Added synthetic multi-step removal integration advisory chain.
 
 Chains color_components.find_components, color_topology.analyze_board, region_graph.build_region_graph, and dynamic_board_simulator.simulate_dynamic_board to readiness_coordinator.assess and occupancy_mask.build_occupancy_mask on pure in-memory synthetic data with deliberate multi-step matching pixel removals. Confirms all stages remain advisory (no gameplay verification, live execution, or taps claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
