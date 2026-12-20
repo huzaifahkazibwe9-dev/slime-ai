@@ -5,13 +5,16 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1930 tests collected, 1913 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1940 tests collected, 1923 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for reachability_auditor.trace_lane and audit (TypeError on non-list board/rows/non-dict inputs, non-string/non-int first_cell components, invalid direction/target; ValueError on empty/ragged/whitespace/out-of-bounds; None cells allowed as empty; valid traces remain advisory with no gameplay flags; inputs not mutated; GAME_TAPS_ENABLED remains False).
+
+Previous:
 Added additional edge-case regressions for edge_confidence.analyze_board (TypeError on non-list board/rows and non-string cells; ValueError on empty/zero-width/ragged/whitespace labels; boundary/interior classification; valid analysis remains advisory with game_taps_enabled=False; inputs not mutated; GAME_TAPS_ENABLED remains False).
 
 Previous:
