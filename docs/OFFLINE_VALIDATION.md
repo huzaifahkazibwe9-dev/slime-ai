@@ -22,7 +22,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: synthetic palette-calibration-readiness-occupancy advisory chain (palette_calibration.calibrate_palette -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures.
+Latest: synthetic command-dispatcher-readiness-occupancy advisory chain (command_dispatcher.send_command -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures or device interaction.
+
+Previous: synthetic palette-calibration-readiness-occupancy advisory chain (palette_calibration.calibrate_palette -> readiness.assess -> occupancy_mask.build_occupancy_mask). Pure synthetic data only; no private fixtures.
 
 Previous: synthetic level-loader-readiness-occupancy advisory chain (level_loader.load_level -> readiness.assess -> occupancy_mask.build_occupancy_mask).
 

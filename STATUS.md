@@ -5,14 +5,18 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1813 tests collected, 1796 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1815 tests collected, 1798 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added synthetic palette-calibration-readiness-occupancy advisory chain.
+Added synthetic command-dispatcher-readiness-occupancy advisory chain.
+
+Chains `command_dispatcher.send_command` (with mocked subprocess, no device) to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask` on pure in-memory synthetic data. Confirms command dispatch remains advisory (TAP blocked, no gameplay verification claimed), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED and TAP_ENABLED remain False, and fail-closed on malformed inputs (type errors and empty/unknown commands rejected before side effects). No private Level 39 fixtures required.
+
+Previous: synthetic palette-calibration-readiness-occupancy advisory chain.
 
 Refactored `palette_calibration` into a pure `calibrate_palette(board, rgb, shooters)` function that accepts in-memory synthetic data. Chains it to `readiness_coordinator.assess` and `occupancy_mask.build_occupancy_mask`. Confirms calibration remains advisory (provisional=True, gameplay_verified=False, game_taps_enabled=False; never claims verification), readiness diagnostic-only, occupancy provisional, inputs not mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs (type/shape/missing-field errors raised before side effects). No private Level 39 fixtures required.
 
