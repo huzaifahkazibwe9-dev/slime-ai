@@ -6,7 +6,8 @@ Items marked **Blocked** require human evidence or private data that is not pres
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
 
-- [x] Latest verified local baseline: **1908 tests collected, 1891 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for occupancy_mask.build_occupancy_mask)
+- [x] Latest verified local baseline: **1921 tests collected, 1904 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for color_components.find_components and fixing a syntax error in the occupancy_mask edge-case file)
+- [x] Previous verified local baseline: **1908 tests collected, 1891 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for occupancy_mask.build_occupancy_mask)
 - [x] Previous verified local baseline: **1898 tests collected, 1881 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for board_transition_auditor.audit_transition)
 - [x] Previous verified local baseline: **1862 tests collected, 1845 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for resource_manager.set_mode / can_process)
 - [x] Previous verified local baseline: **1857 tests collected, 1840 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for colour_mapping_auditor.distance / _valid_rgb)

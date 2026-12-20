@@ -59,7 +59,7 @@ class AdditionalOccupancyMaskEdgeCaseTests(unittest.TestCase):
 
     def test_rejects_nested_or_container_cells(self):
         with self.assertRaises(TypeError):
-            build_occupancy_mask([["red"]]])
+            build_occupancy_mask([[["red"]]])
         with self.assertRaises(TypeError):
             build_occupancy_mask([[{"colour": "red"}]])
         with self.assertRaises(TypeError):
