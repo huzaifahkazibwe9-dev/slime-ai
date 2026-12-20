@@ -5,13 +5,19 @@ Last updated: 2026-12-20
 
 ## Current offline verification baseline
 
-- Full unit suite: **1851 tests collected, 1834 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1862 tests collected, 1845 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for resource_manager.set_mode and can_process (TypeError on non-string mode/task; ValueError on empty/whitespace mode; remains pure advisory; GAME_TAPS_ENABLED stays False; status remains safe after rejects).
+
+Previous:
+Added additional edge-case regressions for colour_mapping_auditor.distance and _valid_rgb (TypeError/ValueError on malformed RGB inputs; remains pure advisory; GAME_TAPS_ENABLED stays False).
+
+Previous:
 Added additional edge-case regressions for vision_validator.classify_rgb and audit_data (TypeError on non-sequence/non-numeric/bool channels; ValueError on wrong length/non-finite; audit_data rejects non-dict and invalid grid_size; remains pure advisory; GAME_TAPS_ENABLED stays False; safety flags remain false).
 
 Previous:
