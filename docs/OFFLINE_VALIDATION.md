@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1862 |
-| Passed | 1845 |
+| Tests collected | 1869 |
+| Passed | 1852 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for resource_manager.set_mode / can_process (TypeError on non-string, ValueError on empty/whitespace; remains pure advisory).
+Latest: additional edge-case regressions for powerups.can_afford / purchase_plan / describe_power_up_use (TypeError on non-string names; unknown/empty names handled; validate rejects negative/bool resource values; remains pure advisory, no game action performed).
+Previous: additional edge-case regressions for resource_manager.set_mode / can_process (TypeError on non-string, ValueError on empty/whitespace; remains pure advisory).
 Previous: additional edge-case regressions for colour_mapping_auditor.distance / _valid_rgb (malformed RGB inputs fail-closed).
 Previous: additional edge-case regressions for vision_validator.classify_rgb / audit_data (TypeError/ValueError on malformed RGB and non-dict inputs; invalid grid_size fail-closed; remains pure advisory). Previous: additional edge-case regressions for firing_observation.validate_observation (TypeError on bad types; non-decreasing ammo rejected; remains pure advisory).
 

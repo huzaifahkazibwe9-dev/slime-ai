@@ -71,12 +71,16 @@ class PowerUpInventory:
         return self.gold
 
     def can_afford(self, name):
+        if not isinstance(name, str):
+            raise TypeError("power-up name must be a string")
         if name not in POWER_UPS or self.gold is None or name not in self.prices:
             return None
         return self.gold >= self.prices[name]
 
     def purchase_plan(self, name):
         """Return a purchase recommendation, never debit gold or buy."""
+        if not isinstance(name, str):
+            raise TypeError("power-up name must be a string")
         if name not in POWER_UPS:
             return {"eligible": False, "reason": "UNKNOWN_POWER_UP"}
         if self.validate():
