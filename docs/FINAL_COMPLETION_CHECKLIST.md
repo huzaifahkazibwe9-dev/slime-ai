@@ -1,3 +1,4 @@
+- [x] Verified local baseline: **2133 tests collected, 2116 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for rgb_transition_audit.audit_rgb)
 - [x] Verified local baseline: **2116 tests collected, 2099 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for shooter_order_planner.prepare_groups / plan_orders)
 - [x] Verified local baseline: **2097 tests collected, 2080 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for powerup_planner and strengthening fail-closed validation)
 - [x] Previous verified local baseline: **2091 tests collected, 2074 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for decision_planner.plan_next_decision and strengthening fail-closed validation)
