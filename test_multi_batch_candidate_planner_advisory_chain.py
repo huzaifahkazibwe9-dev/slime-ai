@@ -86,7 +86,7 @@ class MultiBatchCandidatePlannerAdvisoryChainTests(unittest.TestCase):
             plan_multi_batch_candidates(self.state, max_candidates=0)
         with self.assertRaises(ValueError):
             plan_multi_batch_candidates(self.state, max_candidates=-1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             plan_multi_batch_candidates(self.state, max_candidates=True)
         with self.assertRaises(TypeError):
             plan_multi_batch_candidates(self.state, config="not a config")
