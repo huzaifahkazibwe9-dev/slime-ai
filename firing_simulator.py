@@ -59,10 +59,11 @@ def simulate(board, direction, lane, colour, ammo):
     if ammo < 0:
         raise ValueError("Ammo must be a non-negative integer.")
 
+        raise TypeError("Shooter colour must be a string.")
     if not isinstance(colour, str):
         raise TypeError("Shooter colour must be a string.")
-    if not colour:
-        raise ValueError("Shooter colour must be a non-empty string.")
+    if not colour.strip():
+        raise ValueError("Shooter colour must be a non-empty non-whitespace string.")
 
     # Work only on a private copy.
     working = copy.deepcopy(board)
