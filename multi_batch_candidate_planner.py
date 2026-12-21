@@ -54,6 +54,7 @@ def _all_known_group_ids(state):
         if (group_id := state.bonded_group_id(shooter_id)) is not None
     }
 
+
 def _pack_batches(ordered_groups, initial_free, config):
     """Pack whole bonded groups without exceeding conveyor capacity."""
     capacity = config.conveyor_capacity
@@ -98,7 +99,22 @@ def _candidate_score(report):
     valid = bool(report.get("schedule_valid"))
     removed = int(report.get("simulated_pixels_removed", 0))
     remaining = int(report.get("simulated_remaining_pixels", 10**9))
-    return (valid, removed, -remaining)
+
+    shots = sum(
+        int(value)
+        for group in report.get("group_simulations", [])
+        for value in group.get("shots", {}).values()
+    )
+
+    batch_count = len(report.get("prepared_batches", []))
+
+    return (
+        int(valid),
+        removed,
+        -remaining,
+        -batch_count,
+        -shots,
+    )
 
 
 def plan_multi_batch_candidates(
@@ -182,34 +198,34 @@ def plan_multi_batch_candidates(
                 allow_storage_reactivation=False,
             )
         except Exception as exc:
-            failures.append({"error": str(exc), "batches": batches})
+            failures.append({
+                "groups": [item["id"] for item in order],
+                "error": str(exc),
+            })
+            examined += 1
             continue
 
+        report["candidate_order"] = [
+            item["id"] for item in order
+        ]
+        report["candidate_batches"] = copy.deepcopy(batches)
+        report["score"] = list(_candidate_score(report))
+        candidates.append(report)
         examined += 1
-        candidates.append({
-            "group_order": [group["id"] for group in order],
-            "batches": batches,
-            "schedule_valid": bool(report.get("schedule_valid")),
-            "simulated_pixels_removed": report.get("simulated_pixels_removed", 0),
-            "simulated_remaining_pixels": report.get("simulated_remaining_pixels"),
-            "score": _candidate_score(report),
-            "report": report,
-        })
 
-    candidates.sort(key=lambda item: item["score"], reverse=True)
+    candidates.sort(
+        key=lambda item: tuple(item["score"]),
+        reverse=True,
+    )
+
     best = candidates[0] if candidates else None
     unchanged = state == original
-    truncated = examined >= max_candidates and total_orders > max_candidates
+    truncated = total_orders > max_candidates
 
     known_group_ids = _all_known_group_ids(state)
-    planned_group_ids = set()
-    if best:
-        for batch in best.get("batches") or []:
-            planned_group_ids.update(batch.get("groups") or [])
+    planned_group_ids = set(best.get("candidate_order", [])) if best else set()
     unplanned_group_ids = sorted(known_group_ids - planned_group_ids)
-    board_cleared = bool(
-        best and best.get("simulated_remaining_pixels") == 0
-    )
+    board_cleared = bool(best and best.get("simulated_remaining_pixels") == 0)
     schedule_valid = bool(best and best.get("schedule_valid"))
     completion_blockers = []
     if not schedule_valid:
