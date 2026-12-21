@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 2051 |
-| Passed | 2034 |
+| Tests collected | 2057 |
+| Passed | 2040 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for region_lane_mapper.map_lane_regions (fail-closed TypeError on non-list board / non-dict graph / non-dict reachability / non-list confidence; ValueError on empty/non-rectangular board, missing or mismatched region grid or confidence dimensions, invalid cell coordinates; pure synthetic advisory only with inputs unmutated, gameplay_verified=False / game_taps_enabled=False, GAME_TAPS_ENABLED remains False).
+Latest: additional edge-case regressions for accessibility_auditor.audit_accessibility (fail-closed TypeError on non-GameState / non-dict observations; None accepted as empty; empty shooters yields empty results; bool/non-True tappable treated as unverified; pure synthetic advisory only with inputs unmutated, evidence_verified=False / live_execution_allowed=False / game_taps_enabled=False, GAME_TAPS_ENABLED remains False).
+Previous: additional edge-case regressions for region_lane_mapper.map_lane_regions (fail-closed TypeError on non-list board / non-dict graph / non-dict reachability / non-list confidence; ValueError on empty/non-rectangular board, missing or mismatched region grid or confidence dimensions, invalid cell coordinates; pure synthetic advisory only with inputs unmutated, gameplay_verified=False / game_taps_enabled=False, GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for color_topology.analyze_board (fail-closed TypeError on non-list board / non-list first row / non-string or bool/None colour labels; ValueError on empty board, empty rows, non-rectangular boards, subsequent non-list rows, empty/whitespace labels; pure synthetic advisory only with inputs unmutated, gameplay_verified=False / pixel_removal_verified=False / game_taps_enabled=False, GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for region_graph.build_region_graph (fail-closed TypeError on non-list board / non-list rows / non-string or bool colour labels; ValueError on empty board, empty rows, non-rectangular boards, empty/whitespace labels; all-None board accepted; pure synthetic advisory only with inputs unmutated, gameplay_verified=False / game_taps_enabled=False, GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for identity_tracker.validate_observations (fail-closed TypeError on non-list observations and non-dict items; bool/non-True verified rejected; non-string IDs treated as unknown; pure synthetic advisory only with inputs unmutated and GAME_TAPS_ENABLED remains False).

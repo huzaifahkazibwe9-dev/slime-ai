@@ -5,14 +5,14 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **2051 tests collected, 2034 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2057 tests collected, 2040 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added edge-case regressions for region_lane_mapper.map_lane_regions (non-list board / non-dict graph / non-dict reachability / non-list confidence raise TypeError; empty board / non-rectangular board / missing or dimension-mismatched cell_region_ids / confidence grid raise ValueError; invalid cell coordinates in scenarios raise ValueError; valid pure synthetic path leaves inputs unmutated, gameplay_verified=False / game_taps_enabled=False, and GAME_TAPS_ENABLED remains False).
+Added edge-case regressions for accessibility_auditor.audit_accessibility (non-GameState / non-dict observations raise TypeError; None observations accepted as empty; empty shooters yields empty results; bool/non-True tappable treated as unverified; valid pure synthetic path leaves inputs unmutated with evidence_verified=False / live_execution_allowed=False / game_taps_enabled=False, and GAME_TAPS_ENABLED remains False).
 
 ## Remaining offline work
 
