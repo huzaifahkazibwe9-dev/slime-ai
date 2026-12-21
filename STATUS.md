@@ -5,20 +5,20 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **2133 tests collected, 2116 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2137 tests collected, 2120 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added additional edge-case regressions for rgb_transition_audit.audit_rgb (fail-closed TypeError/ValueError on non-dict previous/current, non-numeric/bool threshold, mismatched image_size/grid_size/bounds, missing/non-list/ragged raw_rgb, invalid RGB samples including bool/non-finite/wrong length; pure synthetic valid path leaves inputs unmutated with visual_transition_verified=False / tile_removals_verified=False / game_taps_enabled=False; GAME_TAPS_ENABLED remains False).
+Added additional edge-case regressions for sequential_firing_simulator.validate_board / validate_shooter / simulate_sequence (fail-closed TypeError/ValueError on non-list boards, empty/ragged boards, non-list rows, non-string/bool/None/whitespace cells, non-dict shooters, missing required fields, invalid direction/lane/colour/ammo including bool/non-int/negative/whitespace; pure synthetic valid path leaves inputs unmutated with gameplay_actions_performed=False / original_board_unchanged=True; no gameplay verification claims).
+
+Previous: Added additional edge-case regressions for rgb_transition_audit.audit_rgb (fail-closed TypeError/ValueError on non-dict previous/current, non-numeric/bool threshold, mismatched image_size/grid_size/bounds, missing/non-list/ragged raw_rgb, invalid RGB samples including bool/non-finite/wrong length; pure synthetic valid path leaves inputs unmutated with visual_transition_verified=False / tile_removals_verified=False / game_taps_enabled=False; GAME_TAPS_ENABLED remains False).
 
 Previous: Added additional edge-case regressions for observation_region_audit.audit_observation / audit_file (fail-closed TypeError/ValueError on malformed grid_size, image_size, bounds, non-list or dimension-mismatched board, missing/inconsistent snapshot identity, colour-count mismatch; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / colour_truth_verified=False / planning_authorized=False / game_taps_enabled=False; audit_file rejects malformed JSON before write and does not mutate source). Fixed multi_batch_candidate_planner ranking test to use candidate_order key.
 
 Previous: Added additional edge-case regressions for observation_pipeline.evaluate_observations (fail-closed TypeError on non-dict observations; malformed boards rejected as REJECTED_INCOMPATIBLE_OBSERVATIONS or REJECTED_INVALID_BOARD without raising; pure synthetic valid path leaves inputs unmutated with transition_verified=False / tile_removals_verified=False / game_taps_enabled=False; GAME_TAPS_ENABLED remains False).
-
-Previous: Added additional edge-case regressions for shooter_order_planner.prepare_groups / plan_orders (fail-closed TypeError/ValueError on non-list shooters/board, non-dict shooters, empty/whitespace IDs and group_ids, non-int/bool or non-positive conveyor_capacity, capacity exceeded; pure synthetic valid path leaves inputs unmutated; GAME_TAPS_ENABLED remains False).
 
 ## Remaining offline work
 
