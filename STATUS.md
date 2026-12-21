@@ -5,14 +5,14 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **2008 tests collected, 1991 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2014 tests collected, 1997 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added edge-case regressions for annotation_validator.validate_annotation (bool ammo/slot_index rejected; non-string or empty bonded_ids elements rejected; valid synthetic annotation accepted without mutation; GAME_TAPS_ENABLED remains False).
+Added edge-case regressions for planning_gate.evaluate_planning (non-dict inputs raise TypeError; bool observed_ammo treated as unavailable; malformed results produce validation errors and block eligibility; minimal synthetic advisory path keeps game_taps_enabled=False / gameplay_verified=False; inputs not mutated; GAME_TAPS_ENABLED remains False).
 
 ## Remaining offline work
 
