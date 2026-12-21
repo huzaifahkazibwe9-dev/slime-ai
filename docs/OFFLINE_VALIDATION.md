@@ -20,6 +20,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
+Latest: additional edge-case regressions for observation_region_audit.audit_observation / audit_file (fail-closed TypeError/ValueError on malformed grid_size, image_size, bounds, non-list or dimension-mismatched board, missing/inconsistent snapshot identity, colour-count mismatch; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / colour_truth_verified=False / planning_authorized=False / game_taps_enabled=False; audit_file rejects malformed JSON before write and does not mutate source). Fixed multi_batch_candidate_planner ranking test to use candidate_order key.
+Previous:
 Latest: additional edge-case regressions for shooter_order_planner.prepare_groups / plan_orders (fail-closed TypeError/ValueError on non-list shooters/board, non-dict shooters, empty/whitespace IDs and group_ids, non-int/bool or non-positive conveyor_capacity, capacity exceeded; pure synthetic valid path leaves inputs unmutated; GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for powerup_planner.evaluate_powerup_candidates / score_powerup_candidates (fail-closed TypeError on non-GameState, non-PowerUpInventory inventory, non-list hidden_board_circles, non-int/bool observed_extra_slots; invalid inventory content remains soft advisory failure; pure synthetic valid path leaves inputs unmutated with game_action_performed=False; GAME_TAPS_ENABLED remains False). Updated existing tests that previously expected soft failure on bad inventory types or non-list hidden circles.
 Previous: additional edge-case regressions for decision_planner.plan_next_decision (fail-closed TypeError on non-GameState, non-dict optional reports, non-PowerUpInventory inventory, non-list hidden_board_circles, non-int/bool observed_extra_slots; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / game_taps_enabled=False / actions_performed=False; GAME_TAPS_ENABLED remains False). Updated existing test that previously expected soft failure on bad inventory types.
@@ -45,3 +47,5 @@ python -m unittest discover
 ```
 
 All tests are offline and use only synthetic or public fixtures.
+
+Verified baseline updated 2026-12-21: 2126 collected, 2109 passed, 0 failures, 17 skipped.
