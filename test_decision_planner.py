@@ -93,20 +93,18 @@ class DecisionPlannerAdditionalEdgeCaseTests(unittest.TestCase):
         self.inventory = PowerUpInventory()
 
     def test_non_inventory_types_fail_closed(self):
-        for bad in ({}, "not-an-inventory", 42, True, [], None):
-            if bad is None:
-                # None means no powerup advice
+        for bad in ({}, "not-an-inventory", 42, True, []):
+            with self.subTest(bad=bad):
                 with patch("decision_planner.plan_next_move", return_value=None):
-                    result = plan_next_decision(self.state, powerup_inventory=None)
-                self.assertIsNone(result["powerup_advice"])
-            else:
-                with patch("decision_planner.plan_next_move", return_value=None):
-                    result = plan_next_decision(self.state, powerup_inventory=bad)
-                self.assertFalse(result["powerup_advice"]["eligible"])
-                self.assertEqual(result["powerup_advice"]["reason"], "INVALID_RESOURCE_STATE")
-            self.assertFalse(result["gameplay_verified"])
-            self.assertFalse(result["game_taps_enabled"])
-            self.assertFalse(result["actions_performed"])
+                    with self.assertRaises(TypeError):
+                        plan_next_decision(self.state, powerup_inventory=bad)
+        # None is allowed and produces no powerup advice
+        with patch("decision_planner.plan_next_move", return_value=None):
+            result = plan_next_decision(self.state, powerup_inventory=None)
+        self.assertIsNone(result["powerup_advice"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["actions_performed"])
 
     def test_safety_flags_always_false_on_valid_path(self):
         with patch("decision_planner.plan_next_move", return_value={"eligible": True}):

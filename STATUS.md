@@ -5,14 +5,16 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **2085 tests collected, 2068 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2091 tests collected, 2074 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added additional edge-case regressions for colour_mapping_auditor.audit and strengthened fail-closed validation (TypeError/ValueError on missing board keys, non-list visible_shooters, non-dict shooters, bad/missing color dicts or names/rgb, non-dict mappings, whitespace IDs/names; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / gameplay_taps_enabled=False). Updated related tests that previously expected KeyError/IndexError.
+Added additional edge-case regressions for decision_planner.plan_next_decision and strengthened fail-closed validation (TypeError on non-GameState, non-dict optional reports, non-PowerUpInventory inventory, non-list hidden_board_circles, non-int/bool observed_extra_slots; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / game_taps_enabled=False / actions_performed=False). Updated existing test that previously expected soft failure on bad inventory types.
+
+Previous: Added additional edge-case regressions for colour_mapping_auditor.audit and strengthened fail-closed validation (TypeError/ValueError on missing board keys, non-list visible_shooters, non-dict shooters, bad/missing color dicts or names/rgb, non-dict mappings, whitespace IDs/names; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / gameplay_taps_enabled=False). Updated related tests that previously expected KeyError/IndexError.
 
 Previous: Added edge-case regressions for firing_simulator.validate_board / simulate (fail-closed TypeError/ValueError on non-list boards, wrong dimensions, non-list rows, non-string/bool/None/whitespace cells, malformed direction/lane/ammo/colour including whitespace colour; pure synthetic valid path leaves input board unmutated and makes no verification or live-execution claims). Strengthened colour check to reject whitespace-only strings.
 

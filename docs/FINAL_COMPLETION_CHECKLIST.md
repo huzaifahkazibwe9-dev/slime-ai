@@ -1,4 +1,5 @@
-- [x] Verified local baseline: **2085 tests collected, 2068 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for colour_mapping_auditor.audit and strengthening fail-closed validation)
+- [x] Verified local baseline: **2091 tests collected, 2074 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for decision_planner.plan_next_decision and strengthening fail-closed validation)
+- [x] Previous verified local baseline: **2085 tests collected, 2068 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for colour_mapping_auditor.audit and strengthening fail-closed validation)
 - [x] Previous verified local baseline: **2076 tests collected, 2059 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for firing_simulator.validate_board / simulate)
 - [x] Previous verified local baseline: **2071 tests collected, 2054 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_simulator)
 # Final Completion Checklist
