@@ -5,16 +5,16 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **2059 tests collected, 2042 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2065 tests collected, 2048 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added edge-case regressions for resource_manager.ResourceManager.set_mode and can_process (empty string and whitespace-only mode names raise ValueError as unknown operating mode; empty/whitespace/unknown tasks return False without changing mode; game_taps_enabled, background_loop and timer_running remain False).
+Added edge-case regressions for board_loader.load_board (fail-closed TypeError on non-str/Path path and confidence_path; TypeError/ValueError on malformed grid_size, board structure/colours, occupancy mask, and confidence report; pure synthetic valid path leaves source files unmutated with game_taps_enabled=False / verified=False / tile_removals_verified=False / board_transition_verified=False, and GAME_TAPS_ENABLED remains False).
 
-Previous: edge-case regressions for accessibility_auditor.audit_accessibility (non-GameState / non-dict observations raise TypeError; None observations accepted as empty; empty shooters yields empty results; bool/non-True tappable treated as unverified; valid pure synthetic path leaves inputs unmutated with evidence_verified=False / live_execution_allowed=False / game_taps_enabled=False, and GAME_TAPS_ENABLED remains False).
+Previous: edge-case regressions for resource_manager.ResourceManager.set_mode and can_process (empty string and whitespace-only mode names raise ValueError as unknown operating mode; empty/whitespace/unknown tasks return False without changing mode; game_taps_enabled, background_loop and timer_running remain False).
 
 ## Remaining offline work
 
