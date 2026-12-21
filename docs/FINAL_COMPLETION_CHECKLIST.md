@@ -1,3 +1,4 @@
+- [x] Verified local baseline: **2071 tests collected, 2054 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_simulator)
 # Final Completion Checklist
 
 This checklist tracks offline-verifiable work toward a reliable puzzle-solving system.
