@@ -5,14 +5,14 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **2031 tests collected, 2014 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2041 tests collected, 2024 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added edge-case regressions for region_graph.build_region_graph (non-list board raises TypeError; empty board / empty rows / non-rectangular boards raise ValueError; non-string/bool colour labels raise TypeError; empty/whitespace labels raise ValueError; all-None board accepted; valid pure synthetic path leaves inputs unmutated, gameplay_verified=False / game_taps_enabled=False, and GAME_TAPS_ENABLED remains False).
+Added edge-case regressions for color_topology.analyze_board (non-list board / non-list first row raise TypeError; empty board / empty rows / non-rectangular boards / subsequent non-list rows raise ValueError; non-string/bool/None colour labels raise TypeError; empty/whitespace labels raise ValueError; valid pure synthetic path leaves inputs unmutated, gameplay_verified=False / pixel_removal_verified=False / game_taps_enabled=False, and GAME_TAPS_ENABLED remains False).
 
 ## Remaining offline work
 

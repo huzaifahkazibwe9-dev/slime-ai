@@ -6,7 +6,8 @@ Items marked **Blocked** require human evidence or private data that is not pres
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
 
-- [x] Latest verified local baseline: **2031 tests collected, 2014 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for region_graph.build_region_graph)
+- [x] Latest verified local baseline: **2041 tests collected, 2024 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for color_topology.analyze_board)
+- [x] Previous verified local baseline: **2031 tests collected, 2014 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for region_graph.build_region_graph)
 - [x] Previous verified local baseline: **2022 tests collected, 2005 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for identity_tracker.validate_observations)
 - [x] Previous verified local baseline: **2014 tests collected, 1997 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for planning_gate.evaluate_planning)
 - [x] Previous verified local baseline: **2008 tests collected, 1991 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for annotation_validator.validate_annotation)
