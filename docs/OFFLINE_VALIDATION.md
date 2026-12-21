@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 1995 |
-| Passed | 1978 |
+| Tests collected | 2002 |
+| Passed | 1985 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
