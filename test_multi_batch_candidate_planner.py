@@ -90,7 +90,7 @@ class Build11AFTests(unittest.TestCase):
             result = planner.plan_multi_batch_candidates(state)
 
         self.assertEqual(result["candidate_count"], 2)
-        self.assertEqual(result["best"]["candidate_order"][0], "A")
+        self.assertEqual(result["best"]["group_order"][0], "A")
         self.assertTrue(result["source_state_unchanged"])
         self.assertFalse(result["game_taps_enabled"])
 
