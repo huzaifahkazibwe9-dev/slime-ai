@@ -109,6 +109,7 @@ def annotate_report(report, confidence_matrix):
         ),
         "gameplay_verified": False,
         "game_taps_enabled": False,
+        "confidence_verification_enabled": False,
         "source_snapshot_id": None,
         "snapshot_match_verified": False,
     }

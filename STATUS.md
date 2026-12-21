@@ -5,14 +5,14 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **1966 tests collected, 1949 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1973 tests collected, 1956 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added additional edge-case regressions for reachability_confidence.annotate_report / confidence_status / observation_confidence. Hardened lane-cell coordinate checks to reject bools (type is int, not isinstance). Covers empty/ragged/non-list matrix rows, dimension mismatch, out-of-bounds and bool coordinates as unknown, confidence-matrix immutability, and that confidence never upgrades planning eligibility. GAME_TAPS_ENABLED remains False.
+Restored missing `confidence_verification_enabled: False` safety flag in reachability_confidence.annotate_report confidence_audit so advisory-chain tests that assert the flag pass. Combined with prior edge-case regressions for annotate_report / confidence_status / observation_confidence (bool coordinate rejection, rectangular matrix checks, no planning-eligibility upgrade, input immutability). GAME_TAPS_ENABLED remains False.
 
 ## Remaining offline work
 
