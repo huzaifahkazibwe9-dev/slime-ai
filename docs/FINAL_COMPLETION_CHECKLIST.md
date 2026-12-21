@@ -6,7 +6,11 @@ Items marked **Blocked** require human evidence or private data that is not pres
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
 
-- [x] Latest verified local baseline: **1959 tests collected, 1942 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for evolving_board_planner.plan_evolving_board)
+- [x] Latest verified local baseline: **1987 tests collected, 1970 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_consistency_auditor.build_consistency_report)
+- [x] Previous verified local baseline: **1980 tests collected, 1963 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_geometry.calculate_firing_geometry)
+- [x] Previous verified local baseline: **1973 tests collected, 1956 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after restoring confidence_verification_enabled flag)
+- [x] Previous verified local baseline: **1966 tests collected, 1949 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for reachability_confidence)
+- [x] Previous verified local baseline: **1959 tests collected, 1942 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for evolving_board_planner.plan_evolving_board)
 - [x] Previous verified local baseline: **1952 tests collected, 1935 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for powerup_planner.score_powerup_candidates / evaluate_powerup_candidates)
 - [x] Previous verified local baseline: **1945 tests collected, 1928 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for decision_planner.plan_next_decision)
 - [x] Previous verified local baseline: **1940 tests collected, 1923 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for reachability_auditor.trace_lane and audit)
