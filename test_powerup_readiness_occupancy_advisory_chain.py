@@ -108,8 +108,8 @@ class PowerUpReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             evaluate_powerup_candidates(None, self.inventory)
         # inventory that is not PowerUpInventory returns early without raise (documented behaviour)
-        report = evaluate_powerup_candidates(self.state, None)
-        self.assertFalse(report.get("eligible", True))
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(self.state, None)
         with self.assertRaises((TypeError, ValueError)):
             assess(None, {}, {}, {}, {})
         with self.assertRaises((TypeError, ValueError)):

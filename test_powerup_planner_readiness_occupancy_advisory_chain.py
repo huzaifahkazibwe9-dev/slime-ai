@@ -114,10 +114,8 @@ class PowerupPlannerReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         """Fail closed before side effects on bad inputs."""
         with self.assertRaises(TypeError):
             evaluate_powerup_candidates(None, self.inventory)
-        result = evaluate_powerup_candidates(self.state, None)
-        self.assertFalse(result["eligible"])
-        self.assertEqual(result["reason"], "INVALID_RESOURCE_STATE")
-        self.assertFalse(result["game_action_performed"])
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(self.state, None)
         with self.assertRaises(TypeError):
             assess(None, {}, {}, {}, {})
         with self.assertRaises(TypeError):

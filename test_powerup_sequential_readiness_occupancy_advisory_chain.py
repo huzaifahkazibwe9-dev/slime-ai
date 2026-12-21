@@ -135,11 +135,8 @@ class PowerUpSequentialReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
             evaluate_powerup_candidates(None, self.inventory)
         # Inventory that is not a PowerUpInventory returns an advisory invalid-state dict
         # rather than raising; still fail-closed (no side effects, no eligibility).
-        bad_inv_result = evaluate_powerup_candidates(self.state, None)
-        self.assertIsInstance(bad_inv_result, dict)
-        self.assertFalse(bad_inv_result.get("eligible", True))
-        self.assertFalse(bad_inv_result.get("game_action_performed", True))
-        self.assertEqual(bad_inv_result.get("reason"), "INVALID_RESOURCE_STATE")
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(self.state, None)
 
         with self.assertRaises((TypeError, ValueError)):
             simulate_sequence(None, self.shooters)

@@ -49,7 +49,9 @@ def score_powerup_candidates(state, inventory, result, *,
     """
     if not isinstance(state, GameState):
         raise TypeError("Expected a GameState")
-    if not isinstance(inventory, PowerUpInventory) or inventory.validate():
+    if not isinstance(inventory, PowerUpInventory):
+        raise TypeError("inventory must be a PowerUpInventory")
+    if inventory.validate():
         return {"eligible": False, "reason": "INVALID_RESOURCE_STATE", "candidates": []}
     if not isinstance(result, dict) or result.get("eligible") is not True:
         return {"eligible": False, "reason": "INVALID_CANDIDATE_REPORT", "candidates": []}
@@ -128,9 +130,17 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
     """
     if not isinstance(state, GameState):
         raise TypeError("Expected a GameState")
-    if not isinstance(inventory, PowerUpInventory) or inventory.validate():
+    if not isinstance(inventory, PowerUpInventory):
+        raise TypeError("inventory must be a PowerUpInventory")
+    if inventory.validate():
         return {"eligible": False, "reason": "INVALID_RESOURCE_STATE",
                 "candidates": [], "game_action_performed": False}
+    if hidden_board_circles is not None and not isinstance(hidden_board_circles, list):
+        raise TypeError("hidden_board_circles must be a list or None")
+    if observed_extra_slots is not None and (
+        type(observed_extra_slots) is bool or not isinstance(observed_extra_slots, int)
+    ):
+        raise TypeError("observed_extra_slots must be an int or None")
     if not hasattr(state, "board") or not isinstance(state.board, list):
         raise TypeError("GameState.board must be a list of rows")
 

@@ -281,10 +281,9 @@ class PowerUpPlannerAdditionalEdgeCaseTests(unittest.TestCase):
 
     def test_evaluate_rejects_non_inventory(self):
         for bad in ({}, "inv", 42, None, True):
-            result = evaluate_powerup_candidates(self.state, bad)
-            self.assertFalse(result["eligible"])
-            self.assertEqual(result["reason"], "INVALID_RESOURCE_STATE")
-            self.assertFalse(result.get("game_action_performed", True))
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    evaluate_powerup_candidates(self.state, bad)
 
     def test_safety_flags_remain_false(self):
         import main
@@ -296,11 +295,12 @@ class PowerUpPlannerAdditionalEdgeCaseTests(unittest.TestCase):
                 self.assertFalse(report.get("game_action_performed", False))
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
-    def test_non_list_hidden_circles_ignored(self):
-        result = evaluate_powerup_candidates(
-            self.state, self.inventory, hidden_board_circles="not-a-list"
-        )
-        self.assertIsInstance(result, dict)
+    def test_non_list_hidden_circles_raises(self):
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(
+                self.state, self.inventory, hidden_board_circles="not-a-list"
+            )
+        # Malformed items inside a list are still skipped (not raised)
         result2 = evaluate_powerup_candidates(
             self.state, self.inventory, hidden_board_circles=[None, "bad", {"incomplete": True}]
         )

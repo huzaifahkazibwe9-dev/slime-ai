@@ -208,10 +208,8 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         with self.assertRaises((TypeError, IndexError)):
             evaluate_powerup_candidates("not-a-state", inventory)
         # Non-PowerUpInventory is rejected fail-closed by early return (not TypeError).
-        bad = evaluate_powerup_candidates(self.minimal_state, "bad-inventory")
-        self.assertFalse(bad.get("eligible", True))
-        self.assertEqual(bad.get("reason"), "INVALID_RESOURCE_STATE")
-        self.assertFalse(bad.get("game_action_performed", True))
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(self.minimal_state, "bad-inventory")
 
         report = evaluate_powerup_candidates(self.minimal_state, inventory)
         self.assertIsInstance(report, dict)

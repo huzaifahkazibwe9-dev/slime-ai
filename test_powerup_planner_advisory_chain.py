@@ -66,10 +66,8 @@ class PowerUpPlannerAdvisoryChainTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate_powerup_candidates(None, self.inventory)
         # Non-PowerUpInventory returns ineligible rather than raising
-        bad_inv_report = evaluate_powerup_candidates(self.state, "not-an-inventory")
-        self.assertFalse(bad_inv_report["eligible"])
-        self.assertEqual(bad_inv_report["reason"], "INVALID_RESOURCE_STATE")
-        self.assertFalse(bad_inv_report["game_action_performed"])
+        with self.assertRaises(TypeError):
+            evaluate_powerup_candidates(self.state, "not-an-inventory")
 
         # Invalid board on a GameState raises TypeError
         bad_state = GameState(board=[["red"]])
