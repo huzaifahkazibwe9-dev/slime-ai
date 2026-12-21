@@ -1634,13 +1634,13 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
             plan_multi_batch_candidates("not-a-state")
         with self.assertRaises(TypeError):
             plan_multi_batch_candidates(None)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             plan_multi_batch_candidates(self.minimal_state, max_candidates=True)
         with self.assertRaises(ValueError):
             plan_multi_batch_candidates(self.minimal_state, max_candidates=0)
         with self.assertRaises(ValueError):
             plan_multi_batch_candidates(self.minimal_state, max_candidates=-1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             plan_multi_batch_candidates(self.minimal_state, max_candidates="2000")
         with self.assertRaises(TypeError):
             plan_multi_batch_candidates(self.minimal_state, config="bad")
@@ -5025,7 +5025,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
                 plan_multi_batch_candidates(None)
             with self.assertRaises(ValueError):
                 plan_multi_batch_candidates(state, max_candidates=0)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(TypeError):
                 plan_multi_batch_candidates(state, max_candidates=True)  # bool
             with self.assertRaises(TypeError):
                 plan_multi_batch_candidates(state, config="not-config")

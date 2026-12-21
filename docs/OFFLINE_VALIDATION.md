@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 2097 |
-| Passed | 2080 |
+| Tests collected | 2116 |
+| Passed | 2099 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for powerup_planner.evaluate_powerup_candidates / score_powerup_candidates (fail-closed TypeError on non-GameState, non-PowerUpInventory inventory, non-list hidden_board_circles, non-int/bool observed_extra_slots; invalid inventory content remains soft advisory failure; pure synthetic valid path leaves inputs unmutated with game_action_performed=False; GAME_TAPS_ENABLED remains False). Updated existing tests that previously expected soft failure on bad inventory types or non-list hidden circles.
+Latest: additional edge-case regressions for shooter_order_planner.prepare_groups / plan_orders (fail-closed TypeError/ValueError on non-list shooters/board, non-dict shooters, empty/whitespace IDs and group_ids, non-int/bool or non-positive conveyor_capacity, capacity exceeded; pure synthetic valid path leaves inputs unmutated; GAME_TAPS_ENABLED remains False).
+Previous: additional edge-case regressions for powerup_planner.evaluate_powerup_candidates / score_powerup_candidates (fail-closed TypeError on non-GameState, non-PowerUpInventory inventory, non-list hidden_board_circles, non-int/bool observed_extra_slots; invalid inventory content remains soft advisory failure; pure synthetic valid path leaves inputs unmutated with game_action_performed=False; GAME_TAPS_ENABLED remains False). Updated existing tests that previously expected soft failure on bad inventory types or non-list hidden circles.
 Previous: additional edge-case regressions for decision_planner.plan_next_decision (fail-closed TypeError on non-GameState, non-dict optional reports, non-PowerUpInventory inventory, non-list hidden_board_circles, non-int/bool observed_extra_slots; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / game_taps_enabled=False / actions_performed=False; GAME_TAPS_ENABLED remains False). Updated existing test that previously expected soft failure on bad inventory types.
 Previous: additional edge-case regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError on missing board/raw_rgb/grid_size keys, non-list visible_shooters, non-dict shooters, bad/missing color dicts or names/rgb, non-dict mappings, whitespace IDs/names; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / gameplay_taps_enabled=False; GAME_TAPS_ENABLED remains False). Updated related tests that previously expected KeyError/IndexError.
 Previous: additional edge-case regressions for firing_simulator.validate_board / simulate (fail-closed TypeError/ValueError on non-list boards, wrong dimensions, non-list rows, non-string/bool/None/whitespace cells, malformed direction/lane/ammo/colour including whitespace; pure synthetic valid path leaves input unmutated and makes no verification or live-execution claims). Strengthened colour validation to reject whitespace-only strings.
