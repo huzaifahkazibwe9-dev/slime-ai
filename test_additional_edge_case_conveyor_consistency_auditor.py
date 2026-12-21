@@ -29,7 +29,7 @@ class TestConveyorConsistencyAuditorEdgeCases(unittest.TestCase):
         with self.assertRaises(TypeError):
             conveyor_consistency_auditor.build_consistency_report(
                 {"sequence": [], "snapshots": []},
-                {"": : {"position_id": ""}},
+                {"": {"position_id": ""}},
             )
         with self.assertRaises(TypeError):
             conveyor_consistency_auditor.build_consistency_report(

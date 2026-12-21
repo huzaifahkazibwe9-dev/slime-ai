@@ -5,14 +5,14 @@ Last updated: 2026-12-21
 
 ## Current offline verification baseline
 
-- Full unit suite: **1987 tests collected, 1970 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **1995 tests collected, 1978 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added edge-case regressions for conveyor_consistency_auditor.build_consistency_report (TypeError on non-dict timeline/original, non-string/empty position keys, non-dict observations, non-list snapshots; bool/negative ammo treated as invalid without crash; valid synthetic remains advisory with gameplay_taps_enabled=False and identity_verified=False; inputs not mutated). GAME_TAPS_ENABLED remains False.
+Added edge-case regressions for conveyor_identity_matcher validation helpers (TypeError on non-list observations / non-collection expected_positions / non-dict visual; invalid position_ids, colours, bool/negative ammo, duplicates/unexpected/missing positions collected as errors without crash; invalid snapshot/session/timestamp/provenance fields and conflicts; pure functions do not mutate inputs; GAME_TAPS_ENABLED remains False). Also fixed a syntax error in the prior conveyor_consistency_auditor edge-case test that would have prevented collection.
 
 ## Remaining offline work
 

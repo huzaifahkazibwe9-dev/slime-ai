@@ -6,7 +6,8 @@ Items marked **Blocked** require human evidence or private data that is not pres
 ## Offline unit tests
 - [x] Full unit suite runs with 0 failures
 
-- [x] Latest verified local baseline: **1987 tests collected, 1970 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_consistency_auditor.build_consistency_report)
+- [x] Latest verified local baseline: **1995 tests collected, 1978 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_identity_matcher validation helpers and fixing a syntax error in the prior conveyor_consistency_auditor edge-case test)
+- [x] Previous verified local baseline: **1987 tests collected, 1970 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_consistency_auditor.build_consistency_report)
 - [x] Previous verified local baseline: **1980 tests collected, 1963 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for conveyor_geometry.calculate_firing_geometry)
 - [x] Previous verified local baseline: **1973 tests collected, 1956 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after restoring confidence_verification_enabled flag)
 - [x] Previous verified local baseline: **1966 tests collected, 1949 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-20; after adding additional edge-case regressions for reachability_confidence)
