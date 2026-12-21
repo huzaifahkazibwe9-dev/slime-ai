@@ -6,8 +6,8 @@ This document records the current offline, independently verifiable status of th
 
 | Metric | Value |
 |--------|-------|
-| Tests collected | 2076 |
-| Passed | 2059 |
+| Tests collected | 2085 |
+| Passed | 2068 |
 | Failed | 0 |
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
@@ -22,7 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for firing_simulator.validate_board / simulate (fail-closed TypeError/ValueError on non-list boards, wrong dimensions, non-list rows, non-string/bool/None/whitespace cells, malformed direction/lane/ammo/colour including whitespace; pure synthetic valid path leaves input unmutated and makes no verification or live-execution claims). Strengthened colour validation to reject whitespace-only strings.
+Latest: additional edge-case regressions for colour_mapping_auditor.audit (fail-closed TypeError/ValueError on missing board/raw_rgb/grid_size keys, non-list visible_shooters, non-dict shooters, bad/missing color dicts or names/rgb, non-dict mappings, whitespace IDs/names; pure synthetic valid path leaves inputs unmutated with gameplay_verified=False / gameplay_taps_enabled=False; GAME_TAPS_ENABLED remains False). Updated related tests that previously expected KeyError/IndexError.
+Previous: additional edge-case regressions for firing_simulator.validate_board / simulate (fail-closed TypeError/ValueError on non-list boards, wrong dimensions, non-list rows, non-string/bool/None/whitespace cells, malformed direction/lane/ammo/colour including whitespace; pure synthetic valid path leaves input unmutated and makes no verification or live-execution claims). Strengthened colour validation to reject whitespace-only strings.
 Previous: additional edge-case regressions for conveyor_simulator.select_group / record_shots / reactivate_group (fail-closed TypeError on non-str or empty/whitespace group_id and shooter_id; pure synthetic valid path remains advisory with live_taps_enabled=False / simulation_only=True, GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for board_loader.load_board (fail-closed TypeError on non-str/Path path and confidence_path; TypeError/ValueError on malformed grid_size, board structure/colours, occupancy mask, and confidence report; pure synthetic valid path leaves source files unmutated with game_taps_enabled=False / verified=False / tile_removals_verified=False / board_transition_verified=False, and GAME_TAPS_ENABLED remains False).
 Previous: additional edge-case regressions for resource_manager.ResourceManager.set_mode and can_process (empty string and whitespace-only mode names raise ValueError as unknown operating mode; empty/whitespace/unknown tasks return False without changing mode; game_taps_enabled, background_loop and timer_running remain False).

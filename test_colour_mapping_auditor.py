@@ -89,12 +89,12 @@ class ColourMappingAuditorTests(unittest.TestCase):
 
 
     def test_missing_visible_shooters_raises(self):
-        with self.assertRaises(KeyError):
+        with self.assertRaises(ValueError):
             audit(self.board, {}, self.mappings)
 
     def test_missing_shooter_color_raises(self):
         bad_shooters = {"visible_shooters": [{"id": "top_1"}]}
-        with self.assertRaises(KeyError):
+        with self.assertRaises(TypeError):
             audit(self.board, bad_shooters, self.mappings)
 
     def test_empty_board_profiles_raises_on_rankings(self):
@@ -103,11 +103,13 @@ class ColourMappingAuditorTests(unittest.TestCase):
             "board": [],
             "raw_rgb": []
         }
-        with self.assertRaises(IndexError):
-            audit(empty_board, self.shooters, self.mappings)
+        # Empty board is valid structurally; rankings empty yields None best
+        result = audit(empty_board, self.shooters, self.mappings)
+        self.assertEqual(result["results"][0]["best_candidate"], None)
+        self.assertFalse(result["gameplay_verified"])
 
     def test_missing_mappings_key_raises(self):
-        with self.assertRaises(KeyError):
+        with self.assertRaises(TypeError):
             audit(self.board, self.shooters, {})
 
 

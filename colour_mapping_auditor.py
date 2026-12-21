@@ -39,13 +39,26 @@ def audit(board_data, shooter_data, mapping_data):
     if not isinstance(board_data, dict):
         raise TypeError("board_data must be a dict")
     if not isinstance(shooter_data, dict):
-            raise TypeError("shooter_data must be a dict")
+        raise TypeError("shooter_data must be a dict")
     if not isinstance(mapping_data, dict):
         raise TypeError("mapping_data must be a dict")
+
+    if "board" not in board_data or "raw_rgb" not in board_data:
+        raise ValueError("board_data must contain 'board' and 'raw_rgb'")
     board = board_data["board"]
     rgb = board_data["raw_rgb"]
     if not isinstance(board, list) or not isinstance(rgb, list) or len(board) != len(rgb):
         raise ValueError("board and raw_rgb must be equal-length lists")
+
+    if "visible_shooters" not in shooter_data:
+        raise ValueError("shooter_data must contain 'visible_shooters'")
+    shooters = shooter_data["visible_shooters"]
+    if not isinstance(shooters, list):
+        raise TypeError("visible_shooters must be a list")
+
+    if "mappings" not in mapping_data or not isinstance(mapping_data["mappings"], dict):
+        raise TypeError("mapping_data must contain a 'mappings' dict")
+
     profiles = defaultdict(list)
 
     for y, row in enumerate(board):
@@ -74,10 +87,21 @@ def audit(board_data, shooter_data, mapping_data):
 
     results = []
 
-    for shooter in shooter_data["visible_shooters"]:
+    for shooter in shooters:
+        if not isinstance(shooter, dict):
+            raise TypeError("each visible shooter must be a dict")
+        if "id" not in shooter or type(shooter["id"]) is bool or not isinstance(shooter["id"], str) or not shooter["id"].strip():
+            raise ValueError("shooter id must be a non-empty string")
         sid = shooter["id"]
-        colour = shooter["color"]["name"]
-        shooter_rgb = shooter["color"]["rgb"]
+        if "color" not in shooter or not isinstance(shooter["color"], dict):
+            raise TypeError(f"shooter {sid} color must be a dict")
+        color = shooter["color"]
+        if "name" not in color or type(color["name"]) is bool or not isinstance(color["name"], str) or not color["name"].strip():
+            raise ValueError(f"shooter {sid} color name must be a non-empty string")
+        colour = color["name"]
+        if "rgb" not in color:
+            raise ValueError(f"shooter {sid} color must contain 'rgb'")
+        shooter_rgb = color["rgb"]
         if not _valid_rgb(shooter_rgb):
             raise ValueError(f"shooter {sid} RGB must be three finite numbers")
 
@@ -103,8 +127,8 @@ def audit(board_data, shooter_data, mapping_data):
             "existing_candidate": existing.get("board_colour"),
             "existing_status": existing.get("status"),
             "rankings": rankings,
-            "best_candidate": rankings[0]["board_colour"],
-            "best_distance": rankings[0]["distance"],
+            "best_candidate": rankings[0]["board_colour"] if rankings else None,
+            "best_distance": rankings[0]["distance"] if rankings else None,
             "second_best_candidate": (
                 rankings[1]["board_colour"] if len(rankings) > 1 else None
             ),
@@ -117,6 +141,9 @@ def audit(board_data, shooter_data, mapping_data):
             ),
             "verified": False
         })
+
+    if "grid_size" not in board_data:
+        raise ValueError("board_data must contain 'grid_size'")
 
     return {
         "method": "per-channel median RGB profile with Euclidean distance",

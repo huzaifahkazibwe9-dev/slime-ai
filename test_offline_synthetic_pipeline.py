@@ -325,8 +325,8 @@ class OfflineSyntheticPipelineTests(unittest.TestCase):
             audit(board, "not-a-dict", mappings)
         with self.assertRaises(TypeError):
             audit(board, shooters, "not-a-dict")
-        # Empty board produces empty rankings (IndexError; covered in dedicated tests)
-        with self.assertRaises(IndexError):
+        # Incomplete board_data (missing grid_size) fails closed
+        with self.assertRaises(ValueError):
             audit({"board": [], "raw_rgb": []}, shooters, mappings)
         # Non-finite RGB
         bad_shooters = {
