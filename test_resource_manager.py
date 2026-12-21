@@ -127,6 +127,27 @@ class ResourceManagerTests(unittest.TestCase):
                 # Mode remains unchanged
                 self.assertEqual(self.manager.mode, Mode.ANALYSE)
 
+    def test_set_mode_rejects_empty_and_whitespace(self):
+        for bad in ("", "   ", "\t", "\n"):
+            with self.subTest(bad=repr(bad)):
+                with self.assertRaises(ValueError) as ctx:
+                    self.manager.set_mode(bad)
+                self.assertIn("Unknown operating mode", str(ctx.exception))
+                self.assertEqual(self.manager.mode, Mode.IDLE)
+                self.assertFalse(self.manager.game_taps_enabled)
+
+    def test_can_process_treats_empty_and_whitespace_as_unknown(self):
+        self.manager.set_mode("ANALYSE")
+        for bad in ("", "   ", "\t", "unknown", "PLAY"):
+            with self.subTest(bad=repr(bad)):
+                self.assertFalse(self.manager.can_process(bad))
+        # Mode and safety flags unchanged
+        self.assertEqual(self.manager.mode, Mode.ANALYSE)
+        self.assertFalse(self.manager.game_taps_enabled)
+        status = self.manager.status()
+        self.assertFalse(status["game_taps_enabled"])
+        self.assertFalse(status["background_loop"])
+
 
 if __name__ == "__main__":
     unittest.main()
