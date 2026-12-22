@@ -22,9 +22,6 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
     if any(not isinstance(group, list) for group in groups):
         raise ValueError("Each bonded group must be a list")
 
-    # New detector records include a sample-quality assessment. A weak sample
-    # must not be converted into a Shooter colour. Older diagnostic files
-    # without this optional field retain their legacy loading behaviour.
     eligible = []
     low_confidence_ids = set()
     for index, item in enumerate(detected):
@@ -41,9 +38,6 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
                 low_confidence_ids.add(item.get("id"))
                 continue
         eligible.append(item)
-    # If a member of a confirmed bond has an unreliable visual sample, do not
-    # load the remaining members as an incomplete bonded group. Preserve
-    # malformed/unknown group references so the normal validator rejects them.
     groups = [
         group for group in groups
         if not any(member in low_confidence_ids for member in group)
@@ -78,53 +72,110 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
         unknown = set(group) - known_ids
         if unknown:
             raise ValueError(
-                f"Bonded group {group_index} references unknown shooter IDs: {sorted(unknown)}"
+                f"Bonded group {group_index} references unknown shooters: "
+                + ", ".join(sorted(unknown))
             )
         overlap = grouped_ids.intersection(group)
         if overlap:
             raise ValueError(
-                f"Bonded group {group_index} reuses already grouped shooters: {sorted(overlap)}"
+                "A shooter cannot belong to multiple bonded groups: "
+                + ", ".join(sorted(overlap))
             )
         grouped_ids.update(group)
 
-    shooters = []
-    for item in detected:
-        shooter = Shooter(
-            id=item["id"],
-            color=item["color"]["name"],
-            ammo=item.get("ammo"),
-        )
-        shooters.append(shooter)
+    geometry_observations = geometry_observations or {}
 
-    if geometry_observations is not None:
-        shooters = apply_geometry(shooters, geometry_observations)
+    group_lookup = {}
+    bonded_lookup = {}
+
+    for index, group in enumerate(groups, start=1):
+        group_id = f"bond_{index}"
+        for shooter_id in group:
+            group_lookup[shooter_id] = group_id
+            bonded_lookup[shooter_id] = [
+                member for member in group if member != shooter_id
+            ]
+
+    shooters = {}
+
+    for item in detected:
+        shooter_id = item["id"]
+        color_data = item["color"]
+        center = item.get("screen_center")
+        box = item.get("screen_box")
+
+        shooter = Shooter(
+            id=shooter_id,
+            color=color_data["name"],
+            ammo=item["ammo"],
+            accessible=False,
+            bonded_ids=bonded_lookup.get(shooter_id, []),
+            group_id=group_lookup.get(shooter_id),
+            panel_center=tuple(center) if center else None,
+            panel_box=tuple(box) if box else None,
+            screen_center=None,
+            screen_box=None,
+            screen_center_verified=False,
+        )
+
+        observation = geometry_observations.get(shooter_id)
+
+        if isinstance(observation, dict):
+            if observation.get("verified") is True:
+                required = ("center", "segment", "image_size")
+
+                if all(key in observation for key in required):
+                    result = apply_geometry(
+                        shooter=shooter,
+                        screen_center=observation["center"],
+                        segment=observation["segment"],
+                        image_size=observation["image_size"],
+                        position_verified=True,
+                    )
+                    print(
+                        f"Geometry assigned: {shooter_id} "
+                        f"origin={result['origin']} "
+                        f"direction={result['direction']}"
+                    )
+
+        shooter.accessible = False
+        shooters[shooter_id] = shooter
 
     return shooters
 
 
-def load_panel_inventory(path=DETECTION_FILE, image_dimensions=None):
+def load_panel_slots(path=DETECTION_FILE):
+    """Load validated multi-row panel inventory without inventing shooter data.
+
+    Slot inventory is metadata only. Unrevealed or occluded slots never become
+    Shooter objects or selectable candidates through this function.
+    """
     if not isinstance(path, (str, Path)):
         raise TypeError("path must be a string or Path")
     data = json.loads(Path(path).read_text())
     if not isinstance(data, dict):
         raise ValueError("Shooter detection must be a JSON object")
-    inventory = data.get("panel_inventory")
-    if inventory is None:
-        return None
-    if not isinstance(inventory, dict):
-        raise ValueError("panel_inventory must be an object")
-    rows = inventory.get("rows")
-    columns = inventory.get("columns")
-    slots = inventory.get("slots")
-    if type(rows) is not int or rows < 1:
-        raise ValueError("panel_inventory.rows must be a positive integer")
-    if type(columns) is not int or columns < 1:
-        raise ValueError("panel_inventory.columns must be a positive integer")
-    if not isinstance(slots, list):
-        raise ValueError("panel_inventory.slots must be a list")
+
+    layout = data.get("panel_layout")
+    slots = data.get("panel_slots")
+    if not isinstance(layout, dict):
+        raise ValueError("panel_layout must be an object")
+    rows = layout.get("rows")
+    columns = layout.get("columns")
+    count = layout.get("slot_count")
+    if any(type(value) is not int or value < 1
+           for value in (rows, columns, count)):
+        raise ValueError("Panel layout dimensions and slot count must be positive integers")
+    if rows * columns != count:
+        raise ValueError("Panel layout slot count does not match its dimensions")
+    if not isinstance(slots, list) or len(slots) != count:
+        raise ValueError("panel_slots must match the declared slot count")
+
+    image_dimensions = data.get("image_dimensions")
     if image_dimensions is not None:
-        if (not isinstance(image_dimensions, (list, tuple)) or len(image_dimensions) != 2
-                or any(type(value) is not int or value < 1 for value in image_dimensions)):
+        if (not isinstance(image_dimensions, list) or len(image_dimensions) != 2
+                or any(type(value) is not int or value < 1
+                       for value in image_dimensions)):
             raise ValueError("image_dimensions must contain positive integer width and height")
         image_width, image_height = image_dimensions
     else:
