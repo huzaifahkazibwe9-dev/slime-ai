@@ -5,13 +5,16 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2209 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2212 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for screenshot_diff pure helpers (board_geometry, cell_sample, colour_difference). Fail-closed TypeError/ValueError on bad image/size, invalid bounds/col/row, and malformed/non-finite colour sequences. Pure synthetic valid path produces expected geometry/sample/difference with no side effects and no verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
+
+Previous:
 Added additional edge-case regressions for color_matcher.build_color_match_report and rgb_distance. Fail-closed TypeError/ValueError on non-dict board_data/shooter_data, bad/non-finite/negative threshold, malformed raw_rgb (non-list, empty, non-list/ragged/non-rectangular rows, invalid RGB samples including bool/non-finite/wrong length), malformed visible_shooters (non-list, non-dict items, missing/invalid color dict, bad rgb/name/id/ammo). Pure synthetic valid path leaves inputs unmutated with confirmed_targets=False, gameplay_colour_mapping_verified=False, game_taps_enabled=False; no verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
 
 Previous:
