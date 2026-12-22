@@ -18,6 +18,9 @@ def simulate_batch_schedule(
     for i, rec in enumerate(shooter_records):
         if not isinstance(rec, dict):
             raise TypeError(f"shooter_records[{i}] must be a dict, got {type(rec).__name__}")
+        sid = rec.get("id")
+        if not isinstance(sid, str) or not sid.strip():
+            raise ValueError(f"shooter_records[{i}] must have a non-empty string 'id'")
     if not isinstance(batches, list):
         raise TypeError("batches must be a list of dicts")
     for i, batch in enumerate(batches):
