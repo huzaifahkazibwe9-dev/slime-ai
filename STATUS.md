@@ -5,13 +5,16 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2292 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2299 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**firing_evaluator explicit advisory flags and additional edge-case regressions:** trace_firing_path and evaluate_firing_target now always set gameplay_verified=False, game_taps_enabled=False, live_execution_allowed=False and gameplay_actions_performed=False on their results. Added test_additional_edge_case_firing_evaluator.py covering fail-closed TypeError/ValueError on non-GameState, bad direction (non-str/empty/whitespace/unknown/bool), bad entry_cell (wrong length/non-int/bool/None), bad shooter_colour (empty/whitespace/bool/non-str), plus pure synthetic valid/empty/match/blocked/no-target paths confirming unmutated source state and explicit advisory flags. GAME_TAPS_ENABLED remains False. Full suite: 2299 tests, 0 failures, 17 skipped.
+
+Previous:
 **screenshot_observation_loader additional edge-case regressions:** Added test_additional_edge_case_screenshot_observation_loader.py covering fail-closed TypeError/ValueError on non-int/non-positive level, non-str/Path paths, non-dict observation/shooter data, invalid grid_size/image_size/bounds, board row mismatch, and confirmed valid synthetic path remains advisory (gameplay_verified/game_taps_enabled/vision_classification_verified all False, no mutation). Full suite: 2292 tests, 0 failures, 17 skipped.
 
 Previous:

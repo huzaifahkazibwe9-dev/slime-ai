@@ -39,6 +39,10 @@ def trace_firing_path(state, entry_cell, direction):
                 "colour": colour,
                 "distance": path_length - 1,
                 "direction": direction,
+                "gameplay_verified": False,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_actions_performed": False,
             }
 
         x += dx
@@ -50,6 +54,10 @@ def trace_firing_path(state, entry_cell, direction):
         "colour": None,
         "distance": None,
         "direction": direction,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_actions_performed": False,
     }
 
 
@@ -74,6 +82,10 @@ def evaluate_firing_target(
     if not target["found"]:
         target["colour_match"] = None
         target["status"] = "NO_TARGET"
+        target["gameplay_verified"] = False
+        target["game_taps_enabled"] = False
+        target["live_execution_allowed"] = False
+        target["gameplay_actions_performed"] = False
         return target
 
     if shooter_colour is None:
@@ -89,4 +101,8 @@ def evaluate_firing_target(
             "MATCH" if matches else "BLOCKED_BY_DIFFERENT_COLOUR"
         )
 
+    target["gameplay_verified"] = False
+    target["game_taps_enabled"] = False
+    target["live_execution_allowed"] = False
+    target["gameplay_actions_performed"] = False
     return target

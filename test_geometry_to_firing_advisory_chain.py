@@ -92,8 +92,8 @@ class GeometryToFiringAdvisoryChainTests(unittest.TestCase):
         # Direct trace for additional confirmation
         trace = trace_firing_path(state, first_cell, geometry["direction"])
         self.assertIsInstance(trace, dict)
-        self.assertNotIn("game_taps_enabled", trace)
-        self.assertNotIn("gameplay_verified", trace)
+        self.assertFalse(trace.get("game_taps_enabled", False))
+        self.assertFalse(trace.get("gameplay_verified", False))
         self.assertTrue(trace.get("found"))
 
         # Chain to occupancy_mask (provisional)

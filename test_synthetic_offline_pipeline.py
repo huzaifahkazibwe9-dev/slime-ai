@@ -1690,7 +1690,7 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         path = trace_firing_path(self.minimal_state, (0, 1), "up")
         self.assertIsInstance(path, dict)
         self.assertIn("found", path)
-        self.assertNotIn("game_taps_enabled", path)
+        self.assertFalse(path.get("game_taps_enabled", False))
 
         # Invalid inputs for evaluate_firing_target
         with self.assertRaises(TypeError):
@@ -1708,8 +1708,8 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         result = evaluate_firing_target(self.minimal_state, (0, 1), "up", shooter_colour="red")
         self.assertIsInstance(result, dict)
         self.assertIn("status", result)
-        self.assertNotIn("game_taps_enabled", result)
-        self.assertNotIn("gameplay_actions_performed", result)
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("gameplay_actions_performed", False))
 
         # No private fixtures or gameplay taps involved.
 
@@ -5335,8 +5335,8 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         report = evaluate_firing_target(state, (0, 1), "up", shooter_colour="red")
         self.assertIsInstance(report, dict)
         self.assertIn("status", report)
-        self.assertNotIn("game_taps_enabled", report)  # does not claim taps
-        self.assertNotIn("gameplay_verified", report)
+        self.assertFalse(report.get("game_taps_enabled", False))  # does not claim taps
+        self.assertFalse(report.get("gameplay_verified", False))
         self.assertEqual(state.board, state_copy.board)
         self.assertEqual(list(state.shooters.keys()), list(state_copy.shooters.keys()))
 

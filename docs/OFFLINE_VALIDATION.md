@@ -26,7 +26,9 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: additional edge-case regressions for screenshot_diff pure helpers (board_geometry, cell_sample, colour_difference). Fail-closed TypeError/ValueError on bad image/size, invalid bounds/col/row, and malformed/non-finite colour sequences. Pure synthetic valid path produces expected geometry/sample/difference with no side effects and no verification claims. GAME_TAPS_ENABLED remains False.
+Latest: firing_evaluator.trace_firing_path / evaluate_firing_target now set explicit advisory flags (gameplay_verified=False, game_taps_enabled=False, live_execution_allowed=False, gameplay_actions_performed=False). Added additional edge-case regressions for fail-closed TypeError/ValueError on malformed inputs and pure synthetic unmutated advisory paths (match/blocked/no-target). GAME_TAPS_ENABLED remains False.
+
+Previous: additional edge-case regressions for screenshot_diff pure helpers (board_geometry, cell_sample, colour_difference). Fail-closed TypeError/ValueError on bad image/size, invalid bounds/col/row, and malformed/non-finite colour sequences. Pure synthetic valid path produces expected geometry/sample/difference with no side effects and no verification claims. GAME_TAPS_ENABLED remains False.
 Previous: fail-closed TypeError for non-string selected_colour in powerups.describe_power_up_use and additional edge-case regressions for PowerUpInventory / describe_power_up_use (empty/whitespace colour as unobserved; whitespace names unknown; validate rejects non-str keys and bad values; pure synthetic valid path unmutated with no action/verification claims). GAME_TAPS_ENABLED remains False.
 Previous:
 
