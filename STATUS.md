@@ -1,17 +1,20 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2283 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2292 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**screenshot_observation_loader additional edge-case regressions:** Added test_additional_edge_case_screenshot_observation_loader.py covering fail-closed TypeError/ValueError on non-int/non-positive level, non-str/Path paths, non-dict observation/shooter data, invalid grid_size/image_size/bounds, board row mismatch, and confirmed valid synthetic path remains advisory (gameplay_verified/game_taps_enabled/vision_classification_verified all False, no mutation). Full suite: 2292 tests, 0 failures, 17 skipped.
+
+Previous:
 **command_dispatcher fail-closed hardening:** send_command now catches OSError/TimeoutExpired around subprocess so missing Android tools (e.g. offline CI) return False without crashing. Added test_additional_edge_case_command_dispatcher.py covering TypeError, empty/whitespace, TAP blocked, unknown commands, missing-tool and timeout paths. TAP_ENABLED remains False. Full suite: 2283 tests, 0 failures, 17 skipped.
 
 Previous:
