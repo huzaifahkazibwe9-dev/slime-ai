@@ -5,13 +5,16 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2299 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2307 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**evidence_coordinator.audit_transition additional edge-case regressions:** Added test_additional_edge_case_evidence_coordinator.py covering fail-closed TypeError/ValueError on non-list boards, mismatched/empty dimensions, non-list rows, invalid cells (non-str/None), non-rectangular boards, and invalid is_edge width/dimensions. Pure synthetic valid paths (unchanged, interior change, edge change, suspicious uniform edge) leave source boards unmutated and set explicit advisory flags (transition_verified=False, tile_removals_verified=False, game_taps_enabled=False). GAME_TAPS_ENABLED remains False. Full suite: 2307 tests, 0 failures, 17 skipped.
+
+Previous:
 **firing_evaluator explicit advisory flags and additional edge-case regressions:** trace_firing_path and evaluate_firing_target now always set gameplay_verified=False, game_taps_enabled=False, live_execution_allowed=False and gameplay_actions_performed=False on their results. Added test_additional_edge_case_firing_evaluator.py covering fail-closed TypeError/ValueError on non-GameState, bad direction (non-str/empty/whitespace/unknown/bool), bad entry_cell (wrong length/non-int/bool/None), bad shooter_colour (empty/whitespace/bool/non-str), plus pure synthetic valid/empty/match/blocked/no-target paths confirming unmutated source state and explicit advisory flags. GAME_TAPS_ENABLED remains False. Full suite: 2299 tests, 0 failures, 17 skipped.
 
 Previous:
