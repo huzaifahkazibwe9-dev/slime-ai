@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Additional edge-case regressions for identity_tracker.validate_observations.
 
-Covers non-list observations (TypeError), non-dict items (TypeError),
-bool/non-True verified flags rejected, non-string IDs treated as unknown,
-empty observations list accepted, and confirms pure advisory behaviour:
-inputs not mutated, GAME_TAPS_ENABLED remains False.
-Offline/advisory only. No private fixtures or live data.
+Fail-closed TypeError/ValueError on non-str or empty/whitespace frame_id,
+position_id, and shooter_id. Non-list observations and non-dict items raise
+TypeError. Non-True verified flags produce error records. Pure synthetic
+valid path leaves inputs unmutated with no verification claims.
+GAME_TAPS_ENABLED remains False. Offline/advisory only.
+No private fixtures. No gameplay taps.
 """
 
 import copy
@@ -38,6 +39,15 @@ class AdditionalIdentityTrackerEdgeCases(unittest.TestCase):
         with self.assertRaises(TypeError):
             validate_observations([42, self.valid_obs[0]], self.shooters, self.positions)
 
+    def test_rejects_non_string_or_empty_ids(self):
+        for field in ("frame_id", "position_id", "shooter_id"):
+            for bad in (None, 123, True, False, 1.5, [], {}, b"id", "", "   ", "\t"):
+                with self.subTest(field=field, bad=repr(bad)):
+                    obs = copy.deepcopy(self.valid_obs)
+                    obs[0][field] = bad
+                    with self.assertRaises((TypeError, ValueError)):
+                        validate_observations(obs, self.shooters, self.positions)
+
     def test_bool_verified_false_is_rejected(self):
         obs = copy.deepcopy(self.valid_obs)
         obs[0]["verified"] = False
@@ -52,15 +62,14 @@ class AdditionalIdentityTrackerEdgeCases(unittest.TestCase):
                 errors = validate_observations(obs, self.shooters, self.positions)
                 self.assertTrue(any("unverified identity" in e for e in errors))
 
-    def test_non_string_position_id_treated_as_unknown(self):
+    def test_unknown_string_ids_produce_errors(self):
         obs = copy.deepcopy(self.valid_obs)
-        obs[0]["position_id"] = 123
+        obs[0]["position_id"] = "unknown-p"
         errors = validate_observations(obs, self.shooters, self.positions)
         self.assertTrue(any("unknown position" in e for e in errors))
 
-    def test_non_string_shooter_id_treated_as_unknown(self):
         obs = copy.deepcopy(self.valid_obs)
-        obs[0]["shooter_id"] = True
+        obs[0]["shooter_id"] = "unknown-s"
         errors = validate_observations(obs, self.shooters, self.positions)
         self.assertTrue(any("unknown shooter" in e for e in errors))
 

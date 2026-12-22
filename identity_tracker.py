@@ -46,9 +46,19 @@ def validate_observations(observations, shooters=None, positions=None):
         position_id = observation.get("position_id")
         shooter_id = observation.get("shooter_id")
 
-        if not frame_id:
-            errors.append(f"Observation {index}: missing frame_id")
-            continue
+        for name, value in (
+            ("frame_id", frame_id),
+            ("position_id", position_id),
+            ("shooter_id", shooter_id),
+        ):
+            if not isinstance(value, str):
+                raise TypeError(
+                    f"Observation {index}: {name} must be a non-empty string"
+                )
+            if not value.strip():
+                raise ValueError(
+                    f"Observation {index}: {name} must be a non-empty string"
+                )
 
         if position_id not in positions:
             errors.append(

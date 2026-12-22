@@ -12,6 +12,9 @@ Last updated: 2026-12-22
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Strengthened identity_tracker.validate_observations to fail-closed TypeError/ValueError on non-str or empty/whitespace frame_id, position_id, and shooter_id. Updated existing and additional edge-case regressions. Pure synthetic valid path leaves inputs unmutated with no verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
+
+Previous:
 Strengthened accessibility_utils.normalize_accessible_ids to fail-closed on bool items, non-str/non-int items, and empty/whitespace string IDs (in addition to existing container rejections). Added additional edge-case regressions. Pure synthetic valid path produces a set of string IDs with no side effects and no verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
 
 Previous:

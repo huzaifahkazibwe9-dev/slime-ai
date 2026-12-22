@@ -63,14 +63,14 @@ class IdentityTrackerValidationTests(unittest.TestCase):
     def test_missing_frame_id_rejected(self):
         obs = self._obs()
         obs["frame_id"] = ""
-        errors = validate_observations([obs], self.shooters, self.positions)
-        self.assertTrue(any("missing frame_id" in e for e in errors))
+        with self.assertRaises(ValueError):
+            validate_observations([obs], self.shooters, self.positions)
 
     def test_none_frame_id_rejected(self):
         obs = self._obs()
         obs["frame_id"] = None
-        errors = validate_observations([obs], self.shooters, self.positions)
-        self.assertTrue(any("missing frame_id" in e for e in errors))
+        with self.assertRaises(TypeError):
+            validate_observations([obs], self.shooters, self.positions)
 
     def test_unknown_position_rejected(self):
         errors = validate_observations(
