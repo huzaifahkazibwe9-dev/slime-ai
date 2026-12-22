@@ -5,13 +5,16 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2212 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2215 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Strengthened accessibility_utils.normalize_accessible_ids to fail-closed on bool items, non-str/non-int items, and empty/whitespace string IDs (in addition to existing container rejections). Added additional edge-case regressions. Pure synthetic valid path produces a set of string IDs with no side effects and no verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
+
+Previous:
 Added additional edge-case regressions for screenshot_diff pure helpers (board_geometry, cell_sample, colour_difference). Fail-closed TypeError/ValueError on bad image/size, invalid bounds/col/row, and malformed/non-finite colour sequences. Pure synthetic valid path produces expected geometry/sample/difference with no side effects and no verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
 
 Previous:
