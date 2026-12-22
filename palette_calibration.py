@@ -41,8 +41,14 @@ def calibrate_palette(board, rgb, shooters):
     profiles = defaultdict(list)
     for y, row in enumerate(board):
         for x, colour in enumerate(row):
-            if isinstance(colour, str):
-                profiles[colour].append(rgb_arr[y, x])
+            if colour is None:
+                continue
+            if type(colour) is bool or not isinstance(colour, str) or not colour.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({y}, {x}): {colour!r}. "
+                    "Expected non-empty non-whitespace string or None."
+                )
+            profiles[colour].append(rgb_arr[y, x])
 
     reports = []
     for shooter in shooters:

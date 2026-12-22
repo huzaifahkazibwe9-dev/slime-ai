@@ -97,5 +97,35 @@ class PaletteCalibrationAdditionalEdgeCases(unittest.TestCase):
         self.assertFalse(reports[0]["game_taps_enabled"])
 
 
+        for bad in ("", "   ", "\t", True, 42, ["red"]):
+            board = [["red", bad], ["blue", "red"]]
+            with self.subTest(bad=repr(bad)):
+                with self.assertRaises(ValueError):
+                    calibrate_palette(board, self.valid_rgb, self.valid_shooters)
+
+        board = [["red", None], [None, "blue"]]
+        reports = calibrate_palette(board, self.valid_rgb, self.valid_shooters)
+        self.assertEqual(len(reports), 1)
+        self.assertFalse(reports[0]["game_taps_enabled"])
+        self.assertFalse(reports[0]["gameplay_verified"])
+
+
+
+    def test_rejects_whitespace_and_empty_colour_labels(self):
+        for bad in ("", "   ", "	", True, 42, ["red"]):
+            board = [["red", bad], ["blue", "red"]]
+            with self.subTest(bad=repr(bad)):
+                with self.assertRaises(ValueError):
+                    calibrate_palette(board, self.valid_rgb, self.valid_shooters)
+
+    def test_accepts_none_as_empty_cell(self):
+        board = [["red", None], [None, "blue"]]
+        reports = calibrate_palette(board, self.valid_rgb, self.valid_shooters)
+        self.assertEqual(len(reports), 1)
+        self.assertFalse(reports[0]["game_taps_enabled"])
+        self.assertFalse(reports[0]["gameplay_verified"])
+
 if __name__ == "__main__":
     unittest.main()
+
+
