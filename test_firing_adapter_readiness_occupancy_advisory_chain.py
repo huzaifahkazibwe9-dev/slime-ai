@@ -62,9 +62,10 @@ class FiringAdapterReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertIsInstance(result, dict)
         self.assertIn("status", result)
         self.assertIn("simulator_direction", result)
-        # Evaluation itself does not set gameplay flags
-        self.assertNotIn("gameplay_verified", result)
+        # Evaluation itself does not set gameplay flags to True
+        self.assertFalse(result.get("gameplay_verified", False))
         self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("live_execution_allowed", False))
 
         # Source state not mutated
         self.assertEqual(self.state.board, self.original_state.board)

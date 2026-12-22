@@ -44,6 +44,10 @@ def evaluate_lane_target(state, simulator_direction, lane, shooter_colour=None):
     result["simulator_direction"] = simulator_direction
     result["lane"] = lane
     result["entry_cell"] = entry_cell
+    # Explicit advisory / safety flags: never claim verification or enable taps.
+    result["game_taps_enabled"] = False
+    result["gameplay_verified"] = False
+    result["live_execution_allowed"] = False
     return result
 
 

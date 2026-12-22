@@ -76,9 +76,10 @@ class GeometryToFiringAdvisoryChainTests(unittest.TestCase):
 
         result = evaluate_lane_target(state, simulator_direction, lane, "red")
         self.assertIsInstance(result, dict)
-        # Adapter does not claim gameplay verification or taps
-        self.assertNotIn("game_taps_enabled", result)
-        self.assertNotIn("gameplay_verified", result)
+        # Adapter does not claim gameplay verification or taps (explicit False)
+        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result.get("live_execution_allowed", False))
         self.assertEqual(result.get("status"), "MATCH")
         self.assertEqual(result.get("cell"), first_cell)
         # Inputs not mutated
