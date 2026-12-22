@@ -115,6 +115,11 @@ def describe_power_up_use(name, *, selected_colour=None, board_circle=None,
         return {"eligible": True, "effect": "select_any_board_circle_to_conveyor",
                 "board_circle": board_circle, "visibility_bypass": True,
                 "game_action_performed": False}
+    if selected_colour is not None and not isinstance(selected_colour, str):
+        raise TypeError("selected_colour must be a string or None")
+    if selected_colour is not None and not selected_colour.strip():
+        return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED"}
+
     if selected_colour is None:
         return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED"}
     effect = POWER_UPS[name]["effect"]

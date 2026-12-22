@@ -5,13 +5,17 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2198 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2203 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added fail-closed TypeError for non-string selected_colour in powerups.describe_power_up_use and additional edge-case regressions for PowerUpInventory / describe_power_up_use. Empty/whitespace selected_colour treated as TARGET_COLOUR_UNOBSERVED; whitespace/empty names treated as UNKNOWN_POWER_UP; validate rejects non-str keys and bad numeric values (bool/float/negative). Pure synthetic valid path leaves inventory unmutated with purchase_performed=False / game_action_performed=False and no verification claims; GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
+
+Previous:
+
 Added fail-closed validation and additional edge-case regressions for learner.Learner.confidence and history. TypeError on non-string rule for confidence; ValueError on non-positive-int / bool / non-int limit for history (None treated as effectively unlimited). Pure synthetic valid path records/computes without verification claims; GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
 
 Previous:

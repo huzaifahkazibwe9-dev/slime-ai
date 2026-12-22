@@ -23,6 +23,9 @@ This checklist tracks offline-verifiable work toward a reliable puzzle-solving s
 Items marked **Blocked** require human evidence or private data that is not present in the public repository.
 
 ## Offline unit tests
+- [x] Latest verified local baseline: **2203 tests collected, 2186 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding fail-closed selected_colour validation and additional edge-case regressions for powerups.PowerUpInventory / describe_power_up_use)
+- [x] Previous verified local baseline: **2198 tests collected, 2181 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for learner.Learner.confidence / history)
+
 - [x] Full unit suite runs with 0 failures
 
 - [x] Latest verified local baseline: **2065 tests collected, 2048 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-21; after adding additional edge-case regressions for board_loader.load_board)
