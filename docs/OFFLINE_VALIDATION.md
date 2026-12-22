@@ -10,7 +10,9 @@ This document records the current offline, independently verifiable status of th
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
 
-Verified baseline updated 2026-12-22: Ran 2260 tests, 0 failures, 17 skipped (OK). Latest: palette_calibration colour-label hardening (reject empty/whitespace/bool/non-string board labels; accept None). Two new edge-case regressions. GAME_TAPS_ENABLED remains False.
+Verified baseline updated 2026-12-22: Ran 2267 tests, 0 failures, 17 skipped (OK). Latest: edge_change_guard rejects non-list rows (TypeError) and additional edge-case regressions (fail-closed, unmutated advisory path, board_transition_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
+
+Previous: palette_calibration colour-label hardening (reject empty/whitespace/bool/non-string board labels; accept None). Two new edge-case regressions. GAME_TAPS_ENABLED remains False.
 
 Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that are not in the public repository. They are not counted as passing.
 
@@ -65,4 +67,6 @@ python -m unittest discover
 
 All tests are offline and use only synthetic or public fixtures.
 
-Verified baseline updated 2026-12-22: Ran 2260 tests, 0 failures, 17 skipped (OK). Latest: palette_calibration colour-label hardening (reject empty/whitespace/bool/non-string board labels; accept None). Two new edge-case regressions. GAME_TAPS_ENABLED remains False.
+Verified baseline updated 2026-12-22: Ran 2267 tests, 0 failures, 17 skipped (OK). Latest: edge_change_guard rejects non-list rows (TypeError) and additional edge-case regressions (fail-closed, unmutated advisory path, board_transition_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
+
+Previous: palette_calibration colour-label hardening (reject empty/whitespace/bool/non-string board labels; accept None). Two new edge-case regressions. GAME_TAPS_ENABLED remains False.

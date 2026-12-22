@@ -22,6 +22,13 @@ def inspect_edge_changes(previous, current):
     if len(previous) != len(current):
         raise ValueError("Board row counts differ")
 
+    for board_name, board in (("previous", previous), ("current", current)):
+        for i, row in enumerate(board):
+            if not isinstance(row, list):
+                raise TypeError(
+                    f"Board row {i} in {board_name} must be a list of cells"
+                )
+
     rows = len(previous)
     cols = len(previous[0])
 

@@ -1,3 +1,4 @@
+- [x] Verified local baseline: **Ran 2267 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after edge_change_guard non-list-row TypeError hardening and additional edge-case regressions)
 - [x] Verified local baseline: **Ran 2233 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for capture_provenance.parse_exif_capture_time / parse_aware_capture_timestamp / validate_capture_session_id)
 
 - [x] Previous verified local baseline: **Ran 2230 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for persistent_transition)
