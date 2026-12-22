@@ -5,13 +5,16 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2222 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2230 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for persistent_transition.persistent_transition. Fail-closed TypeError/ValueError on non-dict observations, mismatched image_size/grid_size/bounds, invalid grid/image/bounds (bool, non-positive, wrong length, non-finite), bad thresholds (bool/negative/non-finite/non-numeric), malformed/missing/ragged/invalid RGB grids and samples. Pure synthetic valid path leaves inputs unmutated with persistent_changes_are_candidates_only=True, tile_removals_verified=False, board_transition_verified=False, game_taps_enabled=False; no verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
+
+Previous:
 Added additional edge-case regressions for snapshot_sync.synchronise_audit, synchronise_bundle, validate_capture_freshness and _parse_aware_timestamp. Fail-closed TypeError/ValueError on non-dict board/observations, non-string non-None timestamps, invalid/naive/empty timestamps, bad now datetime, and non-finite/negative thresholds. Pure synthetic valid path confirms synchronised=True with game_taps_enabled=False, warning present, and inputs unmutated. No verification claims. GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
 
 Previous:
