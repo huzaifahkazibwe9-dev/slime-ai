@@ -1,4 +1,4 @@
-- [x] Verified local baseline: **Ran 2215 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after strengthening identity_tracker.validate_observations fail-closed ID checks and accessibility_utils.normalize_accessible_ids with additional edge-case regressions)
+- [x] Verified local baseline: **Ran 2222 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for snapshot_sync.synchronise_audit / validate_capture_freshness and strengthening identity_tracker ID validation)
 
 - [x] Previous verified local baseline: **Ran 2203 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for powerups.describe_power_up_use / PowerUpInventory)
 

@@ -10,7 +10,7 @@ This document records the current offline, independently verifiable status of th
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
 
-Verified baseline updated 2026-12-22: Ran 2215 tests, 0 failures, 17 skipped (OK). Latest: identity_tracker ID fail-closed hardening.
+Verified baseline updated 2026-12-22: Ran 2222 tests, 0 failures, 17 skipped (OK). Latest: additional edge-case regressions for snapshot_sync (synchronise_audit, synchronise_bundle, validate_capture_freshness, _parse_aware_timestamp). Fail-closed TypeError/ValueError on non-dict inputs, bad timestamps, bad now, non-finite thresholds. Pure synthetic valid path synchronised=True, game_taps_enabled=False, inputs unmutated. GAME_TAPS_ENABLED remains False.
 
 Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that are not in the public repository. They are not counted as passing.
 
@@ -65,4 +65,4 @@ python -m unittest discover
 
 All tests are offline and use only synthetic or public fixtures.
 
-Verified baseline updated 2026-12-22: Ran 2215 tests, 0 failures, 17 skipped (OK). Latest: identity_tracker ID fail-closed hardening.
+Verified baseline updated 2026-12-22: Ran 2222 tests, 0 failures, 17 skipped (OK). Latest: additional edge-case regressions for snapshot_sync (synchronise_audit, synchronise_bundle, validate_capture_freshness, _parse_aware_timestamp). Fail-closed TypeError/ValueError on non-dict inputs, bad timestamps, bad now, non-finite thresholds. Pure synthetic valid path synchronised=True, game_taps_enabled=False, inputs unmutated. GAME_TAPS_ENABLED remains False.
