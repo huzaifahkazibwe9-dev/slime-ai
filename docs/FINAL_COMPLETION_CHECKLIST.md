@@ -1,3 +1,5 @@
+- [x] Verified local baseline: **2187 tests collected, 2170 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for planner.plan_next_move / available_groups)
+
 - [x] Verified local baseline: **2181 tests collected, 2164 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for GameState select_group / transfer_from_storage / validate and LifeState)
 
 - [x] Verified local baseline: **2164 tests collected, 2147 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for multi_batch_planner.simulate_batch_schedule and strengthening id validation)

@@ -10,7 +10,7 @@ This document records the current offline, independently verifiable status of th
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
 
-Verified baseline updated 2026-12-22: 2181 collected, 2164 passed, 0 failures, 17 skipped.
+Verified baseline updated 2026-12-22: 2187 collected, 2170 passed, 0 failures, 17 skipped.
 
 Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that are not in the public repository. They are not counted as passing.
 
@@ -22,6 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
+Latest: additional edge-case regressions for planner.plan_next_move / available_groups (fail-closed TypeError on non-GameState and non-dict optional reports; invalid GameState content returns None without mutation; pure synthetic valid path leaves source state unmutated with no gameplay_verified / live_execution_allowed claims). GAME_TAPS_ENABLED remains False.
+Previous:
 Latest: additional edge-case regressions for capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule (fail-closed TypeError/ValueError on non-GameState, invalid GameState content, malformed precomputed board_plan; pure synthetic valid path leaves source state unmutated with source_state_unchanged=True, full_level_complete=False, live_level_completion_verified=False, evidence_verified=False, live_execution_allowed=False, gameplay_actions_performed=False, game_taps_enabled=False; no gameplay verification claims). GAME_TAPS_ENABLED remains False.
 Previous:
 Latest: additional edge-case regressions for multi_batch_planner.simulate_batch_schedule and strengthened fail-closed validation (non-empty string 'id' required). Fail-closed TypeError/ValueError on non-list shooter_records/batches, non-dict items, missing/invalid/empty/whitespace/non-str id, bad storage_occupied, non-bool allow_storage_reactivation, bad config. Pure synthetic valid path leaves source records unmutated with live_execution_allowed=False / gameplay_actions_performed=False / timing_calibrated_to_game=False; no gameplay verification claims. GAME_TAPS_ENABLED remains False.
@@ -57,4 +59,4 @@ python -m unittest discover
 
 All tests are offline and use only synthetic or public fixtures.
 
-Verified baseline updated 2026-12-22: 2181 collected, 2164 passed, 0 failures, 17 skipped.
+Verified baseline updated 2026-12-22: 2187 collected, 2170 passed, 0 failures, 17 skipped.
