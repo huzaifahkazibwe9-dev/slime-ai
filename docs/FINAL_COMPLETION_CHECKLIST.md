@@ -1,4 +1,4 @@
-- [x] Verified local baseline: **2168 tests collected, 2151 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule)
+- [x] Verified local baseline: **2181 tests collected, 2164 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for GameState select_group / transfer_from_storage / validate and LifeState)
 
 - [x] Verified local baseline: **2164 tests collected, 2147 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for multi_batch_planner.simulate_batch_schedule and strengthening id validation)
 

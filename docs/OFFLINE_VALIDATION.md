@@ -10,7 +10,7 @@ This document records the current offline, independently verifiable status of th
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
 
-Verified baseline updated 2026-12-22: 2168 collected, 2151 passed, 0 failures, 17 skipped.
+Verified baseline updated 2026-12-22: 2181 collected, 2164 passed, 0 failures, 17 skipped.
 
 Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that are not in the public repository. They are not counted as passing.
 
@@ -57,4 +57,4 @@ python -m unittest discover
 
 All tests are offline and use only synthetic or public fixtures.
 
-Verified baseline updated 2026-12-22: 2168 collected, 2151 passed, 0 failures, 17 skipped.
+Verified baseline updated 2026-12-22: 2181 collected, 2164 passed, 0 failures, 17 skipped.

@@ -5,13 +5,16 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **2168 tests collected, 2151 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2181 tests collected, 2164 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added additional edge-case regressions for GameState select_group, transfer_from_storage, validate, can_add_to_conveyor and LifeState non-finite timestamps. Fail-closed returns False or reports errors on unknown/inaccessible shooters, full conveyor, empty/ragged boards, invalid colour labels, asymmetric bonds, oversized bonded groups, non-positive conveyor counts, and non-finite timestamps (state unchanged). Pure synthetic valid path mutates only as expected for select_group (accessible disabled, added to conveyor). No gameplay verification claims. GAME_TAPS_ENABLED remains False.
+
+Previous:
 Added additional edge-case regressions for capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule. Fail-closed TypeError/ValueError on non-GameState, invalid GameState content (empty/ragged boards), malformed precomputed board_plan (non-dict, non-list sequence, empty/whitespace group_id, non-dict sequence items). Pure synthetic valid path leaves source state unmutated with source_state_unchanged=True, full_level_complete=False, live_level_completion_verified=False, evidence_verified=False, live_execution_allowed=False, gameplay_actions_performed=False, game_taps_enabled=False; no gameplay verification claims. GAME_TAPS_ENABLED remains False.
 
 Previous:
