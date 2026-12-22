@@ -31,16 +31,22 @@ def send_command(command):
         print("REJECTED: Unknown command:", command)
         return False
 
-    result = subprocess.run(
-        [
-            "am",
-            "broadcast",
-            "-a", ACTION,
-            "--es", "command", command
-        ],
-        capture_output=True,
-        text=True
-    )
+    try:
+        result = subprocess.run(
+            [
+                "am",
+                "broadcast",
+                "-a", ACTION,
+                "--es", "command", command
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        # Fail closed: Android tools may be absent in offline environments.
+        print("Communication error:", exc)
+        return False
 
     if result.returncode != 0:
         print("Communication error:", result.stderr)

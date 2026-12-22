@@ -5,13 +5,16 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2274 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2283 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**command_dispatcher fail-closed hardening:** send_command now catches OSError/TimeoutExpired around subprocess so missing Android tools (e.g. offline CI) return False without crashing. Added test_additional_edge_case_command_dispatcher.py covering TypeError, empty/whitespace, TAP blocked, unknown commands, missing-tool and timeout paths. TAP_ENABLED remains False. Full suite: 2283 tests, 0 failures, 17 skipped.
+
+Previous:
 **firing_adapter explicit advisory flags:** `evaluate_lane_target` now always sets `game_taps_enabled=False`, `gameplay_verified=False` and `live_execution_allowed=False` on its result. Added `test_additional_edge_case_firing_adapter.py` covering fail-closed TypeError/ValueError on non-GameState, bad direction (non-str/empty/whitespace/unknown), bad lane (non-int/bool/out-of-range), bad shooter_colour, plus pure synthetic valid/empty paths confirming unmutated state and advisory-only flags. Updated two existing advisory-chain tests to assert the explicit False values. Full suite now: 2274 tests, 0 failures, 17 skipped. Offline/advisory only. No private fixtures. GAME_TAPS_ENABLED remains False.
 
 Previous: edge_change_guard non-list-row hardening.

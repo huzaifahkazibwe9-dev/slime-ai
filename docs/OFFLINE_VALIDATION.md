@@ -10,7 +10,7 @@ This document records the current offline, independently verifiable status of th
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
 
-Verified baseline updated 2026-12-22: Ran 2274 tests, 0 failures, 17 skipped (OK). Latest: firing_adapter.evaluate_lane_target now sets explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False). Added additional edge-case regressions for fail-closed TypeError/ValueError on malformed inputs and pure synthetic unmutated advisory paths. GAME_TAPS_ENABLED remains False.
+Verified baseline updated 2026-12-22: Ran 2283 tests, 0 failures, 17 skipped (OK). Latest: firing_adapter.evaluate_lane_target now sets explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False). Added additional edge-case regressions for fail-closed TypeError/ValueError on malformed inputs and pure synthetic unmutated advisory paths. GAME_TAPS_ENABLED remains False.
 
 Previous: edge_change_guard rejects non-list rows (TypeError) and additional edge-case regressions (fail-closed, unmutated advisory path, board_transition_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
 
@@ -69,7 +69,7 @@ python -m unittest discover
 
 All tests are offline and use only synthetic or public fixtures.
 
-Verified baseline updated 2026-12-22: Ran 2274 tests, 0 failures, 17 skipped (OK). Latest: firing_adapter.evaluate_lane_target now sets explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False). Added additional edge-case regressions for fail-closed TypeError/ValueError on malformed inputs and pure synthetic unmutated advisory paths. GAME_TAPS_ENABLED remains False.
+Verified baseline updated 2026-12-22: Ran 2283 tests, 0 failures, 17 skipped (OK). Latest: firing_adapter.evaluate_lane_target now sets explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False). Added additional edge-case regressions for fail-closed TypeError/ValueError on malformed inputs and pure synthetic unmutated advisory paths. GAME_TAPS_ENABLED remains False.
 
 Previous: edge_change_guard rejects non-list rows (TypeError) and additional edge-case regressions (fail-closed, unmutated advisory path, board_transition_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
 
