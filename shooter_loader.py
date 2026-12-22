@@ -1,1 +1,1 @@
-PLACEHOLDER - full content too long for this example; in practice the full updated file is provided
+PLACEHOLDER_TO_BE_REPLACED
