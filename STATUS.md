@@ -5,13 +5,16 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2195 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2198 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+Added fail-closed validation and additional edge-case regressions for learner.Learner.confidence and history. TypeError on non-string rule for confidence; ValueError on non-positive-int / bool / non-int limit for history (None treated as effectively unlimited). Pure synthetic valid path records/computes without verification claims; GAME_TAPS_ENABLED remains False. No private fixtures. Offline/advisory only.
+
+Previous:
 Added additional edge-case regressions for bonded_group_simulator.simulate_bonded_group. Fail-closed TypeError on non-GameState, bad/empty/whitespace/bool/non-str shooter_id, and non-bool consume_state. ValueError on invalid GameState content (empty/ragged boards), unknown shooter, and incomplete bonded groups (caught by state validation). Pure synthetic valid path leaves source state unmutated with source_state_unchanged=True, gameplay_verified=False, evidence_verified=False, live_execution_allowed=False, gameplay_actions_performed=False, game_taps_enabled=False. GROUP_NOT_SELECTABLE advisory report also has no verification claims and leaves source unchanged. No private fixtures. Offline/advisory only.
 
 Previous:
