@@ -5,14 +5,16 @@ Last updated: 2026-12-22
 
 ## Current offline verification baseline
 
-- Full unit suite: **2148 tests collected, 2131 passed, 0 failures, 17 skipped** (python -m unittest discover)
+- Full unit suite: **2155 tests collected, 2138 passed, 0 failures, 17 skipped** (python -m unittest discover)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-Added additional edge-case regressions for dynamic_board_simulator.inspect_lane / simulate_dynamic_board (fail-closed TypeError/ValueError on non-GameState, bad/empty/whitespace/bool shooter_id, unknown shooter, invalid direction, invalid GameState content, non-positive/non-int/bool max_shots, non-bool consume_state; pure synthetic valid path leaves source state unmutated with source_state_unchanged=True, gameplay_verified=False, live_execution_allowed=False, gameplay_actions_performed=False, game_taps_enabled=False; no gameplay verification claims).
+Added additional edge-case regressions for dynamic_multi_batch.simulate_dynamic_multi_batch (fail-closed TypeError/ValueError on non-GameState, invalid GameState content, non-list batches, bad config, non-bool allow_storage_reactivation, non-callable accessibility_resolver; pure synthetic valid path leaves source state unmutated with source_state_unchanged=True, full_level_complete=False, live_level_completion_verified=False, conveyor_timing_calibrated=False, evidence_verified=False, live_execution_allowed=False, gameplay_actions_performed=False, game_taps_enabled=False; no gameplay verification claims).
+
+Previous: Added additional edge-case regressions for dynamic_board_simulator.inspect_lane / simulate_dynamic_board (fail-closed TypeError/ValueError on non-GameState, bad/empty/whitespace/bool shooter_id, unknown shooter, invalid direction, invalid GameState content, non-positive/non-int/bool max_shots, non-bool consume_state; pure synthetic valid path leaves source state unmutated with source_state_unchanged=True, gameplay_verified=False, live_execution_allowed=False, gameplay_actions_performed=False, game_taps_enabled=False; no gameplay verification claims).
 
 Previous: Added additional edge-case regressions for sequential_firing_simulator.validate_board / validate_shooter / simulate_sequence (fail-closed TypeError/ValueError on non-list boards, empty/ragged boards, non-list rows, non-string/bool/None/whitespace cells, non-dict shooters, missing required fields, invalid direction/lane/colour/ammo including bool/non-int/negative/whitespace; pure synthetic valid path leaves inputs unmutated with gameplay_actions_performed=False / original_board_unchanged=True; no gameplay verification claims).
 

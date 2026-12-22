@@ -1,3 +1,5 @@
+- [x] Verified local baseline: **2155 tests collected, 2138 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for dynamic_multi_batch.simulate_dynamic_multi_batch)
+
 - [x] Verified local baseline: **2148 tests collected, 2131 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for dynamic_board_simulator.inspect_lane / simulate_dynamic_board)
 
 - [x] Verified local baseline: **2137 tests collected, 2120 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for sequential_firing_simulator.validate_board / validate_shooter / simulate_sequence)
