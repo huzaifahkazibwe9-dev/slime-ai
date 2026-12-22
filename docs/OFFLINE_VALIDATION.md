@@ -10,7 +10,7 @@ This document records the current offline, independently verifiable status of th
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
 
-Verified baseline updated 2026-12-22: Ran 2203 tests, 0 failures, 17 skipped (OK).
+Verified baseline updated 2026-12-22: Ran 2209 tests, 0 failures, 17 skipped (OK).
 
 Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that are not in the public repository. They are not counted as passing.
 
@@ -22,7 +22,8 @@ Skipped tests are evidence-gated on private Level 39 / conveyor fixtures that ar
 - Source inputs (boards, GameState, observations) are not mutated by advisory functions.
 
 ## Synthetic advisory chains
-Latest: fail-closed TypeError for non-string selected_colour in powerups.describe_power_up_use and additional edge-case regressions for PowerUpInventory / describe_power_up_use (empty/whitespace colour as unobserved; whitespace names unknown; validate rejects non-str keys and bad values; pure synthetic valid path unmutated with no action/verification claims). GAME_TAPS_ENABLED remains False.
+Latest: additional edge-case regressions for color_matcher.build_color_match_report / rgb_distance (fail-closed TypeError/ValueError on non-dict inputs, bad threshold, malformed raw_rgb including invalid RGB samples, malformed visible_shooters including bad colour/id/ammo; pure synthetic valid path leaves inputs unmutated with confirmed_targets=False / gameplay_colour_mapping_verified=False / game_taps_enabled=False; no verification claims). GAME_TAPS_ENABLED remains False.
+Previous: fail-closed TypeError for non-string selected_colour in powerups.describe_power_up_use and additional edge-case regressions for PowerUpInventory / describe_power_up_use (empty/whitespace colour as unobserved; whitespace names unknown; validate rejects non-str keys and bad values; pure synthetic valid path unmutated with no action/verification claims). GAME_TAPS_ENABLED remains False.
 Previous:
 
 Latest: fail-closed validation and additional edge-case regressions for learner.Learner.confidence / history (TypeError on non-string rule; ValueError on invalid limit; None allowed as large limit; pure synthetic valid path has no verification claims). GAME_TAPS_ENABLED remains False.
@@ -64,4 +65,4 @@ python -m unittest discover
 
 All tests are offline and use only synthetic or public fixtures.
 
-Verified baseline updated 2026-12-22: Ran 2203 tests, 0 failures, 17 skipped (OK).
+Verified baseline updated 2026-12-22: Ran 2209 tests, 0 failures, 17 skipped (OK).

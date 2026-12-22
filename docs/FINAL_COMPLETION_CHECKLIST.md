@@ -1,3 +1,7 @@
+- [x] Verified local baseline: **Ran 2209 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for color_matcher.build_color_match_report / rgb_distance)
+
+- [x] Previous verified local baseline: **Ran 2203 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for powerups.describe_power_up_use / PowerUpInventory)
+
 - [x] Verified local baseline: **Ran 2195 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for bonded_group_simulator.simulate_bonded_group)
 
 - [x] Previous verified local baseline: **2187 tests collected, 2170 passed, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-22; after adding additional edge-case regressions for planner.plan_next_move / available_groups)
