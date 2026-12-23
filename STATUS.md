@@ -5,13 +5,16 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2363 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2366 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**storage_rule_audit additional edge-case regressions:** Added test_additional_edge_case_storage_rule_audit.py covering the pure source-inspection path that always returns advisory flags (live_execution_enabled=False, gameplay_rule_verified=False) and UNVERIFIED_KEEP_DISABLED policy. Fail-closed OSError path on report write is handled without aborting the audit checks. Full suite: 2366 tests, 0 failures, 17 skipped.
+
+Previous:
 **solver additional edge-case regressions:** Added test_additional_edge_case_solver.py covering fail-closed TypeError on non-GameState and malformed shooter_id. Pure synthetic paths exercise unknown shooter, missing/invalid ammo, invalid direction, unrevealed invalid colour, matching removal, blocking, successive shots, and no-target cases. Source state is mutated only on successful removal (as expected for the simulator). No gameplay verification flags exist or are claimed. GAME_TAPS_ENABLED remains False. Full suite: 2363 tests, 0 failures, 17 skipped.
 
 Previous:
