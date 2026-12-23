@@ -5,13 +5,16 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2334 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2342 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**readiness_coordinator additional edge-case regressions:** Added test_additional_edge_case_readiness_coordinator.py covering fail-closed TypeError on non-GameState and non-dict audit/calibration/identity/firing reports, non-string read_json names, and non-path main() arguments. Pure synthetic valid assess paths leave source GameState unmutated and always force game_taps_enabled=False, autonomous_play_ready=False, and live_execution_blockers. GAME_TAPS_ENABLED remains False. Full suite: 2342 tests, 0 failures, 17 skipped.
+
+Previous:
 **orchestration additional edge-case regressions:** Added test_additional_edge_case_orchestration.py covering fail-closed TypeError on non-dict evidence reports, non-bool shooter_capture_verified, and non-GameState / bad path types for diagnostics and run_orchestration. Pure synthetic empty-state diagnostic paths leave source state unmutated and always set game_taps_enabled=False, live_execution_allowed=False, gameplay_actions_performed=False, evidence_verified=False. evidence_status always forces advisory flags even when input reports claim otherwise. GAME_TAPS_ENABLED remains False. Full suite: 2334 tests, 0 failures, 17 skipped.
 
 Previous:
