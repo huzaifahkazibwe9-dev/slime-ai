@@ -1,17 +1,21 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2411 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2413 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**vision pure classification boundary regressions:** Added hue, saturation and value boundary cases to test_vision_pure.py for classify_rgb. Confirms correct advisory colour labels near the documented thresholds (red/orange, orange/yellow, yellow/green, green/cyan, cyan/blue, blue/purple, purple/pink, dark/white/gray). Pure in-memory RGB triples only; no private fixtures or filesystem access. GAME_TAPS_ENABLED remains False. Full suite: 2413 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **safety flags regression further expansion:** Added test_screenshot_diff_sequential_order_modules_keep_advisory_only covering screenshot_diff, sequential_firing_simulator and shooter_order_planner. All keep GAME_TAPS_ENABLED / GAMEPLAY_VERIFIED / live_execution_enabled / actions_performed false. Pure fail-closed and synthetic calls only (colour_difference, board_geometry, simulate_sequence, plan_orders). GAME_TAPS_ENABLED remains False. Full suite: 2411 tests, 0 failures, 17 skipped.
 
 Previous:

@@ -56,6 +56,39 @@ class VisionClassifyRgbTests(unittest.TestCase):
         self.assertEqual(classify_rgb([200, 200, 200]), "white")
         self.assertEqual(classify_rgb([100, 100, 100]), "gray")
 
+    def test_classifies_hue_boundaries(self):
+        # Near red/orange boundary (degrees ~12)
+        self.assertEqual(classify_rgb([255, 50, 0]), "red")
+        self.assertEqual(classify_rgb([255, 60, 0]), "orange")
+        # Near orange/yellow (degrees ~38)
+        self.assertEqual(classify_rgb([255, 160, 0]), "orange")
+        self.assertEqual(classify_rgb([255, 170, 0]), "yellow")
+        # Near yellow/green (degrees ~68)
+        self.assertEqual(classify_rgb([220, 255, 0]), "green")
+        self.assertEqual(classify_rgb([180, 255, 0]), "green")
+        # Near green/cyan (degrees ~165)
+        self.assertEqual(classify_rgb([0, 255, 190]), "green")
+        self.assertEqual(classify_rgb([0, 255, 200]), "cyan")
+        # Near cyan/blue (degrees ~205)
+        self.assertEqual(classify_rgb([0, 190, 255]), "cyan")
+        self.assertEqual(classify_rgb([0, 100, 255]), "blue")
+        # Near blue/purple (degrees ~260)
+        self.assertEqual(classify_rgb([80, 0, 255]), "blue")
+        self.assertEqual(classify_rgb([120, 0, 255]), "purple")
+        # Near purple/pink (degrees ~300)
+        self.assertEqual(classify_rgb([255, 0, 180]), "pink")
+        self.assertEqual(classify_rgb([255, 0, 100]), "pink")
+
+    def test_classifies_saturation_and_value_boundaries(self):
+        # Low value -> dark
+        self.assertEqual(classify_rgb([50, 10, 10]), "dark")
+        # Low saturation high value -> white
+        self.assertEqual(classify_rgb([200, 190, 190]), "white")
+        # Low saturation mid value -> gray
+        self.assertEqual(classify_rgb([120, 110, 110]), "gray")
+        # High saturation overrides
+        self.assertEqual(classify_rgb([255, 10, 10]), "red")
+
 
 class VisionMedianRgbTests(unittest.TestCase):
     def test_rejects_non_image(self):
