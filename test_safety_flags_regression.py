@@ -488,6 +488,47 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+    def test_game_state_and_vision_modules_keep_advisory_only(self):
+        """Confirm game_state and vision remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access that succeeds, no gameplay taps
+        enabled or verification claimed.
+        """
+        import game_state
+        import vision
+
+        modules = (game_state, vision)
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed and synthetic construction for game_state
+        with self.assertRaises(TypeError):
+            game_state.GameState(board="not-a-list")
+        # Valid minimal synthetic GameState
+        gs = game_state.GameState(board=[[None]])
+        self.assertEqual(gs.height, 1)
+        self.assertEqual(gs.width, 1)
+        self.assertFalse(getattr(gs, "game_taps_enabled", False))
+        # Shooter validation rejects bad ammo type
+        bad_shooter = game_state.Shooter(id="s1", color="red", ammo=True)
+        self.assertFalse(bad_shooter.valid())
+
+        # Vision median_rgb rejects non-image and bad coordinates
+        with self.assertRaises(TypeError):
+            vision.median_rgb(None, 1, 1)
+        with self.assertRaises(TypeError):
+            vision.median_rgb(object(), 1, 1)
+        with self.assertRaises((TypeError, ValueError)):
+            vision.median_rgb(object(), True, 1)  # bool rejected as non-int
+
+        # Confirm main still has taps disabled
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 
 if __name__ == "__main__":
     unittest.main()

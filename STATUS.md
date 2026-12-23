@@ -5,13 +5,17 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2409 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2410 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**safety flags regression further expansion:** Added test_game_state_and_vision_modules_keep_advisory_only covering game_state and vision. All keep GAME_TAPS_ENABLED / GAMEPLAY_VERIFIED / live_execution_enabled / actions_performed false. Pure fail-closed and synthetic calls only (GameState construction, Shooter.valid, vision.median_rgb). GAME_TAPS_ENABLED remains False. Full suite: 2410 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **safety flags regression further expansion:** Added test_controller_learner_storage_stable_calibrate_modules_keep_advisory_only covering controller, learner, storage_rule_audit, stable_core_auditor and calibrate_shooter_panel. All keep GAME_TAPS_ENABLED / GAMEPLAY_VERIFIED / live_execution_enabled / actions_performed false. Pure fail-closed and synthetic calls only. GAME_TAPS_ENABLED remains False. Full suite: 2409 tests, 0 failures, 17 skipped.
 
 Previous:
