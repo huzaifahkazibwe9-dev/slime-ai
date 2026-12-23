@@ -4,7 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-23)
 
-- Full unit suite: 2366 tests collected, 0 failures, 17 skipped.
+- Full unit suite: 2378 tests collected, 0 failures, 17 skipped.
+- Latest addition: shooter_detector pure-helper edge-case regressions (validate_panel_image_size, identify_color, build_panel_slot_inventory, assess_color_sample).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
