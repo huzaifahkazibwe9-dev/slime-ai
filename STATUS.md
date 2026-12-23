@@ -5,13 +5,16 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2385 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2392 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**stable_core_auditor additional edge-case regressions:** Added test_additional_edge_case_stable_core_auditor.py covering fail-closed TypeError/ValueError on non-ndarray, wrong ndim/channels, shape mismatch, and insufficient spatial size for audit_pair. Pure synthetic identical and changed-pair paths exercise core/perimeter detection without filesystem access or private screenshots. Inputs are not mutated. No gameplay verification flags exist or are claimed. GAME_TAPS_ENABLED remains False. Full suite: 2392 tests, 0 failures, 17 skipped.
+
+Previous:
 **level_loader additional edge-case regressions:** Added test_additional_edge_case_level_loader.py covering fail-closed TypeError/ValueError on non-integer level, non-positive level, and non-path observation_path / shooter_path. Pure early-reject paths never reach filesystem access or construct GameState. No gameplay verification flags exist or are claimed. GAME_TAPS_ENABLED remains False. Full suite: 2385 tests, 0 failures, 17 skipped.
 
 Previous:

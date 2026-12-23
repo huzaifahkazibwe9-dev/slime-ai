@@ -59,6 +59,23 @@ def load_images():
     return images, records
 
 def audit_pair(a, b):
+    """Compare two board images for core vs perimeter changes.
+
+    Fail closed on non-ndarray inputs or insufficient spatial dimensions.
+    Pure function: does not mutate inputs. Offline/advisory only.
+    """
+    if not isinstance(a, np.ndarray) or not isinstance(b, np.ndarray):
+        raise TypeError("a and b must be numpy ndarrays")
+    if a.ndim != 3 or b.ndim != 3 or a.shape[-1] != 3 or b.shape[-1] != 3:
+        raise ValueError("a and b must be HxWx3 arrays")
+    if a.shape != b.shape:
+        raise ValueError("a and b must have identical shapes")
+    min_h, min_w = BOARD[3], BOARD[2]  # y2, x2
+    if a.shape[0] < min_h or a.shape[1] < min_w:
+        raise ValueError(
+            f"array must be at least {min_h}x{min_w} to cover BOARD bounds"
+        )
+
     x1, y1, x2, y2 = BOARD
     board_a = a[y1:y2, x1:x2]
     board_b = b[y1:y2, x1:x2]
