@@ -529,6 +529,64 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+    def test_screenshot_diff_sequential_order_modules_keep_advisory_only(self):
+        """Confirm screenshot_diff, sequential_firing_simulator and shooter_order_planner remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access that succeeds, no gameplay taps
+        enabled or verification claimed.
+        """
+        import screenshot_diff
+        import sequential_firing_simulator
+        import shooter_order_planner
+
+        modules = (
+            screenshot_diff,
+            sequential_firing_simulator,
+            shooter_order_planner,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed paths on screenshot_diff helpers
+        with self.assertRaises(TypeError):
+            screenshot_diff.colour_difference(None, (1, 2, 3))
+        with self.assertRaises(TypeError):
+            screenshot_diff.colour_difference((1, 2, 3), None)
+        with self.assertRaises(TypeError):
+            screenshot_diff.board_geometry(None)
+        # Synthetic colour_difference keeps no verification flags (pure numeric)
+        diff = screenshot_diff.colour_difference((10, 20, 30), (10, 20, 30))
+        self.assertEqual(diff, 0.0)
+
+        # sequential_firing_simulator pure synthetic path keeps advisory
+        board = [["red"], ["blue"]]
+        shooters = [{"direction": "top_down", "lane": 0, "colour": "red", "ammo": 1}]
+        result = sequential_firing_simulator.simulate_sequence(board, shooters)
+        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertTrue(result.get("original_board_unchanged", False))
+        # Fail-closed on bad inputs
+        with self.assertRaises(TypeError):
+            sequential_firing_simulator.simulate_sequence(None, [])
+        with self.assertRaises(TypeError):
+            sequential_firing_simulator.simulate_sequence([["red"]], None)
+
+        # shooter_order_planner pure synthetic keeps advisory
+        plan = shooter_order_planner.plan_orders(board, shooters)
+        self.assertFalse(plan.get("gameplay_actions_performed", True))
+        # Fail-closed
+        with self.assertRaises(TypeError):
+            shooter_order_planner.plan_orders(None, [])
+        with self.assertRaises(TypeError):
+            shooter_order_planner.plan_orders([["red"]], None)
+
+        # Confirm main still has taps disabled
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 
 if __name__ == "__main__":
     unittest.main()

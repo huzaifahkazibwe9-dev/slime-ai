@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-23)
 
-- Full unit suite: 2410 tests collected, 0 failures, 17 skipped.
-- Latest addition: further safety flags regression expansion covering game_state and vision (all remain advisory-only).
+- Full unit suite: 2411 tests collected, 0 failures, 17 skipped.
+- Latest addition: further safety flags regression expansion covering screenshot_diff, sequential_firing_simulator and shooter_order_planner (all remain advisory-only).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
