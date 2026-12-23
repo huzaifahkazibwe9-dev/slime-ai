@@ -1,3 +1,5 @@
+- [x] Verified local baseline: **Ran 2312 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-23; after adding additional edge-case regressions for controller)
+
 - [x] Verified local baseline: **Ran 2307 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-23; after adding additional edge-case regressions for evidence_coordinator.audit_transition)
 
 - [x] Verified local baseline: **Ran 2292 tests, 0 failures, 17 skipped** (python -m unittest discover, 2026-12-23; after adding additional edge-case regressions for screenshot_observation_loader.load_observed_level)

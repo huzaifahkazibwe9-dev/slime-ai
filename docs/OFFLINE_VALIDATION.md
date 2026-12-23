@@ -10,7 +10,7 @@ This document records the current offline, independently verifiable status of th
 | Skipped | 17 |
 | Command | `python -m unittest discover` |
 
-Verified baseline updated 2026-12-23: Ran 2307 tests, 0 failures, 17 skipped (OK). Latest: additional edge-case regressions for evidence_coordinator.audit_transition (fail-closed TypeError/ValueError on malformed boards; pure synthetic unmutated advisory paths with transition_verified=False / tile_removals_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
+Verified baseline updated 2026-12-23: Ran 2312 tests, 0 failures, 17 skipped (OK). Latest: additional edge-case regressions for controller (malformed report status, plan exception fail-closed, resume after pause, never enable taps). Previous: evidence_coordinator.audit_transition (fail-closed TypeError/ValueError on malformed boards; pure synthetic unmutated advisory paths with transition_verified=False / tile_removals_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
 
 Previous: Verified baseline updated 2026-12-22: Ran 2283 tests...
 
@@ -73,7 +73,7 @@ python -m unittest discover
 
 All tests are offline and use only synthetic or public fixtures.
 
-Verified baseline updated 2026-12-23: Ran 2307 tests, 0 failures, 17 skipped (OK). Latest: additional edge-case regressions for evidence_coordinator.audit_transition (fail-closed TypeError/ValueError on malformed boards; pure synthetic unmutated advisory paths with transition_verified=False / tile_removals_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
+Verified baseline updated 2026-12-23: Ran 2312 tests, 0 failures, 17 skipped (OK). Latest: additional edge-case regressions for controller (malformed report status, plan exception fail-closed, resume after pause, never enable taps). Previous: evidence_coordinator.audit_transition (fail-closed TypeError/ValueError on malformed boards; pure synthetic unmutated advisory paths with transition_verified=False / tile_removals_verified=False / game_taps_enabled=False). GAME_TAPS_ENABLED remains False.
 
 Previous: Verified baseline updated 2026-12-22: Ran 2283 tests...
 

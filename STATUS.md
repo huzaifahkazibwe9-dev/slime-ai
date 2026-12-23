@@ -5,13 +5,16 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2307 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2312 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**controller additional edge-case regressions:** Added test_additional_edge_case_controller.py covering status() fail-closed on malformed/non-dict JSON reports (returns empty/safe status with no plan promotion), plan() exception path returns error without live actions, RESUME after PAUSE restores planning, and status/execute never enable taps even with malicious external report claiming readiness. All paths keep touch_events_sent=False / live_execution_allowed=False. GAME_TAPS_ENABLED remains False. Full suite: 2312 tests, 0 failures, 17 skipped.
+
+Previous:
 **evidence_coordinator.audit_transition additional edge-case regressions:** Added test_additional_edge_case_evidence_coordinator.py covering fail-closed TypeError/ValueError on non-list boards, mismatched/empty dimensions, non-list rows, invalid cells (non-str/None), non-rectangular boards, and invalid is_edge width/dimensions. Pure synthetic valid paths (unchanged, interior change, edge change, suspicious uniform edge) leave source boards unmutated and set explicit advisory flags (transition_verified=False, tile_removals_verified=False, game_taps_enabled=False). GAME_TAPS_ENABLED remains False. Full suite: 2307 tests, 0 failures, 17 skipped.
 
 Previous:
