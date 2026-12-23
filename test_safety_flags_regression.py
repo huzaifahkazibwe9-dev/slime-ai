@@ -256,6 +256,47 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+    def test_vision_pipeline_and_auditor_modules_keep_advisory_only(self):
+        """Confirm vision pipeline, colour mapping auditor and related modules remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access, no gameplay taps enabled or verification claimed.
+        """
+        import colour_mapping_auditor
+        import palette_calibration
+        import screenshot_ingestor
+        import observation_pipeline
+        import capture_pipeline
+        import conveyor_timeline
+
+        modules = (
+            colour_mapping_auditor,
+            palette_calibration,
+            screenshot_ingestor,
+            observation_pipeline,
+            capture_pipeline,
+            conveyor_timeline,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed paths
+        with self.assertRaises(TypeError):
+            colour_mapping_auditor.audit(None, {}, {})
+        with self.assertRaises(TypeError):
+            palette_calibration.calibrate_palette(None, (0, 0, 0), [])
+        with self.assertRaises((TypeError, ValueError)):
+            observation_pipeline.evaluate_observations(None, {})
+        with self.assertRaises((TypeError, ValueError)):
+            conveyor_timeline.build_timeline_report(None)
+
+        # Confirm main still has taps disabled
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 if __name__ == "__main__":
     unittest.main()
 
