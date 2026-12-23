@@ -297,7 +297,45 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+
+    def test_ammo_bonded_accessibility_powerup_modules_keep_advisory_only(self):
+        """Confirm ammo reconciliation, bonded group simulator, accessibility auditor and powerups remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access, no gameplay taps enabled or verification claimed.
+        """
+        import ammo_reconciliation
+        import bonded_group_simulator
+        import accessibility_auditor
+        import powerups
+        import resource_manager
+
+        modules = (
+            ammo_reconciliation,
+            bonded_group_simulator,
+            accessibility_auditor,
+            powerups,
+            resource_manager,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed paths
+        with self.assertRaises(TypeError):
+            ammo_reconciliation.validate_ammo_observation(None, 1, {})
+        with self.assertRaises(TypeError):
+            bonded_group_simulator.simulate_bonded_group(None, "s1")
+        with self.assertRaises(TypeError):
+            accessibility_auditor.audit_accessibility(None)
+        with self.assertRaises(TypeError):
+            powerups.describe_power_up_use(None)
+
+        # Confirm main still has taps disabled
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 if __name__ == "__main__":
     unittest.main()
-
-
