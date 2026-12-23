@@ -5,14 +5,17 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2350 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2363 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-**screenshot_ingestor additional edge-case regressions:** Added test_additional_edge_case_screenshot_ingestor.py covering fail-closed TypeError/ValueError on classify_rgb (non-sequence, wrong length, bool/non-numeric/non-finite channels) and extract_board (non-finite bounds, bool grid dimensions). Pure synthetic success path returns structural board data with no gameplay_verified / game_taps_enabled / live_execution flags present. GAME_TAPS_ENABLED remains False. Full suite: 2350 tests, 0 failures, 17 skipped.
+**solver additional edge-case regressions:** Added test_additional_edge_case_solver.py covering fail-closed TypeError on non-GameState and malformed shooter_id. Pure synthetic paths exercise unknown shooter, missing/invalid ammo, invalid direction, unrevealed invalid colour, matching removal, blocking, successive shots, and no-target cases. Source state is mutated only on successful removal (as expected for the simulator). No gameplay verification flags exist or are claimed. GAME_TAPS_ENABLED remains False. Full suite: 2363 tests, 0 failures, 17 skipped.
+
+Previous:
+**screenshot_ingestor additional edge-case regressions:** Added test_additional_edge_case_screenshot_ingestor.py covering fail-closed TypeError/ValueError on classify_rgb (non-sequence, wrong length, bool/non-numeric/non-finite channels) and extract_board (non-finite bounds, bool grid dimensions). Pure synthetic success path returns structural board data with no gameplay_verified / game_taps_enabled / live_execution flags present. GAME_TAPS_ENABLED remains False. Full suite: 2363 tests, 0 failures, 17 skipped.
 
 Previous:
 **readiness_coordinator additional edge-case regressions:** Added test_additional_edge_case_readiness_coordinator.py covering fail-closed TypeError on non-GameState and non-dict audit/calibration/identity/firing reports, non-string read_json names, and non-path main() arguments. Pure synthetic valid assess paths leave source GameState unmutated and always force game_taps_enabled=False, autonomous_play_ready=False, and live_execution_blockers. GAME_TAPS_ENABLED remains False. Full suite: 2342 tests, 0 failures, 17 skipped.
