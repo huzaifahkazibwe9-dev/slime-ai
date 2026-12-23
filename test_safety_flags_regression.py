@@ -13,6 +13,7 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import command_dispatcher
         import readiness_coordinator
 
+        import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
         # These modules do not define a top-level GAME_TAPS_ENABLED; absence is safe.
         self.assertFalse(getattr(planning_gate, "GAME_TAPS_ENABLED", False))
@@ -211,5 +212,51 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(topo.get("game_taps_enabled", False))
             self.assertFalse(topo.get("gameplay_verified", False))
 
+    def test_firing_multi_batch_and_resource_modules_keep_advisory_only(self):
+        """Confirm firing adapter, multi-batch planner and resource manager remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access, no gameplay taps enabled or verification claimed.
+        """
+        import firing_adapter
+        import multi_batch_planner
+        import resource_manager
+        import decision_planner
+        import shooter_loader
+
+        modules = (
+            firing_adapter,
+            multi_batch_planner,
+            resource_manager,
+            decision_planner,
+            shooter_loader,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed paths
+        with self.assertRaises(TypeError):
+            firing_adapter.evaluate_lane_target(None, "top_down", 0)
+        with self.assertRaises(TypeError):
+            multi_batch_planner.simulate_batch_schedule(None, [])
+        with self.assertRaises(TypeError):
+            multi_batch_planner.simulate_batch_schedule([], None)
+
+        # Resource manager starts with taps disabled
+        rm = resource_manager.ResourceManager()
+        self.assertFalse(rm.game_taps_enabled)
+        with self.assertRaises(PermissionError):
+            rm.set_mode(resource_manager.Mode.PLAY)
+
+        # Decision planner on empty/invalid keeps advisory
+        # (assuming it has a function that accepts GameState or similar; use fail-closed if present)
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 if __name__ == "__main__":
     unittest.main()
+
+

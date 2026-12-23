@@ -4,7 +4,7 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-23)
 
-- Full unit suite: 2403 tests collected, 0 failures, 17 skipped.
+- Full unit suite: 2404 tests collected, 0 failures, 17 skipped.
 - Latest addition: further safety flags regression expansion covering geometry, region, colour and identity modules (all remain advisory-only).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
