@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-23)
 
-- Full unit suite: 2407 tests collected, 0 failures, 17 skipped.
-- Latest addition: further safety flags regression expansion covering conveyor geometry, region-lane mapper, firing evaluator and edge-change guard (all remain advisory-only).
+- Full unit suite: 2408 tests collected, 0 failures, 17 skipped.
+- Latest addition: further safety flags regression expansion covering annotation validator, color matcher, dynamic multi-batch, execution engine, geometry adapter, region detector, RGB transition audit, capture provenance and snapshot sync (all remain advisory-only).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.

@@ -375,5 +375,70 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+
+
+    def test_annotation_color_dynamic_execution_geometry_region_modules_keep_advisory_only(self):
+        """Confirm annotation validator, color matcher, dynamic multi-batch, execution engine,
+        geometry adapter, region detector, RGB transition audit, capture provenance and
+        snapshot sync remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access, no gameplay taps enabled or verification claimed.
+        """
+        import annotation_validator
+        import color_matcher
+        import dynamic_multi_batch
+        import execution_engine
+        import geometry_adapter
+        import region_detector
+        import rgb_transition_audit
+        import capture_provenance
+        import snapshot_sync
+        import accessibility_utils
+        import reachability_confidence
+
+        modules = (
+            annotation_validator,
+            color_matcher,
+            dynamic_multi_batch,
+            execution_engine,
+            geometry_adapter,
+            region_detector,
+            rgb_transition_audit,
+            capture_provenance,
+            snapshot_sync,
+            accessibility_utils,
+            reachability_confidence,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed paths
+        with self.assertRaises(TypeError):
+            annotation_validator.validate_annotation(None)
+        with self.assertRaises(TypeError):
+            color_matcher.build_color_match_report(None, None)
+        with self.assertRaises(TypeError):
+            dynamic_multi_batch.simulate_dynamic_multi_batch(None, None)
+        with self.assertRaises(TypeError):
+            execution_engine.run_dry_simulation(None)
+        with self.assertRaises(TypeError):
+            geometry_adapter.apply_geometry(None, None, None, None)
+        with self.assertRaises(TypeError):
+            region_detector.find_connected_regions(None)
+        with self.assertRaises(TypeError):
+            rgb_transition_audit.audit_rgb(None, None)
+        with self.assertRaises(ValueError):
+            capture_provenance.parse_aware_capture_timestamp("not-a-date")
+        with self.assertRaises(TypeError):
+            snapshot_sync.synchronise_audit(None, None)
+
+        # Confirm main still has taps disabled
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 if __name__ == "__main__":
     unittest.main()
