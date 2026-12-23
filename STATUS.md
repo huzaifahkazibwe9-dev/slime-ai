@@ -5,13 +5,16 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2318 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2326 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**capture_pipeline additional edge-case regressions:** Added test_additional_edge_case_capture_pipeline.py covering fail-closed ValueError on non-dict JSON, non-list/wrong-length/bool panel_bounds, empty/whitespace session_id, and invalid timestamp formats. Pure synthetic valid path leaves source config file unmutated and sets no gameplay/live/tap flags. run_capture_pipeline rejects malformed config before any subprocess. GAME_TAPS_ENABLED remains False. Full suite: 2326 tests, 0 failures, 17 skipped.
+
+Previous:
 **execution_engine explicit advisory flags and additional edge-case regressions:** `run_dry_simulation` and `_run_multi_batch_schedule_unchecked` now always set `gameplay_verified=False` and `game_taps_enabled=False` (in addition to existing `live_execution_allowed=False` / `gameplay_actions_performed=False`). Added `test_additional_edge_case_execution_engine.py` covering fail-closed TypeError/ValueError on non-GameState and bad max_candidates (bool/0/negative/float/str/None), invalid GameState validation path, pure synthetic valid dry-run and empty multi-batch paths confirming unmutated source state and explicit advisory flags. GAME_TAPS_ENABLED remains False. Full suite: 2318 tests, 0 failures, 17 skipped.
 
 Previous:
