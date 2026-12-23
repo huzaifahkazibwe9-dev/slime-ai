@@ -78,6 +78,57 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
             self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
             self.assertFalse(getattr(mod, "live_execution_enabled", False))
 
+    def test_core_planners_and_simulators_keep_taps_disabled(self):
+        """Confirm planners, solvers and simulators remain advisory-only.
+
+        In-memory import only. No private fixtures. Never enables taps
+        or claims verification.
+        """
+        import solver
+        import planner
+        import decision_planner
+        import evolving_board_planner
+        import capacity_aware_evolving_planner
+        import multi_batch_planner
+        import multi_batch_candidate_planner
+        import firing_simulator
+        import sequential_firing_simulator
+        import conveyor_simulator
+        import dynamic_board_simulator
+        import bonded_group_simulator
+        import level_loader
+        import board_loader
+        import screenshot_observation_loader
+        import reachability_auditor
+        import board_transition_auditor
+        import accessibility_auditor
+
+        modules = (
+            solver,
+            planner,
+            decision_planner,
+            evolving_board_planner,
+            capacity_aware_evolving_planner,
+            multi_batch_planner,
+            multi_batch_candidate_planner,
+            firing_simulator,
+            sequential_firing_simulator,
+            conveyor_simulator,
+            dynamic_board_simulator,
+            bonded_group_simulator,
+            level_loader,
+            board_loader,
+            screenshot_observation_loader,
+            reachability_auditor,
+            board_transition_auditor,
+            accessibility_auditor,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
     def test_ammo_reconciliation_and_edge_confidence_keep_advisory_only(self):
         """Confirm ammo reconciliation and edge confidence remain advisory.
 

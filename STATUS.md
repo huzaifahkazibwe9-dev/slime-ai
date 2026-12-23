@@ -5,13 +5,17 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2401 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2402 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**safety flags regression expansion:** Expanded test_safety_flags_regression.py with test_core_planners_and_simulators_keep_taps_disabled covering additional planners, solvers, simulators, loaders and auditors. All remain advisory-only (getattr GAME_TAPS_ENABLED / GAMEPLAY_VERIFIED / live_execution_enabled / actions_performed == False). Pure in-memory imports; no private fixtures or filesystem side effects. GAME_TAPS_ENABLED remains False. Full suite: 2402 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **calibrate_shooter_panel additional edge-case regressions:** Added test_additional_edge_case_calibrate_shooter_panel.py covering fail-closed TypeError/ValueError on non-integer step, non-positive/small step, non-integer or too-small max_width, and non-path source/output for create_preview. Pure early-reject paths never reach filesystem access or PIL image operations. No gameplay verification flags exist or are claimed. GAME_TAPS_ENABLED remains False. Full suite: 2401 tests, 0 failures, 17 skipped.
 
 Previous:

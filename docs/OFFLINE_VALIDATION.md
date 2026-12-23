@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-23)
 
-- Full unit suite: 2392 tests collected, 0 failures, 17 skipped.
-- Latest addition: stable_core_auditor additional edge-case regressions (fail-closed audit_pair input validation and synthetic change detection).
+- Full unit suite: 2402 tests collected, 0 failures, 17 skipped.
+- Latest addition: safety flags regression expansion covering additional planners, solvers, simulators, loaders and auditors (all remain advisory-only).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
