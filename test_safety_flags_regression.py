@@ -440,5 +440,54 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+    def test_controller_learner_storage_stable_calibrate_modules_keep_advisory_only(self):
+        """Confirm controller, learner, storage rule audit, stable core auditor and
+        calibrate_shooter_panel remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access that succeeds, no gameplay taps
+        enabled or verification claimed.
+        """
+        import controller
+        import learner
+        import storage_rule_audit
+        import stable_core_auditor
+        import calibrate_shooter_panel
+
+        modules = (
+            controller,
+            learner,
+            storage_rule_audit,
+            stable_core_auditor,
+            calibrate_shooter_panel,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed paths
+        with self.assertRaises(TypeError):
+            controller.SlimeController(data_dir=123)
+        # Learner constructor is pure; no taps
+        lrn = learner.Learner()
+        self.assertFalse(getattr(lrn, "game_taps_enabled", False))
+        # Storage audit is source-inspection only and forces advisory flags
+        report = storage_rule_audit.audit_storage_rules()
+        self.assertFalse(report.get("live_execution_enabled", True))
+        self.assertFalse(report.get("gameplay_rule_verified", True))
+        # Stable core rejects non-ndarray
+        with self.assertRaises((TypeError, ValueError)):
+            stable_core_auditor.audit_pair(None, None)
+        # Calibrate rejects non-path / bad types early
+        with self.assertRaises((TypeError, ValueError)):
+            calibrate_shooter_panel.create_preview(None, None)
+
+        # Confirm main still has taps disabled
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+
 if __name__ == "__main__":
     unittest.main()
