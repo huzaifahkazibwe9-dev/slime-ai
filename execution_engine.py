@@ -373,6 +373,8 @@ def run_dry_simulation(state, max_candidates=MAX_CANDIDATES):
         "top_candidates": candidates[:5],
         "source_state_unchanged": unchanged,
         "evidence_verified": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "limitations": [
@@ -452,6 +454,8 @@ def _run_multi_batch_schedule_unchecked(state, batches, config=None, allow_stora
         "existing_storage_restored": True,
         "rotation_position_calibrated": False,
         "evidence_verified": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
     })
