@@ -159,5 +159,57 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         self.assertTrue(report["all_cells_preserved"])
 
 
+    def test_geometry_region_and_identity_modules_keep_advisory_only(self):
+        """Confirm geometry, region, colour and identity modules remain advisory-only.
+
+        In-memory import and pure synthetic calls only. No private fixtures,
+        no filesystem access, no gameplay taps enabled or verification claimed.
+        """
+        import geometry_validation
+        import region_graph
+        import color_topology
+        import identity_tracker
+        import color_components
+        import board_transition_auditor
+        import persistent_transition
+        import observation_region_audit
+
+        modules = (
+            geometry_validation,
+            region_graph,
+            color_topology,
+            identity_tracker,
+            color_components,
+            board_transition_auditor,
+            persistent_transition,
+            observation_region_audit,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure synthetic calls must keep advisory flags / fail closed
+        # geometry_validation rejects non-dict / unconfirmed
+        with self.assertRaises((TypeError, ValueError)):
+            geometry_validation.validate_calibration(None)
+        with self.assertRaises(ValueError):
+            geometry_validation.validate_calibration({"verified_by_user": False})
+
+        # region_graph rejects empty or non-list
+        with self.assertRaises((TypeError, ValueError)):
+            region_graph.build_region_graph([])
+        with self.assertRaises(TypeError):
+            region_graph.build_region_graph(None)
+
+        # color_topology on synthetic board keeps verification false
+        board = [["red", "gray"], ["blue", "yellow"]]
+        topo = color_topology.analyze_board(board)
+        if isinstance(topo, dict):
+            self.assertFalse(topo.get("verified", False))
+            self.assertFalse(topo.get("game_taps_enabled", False))
+            self.assertFalse(topo.get("gameplay_verified", False))
+
 if __name__ == "__main__":
     unittest.main()
