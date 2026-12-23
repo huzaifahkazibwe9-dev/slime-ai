@@ -337,5 +337,43 @@ class SafetyFlagsRegressionTest(unittest.TestCase):
         import main
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+
+    def test_conveyor_geometry_region_lane_firing_edge_modules_keep_advisory_only(self):
+        """Confirm conveyor geometry, region-lane mapper, firing evaluator and edge-change guard remain advisory-only.
+
+        In-memory import and pure synthetic fail-closed calls only.
+        No private fixtures, no filesystem access, no gameplay taps enabled or verification claimed.
+        """
+        import conveyor_geometry
+        import region_lane_mapper
+        import firing_evaluator
+        import edge_change_guard
+
+        modules = (
+            conveyor_geometry,
+            region_lane_mapper,
+            firing_evaluator,
+            edge_change_guard,
+        )
+        for mod in modules:
+            self.assertFalse(getattr(mod, "GAME_TAPS_ENABLED", False))
+            self.assertFalse(getattr(mod, "GAMEPLAY_VERIFIED", False))
+            self.assertFalse(getattr(mod, "live_execution_enabled", False))
+            self.assertFalse(getattr(mod, "actions_performed", False))
+
+        # Pure fail-closed paths
+        with self.assertRaises((TypeError, ValueError)):
+            conveyor_geometry.calculate_firing_geometry(None, "bottom", (1080, 2220))
+        with self.assertRaises(TypeError):
+            region_lane_mapper.map_lane_regions(None, {}, {})
+        with self.assertRaises(TypeError):
+            firing_evaluator.trace_firing_path(None, (0, 0), "up")
+        with self.assertRaises(TypeError):
+            edge_change_guard.inspect_edge_changes(None, [])
+
+        # Confirm main still has taps disabled
+        import main
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
 if __name__ == "__main__":
     unittest.main()

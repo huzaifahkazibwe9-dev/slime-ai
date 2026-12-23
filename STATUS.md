@@ -5,13 +5,17 @@ Last updated: 2026-12-23
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2406 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2407 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**safety flags regression further expansion:** Added test_conveyor_geometry_region_lane_firing_edge_modules_keep_advisory_only covering conveyor_geometry, region_lane_mapper, firing_evaluator and edge_change_guard. All keep GAME_TAPS_ENABLED / GAMEPLAY_VERIFIED / live_execution_enabled / actions_performed false. Pure fail-closed and synthetic calls only. GAME_TAPS_ENABLED remains False. Full suite: 2407 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **safety flags regression further expansion:** Added test_ammo_bonded_accessibility_powerup_modules_keep_advisory_only covering ammo_reconciliation, bonded_group_simulator, accessibility_auditor, powerups and resource_manager. All keep GAME_TAPS_ENABLED / GAMEPLAY_VERIFIED / live_execution_enabled / actions_performed false. Pure fail-closed and synthetic calls only. GAME_TAPS_ENABLED remains False. Full suite: 2406 tests, 0 failures, 17 skipped.
 
 Previous:
