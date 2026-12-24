@@ -4,7 +4,7 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-24)
 
-- Full unit suite: 2436 tests collected, 0 failures, 17 skipped.
+- Full unit suite: 2439 tests collected, 0 failures, 17 skipped.
 - Latest addition: synthetic vision.classify_rgb → occupancy_mask advisory chain (pure in-memory RGB classification assembled into a board then passed to occupancy_mask; provisional verified=False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
