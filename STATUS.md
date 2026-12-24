@@ -5,13 +5,17 @@ Last updated: 2026-12-24
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2487 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2490 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic vision.classify_rgb → color_topology.analyze_board → color_components.find_components → region_graph.build_region_graph → region_detector.find_connected_regions → region_lane_mapper.map_lane_regions → edge_confidence.analyze_board → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition → colour_mapping_auditor.audit → reachability_auditor.trace_lane → readiness_coordinator.assess → occupancy_mask → ammo_reconciliation → planning_gate.evaluate_planning → conveyor_consistency_auditor.build_consistency_report advisory chain:** Added test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_advisory_chain.py. Extends the previous pure in-memory advisory chain with conveyor_consistency_auditor.build_consistency_report on synthetic incomplete timeline/observations (identity_verified=False, overall_status=INCONSISTENCIES_FOUND, gameplay_taps_enabled=False, no mutation of inputs). Confirms all verification flags remain false, no mutation of boards/state/timeline/observations, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2490 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision.classify_rgb → color_topology.analyze_board → color_components.find_components → region_graph.build_region_graph → region_detector.find_connected_regions → region_lane_mapper.map_lane_regions → edge_confidence.analyze_board → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition → colour_mapping_auditor.audit → reachability_auditor.trace_lane → readiness_coordinator.assess → occupancy_mask → ammo_reconciliation → planning_gate.evaluate_planning advisory chain:** Added test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_advisory_chain.py. Extends the previous pure in-memory advisory chain with planning_gate.evaluate_planning on a synthetic incomplete report (all verified flags remain false, decision=NO_VERIFIED_PLANNING_CANDIDATES, planning_evidence_verified=False, no mutation of report). Confirms all verification flags remain false, no mutation of boards or state, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2487 tests, 0 failures, 17 skipped.
 
 Previous:
