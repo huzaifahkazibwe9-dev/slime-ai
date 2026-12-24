@@ -5,13 +5,17 @@ Last updated: 2026-12-24
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2451 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2454 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic vision.classify_rgb → color_topology.analyze_board → color_components.find_components → region_graph.build_region_graph → occupancy_mask advisory chain:** Added test_vision_classify_topology_components_region_graph_occupancy_advisory_chain.py. Pure in-memory RGB triples are classified, assembled into a 2x2 board, topology analyzed (advisory flags remain false), connected components found (structural only), region graph built (regions, adjacency and checks remain advisory), then provisional occupancy mask built. Confirms no mutation of source board, structural results only, fail-closed on malformed inputs, and no gameplay verification or taps claimed. GAME_TAPS_ENABLED remains False. Full suite: 2454 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision.classify_rgb → color_topology.analyze_board → color_components.find_components → occupancy_mask advisory chain:** Added test_vision_classify_topology_components_occupancy_advisory_chain.py. Pure in-memory RGB triples are classified, assembled into a 2x2 board, topology analyzed (advisory flags remain false), connected components found (structural only), then provisional occupancy mask built. Confirms no mutation of source board, structural results only, fail-closed on malformed inputs, and no gameplay verification or taps claimed. GAME_TAPS_ENABLED remains False. Full suite: 2451 tests, 0 failures, 17 skipped.
 
 Previous:
