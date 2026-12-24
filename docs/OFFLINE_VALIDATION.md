@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-24)
 
-- Full unit suite: 2478 tests collected, 0 failures, 17 skipped.
-- Latest addition: synthetic vision.classify_rgb → … → colour_mapping_auditor.audit → reachability_auditor.trace_lane → readiness_coordinator.assess → occupancy_mask advisory chain (extends prior chain with structural lane tracing on the same synthetic board; all advisory flags remain false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2487 tests, 0 failures, 17 skipped.
+- Latest addition: synthetic vision→…→ammo_reconciliation→planning_gate.evaluate_planning advisory chain (extends prior chain with planning evaluation on incomplete synthetic report; all advisory flags remain false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
