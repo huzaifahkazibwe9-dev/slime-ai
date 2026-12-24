@@ -5,13 +5,17 @@ Last updated: 2026-12-24
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2422 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2433 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**vision.classify_rgb additional edge-case regressions:** Added test_additional_edge_case_vision_classify_rgb.py covering fail-closed TypeError/ValueError on non-sequence, wrong length, bool/non-numeric/non-finite channels, plus pure synthetic boundary paths for value≈0.22 (dark), saturation≈0.18 (gray/white), and documented hue thresholds (12°/38°/68°/165°/205°/260°/300°/345°). No gameplay verification flags exist or are claimed. GAME_TAPS_ENABLED remains False. Full suite: 2433 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **vision.median_rgb additional edge-case regressions:** Added test_additional_edge_case_vision_median_rgb.py covering fail-closed TypeError/ValueError on non-image, non-integer/bool coordinates, too-small or out-of-bounds coordinates, and bad image size. Pure synthetic uniform and varied 3x3 neighborhood paths exercise median calculation without filesystem access or private screenshots. No gameplay verification flags exist or are claimed. GAME_TAPS_ENABLED remains False. Full suite: 2422 tests, 0 failures, 17 skipped.
 
 Previous:
