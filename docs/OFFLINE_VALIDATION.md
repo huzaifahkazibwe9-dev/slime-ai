@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-24)
 
-- Full unit suite: 2448 tests collected, 0 failures, 17 skipped.
-- Latest addition: synthetic vision.classify_rgb → color_components.find_components → occupancy_mask advisory chain (pure in-memory RGB classification assembled into a board, connected components found, then provisional occupancy; all advisory flags remain false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2451 tests collected, 0 failures, 17 skipped.
+- Latest addition: synthetic vision.classify_rgb → color_topology.analyze_board → color_components.find_components → occupancy_mask advisory chain (pure in-memory RGB classification assembled into a board, topology analyzed, components found, then provisional occupancy; all advisory flags remain false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
