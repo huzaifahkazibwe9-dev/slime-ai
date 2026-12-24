@@ -5,7 +5,7 @@ Branch: reliability-offline-hardening-2026-11
 ## Current baseline (2026-12-24)
 
 - Full unit suite: 2493 tests, 0 failures, 17 skipped.
-- Latest addition: synthetic vision→…→planning_gate.evaluate_planning→conveyor_consistency_auditor.build_consistency_report→decision_planner.plan_next_decision advisory chain (extends prior chain with decision planner on incomplete synthetic report/state; ordinary_move=None, all verification flags remain false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Latest addition: full synthetic vision→…→conveyor_consistency_auditor.build_consistency_report→decision_planner.plan_next_decision advisory chain (replaces prior placeholder; ordinary_move=None, ordinary_move_evidence_gated=True, all verification flags remain false, no mutation of inputs). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
