@@ -5,18 +5,22 @@ Last updated: 2026-12-25
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2498 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2500 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic vision→…→decision_planner → shooter_order_planner.prepare_groups → sequential_firing_simulator.simulate_sequence advisory chain:** Added test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_sequential_advisory_chain.py. Extends the prior pure in-memory advisory chain with sequential_firing_simulator.simulate_sequence on a synthetic tiny board and incomplete shooters. Confirms original board unchanged, gameplay_actions_performed=False, structural results only, no mutation of inputs, fail-closed on malformed board/shooters, and GAME_TAPS_ENABLED remains False. Full suite: 2500 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision→…→decision_planner.plan_next_decision → shooter_order_planner.prepare_groups advisory chain:** Added test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_advisory_chain.py. Extends the prior pure in-memory advisory chain with shooter_order_planner.prepare_groups on synthetic incomplete shooters. Confirms structural grouping only, no mutation of inputs, all verification flags remain false, fail-closed on malformed shooters/capacity, and GAME_TAPS_ENABLED remains False. Full suite: 2498 tests, 0 failures, 17 skipped.
 
 Previous:
 
-**Synthetic vision.classify_rgb → color_topology.analyze_board → color_components.find_components → region_graph.build_region_graph → region_detector.find_connected_regions → region_lane_mapper.map_lane_regions → edge_confidence.analyze_board → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition → colour_mapping_auditor.audit → reachability_auditor.trace_lane → readiness_coordinator.assess → occupancy_mask → ammo_reconciliation → planning_gate.evaluate_planning → conveyor_consistency_auditor.build_consistency_report → decision_planner.plan_next_decision → powerup_planner.evaluate_powerup_candidates advisory chain:** Implemented full pure in-memory test in test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_powerup_advisory_chain.py. Extends the prior chain with powerup_planner.evaluate_powerup_candidates on a synthetic incomplete PowerUpInventory (all unknown values, game_action_performed=False, no purchase or selection performed, all verification flags remain false, no mutation of state or inventory). Confirms fail-closed on malformed inputs and GAME_TAPS_ENABLED remains False. Full suite: 2498 tests, 0 failures, 17 skipped.
+**Synthetic vision.classify_rgb → color_topology.analyze_board → color_components.find_components → region_graph.build_region_graph → region_detector.find_connected_regions → region_lane_mapper.map_lane_regions → edge_confidence.analyze_board → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition → colour_mapping_auditor.audit → reachability_auditor.trace_lane → readiness_coordinator.assess → occupancy_mask → ammo_reconciliation → planning_gate.evaluate_planning → conveyor_consistency_auditor.build_consistency_report → decision_planner.plan_next_decision → powerup_planner.evaluate_powerup_candidates advisory chain:** Implemented full pure in-memory test in test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_powerup_advisory_chain.py. Extends the prior chain with powerup_planner.evaluate_powerup_candidates on a synthetic incomplete PowerUpInventory (all unknown values, game_action_performed=False, no purchase or selection performed, all verification flags remain false, no mutation of state or inventory). Confirms fail-closed on malformed inputs and GAME_TAPS_ENABLED remains False. Full suite: 2500 tests, 0 failures, 17 skipped.
 
 Previous:
 
