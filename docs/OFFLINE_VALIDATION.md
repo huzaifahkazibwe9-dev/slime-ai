@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-25)
 
-- Full unit suite: 2525 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic vision→…→powerup_planner.evaluate_powerup_candidates → solver.simulate_shot (structural ShotResult on deep copy only, original state unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2533 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic vision→…→solver.simulate_shot → bonded_group_simulator.simulate_bonded_group (structural simulation on synthetic bonded pair, source state unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.

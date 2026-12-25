@@ -5,13 +5,17 @@ Last updated: 2026-12-25
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2525 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2533 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic vision→…→solver.simulate_shot → bonded_group_simulator.simulate_bonded_group advisory chain:** Added test_longest_advisory_chain_with_bonded.py. Extends the prior pure in-memory advisory chain with bonded_group_simulator.simulate_bonded_group on a synthetic incomplete GameState containing a small accessible bonded pair. Confirms structural results only (status SIMULATED or GROUP_NOT_SELECTABLE), source_state_unchanged=True, all verification flags remain false, no mutation of inputs, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2533 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision→…→powerup_planner.evaluate_powerup_candidates → solver.simulate_shot advisory chain:** Added test_longest_advisory_chain_with_solver.py. Extends the prior pure in-memory advisory chain with solver.simulate_shot on a deep-copied synthetic GameState. Confirms structural ShotResult only (no mutation of original state), fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2525 tests, 0 failures, 17 skipped.
 
 Previous:
