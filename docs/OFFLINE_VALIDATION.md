@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-26)
 
-- Full unit suite: 2571 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic vision→…→rgb_transition_audit.audit_rgb → board_transition_auditor.audit_transition (structural board-tile transition on two synthetic incomplete boards showing a single tile removal; valid=True, removed=1). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2573 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic vision→…→board_transition_auditor.audit_transition → persistent_transition.persistent_transition (structural persistent RGB change detection across three synthetic incomplete observations; tile_removals_verified=False, board_transition_verified=False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
