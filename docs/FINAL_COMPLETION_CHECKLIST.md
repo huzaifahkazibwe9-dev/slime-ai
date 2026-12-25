@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2543 tests, 0 failures, 17 skipped (2026-12-25, verified after dynamic_multi_batch chain extension)
+Baseline: 2545 tests, 0 failures, 17 skipped (2026-12-25, verified after evolving_board_planner chain extension)
 
 ## Done (offline-verifiable)
 
