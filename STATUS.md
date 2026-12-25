@@ -5,14 +5,14 @@ Last updated: 2026-12-25
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2504 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2507 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-**Synthetic vision→…→sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path → firing_simulator.simulate advisory chain:** Added test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_sequential_firing_path_firing_sim_advisory_chain.py. Extends the prior pure in-memory advisory chain with firing_simulator.simulate on the same synthetic 35×35 board. Confirms structural results only (removed_count=2 along matching lane then blocked, original board unchanged), all gameplay flags remain false, no mutation of inputs, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2504 tests, 0 failures, 17 skipped.
+**Synthetic vision→…→firing_simulator.simulate → resource_manager.ResourceManager advisory chain:** Added test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_sequential_firing_path_firing_sim_resource_advisory_chain.py. Extends the prior pure in-memory advisory chain with ResourceManager operating-mode guards. Confirms IDLE start, PLAY blocked by PermissionError while game_taps_enabled=False, can_process("PLAY") remains False, ANALYSE mode is allowed for advisory work only, no mutation of prior boards/state, fail-closed on malformed mode/task inputs, and GAME_TAPS_ENABLED remains False. Also cleaned unreachable/misindented colour-validation raise in firing_simulator.py (behaviour unchanged for valid inputs; explicit TypeError/ValueError now documented for bad colour types). Full suite: 2507 tests, 0 failures, 17 skipped.
 
 Previous:
 

@@ -59,7 +59,6 @@ def simulate(board, direction, lane, colour, ammo):
     if ammo < 0:
         raise ValueError("Ammo must be a non-negative integer.")
 
-        raise TypeError("Shooter colour must be a string.")
     if not isinstance(colour, str):
         raise TypeError("Shooter colour must be a string.")
     if not colour.strip():
