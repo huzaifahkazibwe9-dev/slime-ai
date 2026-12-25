@@ -5,13 +5,17 @@ Last updated: 2026-12-25
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2512 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2518 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic vision→…→accessibility_auditor.audit_accessibility → powerup_planner.evaluate_powerup_candidates advisory chain:** Added test_longest_advisory_chain_with_powerup.py. Extends the prior pure in-memory advisory chain with powerup_planner.evaluate_powerup_candidates on a synthetic incomplete GameState and PowerUpInventory. Confirms game_action_performed=False, inventory_unchanged=True, state_unchanged=True, structural candidates only (no purchases or mutations), no mutation of inputs, fail-closed on malformed state/inventory, and GAME_TAPS_ENABLED remains False. Full suite: 2518 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision→…→resource_manager.ResourceManager → evidence_coordinator.audit_transition → accessibility_auditor.audit_accessibility advisory chain:** Extended test_vision_classify_..._resource_evidence_advisory_chain.py with accessibility_auditor.audit_accessibility on the synthetic GameState. Confirms groups_checked=1, eligible_groups=0 (incomplete panel/observation evidence), evidence_verified=False, live_execution_allowed=False, gameplay_actions_performed=False, game_taps_enabled=False, source_state_unchanged=True, no mutation of inputs, fail-closed on malformed state/observations, and GAME_TAPS_ENABLED remains False. Full suite: 2512 tests, 0 failures, 17 skipped.
 
 Previous:
