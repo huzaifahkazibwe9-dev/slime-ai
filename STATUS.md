@@ -12,6 +12,10 @@ Last updated: 2026-12-25
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic vision→…→solver.simulate_shot → bonded_group_simulator.simulate_bonded_group → dynamic_board_simulator.simulate_dynamic_board advisory chain:** Added test_longest_advisory_chain_with_dynamic.py. Extends the prior pure in-memory advisory chain with dynamic_board_simulator.simulate_dynamic_board on a synthetic incomplete GameState (multi-shot structural simulation, region graph rebuilds). Confirms structural steps only, source_state_unchanged=True, all verification flags remain false, no mutation of inputs, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2541 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision→…→solver.simulate_shot → bonded_group_simulator.simulate_bonded_group advisory chain:** Added test_longest_advisory_chain_with_bonded.py. Extends the prior pure in-memory advisory chain with bonded_group_simulator.simulate_bonded_group on a synthetic incomplete GameState containing a small accessible bonded pair. Confirms structural results only (status SIMULATED or GROUP_NOT_SELECTABLE), source_state_unchanged=True, all verification flags remain false, no mutation of inputs, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2533 tests, 0 failures, 17 skipped.
 
 Previous:
