@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-25)
 
-- Full unit suite: 2563 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic vision→…→colour_mapping_auditor.audit → powerup_planner.evaluate_powerup_candidates (structural power-up evaluation on synthetic incomplete GameState; game_action_performed=False, state/inventory unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2565 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic vision→…→powerup_planner.evaluate_powerup_candidates → ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo (structural ammo validation and reconciliation on synthetic incomplete records; verified=False without explicit confirmation). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
