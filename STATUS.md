@@ -5,13 +5,17 @@ Last updated: 2026-12-25
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2533 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
+- Full unit suite: **Ran 2543 tests, 0 failures, 17 skipped** (python -m unittest discover; OK)
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic vision→…→dynamic_board_simulator.simulate_dynamic_board → dynamic_multi_batch.simulate_dynamic_multi_batch advisory chain:** Added test_longest_advisory_chain_with_dynamic_multi_batch.py. Extends the prior pure in-memory advisory chain with dynamic_multi_batch.simulate_dynamic_multi_batch on a synthetic incomplete GameState and simple batches. Confirms structural results only, source_state_unchanged=True, all verification flags remain false (evidence_verified, live_execution_allowed, gameplay_actions_performed, game_taps_enabled, full_level_complete, etc.), no mutation of inputs, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2543 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision→…→solver.simulate_shot → bonded_group_simulator.simulate_bonded_group → dynamic_board_simulator.simulate_dynamic_board advisory chain:** Added test_longest_advisory_chain_with_dynamic.py. Extends the prior pure in-memory advisory chain with dynamic_board_simulator.simulate_dynamic_board on a synthetic incomplete GameState (multi-shot structural simulation, region graph rebuilds). Confirms structural steps only, source_state_unchanged=True, all verification flags remain false, no mutation of inputs, fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False. Full suite: 2541 tests, 0 failures, 17 skipped.
 
 Previous:
