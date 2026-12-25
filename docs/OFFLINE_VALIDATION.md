@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-25)
 
-- Full unit suite: 2549 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic vision→…→capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule → decision_planner.plan_next_decision (structural ordinary-move + power-up advice on synthetic incomplete GameState, source state unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2551 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic vision→…→decision_planner.plan_next_decision → readiness_coordinator.assess (structural readiness checks on synthetic incomplete GameState; diagnostic_ready=False, game_taps_enabled=False, autonomous_play_ready=False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
