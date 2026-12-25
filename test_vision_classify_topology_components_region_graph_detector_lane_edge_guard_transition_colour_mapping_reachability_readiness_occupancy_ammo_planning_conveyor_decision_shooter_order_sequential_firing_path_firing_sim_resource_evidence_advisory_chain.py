@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Synthetic offline advisory-chain extension:
-... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path → firing_simulator.simulate → resource_manager.ResourceManager → evidence_coordinator.audit_transition.
+... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path → firing_simulator.simulate → resource_manager.ResourceManager → evidence_coordinator.audit_transition → accessibility_auditor.audit_accessibility.
 
-Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing → firing_path → firing_sim → ResourceManager)
-with evidence_coordinator.audit_transition on synthetic boards.
-Confirms transition_verified=False, tile_removals_verified=False, game_taps_enabled=False,
-structural change counts only, no mutation of inputs, fail-closed on malformed boards, and GAME_TAPS_ENABLED remains False.
+Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing → firing_path → firing_sim → ResourceManager → evidence)
+with accessibility_auditor.audit_accessibility on the synthetic GameState.
+Confirms eligible_groups=0 (incomplete evidence), evidence_verified=False, game_taps_enabled=False,
+source_state_unchanged=True, no mutation of inputs, fail-closed on malformed state, and GAME_TAPS_ENABLED remains False.
 
 Offline/advisory only. No private fixtures or fabricated evidence.
 """
@@ -20,6 +20,7 @@ from firing_evaluator import trace_firing_path
 from firing_simulator import simulate as simulate_firing
 from resource_manager import ResourceManager
 from evidence_coordinator import audit_transition
+from accessibility_auditor import audit_accessibility
 from game_state import GameState, Shooter
 import main
 
@@ -163,6 +164,23 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         self.assertEqual(state.board, original_state.board)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
+        # Extension: accessibility_auditor.audit_accessibility on the synthetic GameState
+        # (incomplete panel/observation evidence keeps eligible=False; flags remain false)
+        original_state_for_access = copy.deepcopy(state)
+        access = audit_accessibility(state)
+        self.assertIsInstance(access, dict)
+        self.assertEqual(access.get("groups_checked"), 1)
+        self.assertEqual(access.get("eligible_groups"), 0)
+        self.assertFalse(access.get("evidence_verified", True))
+        self.assertFalse(access.get("live_execution_allowed", True))
+        self.assertFalse(access.get("gameplay_actions_performed", True))
+        self.assertFalse(access.get("game_taps_enabled", True))
+        self.assertTrue(access.get("source_state_unchanged", False))
+        # State not mutated
+        self.assertEqual(state.board, original_state_for_access.board)
+        self.assertEqual(state.board, original_state.board)
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
     def test_resource_manager_fail_closed_on_malformed(self):
         manager = ResourceManager()
         with self.assertRaises(TypeError):
@@ -199,6 +217,15 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
             audit_transition([["a"]], [["a", "b"]])  # dimension mismatch
         with self.assertRaises(TypeError):
             audit_transition([[123]], [["a"]])  # bad cell type
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+    def test_accessibility_fail_closed_on_malformed(self):
+        with self.assertRaises(TypeError):
+            audit_accessibility(None)
+        with self.assertRaises(TypeError):
+            audit_accessibility("not_a_state")
+        with self.assertRaises(TypeError):
+            audit_accessibility(_make_synthetic_35_state(), observations="not_a_dict")
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 
