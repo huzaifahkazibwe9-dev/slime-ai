@@ -5,13 +5,17 @@ Last updated: 2026-12-26
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2609 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the decision-planner + resource-manager + firing-evaluator + sequential-simulator + bonded-group chain extension.
+- Full unit suite: **Ran 2612 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the decision-planner + resource-manager + firing-evaluator + sequential-simulator + bonded-group + shooter-order chain extension.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager → firing_evaluator.evaluate_firing_target → firing_simulator.simulate → sequential_firing_simulator.simulate_sequence → bonded_group_simulator.simulate_bonded_group → shooter_order_planner.plan_orders advisory chain:** Added test_longest_advisory_chain_with_decision_resource_firing_sequential_bonded_order.py. Extends the prior pure in-memory advisory chain with read-only shooter-order planning on a synthetic board and shooter list after bonded-group dry-run simulation. Confirms structural results only (groups_searched/orders_evaluated/best_score; gameplay_actions_performed remains False; source board unchanged), no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2612 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager → firing_evaluator.evaluate_firing_target → firing_simulator.simulate → sequential_firing_simulator.simulate_sequence → bonded_group_simulator.simulate_bonded_group advisory chain:** Added test_longest_advisory_chain_with_decision_resource_firing_sequential_bonded.py. Extends the prior pure in-memory advisory chain with bonded-group dry-run simulation on a synthetic GameState after sequential multi-shooter simulation. Confirms structural results only (status SIMULATED or GROUP_NOT_SELECTABLE; gameplay_verified/live_execution_allowed/game_taps_enabled remain False; source state unchanged), no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2609 tests, 0 failures, 17 skipped.
 
 Previous:
