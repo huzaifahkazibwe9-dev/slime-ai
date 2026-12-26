@@ -5,13 +5,17 @@ Last updated: 2026-12-26
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2599 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the edge-change + readiness + ammo + planning-gate + decision-planner chain extension.
+- Full unit suite: **Ran 2601 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the decision-planner + resource-manager chain extension.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager advisory chain:** Added test_longest_advisory_chain_with_decision_resource.py. Extends the prior pure in-memory advisory chain with ResourceManager mode and can_process checks after unified decision advice. Confirms structural results only (ANALYSE permitted; PLAY blocked with PermissionError; all gameplay flags remain False), source state unchanged, no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2601 tests, 0 failures, 17 skipped.
+
+Previous:
+
 **Synthetic vision→…→edge_change_guard.inspect_edge_changes → readiness_coordinator.assess → ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo → planning_gate.evaluate_planning → decision_planner.plan_next_decision advisory chain:** Added test_longest_advisory_chain_with_edge_change_readiness_ammo_planning_decision.py. Extends the prior pure in-memory advisory chain with decision planning (ordinary-move evidence gate + optional power-up advice) on a synthetic incomplete GameState and planning report. Confirms structural results only (ordinary_move_evidence_gated=True; gameplay_verified/game_taps_enabled/actions_performed remain False; power-up advice keeps game_action_performed=False and inventory_unchanged=True), source data unchanged, no mutation of boards/state/reports, fail-closed on malformed inputs (TypeError), and GAME_TAPS_ENABLED remains False. Full suite: 2599 tests, 0 failures, 17 skipped.
 
 Previous:
