@@ -4,9 +4,9 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-26)
 
-- Full unit suite: 2593 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic vision→…→edge_change_guard.inspect_edge_changes → readiness_coordinator.assess (readiness assessment on synthetic incomplete GameState; all verification and action flags remain false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
-- Previous latest: synthetic vision→…→reachability_confidence.observation_confidence → edge_change_guard.inspect_edge_changes (edge-change inspection on a second synthetic board with one edge-cell modification; board_transition_verified remains false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2595 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic vision→…→edge_change_guard.inspect_edge_changes → readiness_coordinator.assess → ammo_reconciliation.validate_ammo_observation / reconcile_simulated_ammo (ammo observation validation and simulated conservation check on synthetic incomplete records after readiness; verified=False without human confirmation). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Previous latest: synthetic vision→…→edge_change_guard.inspect_edge_changes → readiness_coordinator.assess (readiness assessment on synthetic incomplete GameState; all verification and action flags remain false). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
