@@ -42,15 +42,68 @@ class EdgeConfidenceTests(unittest.TestCase):
                     "provisional"
                 )
 
+    def test_rejects_non_list_row_with_type_error(self):
+        with self.assertRaises(TypeError):
+            analyze_board([42])
+        with self.assertRaises(TypeError):
+            analyze_board(["not-a-list"])
+        with self.assertRaises(TypeError):
+            analyze_board([["a"], 99])
+
     def test_ragged_board_rejected(self):
         with self.assertRaises(ValueError):
             analyze_board([["a", "b"], ["c"]])
+
+    def test_non_list_board_rejected_with_type_error(self):
+        with self.assertRaises(TypeError):
+            analyze_board("not-a-board")
+        with self.assertRaises(TypeError):
+            analyze_board(None)
+        with self.assertRaises(TypeError):
+            analyze_board({"rows": []})
+        with self.assertRaises(TypeError):
+            analyze_board((["a"], ["b"]))
+
+    def test_empty_board_rejected_with_value_error(self):
+        with self.assertRaises(ValueError):
+            analyze_board([])
 
     def test_safety_flags_remain_false(self):
         self.assertTrue(self.report["all_cells_preserved"])
         self.assertFalse(self.report["tile_removals_verified"])
         self.assertFalse(self.report["board_transition_verified"])
         self.assertFalse(self.report["game_taps_enabled"])
+
+    def test_rejects_non_string_colour(self):
+        with self.assertRaises(TypeError):
+            analyze_board([["a", 1], ["b", "c"]])
+        with self.assertRaises(TypeError):
+            analyze_board([["a", True], ["b", "c"]])
+        with self.assertRaises(TypeError):
+            analyze_board([["a", None], ["b", "c"]])
+        with self.assertRaises(TypeError):
+            analyze_board([["a", 3.14], ["b", "c"]])
+
+    def test_rejects_empty_colour(self):
+        with self.assertRaises(ValueError):
+            analyze_board([["a", ""], ["b", "c"]])
+
+    def test_rejects_whitespace_colour(self):
+        with self.assertRaises(ValueError):
+            analyze_board([["a", "   "], ["b", "c"]])
+
+    def test_single_cell_is_boundary(self):
+        report = analyze_board([["red"]])
+        self.assertEqual(report["total_cells"], 1)
+        self.assertEqual(report["boundary_cells"], 1)
+        self.assertEqual(report["interior_cells"], 0)
+        self.assertEqual(report["cells"][0][0]["confidence"], "requires_confirmation")
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_1x2_board_all_boundary(self):
+        report = analyze_board([["red", "blue"]])
+        self.assertEqual(report["boundary_cells"], 2)
+        self.assertEqual(report["interior_cells"], 0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

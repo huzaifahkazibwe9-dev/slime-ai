@@ -61,7 +61,9 @@ class PowerUpInventory:
 
     def record_level_gold_reward(self, amount):
         """Record an observed level reward; reject guesses and malformed values."""
-        if type(amount) is not int or amount < 0:
+        if type(amount) is not int:
+            raise TypeError("Level gold reward must be a non-negative integer")
+        if amount < 0:
             raise ValueError("Level gold reward must be a non-negative integer")
         if self.gold is None:
             raise ValueError("Current gold balance must be observed before adding a reward")
@@ -69,12 +71,16 @@ class PowerUpInventory:
         return self.gold
 
     def can_afford(self, name):
+        if not isinstance(name, str):
+            raise TypeError("power-up name must be a string")
         if name not in POWER_UPS or self.gold is None or name not in self.prices:
             return None
         return self.gold >= self.prices[name]
 
     def purchase_plan(self, name):
         """Return a purchase recommendation, never debit gold or buy."""
+        if not isinstance(name, str):
+            raise TypeError("power-up name must be a string")
         if name not in POWER_UPS:
             return {"eligible": False, "reason": "UNKNOWN_POWER_UP"}
         if self.validate():
@@ -93,6 +99,8 @@ class PowerUpInventory:
 def describe_power_up_use(name, *, selected_colour=None, board_circle=None,
                           extra_slots=None):
     """Describe a candidate effect from observed inputs; do not apply it."""
+    if not isinstance(name, str):
+        raise TypeError("power-up name must be a string")
     if name not in POWER_UPS:
         return {"eligible": False, "reason": "UNKNOWN_POWER_UP"}
     if name == "extra_tray":
@@ -107,6 +115,11 @@ def describe_power_up_use(name, *, selected_colour=None, board_circle=None,
         return {"eligible": True, "effect": "select_any_board_circle_to_conveyor",
                 "board_circle": board_circle, "visibility_bypass": True,
                 "game_action_performed": False}
+    if selected_colour is not None and not isinstance(selected_colour, str):
+        raise TypeError("selected_colour must be a string or None")
+    if selected_colour is not None and not selected_colour.strip():
+        return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED"}
+
     if selected_colour is None:
         return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED"}
     effect = POWER_UPS[name]["effect"]

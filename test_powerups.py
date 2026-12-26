@@ -43,10 +43,12 @@ class PowerUpCatalogTests(unittest.TestCase):
     def test_level_reward_requires_known_balance_and_exact_integer(self):
         with self.assertRaises(ValueError):
             PowerUpInventory().record_level_gold_reward(10)
-        for bad in (True, -1, 1.5, "10"):
-            with self.subTest(bad=bad):
-                with self.assertRaises(ValueError):
-                    PowerUpInventory(gold=5).record_level_gold_reward(bad)
+        for bad_type in (True, 1.5, "10", None, []):
+            with self.subTest(bad=bad_type):
+                with self.assertRaises(TypeError):
+                    PowerUpInventory(gold=5).record_level_gold_reward(bad_type)
+        with self.assertRaises(ValueError):
+            PowerUpInventory(gold=5).record_level_gold_reward(-1)
 
     def test_insufficient_gold_is_reported(self):
         inventory = PowerUpInventory(
@@ -100,6 +102,82 @@ class PowerUpCatalogTests(unittest.TestCase):
         self.assertTrue(PowerUpInventory(
             charges={"angel_slime": False}
         ).validate())
+
+
+
+    def test_describe_power_up_use_rejects_non_string_name(self):
+        for bad in (None, 1, True, 1.5, []):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    describe_power_up_use(bad)
+
+
+    def test_can_afford_handles_non_string_and_unknown_names(self):
+        inventory = PowerUpInventory(gold=100, prices={"extra_tray": 40})
+        for bad in (None, 1, True, 1.5, [], {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    inventory.can_afford(bad)
+        for unknown in ("", "unknown_power", "extra"):
+            with self.subTest(unknown=unknown):
+                self.assertIsNone(inventory.can_afford(unknown))
+
+    def test_purchase_plan_unknown_and_invalid_state(self):
+        inventory = PowerUpInventory(gold=100, prices={"extra_tray": 40})
+        for bad in (None, 1, True, [], {}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    inventory.purchase_plan(bad)
+        self.assertEqual(
+            inventory.purchase_plan("unknown")["reason"], "UNKNOWN_POWER_UP"
+        )
+        self.assertEqual(
+            inventory.purchase_plan("")["reason"], "UNKNOWN_POWER_UP"
+        )
+        bad_inv = PowerUpInventory(gold=-1, prices={"extra_tray": 40})
+        self.assertEqual(
+            bad_inv.purchase_plan("extra_tray")["reason"], "INVALID_RESOURCE_STATE"
+        )
+        bad_price = PowerUpInventory(gold=100, prices={"extra_tray": -10})
+        self.assertEqual(
+            bad_price.purchase_plan("extra_tray")["reason"], "INVALID_RESOURCE_STATE"
+        )
+
+    def test_describe_power_up_use_empty_and_unknown_names(self):
+        for bad in ("", "unknown", "extra"):
+            with self.subTest(bad=bad):
+                result = describe_power_up_use(bad)
+                self.assertFalse(result["eligible"])
+                self.assertEqual(result["reason"], "UNKNOWN_POWER_UP")
+
+    def test_extra_tray_rejects_non_positive_integer_slots(self):
+        for bad_slots in (0, -1, True, 1.5, None, "2"):
+            with self.subTest(slots=bad_slots):
+                result = describe_power_up_use("extra_tray", extra_slots=bad_slots)
+                self.assertIsNone(result["eligible"])
+                self.assertEqual(result["reason"], "SLOT_INCREMENT_UNOBSERVED")
+
+    def test_magic_glove_accepts_any_non_none_board_circle_without_action(self):
+        for circle in ({}, {"row": 0}, "not_a_dict", 42, []):
+            with self.subTest(circle=circle):
+                result = describe_power_up_use("magic_glove", board_circle=circle)
+                self.assertTrue(result["eligible"])
+                self.assertFalse(result["game_action_performed"])
+                self.assertEqual(result["board_circle"], circle)
+
+    def test_validate_rejects_negative_and_bool_charges_and_slots(self):
+        self.assertTrue(PowerUpInventory(charges={"extra_tray": -1}).validate())
+        self.assertTrue(PowerUpInventory(charges={"magic_glove": True}).validate())
+        self.assertTrue(PowerUpInventory(extra_tray_slots=-5).validate())
+        self.assertTrue(PowerUpInventory(extra_tray_slots=True).validate())
+        self.assertTrue(PowerUpInventory(prices={"angel_slime": -1}).validate())
+
+    def test_no_gameplay_action_claimed_on_valid_use(self):
+        result = describe_power_up_use("dragon_roar", selected_colour="red")
+        self.assertTrue(result["eligible"])
+        self.assertFalse(result.get("game_action_performed", True))
+        self.assertNotIn("gameplay_verified", result)
+        self.assertNotIn("game_taps_enabled", result)
 
 
 if __name__ == "__main__":

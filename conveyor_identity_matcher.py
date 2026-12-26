@@ -9,13 +9,22 @@ DATA = Path("data")
 ORDER = ["bottom", "right", "top", "left"]
 
 def read(name):
+    """Load a JSON file from the data directory.
+
+    Fail-closed: reject non-string names before any Path construction or
+    filesystem access.
+    """
+    if not isinstance(name, str):
+        raise TypeError("name must be a string")
     return json.loads((DATA / name).read_text())
 
 
 def validate_visual_observations(observations, expected_positions):
     """Reject incomplete or ambiguous frame data before building tracks."""
     if not isinstance(observations, list):
-        return ["Observations must be a list"]
+        raise TypeError("observations must be a list")
+    if not isinstance(expected_positions, (list, tuple, set)):
+        raise TypeError("expected_positions must be a list, tuple, or set")
 
     expected = set(expected_positions)
     seen = set()
@@ -60,7 +69,7 @@ def validate_visual_observations(observations, expected_positions):
 def validate_visual_provenance(visual):
     """Require explicit identity-frame linkage to a board capture session."""
     if not isinstance(visual, dict):
-        return ["Visual observation artifact must be an object"]
+        raise TypeError("visual must be a dict")
     errors = []
     snapshot_id = visual.get("board_snapshot_id")
     if not isinstance(snapshot_id, str) or not re.fullmatch(
@@ -90,8 +99,10 @@ def validate_visual_provenance(visual):
 
 def validate_observation_provenance(observations, visual):
     """Reject per-observation metadata that conflicts with the parent capture."""
-    if not isinstance(observations, list) or not isinstance(visual, dict):
-        return ["Observation provenance requires a list and capture object"]
+    if not isinstance(observations, list):
+        raise TypeError("observations must be a list")
+    if not isinstance(visual, dict):
+        raise TypeError("visual must be a dict")
 
     errors = []
     fields = (

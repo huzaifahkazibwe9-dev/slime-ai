@@ -63,6 +63,33 @@ class RegionGraphTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_region_graph([["a", "b"], ["c"]])
 
+    def test_rejects_whitespace_only_colour(self):
+        with self.assertRaises(ValueError):
+            build_region_graph([["   "]])
+
+    def test_rejects_empty_string_colour(self):
+        with self.assertRaises(ValueError):
+            build_region_graph([[""]])
+
+    def test_rejects_non_string_colour(self):
+        with self.assertRaises(TypeError):
+            build_region_graph([[42]])
+
+    def test_rejects_non_list_board(self):
+        for bad in (None, "board", 42, {"a": 1}, True):
+            with self.assertRaises(TypeError):
+                build_region_graph(bad)
+
+    def test_allows_none_as_empty_cell(self):
+        report = build_region_graph([[None, "a"], ["a", None]])
+        self.assertEqual(report["empty_cells"], 2)
+        self.assertEqual(report["occupied_cells"], 2)
+        self.assertEqual(report["region_count"], 2)
+
+    def test_preserves_labels_with_internal_whitespace(self):
+        report = build_region_graph([["red blue"]])
+        self.assertEqual(report["regions"][0]["colour"], "red blue")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,8 +24,12 @@ class ResourceManager:
         self.last_task_duration = 0.0
 
     def set_mode(self, mode):
+        if not isinstance(mode, str):
+            raise TypeError(
+                f"mode must be a string, got {type(mode).__name__}"
+            )
         try:
-            new_mode = Mode(str(mode).upper())
+            new_mode = Mode(mode.upper())
         except ValueError:
             raise ValueError(f"Unknown operating mode: {mode}")
 
@@ -61,7 +65,11 @@ class ResourceManager:
         return self.status()
 
     def can_process(self, task):
-        task = str(task).upper()
+        if not isinstance(task, str):
+            raise TypeError(
+                f"task must be a string, got {type(task).__name__}"
+            )
+        task = task.upper()
 
         if self.mode == Mode.PAUSED:
             return False

@@ -24,20 +24,23 @@ TRACKS = {
 }
 
 
-def load_json(path):
-    if not path.exists():
-        raise FileNotFoundError(f"Required file missing: {path}")
-    return json.loads(path.read_text())
+def build_consistency_report(timeline, original):
+    """Build a provisional conveyor consistency report from timeline and original observations.
 
+    Fail-closed: raises TypeError on non-dict timeline/original or non-dict items.
+    Returns an advisory report with safety and verification flags false.
+    No gameplay actions.
+    """
+    if not isinstance(timeline, dict):
+        raise TypeError("timeline must be a dict")
+    if not isinstance(original, dict):
+        raise TypeError("original must be a dict mapping position_id to observation dicts")
 
-def main():
-    timeline = load_json(TIMELINE_FILE)
-    original_data = load_json(OBSERVATIONS_FILE)
-
-    original = {
-        item["position_id"]: item
-        for item in original_data["observations"]
-    }
+    for pos_id, item in original.items():
+        if not isinstance(pos_id, str) or not pos_id.strip():
+            raise TypeError("Every original key must be a non-empty string position_id")
+        if not isinstance(item, dict):
+            raise TypeError(f"Original observation for {pos_id!r} must be a dict")
 
     errors = []
     warnings = []
@@ -47,6 +50,8 @@ def main():
         errors.append("Timeline stage order does not match expected order.")
 
     snapshots = timeline.get("snapshots", [])
+    if not isinstance(snapshots, list):
+        raise TypeError("timeline snapshots must be a list")
 
     if len(snapshots) != 4:
         errors.append(
@@ -65,6 +70,9 @@ def main():
         preservation_checks = []
 
         for index, step in enumerate(snapshots):
+            if not isinstance(step, dict):
+                errors.append(f"Snapshot {index} is not a dict")
+                continue
             if index >= len(EXPECTED_ORDER):
                 break
 
@@ -110,7 +118,7 @@ def main():
 
             ammo = item.get("ammo")
 
-            if not isinstance(ammo, int) or ammo < 0:
+            if type(ammo) is not int or ammo < 0:
                 errors.append(
                     f"{track_name}: invalid ammunition at {position_id}."
                 )
@@ -220,6 +228,29 @@ def main():
             "No live gameplay or firing behaviour was tested.",
         ],
     }
+    return report
+
+
+def load_json(path):
+    """Load and parse a JSON file. Fail closed on invalid path types before any filesystem access."""
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"Required file missing: {path}")
+    return json.loads(path.read_text())
+
+
+def main():
+    timeline = load_json(TIMELINE_FILE)
+    original_data = load_json(OBSERVATIONS_FILE)
+
+    original = {
+        item["position_id"]: item
+        for item in original_data["observations"]
+    }
+
+    report = build_consistency_report(timeline, original)
 
     OUTPUT_FILE.write_text(json.dumps(report, indent=2))
 
@@ -227,7 +258,7 @@ def main():
     print("SLIME AI — CONVEYOR CONSISTENCY AUDITOR")
     print("=" * 52)
 
-    for name, result in results.items():
+    for name, result in report["candidate_tracks"].items():
         print(f"\n{name.upper()} — {result['candidate_shooter']}")
         print("Positions:", result["positions"])
         print("Ammunition:", result["ammunition"])
@@ -246,10 +277,10 @@ def main():
     for name, passed in report["checks"].items():
         print(f"[{'PASS' if passed else 'FAIL'}] {name}")
 
-    for warning in warnings:
+    for warning in report["warnings"]:
         print("[WARNING]", warning)
 
-    for error in errors:
+    for error in report["errors"]:
         print("[ERROR]", error)
 
     print("\nOverall:", report["overall_status"])

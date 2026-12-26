@@ -36,6 +36,10 @@ def simulate_dynamic_multi_batch(
         raise ValueError("Invalid GameState: " + "; ".join(errors))
     if not isinstance(batches, list):
         raise TypeError("batches must be a list")
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
+    if type(allow_storage_reactivation) is not bool:
+        raise TypeError("allow_storage_reactivation must be a bool")
     if accessibility_resolver is not None and not callable(accessibility_resolver):
         raise TypeError("accessibility_resolver must be callable")
 

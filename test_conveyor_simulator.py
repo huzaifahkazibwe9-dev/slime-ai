@@ -106,20 +106,29 @@ class ConveyorSimulatorTests(unittest.TestCase):
         self.assertEqual(after, before)
 
     def test_config_rejects_boolean_or_fractional_tick_counts(self):
-        for value in (True, 2.5, 0, -1):
+        for value in (True, 2.5):
+            with self.subTest(value=value):
+                with self.assertRaises(TypeError):
+                    SimulatorConfig(ticks_per_lap=value)
+        for value in (0, -1):
             with self.subTest(value=value):
                 with self.assertRaises(ValueError):
                     SimulatorConfig(ticks_per_lap=value)
 
     def test_shooter_rejects_invalid_position_and_boolean_ammo(self):
-        for kwargs in (
-            {"position": -1}, {"ammo": True},
-            {"completed_laps": -1}, {"selected": 1},
-        ):
+        # Value issues
+        for kwargs in ({"position": -1}, {"completed_laps": -1}):
             with self.subTest(kwargs=kwargs):
                 values = {"shooter_id": "s", "group_id": "g", "ammo": 3}
                 values.update(kwargs)
                 with self.assertRaises(ValueError):
+                    Shooter(**values)
+        # Type issues
+        for kwargs in ({"ammo": True}, {"selected": 1}):
+            with self.subTest(kwargs=kwargs):
+                values = {"shooter_id": "s", "group_id": "g", "ammo": 3}
+                values.update(kwargs)
+                with self.assertRaises(TypeError):
                     Shooter(**values)
 
     def test_simulator_rejects_position_outside_configured_lap(self):
@@ -238,3 +247,74 @@ class ConveyorSimulatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConveyorSimulatorInputValidationTests(unittest.TestCase):
+    def test_create_simulator_rejects_non_list_records(self):
+        with self.assertRaises(TypeError):
+            create_simulator("not-a-list")
+        with self.assertRaises(TypeError):
+            create_simulator(None)
+        with self.assertRaises(TypeError):
+            create_simulator({"id": "x"})
+
+    def test_create_simulator_rejects_non_dict_items(self):
+        with self.assertRaises(TypeError):
+            create_simulator([{"id": "a", "ammo": 1}, "bad"])
+        with self.assertRaises(TypeError):
+            create_simulator([1, 2, 3])
+
+    def test_create_simulator_rejects_bad_storage_occupied(self):
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied=-1)
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied=1.5)
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied=True)
+        with self.assertRaises(TypeError):
+            create_simulator([], storage_occupied="0")
+
+    def test_create_simulator_rejects_bad_config(self):
+        with self.assertRaises(TypeError):
+            create_simulator([], config="not-config")
+        with self.assertRaises(TypeError):
+            create_simulator([], config=123)
+        # None and real SimulatorConfig are accepted
+        sim = create_simulator([], config=None)
+        self.assertIsInstance(sim, ConveyorSimulator)
+        sim = create_simulator([], config=SimulatorConfig())
+        self.assertIsInstance(sim, ConveyorSimulator)
+
+    def test_type_error_regressions_for_invalid_types(self):
+        """Type mismatches raise TypeError; value mismatches raise ValueError."""
+        # Shooter type errors
+        with self.assertRaises(TypeError):
+            Shooter(123, "g", 1)
+        with self.assertRaises(TypeError):
+            Shooter("s", None, 1)
+        with self.assertRaises(TypeError):
+            Shooter("s", "g", True)
+        with self.assertRaises(TypeError):
+            Shooter("s", "g", 1, position=1.5)
+        with self.assertRaises(TypeError):
+            Shooter("s", "g", 1, selected="yes")
+        # Config type errors
+        with self.assertRaises(TypeError):
+            SimulatorConfig(conveyor_capacity=True)
+        with self.assertRaises(TypeError):
+            SimulatorConfig(ticks_per_lap=2.0)
+        # Simulator type errors
+        with self.assertRaises(TypeError):
+            ConveyorSimulator(shooters="not-a-list")
+        with self.assertRaises(TypeError):
+            ConveyorSimulator(shooters=[Shooter("s", "g", 1)], storage_occupied=True)
+        with self.assertRaises(TypeError):
+            ConveyorSimulator(shooters=[Shooter("s", "g", 1)], tick_count=1.5)
+        with self.assertRaises(TypeError):
+            ConveyorSimulator(shooters=[Shooter("s", "g", 1)], failed=1)
+        # Value errors still work
+        with self.assertRaises(ValueError):
+            Shooter("s", "g", -1)
+        with self.assertRaises(ValueError):
+            SimulatorConfig(ticks_per_lap=0)
+

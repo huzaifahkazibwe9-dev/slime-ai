@@ -58,6 +58,9 @@ class Learner:
     ):
         allowed_sources = {"gameplay", "test"}
 
+        if not all(isinstance(value, str) for value in (board_hash, rule, predicted, actual, source)):
+            raise TypeError("board_hash, rule, predicted, actual, and source must be strings")
+
         if source not in allowed_sources:
             raise ValueError("Invalid observation source")
 
@@ -82,6 +85,8 @@ class Learner:
         return success
 
     def confidence(self, rule):
+        if not isinstance(rule, str):
+            raise TypeError("rule must be a string")
         row = self.db.execute("""
             SELECT COUNT(*), COALESCE(SUM(success), 0)
             FROM observations
@@ -93,6 +98,10 @@ class Learner:
         return correct / total if total else 0.0
 
     def history(self, limit=10):
+        if limit is not None and (not isinstance(limit, int) or isinstance(limit, bool) or limit < 1):
+            raise ValueError("limit must be a positive integer or None")
+        if limit is None:
+            limit = 10**9  # effectively unlimited for practical purposes
         return self.db.execute("""
             SELECT rule, predicted, actual, success
             FROM observations

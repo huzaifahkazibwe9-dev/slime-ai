@@ -8,7 +8,10 @@ def parse_exif_capture_time(exif):
 
     EXIF DateTimeOriginal without OffsetTimeOriginal is a local wall-clock
     value, not an absolute timestamp, so it is deliberately rejected.
+    Non-mapping inputs are treated as absent provenance (returns None).
     """
+    if not isinstance(exif, dict):
+        return None
     raw = exif.get(36867) or exif.get(306)
     offset = exif.get(36881)  # OffsetTimeOriginal
     if not isinstance(raw, str) or not isinstance(offset, str):
@@ -33,7 +36,9 @@ def parse_aware_capture_timestamp(value):
     """Validate an explicitly supplied ISO-8601 capture time with an offset."""
     if value is None:
         return None
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str):
+        raise TypeError("Capture timestamp must be a string or None")
+    if not value.strip():
         raise ValueError("Capture timestamp must be a non-empty ISO-8601 value")
     try:
         parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
@@ -48,7 +53,9 @@ def validate_capture_session_id(value):
     """Accept an explicit, bounded session token; never invent one."""
     if value is None:
         return None
-    if not isinstance(value, str) or not re.fullmatch(
+    if not isinstance(value, str):
+        raise TypeError("Capture session ID must be a string or None")
+    if not re.fullmatch(
         r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", value
     ):
         raise ValueError("Invalid capture session ID")

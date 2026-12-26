@@ -6,6 +6,8 @@ import time
 from pathlib import Path
 from datetime import datetime, timezone
 
+from game_state import GameState
+
 
 def _valid_snapshot_fingerprint(value):
     return (
@@ -32,6 +34,8 @@ def _valid_aware_capture_timestamp(value):
 
 
 def read_report(path):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     try:
         data = json.loads(Path(path).read_text())
         return data if isinstance(data, dict) else None
@@ -41,6 +45,10 @@ def read_report(path):
 
 def resolve_candidate_report_path(data_dir, explicit_path=None):
     """Prefer the canonical matcher output; never silently override an explicit path."""
+    if not isinstance(data_dir, (str, Path)):
+        raise TypeError("data_dir must be a string or Path")
+    if explicit_path is not None and not isinstance(explicit_path, (str, Path)):
+        raise TypeError("explicit_path must be a string or Path or None")
     if explicit_path is not None:
         return Path(explicit_path), "explicit"
 
@@ -84,6 +92,17 @@ def _capture_metadata_matches(planning, identity, snapshot, candidates):
     return True
 
 def evidence_status(planning, identity, snapshot, candidates, shooter_capture_verified=False):
+    """Return evidence-gate status. Fail closed on invalid types."""
+    for name, value in (
+        ("planning", planning),
+        ("identity", identity),
+        ("snapshot", snapshot),
+        ("candidates", candidates),
+    ):
+        if value is not None and not isinstance(value, dict):
+            raise TypeError(f"{name} must be a dict or None")
+    if not isinstance(shooter_capture_verified, bool):
+        raise TypeError("shooter_capture_verified must be a bool")
     checks = {
         "shooter_capture_provenance_verified": shooter_capture_verified is True,
         "planning_report_present": isinstance(planning, dict),
@@ -165,6 +184,8 @@ def evidence_status(planning, identity, snapshot, candidates, shooter_capture_ve
 
 def run_multi_batch_diagnostic(state, max_candidates=200):
     """Run bounded multi-batch search and retain a compact, simulation-only summary."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     try:
         from multi_batch_candidate_planner import plan_multi_batch_candidates
 
@@ -216,6 +237,8 @@ def run_multi_batch_diagnostic(state, max_candidates=200):
 def run_evolving_board_diagnostic(state, max_nodes=500, beam_width=40,
                                   max_depth=None, result=None):
     """Run evolving-board search without inferring dynamic accessibility."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     try:
         if result is None:
             from evolving_board_planner import plan_evolving_board
@@ -260,6 +283,8 @@ def run_evolving_board_diagnostic(state, max_nodes=500, beam_width=40,
 def run_capacity_aware_evolving_diagnostic(state, max_nodes=500, beam_width=40,
                                            board_plan=None):
     """Run evolving-board planning with conservative capacity batches."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
     try:
         from capacity_aware_evolving_planner import plan_capacity_aware_evolving_schedule
         result = plan_capacity_aware_evolving_schedule(
@@ -303,6 +328,15 @@ def run_capacity_aware_evolving_diagnostic(state, max_nodes=500, beam_width=40,
 
 def run_orchestration(data_dir="data", candidate_report_path=None,
                       observation_path=None, shooter_path=None):
+    if not isinstance(data_dir, (str, Path)):
+        raise TypeError("data_dir must be a string or Path")
+    if candidate_report_path is not None and not isinstance(candidate_report_path, (str, Path)):
+        raise TypeError("candidate_report_path must be a string or Path or None")
+    if observation_path is not None and not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path or None")
+    if shooter_path is not None and not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path or None")
+
     pipeline_started = time.perf_counter()
     timings = {}
     from level_loader import load_level

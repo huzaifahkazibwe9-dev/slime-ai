@@ -47,7 +47,15 @@ def audit_storage_rules():
 
     path = Path("data/storage_rule_audit_latest.json")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report, indent=2))
+    try:
+        path.write_text(json.dumps(report, indent=2))
+        report["report_written"] = True
+    except OSError as exc:
+        # Fail-closed for the audit logic itself; report writing is diagnostic only.
+        # Do not let filesystem issues prevent the safety checks from completing.
+        report["report_written"] = False
+        report["report_write_error"] = str(exc)
+        print(f"WARNING: could not write report file: {exc}")
 
     checks = [
         ("Return condition inspected", zero_ammo_only),

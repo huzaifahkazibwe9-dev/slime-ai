@@ -207,10 +207,12 @@ class PlannerEvidenceTests(unittest.TestCase):
         self.assertEqual(run_plan(e), ("A", "B"))
 
     def test_fabricated_legacy_boolean_not_accepted(self):
-        self.assertIsNone(plan_next_move(
-            make_state(), make_evidence()[0],
-            {"pA": "A", "pB": "B"}, True,
-        ))
+        # Non-dict reports are rejected with TypeError (fail-closed).
+        with self.assertRaises(TypeError):
+            plan_next_move(
+                make_state(), make_evidence()[0],
+                {"pA": "A", "pB": "B"}, True,
+            )
 
     def test_planning_blocker_rejected(self):
         e = list(make_evidence())
@@ -255,3 +257,41 @@ class ShooterRotationProgressValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlanNextMoveTypeValidationTests(unittest.TestCase):
+    def test_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError):
+            plan_next_move(None)
+        with self.assertRaises(TypeError):
+            plan_next_move({"board": []})
+        with self.assertRaises(TypeError):
+            plan_next_move("not-a-state")
+
+    def test_rejects_non_dict_reports(self):
+        state = make_state()
+        for bad in ([], "bad", 42, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    plan_next_move(state, planning_report=bad)
+                with self.assertRaises(TypeError):
+                    plan_next_move(state, identity_audit=bad)
+                with self.assertRaises(TypeError):
+                    plan_next_move(state, candidate_report=bad)
+                with self.assertRaises(TypeError):
+                    plan_next_move(state, snapshot_report=bad)
+
+    def test_accepts_none_reports(self):
+        state = make_state()
+        # None reports are valid inputs; the function returns None because
+        # evidence is incomplete (fail-closed, no recommended group).
+        self.assertIsNone(plan_next_move(state))
+        self.assertIsNone(
+            plan_next_move(
+                state,
+                planning_report=None,
+                identity_audit=None,
+                candidate_report=None,
+                snapshot_report=None,
+            )
+        )

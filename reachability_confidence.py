@@ -21,7 +21,11 @@ def confidence_status(cell):
 
 
 def annotate_report(report, confidence_matrix):
-    if not isinstance(confidence_matrix, list) or not confidence_matrix:
+    if not isinstance(report, dict):
+        raise TypeError("report must be a dict")
+    if not isinstance(confidence_matrix, list):
+        raise TypeError("confidence_matrix must be a list")
+    if not confidence_matrix:
         raise ValueError("Confidence matrix must be a non-empty list")
 
     height = len(confidence_matrix)
@@ -58,9 +62,10 @@ def annotate_report(report, confidence_matrix):
                 row = lane_cell.get("row")
                 column = lane_cell.get("column")
 
+                # Reject bool explicitly (bool is a subclass of int).
                 if (
-                    not isinstance(row, int)
-                    or not isinstance(column, int)
+                    type(row) is not int
+                    or type(column) is not int
                     or not (0 <= row < height and 0 <= column < width)
                 ):
                     status = "unknown"
@@ -84,8 +89,7 @@ def annotate_report(report, confidence_matrix):
 
             # Existing eligibility is retained but can never be upgraded here.
             scenario["planning_eligible"] = (
-                bool(scenario.get("planning_eligible", False))
-                and all_confirmed
+                scenario.get("planning_eligible") is True and all_confirmed
             )
 
             annotated_scenarios += 1
@@ -96,51 +100,76 @@ def annotate_report(report, confidence_matrix):
 
     report["confidence_audit"] = {
         "source": "board_loader.load_board confidence matrix",
-        "board_cell_counts": board_counts,
+        "board_cell_counts": dict(sorted(board_counts.items())),
         "annotated_scenarios": annotated_scenarios,
         "confirmed_scenarios": confirmed_scenarios,
         "uncertain_scenarios": uncertain_scenarios,
         "all_lane_cells_confirmed": (
-            annotated_scenarios > 0
-            and confirmed_scenarios == annotated_scenarios
+            annotated_scenarios > 0 and uncertain_scenarios == 0
         ),
-        "confidence_verification_enabled": False,
         "gameplay_verified": False,
         "game_taps_enabled": False,
+        "confidence_verification_enabled": False,
+        "source_snapshot_id": None,
+        "snapshot_match_verified": False,
     }
-
+    report["gameplay_verified"] = False
+    report["game_taps_enabled"] = False
     return report
 
 
-
-
 def observation_confidence(board):
-    """Return provisional labels for screenshot cells; no cell is confirmed."""
-    if not isinstance(board, list) or not board:
+    """Build a confidence matrix for a provisional screenshot board.
+
+    Boundary cells require confirmation. Interior cells remain provisional.
+    No cell is marked confirmed from screenshot data alone.
+    """
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list")
+    if not board:
         raise ValueError("Board must be a non-empty list")
-    height = len(board)
-    width = len(board[0]) if isinstance(board[0], list) else 0
-    if width < 1 or any(
-        not isinstance(row, list) or len(row) != width for row in board
-    ):
+    if not isinstance(board[0], list):
+        raise TypeError("Board rows must be lists")
+
+    width = len(board[0])
+    if width == 0:
         raise ValueError("Board must be rectangular")
-    return [
-        [
-            "requires_confirmation"
-            if row in (0, height - 1) or col in (0, width - 1)
-            else "provisional"
-            for col in range(width)
-        ]
-        for row in range(height)
-    ]
+
+    height = len(board)
+    confidence = []
+
+    for r, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError("Board rows must be lists")
+        if len(row) != width:
+            raise ValueError("Board must be rectangular")
+
+        conf_row = []
+        for c, colour in enumerate(row):
+            if not isinstance(colour, str):
+                raise TypeError("Invalid colour label")
+            if not colour.strip():
+                raise ValueError("Invalid colour label")
+
+            if r in (0, height - 1) or c in (0, width - 1):
+                conf_row.append("requires_confirmation")
+            else:
+                conf_row.append("provisional")
+        confidence.append(conf_row)
+
+    return confidence
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Annotate reachability lanes with conservative board confidence"
+        description="Annotate reachability lanes with board confidence labels"
     )
     parser.add_argument("--input", default=str(INPUT_FILE))
-    parser.add_argument("--board", help="Optional screenshot-ingestor observation JSON")
+    parser.add_argument(
+        "--board",
+        default=None,
+        help="Optional screenshot-ingestor observation JSON",
+    )
     parser.add_argument("--output", default=str(OUTPUT_FILE))
     args = parser.parse_args()
 

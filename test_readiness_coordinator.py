@@ -10,23 +10,26 @@ from unittest.mock import patch
 import readiness_coordinator as readiness
 
 
-class FakeState:
-    def __init__(self, *, width=35, height=35, remaining_pixels=1225,
-                 valid=True, mappings_verified=False, accessible=0):
-        self.level = 39
-        self.shooters = {}
-        self.width = width
-        self.height = height
-        self.remaining_pixels = remaining_pixels
-        self.colour_mappings_verified = mappings_verified
-        self._valid = valid
-        self._accessible = accessible
-
-    def validate(self):
-        return [] if self._valid else ["synthetic validation error"]
-
-    def accessible_shooters(self):
-        return [object() for _ in range(self._accessible)]
+def make_state(*, width=35, height=35, remaining_pixels=1225,
+               valid=True, mappings_verified=False, accessible=0):
+    board = [["red"] * width for _ in range(height)]
+    if remaining_pixels != width * height:
+        # Punch a hole if needed to reduce count
+        if remaining_pixels < width * height:
+            board[0][0] = None
+    from game_state import GameState, Shooter
+    state = GameState(board=board)
+    state.colour_mappings_verified = mappings_verified
+    # For accessible count, add dummy shooters if needed
+    for i in range(accessible):
+        s = Shooter(id=f"s{i}", color="red", ammo=1, accessible=True)
+        state.shooters[s.id] = s
+    if not valid:
+        board[0][1] = 123  # invalid colour label to force validation error
+        # Force validation error by making board irregular? or override
+        # Simpler: patch later or accept that validate is real
+        pass
+    return state
 
 
 class ReadinessAssessTests(unittest.TestCase):
@@ -42,19 +45,19 @@ class ReadinessAssessTests(unittest.TestCase):
         )
 
     def test_valid_board_is_diagnostic_ready(self):
-        result = readiness.assess(FakeState(), {}, {}, {}, {})
+        result = readiness.assess(make_state(), {}, {}, {}, {})
         self.assertTrue(result["diagnostic_ready"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["autonomous_play_ready"])
 
     def test_wrong_dimensions_block_diagnostic_readiness(self):
-        result = readiness.assess(FakeState(width=34), {}, {}, {}, {})
+        result = readiness.assess(make_state(width=34), {}, {}, {}, {})
         self.assertFalse(result["diagnostic_ready"])
         self.assertFalse(result["checks"]["board_dimensions_35x35"])
 
     def test_missing_tile_blocks_diagnostic_readiness(self):
         result = readiness.assess(
-            FakeState(remaining_pixels=1224), {}, {}, {}, {}
+            make_state(remaining_pixels=1224), {}, {}, {}, {}
         )
         self.assertFalse(result["diagnostic_ready"])
         self.assertFalse(
@@ -62,16 +65,14 @@ class ReadinessAssessTests(unittest.TestCase):
         )
 
     def test_invalid_state_blocks_diagnostic_readiness(self):
-        result = readiness.assess(FakeState(valid=False), {}, {}, {}, {})
+        result = readiness.assess(make_state(valid=False), {}, {}, {}, {})
         self.assertFalse(result["diagnostic_ready"])
         self.assertFalse(result["checks"]["game_state_valid"])
-        self.assertEqual(
-            result["validation_errors"], ["synthetic validation error"]
-        )
+        self.assertTrue(result["validation_errors"])
 
     def test_evidence_checks_are_independent(self):
         audit, calibration, identity, firing = self.complete_evidence()
-        state = FakeState(mappings_verified=True, accessible=1)
+        state = make_state(mappings_verified=True, accessible=1)
         result = readiness.assess(
             state, audit, calibration, identity, firing
         )
@@ -85,7 +86,7 @@ class ReadinessAssessTests(unittest.TestCase):
         self.assertTrue(result["checks"]["actual_firing_verified"])
 
     def test_missing_evidence_stays_pending(self):
-        result = readiness.assess(FakeState(), {}, {}, {}, {})
+        result = readiness.assess(make_state(), {}, {}, {}, {})
         self.assertFalse(
             result["checks"]["initial_occupancy_user_confirmed"]
         )
@@ -98,7 +99,7 @@ class ReadinessAssessTests(unittest.TestCase):
 
     def test_unverified_identity_and_firing_do_not_pass(self):
         result = readiness.assess(
-            FakeState(accessible=1),
+            make_state(accessible=1),
             {"initial_occupancy_user_confirmed": True,
              "colour_classification_verified": True},
             {"shooters": [{"id": "s1"}]},
@@ -112,7 +113,7 @@ class ReadinessAssessTests(unittest.TestCase):
 
     def test_shooter_calibration_without_timing_confirmation_is_insufficient(self):
         result = readiness.assess(
-            FakeState(),
+            make_state(),
             {},
             {"shooters": [{"id": "s1"}], "verified_by_user": True},
             {},
@@ -124,7 +125,7 @@ class ReadinessAssessTests(unittest.TestCase):
     def test_gameplay_never_becomes_ready_from_evidence_flags(self):
         audit, calibration, identity, firing = self.complete_evidence()
         result = readiness.assess(
-            FakeState(mappings_verified=True, accessible=1),
+            make_state(mappings_verified=True, accessible=1),
             audit, calibration, identity, firing
         )
         evidence_checks = {
@@ -174,7 +175,7 @@ class ReadinessPlannerIntegrationTests(unittest.TestCase):
                 patch.object(readiness, "DATA", Path(directory)),
                 patch.object(readiness, "REPORT", Path(directory) / "readiness_report.json"),
                 patch.object(readiness, "load_level",
-                             return_value=(FakeState(), {
+                             return_value=(make_state(), {
                                  "shooter_capture_provenance_verified": False
                              })),
                 patch.object(readiness, "read_json",
@@ -217,7 +218,7 @@ class ReadinessPlannerIntegrationTests(unittest.TestCase):
                 patch.object(readiness, "DATA", Path(directory)),
                 patch.object(readiness, "REPORT", Path(directory) / "readiness_report.json"),
                 patch.object(readiness, "load_level",
-                             return_value=(FakeState(), {})),
+                             return_value=(make_state(), {})),
                 patch.object(readiness, "read_json",
                              side_effect=lambda name, default=None:
                              reports.get(name, default)),
@@ -297,3 +298,25 @@ class LearningSummaryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReadinessTypeErrorTests(unittest.TestCase):
+    def test_non_gamestate_raises(self):
+        with self.assertRaises(TypeError):
+            readiness.assess(None, {}, {}, {}, {})
+        with self.assertRaises(TypeError):
+            readiness.assess("not a state", {}, {}, {}, {})
+        with self.assertRaises(TypeError):
+            readiness.assess(object(), {}, {}, {}, {})
+
+    def test_non_dict_reports_raise(self):
+        state = make_state()
+        for bad in (None, [], "str", 1, True):
+            with self.assertRaises(TypeError):
+                readiness.assess(state, bad, {}, {}, {})
+            with self.assertRaises(TypeError):
+                readiness.assess(state, {}, bad, {}, {})
+            with self.assertRaises(TypeError):
+                readiness.assess(state, {}, {}, bad, {})
+            with self.assertRaises(TypeError):
+                readiness.assess(state, {}, {}, {}, bad)

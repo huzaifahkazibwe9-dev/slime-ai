@@ -90,5 +90,25 @@ class BondedGroupSimulatorTests(unittest.TestCase):
         self.assertFalse(report["game_taps_enabled"])
 
 
+class BondedGroupSimulatorInputValidationTests(unittest.TestCase):
+    def test_rejects_non_gamestate(self):
+        with self.assertRaises(TypeError):
+            simulate_bonded_group(None, "A")
+        with self.assertRaises(TypeError):
+            simulate_bonded_group({}, "A")
+
+    def test_rejects_invalid_shooter_id_types(self):
+        state = GameState(board=[[None]], shooters={})
+        for bad in (None, 1, True, False, 1.5, b"A", ["A"], {"A": 1}):
+            with self.assertRaises(TypeError):
+                simulate_bonded_group(state, bad)
+
+    def test_rejects_empty_or_whitespace_shooter_id(self):
+        state = GameState(board=[[None]], shooters={})
+        for bad in ("", "   ", "\t", "\n"):
+            with self.assertRaises(TypeError):
+                simulate_bonded_group(state, bad)
+
+
 if __name__ == "__main__":
     unittest.main()

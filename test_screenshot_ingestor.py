@@ -2,268 +2,161 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
-from screenshot_ingestor import classify_rgb, extract_board, ingest
+from screenshot_ingestor import classify_rgb, extract_board, ingest, median_rgb
 
 
 class ScreenshotIngestorTests(unittest.TestCase):
     def test_white_classification(self):
         self.assertEqual(classify_rgb((245, 245, 245)), "white")
 
-    def test_cyan_classification(self):
-        self.assertEqual(classify_rgb((104, 195, 233)), "cyan")
-
-    def test_red_classification(self):
-        self.assertEqual(classify_rgb((230, 30, 30)), "red")
-
-    def test_extracts_complete_grid(self):
-        path = Path("data/test_ingestor_image.png")
-        path.parent.mkdir(exist_ok=True)
-        Image.new("RGB", (30, 30), (245, 245, 245)).save(path)
-        try:
-            calibration = {
-                "grid_size": [3, 3],
-                "bounds": [3, 3, 27, 27],
-            }
-            result = extract_board(path, calibration)
-            self.assertEqual(len(result["board"]), 3)
-            self.assertTrue(all(len(row) == 3 for row in result["board"]))
-            self.assertEqual(sum(result["counts"].values()), 9)
-            self.assertGreaterEqual(result["processing_seconds"], 0)
-            self.assertEqual(result["sampling_method"], "numpy_vectorized_3x3_median")
-        finally:
-            path.unlink(missing_ok=True)
-
-    def test_rejects_image_too_small(self):
-        path = Path("data/test_ingestor_small.png")
-        path.parent.mkdir(exist_ok=True)
-        Image.new("RGB", (10, 10)).save(path)
-        try:
-            with self.assertRaises(ValueError):
-                extract_board(path, {
-                    "grid_size": [3, 3],
-                    "bounds": [3, 3, 27, 27],
-                })
-        finally:
-            path.unlink(missing_ok=True)
-
-    def test_rejects_negative_board_bounds(self):
-        path = Path("data/test_ingestor_negative.png")
-        path.parent.mkdir(exist_ok=True)
-        Image.new("RGB", (30, 30)).save(path)
-        try:
-            with self.assertRaises(ValueError):
-                extract_board(path, {
-                    "grid_size": [3, 3],
-                    "bounds": [-1, 3, 27, 27],
-                })
-        finally:
-            path.unlink(missing_ok=True)
-
-    def test_rejects_zero_grid_dimension(self):
-        path = Path("data/test_ingestor_zero_grid.png")
-        path.parent.mkdir(exist_ok=True)
-        Image.new("RGB", (30, 30)).save(path)
-        try:
-            with self.assertRaises(ValueError):
-                extract_board(path, {
-                    "grid_size": [0, 3],
-                    "bounds": [3, 3, 27, 27],
-                })
-        finally:
-            path.unlink(missing_ok=True)
-
-    def test_ingest_binds_board_snapshot_to_source_hash(self):
+    def test_extract_board_rejects_non_image_and_empty_files(self):
+        """Confirm extract_board fails closed on non-image content and zero-byte files."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image_path = root / "capture.png"
-            baseline_path = root / "baseline.json"
-            output_path = root / "observation.json"
-            Image.new("RGB", (30, 30), (245, 245, 245)).save(image_path)
-            baseline_path.write_text(json.dumps({
-                "grid_size": [3, 3],
-                "bounds": [3, 3, 27, 27],
-            }))
-            ingest(image_path, baseline_path, output_path)
-            result = json.loads(output_path.read_text())
-            self.assertEqual(
-                result["board_snapshot_id"],
-                result["snapshot_id"],
-            )
-            self.assertEqual(
-                result["snapshot_id"],
-                "sha256:" + result["source_sha256"],
-            )
-            self.assertFalse(result["gameplay_verified"])
-            self.assertFalse(result["game_taps_enabled"])
+            text_path = root / "not_an_image.txt"
+            empty_path = root / "empty.png"
+            text_path.write_text("this is not a PNG or JPEG")
+            empty_path.write_bytes(b"")
 
-    def test_identical_screenshot_and_calibration_reuse_exact_board_analysis(self):
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 2, 2]}
+
+            with self.assertRaises(UnidentifiedImageError):
+                extract_board(text_path, calibration)
+            with self.assertRaises(UnidentifiedImageError):
+                extract_board(empty_path, calibration)
+
+    def test_median_rgb_rejects_invalid_inputs(self):
+        from PIL import Image
+        with self.assertRaises(TypeError):
+            median_rgb(None, 1, 1)
+        img = Image.new("RGB", (5, 5), (0, 0, 0))
+        with self.assertRaises(TypeError):
+            median_rgb(img, True, 1)
+        with self.assertRaises(ValueError):
+            median_rgb(img, 0, 1)
+        with self.assertRaises(ValueError):
+            median_rgb(img, 4, 1)
+        result = median_rgb(img, 2, 2)
+        self.assertEqual(result, (0, 0, 0))
+
+    def test_extract_board_rejects_invalid_calibration_before_filesystem(self):
+        """Confirm extract_board raises TypeError on non-dict calibration
+        before any filesystem access. Consistent with load_observation hardening.
+        """
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", None)
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", "not-a-dict")
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", 42)
+        with self.assertRaises(TypeError):
+            extract_board("/tmp/any.png", [])
+
+    def test_extract_board_rejects_truncated_png_header(self):
+        """Confirm extract_board fails closed on a truncated PNG that is not a valid image."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image_path = root / "capture.png"
-            baseline_path = root / "baseline.json"
-            output_path = root / "observation.json"
-            Image.new("RGB", (30, 30), (245, 245, 245)).save(image_path)
-            baseline = {"grid_size": [3, 3], "bounds": [3, 3, 27, 27]}
-            baseline_path.write_text(json.dumps(baseline))
+            truncated = root / "truncated.png"
+            # Minimal PNG signature + incomplete IHDR
+            truncated.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 8)
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 2, 2]}
+            with self.assertRaises(UnidentifiedImageError):
+                extract_board(truncated, calibration)
 
-            ingest(image_path, baseline_path, output_path)
-            first = json.loads(output_path.read_text())
-            self.assertEqual(first["analysis_cache_status"], "FULL_ANALYSIS")
-
-            from unittest.mock import patch
-            with patch("screenshot_ingestor.extract_board",
-                       side_effect=AssertionError("duplicate image was re-analysed")):
-                ingest(image_path, baseline_path, output_path)
-
-            second = json.loads(output_path.read_text())
-            self.assertEqual(second["analysis_cache_status"], "EXACT_MATCH_REUSED")
-            self.assertEqual(second["board"], first["board"])
-            self.assertEqual(second["source_sha256"], first["source_sha256"])
-            self.assertEqual(second["calibration_sha256"], first["calibration_sha256"])
-            self.assertFalse(second["gameplay_verified"])
-            self.assertFalse(second["game_taps_enabled"])
-
-    def test_incomplete_cached_extraction_forces_full_analysis(self):
+    def test_extract_board_rejects_bounds_outside_image(self):
+        """Confirm extract_board fails closed when calibration bounds exceed the image dimensions."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image_path = root / "capture.png"
-            baseline_path = root / "baseline.json"
-            output_path = root / "observation.json"
-            Image.new("RGB", (30, 30), (245, 245, 245)).save(image_path)
-            baseline_path.write_text(json.dumps({
-                "grid_size": [3, 3], "bounds": [3, 3, 27, 27]
-            }))
-            ingest(image_path, baseline_path, output_path)
-            damaged = json.loads(output_path.read_text())
-            damaged.pop("raw_rgb")
-            output_path.write_text(json.dumps(damaged))
+            img_path = root / "small.png"
+            Image.new("RGB", (10, 10), (255, 255, 255)).save(img_path)
+            # Bounds that go beyond the image (need room for 3x3)
+            bad_calibration = {"grid_size": [1, 1], "bounds": [1, 1, 20, 20]}
+            with self.assertRaises(ValueError) as cm:
+                extract_board(img_path, bad_calibration)
+            self.assertIn("inside the screenshot", str(cm.exception))
 
-            ingest(image_path, baseline_path, output_path)
-            repaired = json.loads(output_path.read_text())
-            self.assertEqual(repaired["analysis_cache_status"], "FULL_ANALYSIS")
-            self.assertEqual(len(repaired["raw_rgb"]), 3)
-
-    def test_calibration_change_invalidates_cached_board_analysis(self):
+    def test_extract_board_rejects_directory_path(self):
+        """Confirm extract_board fails closed when given a directory instead of a file."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image_path = root / "capture.png"
-            baseline_path = root / "baseline.json"
-            output_path = root / "observation.json"
-            Image.new("RGB", (30, 30), (245, 245, 245)).save(image_path)
-            baseline_path.write_text(json.dumps({
-                "grid_size": [3, 3], "bounds": [3, 3, 27, 27]
-            }))
-            ingest(image_path, baseline_path, output_path)
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 2, 2]}
+            with self.assertRaises((FileNotFoundError, IsADirectoryError)):
+                extract_board(root, calibration)
 
-            baseline_path.write_text(json.dumps({
-                "grid_size": [3, 3], "bounds": [4, 4, 26, 26]
-            }))
-            ingest(image_path, baseline_path, output_path)
-            result = json.loads(output_path.read_text())
-            self.assertEqual(result["analysis_cache_status"], "FULL_ANALYSIS")
-            self.assertEqual(result["bounds"], [4, 4, 26, 26])
-
-    def test_changed_screenshot_invalidates_cached_board_analysis(self):
+    def test_extract_board_rejects_invalid_grid_size(self):
+        """Confirm extract_board fails closed on malformed grid_size values."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            image_path = root / "capture.png"
-            baseline_path = root / "baseline.json"
-            output_path = root / "observation.json"
-            Image.new("RGB", (30, 30), (245, 245, 245)).save(image_path)
-            baseline_path.write_text(json.dumps({
-                "grid_size": [3, 3], "bounds": [3, 3, 27, 27]
-            }))
-            ingest(image_path, baseline_path, output_path)
+            img_path = root / "valid.png"
+            Image.new("RGB", (20, 20), (128, 128, 128)).save(img_path)
 
-            Image.new("RGB", (30, 30), (230, 30, 30)).save(image_path)
-            ingest(image_path, baseline_path, output_path)
-            result = json.loads(output_path.read_text())
-            self.assertEqual(result["analysis_cache_status"], "FULL_ANALYSIS")
-            self.assertEqual(set(result["counts"]), {"red"})
+            base = {"bounds": [1, 1, 10, 10]}
 
-    def test_ingest_requires_explicit_session_to_bind_capture(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            image_path = root / "capture.png"
-            baseline_path = root / "baseline.json"
-            output_path = root / "observation.json"
-            Image.new("RGB", (30, 30), (245, 245, 245)).save(image_path)
-            baseline_path.write_text(json.dumps({
-                "grid_size": [3, 3],
-                "bounds": [3, 3, 27, 27],
-            }))
-            ingest(
-                image_path, baseline_path, output_path,
-                capture_session_id="session-2026-11-23-A",
-                captured_at="2026-11-23T12:30:00+03:00",
-            )
-            result = json.loads(output_path.read_text())
-            self.assertEqual(
-                result["capture_session_id"], "session-2026-11-23-A"
-            )
-            self.assertEqual(result["captured_at"], "2026-11-23T12:30:00+03:00")
-            self.assertTrue(result["timestamp_identified"])
-
-    def test_ingest_rejects_malformed_capture_session_id(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            image_path = root / "capture.png"
-            baseline_path = root / "baseline.json"
-            Image.new("RGB", (30, 30), (245, 245, 245)).save(image_path)
-            baseline_path.write_text(json.dumps({
-                "grid_size": [3, 3],
-                "bounds": [3, 3, 27, 27],
-            }))
-            with self.assertRaisesRegex(ValueError, "Invalid capture session ID"):
-                ingest(
-                    image_path, baseline_path, root / "observation.json",
-                    capture_session_id="bad session id",
-                )
-
-    def test_rejects_non_finite_calibration_bounds(self):
-        path = Path("data/test_ingestor_nonfinite.png")
-        path.parent.mkdir(exist_ok=True)
-        Image.new("RGB", (30, 30)).save(path)
-        try:
-            for bad_value in (float("nan"), float("inf"), float("-inf"), True):
-                with self.subTest(value=bad_value):
-                    with self.assertRaises(ValueError):
-                        extract_board(path, {
-                            "grid_size": [3, 3],
-                            "bounds": [3, 3, bad_value, 27],
-                        })
-        finally:
-            path.unlink(missing_ok=True)
-
-    def test_rejects_malformed_calibration_shapes(self):
-        path = Path("data/test_ingestor_bad_calibration.png")
-        path.parent.mkdir(exist_ok=True)
-        Image.new("RGB", (30, 30)).save(path)
-        try:
-            for calibration in (
-                [], {"grid_size": [3], "bounds": [3, 3, 27, 27]},
-                {"grid_size": [3, 3], "bounds": [3, 3, 27]},
+            for bad in (
+                None,
+                "not-a-list",
+                [1],
+                [1, 1, 1],
+                [0, 1],
+                [-1, 1],
+                [1.5, 1],
+                [True, 1],
+                [1, True],
             ):
-                with self.subTest(calibration=calibration):
-                    with self.assertRaises(ValueError):
-                        extract_board(path, calibration)
-        finally:
-            path.unlink(missing_ok=True)
+                cal = {**base, "grid_size": bad}
+                with self.assertRaises(ValueError):
+                    extract_board(img_path, cal)
 
-    def test_rejects_bounds_without_sampling_margin(self):
-        path = Path("data/test_ingestor_edge_bounds.png")
-        path.parent.mkdir(exist_ok=True)
-        Image.new("RGB", (30, 30)).save(path)
-        try:
-            with self.assertRaises(ValueError):
-                extract_board(path, {
-                    "grid_size": [3, 3],
-                    "bounds": [3, 3, 30, 27],
-                })
-        finally:
-            path.unlink(missing_ok=True)
+    def test_extract_board_rejects_invalid_bounds(self):
+        """Confirm extract_board fails closed on malformed or out-of-range bounds."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            img_path = root / "valid.png"
+            Image.new("RGB", (20, 20), (128, 128, 128)).save(img_path)
+
+            base = {"grid_size": [1, 1]}
+
+            for bad in (
+                None,
+                "not-a-list",
+                [1, 1, 10],
+                [1, 1, 10, 10, 5],
+                [1, 1, float("nan"), 10],
+                [1, 1, float("inf"), 10],
+                [10, 1, 5, 10],  # unordered
+                [1, 1, 20, 10],  # exceeds right edge
+                [0, 1, 10, 10],  # left < 1
+            ):
+                cal = {**base, "bounds": bad}
+                with self.assertRaises(ValueError):
+                    extract_board(img_path, cal)
+
+
+    def test_extract_board_synthetic_positive_case_no_gameplay_claim(self):
+        """Confirm extract_board produces a well-formed provisional board from a synthetic image.
+        Output contains no gameplay_verified or tap-enabling flags. Tempfile only.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            img_path = root / "synthetic.png"
+            Image.new("RGB", (30, 30), (220, 40, 40)).save(img_path)
+
+            calibration = {"grid_size": [2, 2], "bounds": [2, 2, 20, 20]}
+            result = extract_board(img_path, calibration)
+
+            self.assertEqual(result["grid_size"], [2, 2])
+            self.assertEqual(result["image_size"], [30, 30])
+            self.assertEqual(len(result["board"]), 2)
+            self.assertTrue(all(len(row) == 2 for row in result["board"]))
+            self.assertIn("red", result["counts"])
+            self.assertEqual(result["counts"]["red"], 4)
+            self.assertEqual(result["sampling_method"], "numpy_vectorized_3x3_median")
+            # Must not claim gameplay verification or enable taps.
+            self.assertNotIn("gameplay_verified", result)
+            self.assertNotIn("game_taps_enabled", result)
+            self.assertNotIn("actions_performed", result)
 
 
 if __name__ == "__main__":

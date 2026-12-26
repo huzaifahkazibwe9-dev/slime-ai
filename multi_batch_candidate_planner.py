@@ -54,6 +54,7 @@ def _all_known_group_ids(state):
         if (group_id := state.bonded_group_id(shooter_id)) is not None
     }
 
+
 def _pack_batches(ordered_groups, initial_free, config):
     """Pack whole bonded groups without exceeding conveyor capacity."""
     capacity = config.conveyor_capacity
@@ -129,13 +130,13 @@ def plan_multi_batch_candidates(
     if errors:
         raise ValueError("Invalid GameState: " + "; ".join(errors))
 
-    if (
-        not isinstance(max_candidates, int)
-        or isinstance(max_candidates, bool)
-        or max_candidates < 1
-    ):
+    if not isinstance(max_candidates, int) or isinstance(max_candidates, bool):
+        raise TypeError("max_candidates must be a positive integer")
+    if max_candidates < 1:
         raise ValueError("max_candidates must be a positive integer")
 
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
     config = config or SimulatorConfig()
     original = copy.deepcopy(state)
     groups = _collect_groups(state)

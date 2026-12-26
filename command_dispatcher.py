@@ -15,7 +15,13 @@ TAP_ENABLED = False
 
 
 def send_command(command):
+    # Fail closed on non-string or empty commands.
+    if not isinstance(command, str):
+        raise TypeError("Command must be a string")
     command = command.strip().upper()
+    if not command:
+        print("REJECTED: Empty command.")
+        return False
 
     if command == "TAP" and not TAP_ENABLED:
         print("BLOCKED: Game tapping is not enabled.")
@@ -25,16 +31,22 @@ def send_command(command):
         print("REJECTED: Unknown command:", command)
         return False
 
-    result = subprocess.run(
-        [
-            "am",
-            "broadcast",
-            "-a", ACTION,
-            "--es", "command", command
-        ],
-        capture_output=True,
-        text=True
-    )
+    try:
+        result = subprocess.run(
+            [
+                "am",
+                "broadcast",
+                "-a", ACTION,
+                "--es", "command", command
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        # Fail closed: Android tools may be absent in offline environments.
+        print("Communication error:", exc)
+        return False
 
     if result.returncode != 0:
         print("Communication error:", result.stderr)

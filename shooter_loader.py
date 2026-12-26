@@ -8,6 +8,8 @@ DETECTION_FILE = Path("data/shooter_detection.json")
 
 
 def load_shooters(path=DETECTION_FILE, geometry_observations=None):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     data = json.loads(Path(path).read_text())
     if not isinstance(data, dict):
         raise ValueError("Shooter detection must be a JSON object")
@@ -20,9 +22,6 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
     if any(not isinstance(group, list) for group in groups):
         raise ValueError("Each bonded group must be a list")
 
-    # New detector records include a sample-quality assessment. A weak sample
-    # must not be converted into a Shooter colour. Older diagnostic files
-    # without this optional field retain their legacy loading behaviour.
     eligible = []
     low_confidence_ids = set()
     for index, item in enumerate(detected):
@@ -39,9 +38,6 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
                 low_confidence_ids.add(item.get("id"))
                 continue
         eligible.append(item)
-    # If a member of a confirmed bond has an unreliable visual sample, do not
-    # load the remaining members as an incomplete bonded group. Preserve
-    # malformed/unknown group references so the normal validator rejects them.
     groups = [
         group for group in groups
         if not any(member in low_confidence_ids for member in group)
@@ -50,12 +46,12 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
     for index, item in enumerate(detected):
         if not isinstance(item, dict):
             raise ValueError(f"Shooter entry {index} must be an object")
-        if not isinstance(item.get("id"), str) or not item["id"]:
+        if not isinstance(item.get("id"), str) or not item["id"].strip():
             raise ValueError(f"Shooter entry {index} has an invalid id")
         color = item.get("color")
         if (not isinstance(color, dict)
                 or not isinstance(color.get("name"), str)
-                or not color["name"]):
+                or not color["name"].strip()):
             raise ValueError(f"Shooter entry {index} has an invalid colour")
     shooter_ids = [item["id"] for item in detected]
     if len(shooter_ids) != len(set(shooter_ids)):
@@ -63,7 +59,7 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
     known_ids = set(shooter_ids)
     grouped_ids = set()
     for group_index, group in enumerate(groups):
-        if any(not isinstance(member, str) or not member for member in group):
+        if any(not isinstance(member, str) or not member.strip() for member in group):
             raise ValueError(f"Bonded group {group_index} contains an invalid shooter ID")
         if len(group) < 2:
             raise ValueError(
@@ -87,8 +83,6 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
             )
         grouped_ids.update(group)
 
-    # Optional observations must come from separately verified
-    # conveyor screenshots, never from the shooter panel image.
     geometry_observations = geometry_observations or {}
 
     group_lookup = {}
@@ -115,13 +109,10 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
             color=color_data["name"],
             ammo=item["ammo"],
             accessible=False,
-            # Derive bonds from the validated group list, not duplicated JSON fields.
             bonded_ids=bonded_lookup.get(shooter_id, []),
             group_id=group_lookup.get(shooter_id),
-            # Detection coordinates belong to the selection panel.
             panel_center=tuple(center) if center else None,
             panel_box=tuple(box) if box else None,
-            # Conveyor coordinates are assigned separately.
             screen_center=None,
             screen_box=None,
             screen_center_verified=False,
@@ -147,7 +138,6 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
                         f"direction={result['direction']}"
                     )
 
-        # Never unlock a shooter through geometry assignment.
         shooter.accessible = False
         shooters[shooter_id] = shooter
 
@@ -160,6 +150,8 @@ def load_panel_slots(path=DETECTION_FILE):
     Slot inventory is metadata only. Unrevealed or occluded slots never become
     Shooter objects or selectable candidates through this function.
     """
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     data = json.loads(Path(path).read_text())
     if not isinstance(data, dict):
         raise ValueError("Shooter detection must be a JSON object")
@@ -201,7 +193,7 @@ def load_panel_slots(path=DETECTION_FILE):
         center = slot.get("center")
         status = slot.get("status")
         selectable = slot.get("selectable_candidate")
-        if not isinstance(slot_id, str) or not slot_id:
+        if not isinstance(slot_id, str) or not slot_id.strip():
             raise ValueError(f"Panel slot {index} has an invalid id")
         if slot_id in seen_ids:
             raise ValueError(f"Duplicate panel slot id: {slot_id}")
