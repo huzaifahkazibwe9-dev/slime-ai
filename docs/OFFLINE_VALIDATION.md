@@ -4,8 +4,8 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-26)
 
-- Full unit suite: 2603 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager → firing_evaluator.evaluate_firing_target (read-only firing path evaluation on synthetic incomplete GameState after resource-mode checks; all gameplay flags remain False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2605 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager → firing_evaluator.evaluate_firing_target → firing_simulator.simulate (read-only firing path evaluation on synthetic incomplete GameState after resource-mode checks; all gameplay flags remain False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - Previous latest: synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager (mode/can_process checks after decision; ANALYSE permitted, PLAY blocked; all gameplay flags remain False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.

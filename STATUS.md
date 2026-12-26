@@ -5,14 +5,18 @@ Last updated: 2026-12-26
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2603 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the decision-planner + resource-manager + firing-evaluator chain extension.
+- Full unit suite: **Ran 2605 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the decision-planner + resource-manager + firing-evaluator chain extension.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-**Synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager → firing_evaluator.evaluate_firing_target advisory chain:** Added test_longest_advisory_chain_with_decision_resource_firing.py. Extends the prior pure in-memory advisory chain with read-only firing path evaluation on a synthetic incomplete GameState after resource-mode checks. Confirms structural results only (found/cell/colour; all gameplay flags remain False), source state unchanged, no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2603 tests, 0 failures, 17 skipped.
+**Synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager → firing_evaluator.evaluate_firing_target → firing_simulator.simulate advisory chain:** Added test_longest_advisory_chain_with_decision_resource_firing_simulator.py. Extends the prior pure in-memory advisory chain with pure firing simulation on a synthetic 35x35 board after resource-mode checks and read-only firing path evaluation. Confirms structural results only (shots_used/status/removed_count; source boards unchanged), no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2605 tests, 0 failures, 17 skipped.
+
+Previous:
+
+**Synthetic capacity_aware_evolving_planner → decision_planner.plan_next_decision → resource_manager.ResourceManager → firing_evaluator.evaluate_firing_target advisory chain:** Added test_longest_advisory_chain_with_decision_resource_firing.py. Extends the prior pure in-memory advisory chain with read-only firing path evaluation on a synthetic incomplete GameState after resource-mode checks. Confirms structural results only (found/cell/colour; all gameplay flags remain False), source state unchanged, no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2605 tests, 0 failures, 17 skipped.
 
 Previous:
 
