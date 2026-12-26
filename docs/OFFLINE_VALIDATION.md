@@ -4,9 +4,9 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-26)
 
-- Full unit suite: 2585 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic vision→…→occupancy_mask.build_occupancy_mask → color_topology.analyze_board (colour-component topology on synthetic incomplete board; gameplay_verified=False, game_taps_enabled=False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
-- Previous latest: synthetic vision→…→region_lane_mapper.map_lane_regions → occupancy_mask.build_occupancy_mask (provisional occupancy mask on synthetic incomplete board; verified=False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2587 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic vision→…→color_topology.analyze_board → color_components.find_components (colour-component detection on synthetic incomplete board). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Previous latest: synthetic vision→…→occupancy_mask.build_occupancy_mask → color_topology.analyze_board (colour-component topology on synthetic incomplete board; gameplay_verified=False, game_taps_enabled=False). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
