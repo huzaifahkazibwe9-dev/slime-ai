@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2601 tests, 0 failures, 17 skipped (2026-12-26, verified after decision-planner + resource-manager chain extension)
+Baseline: 2603 tests, 0 failures, 17 skipped (2026-12-26, verified after decision-planner + resource-manager + firing-evaluator chain extension)
 
 ## Done (offline-verifiable)
 
@@ -10,7 +10,7 @@ Baseline: 2601 tests, 0 failures, 17 skipped (2026-12-26, verified after decisio
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Unit test suite runs cleanly on public data
 - [x] Safety gates prevent gameplay taps / live actions
-- [x] Synthetic end-to-end advisory chains (e.g. vision classification → color components → occupancy mask → region audit → RGB transition → board transition → persistent transition → region detection → region-adjacency graph → edge confidence → region-lane mapping → provisional occupancy mask → colour topology → colour components → provisional reachability confidence → edge-change guard → readiness assessment → ammo observation validation / simulated conservation → planning gate → decision planner)
+- [x] Synthetic end-to-end advisory chains (e.g. vision classification → color components → occupancy mask → region audit → RGB transition → board transition → persistent transition → region detection → region-adjacency graph → edge confidence → region-lane mapping → provisional occupancy mask → colour topology → colour components → provisional reachability confidence → edge-change guard → readiness assessment → ammo observation validation / simulated conservation → planning gate → decision planner → resource manager → firing evaluator)
 
 ## Pending / blocked
 
