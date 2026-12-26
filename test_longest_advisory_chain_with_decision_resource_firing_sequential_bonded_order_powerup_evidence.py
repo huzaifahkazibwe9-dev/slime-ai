@@ -99,8 +99,8 @@ class LongestAdvisoryChainDecisionResourceFiringSequentialBondedOrderPowerupEvid
         inventory = PowerUpInventory(gold=10, prices={"dragon_roar": 5}, charges={"dragon_roar": 1})
         decision = plan_next_decision(
             state,
-            inventory,
             planning_report={"planning_evidence_verified": False, "eligible_scenarios": 0},
+            powerup_inventory=inventory,
         )
         self.assertIsInstance(decision, dict)
         self.assertTrue(decision.get("ordinary_move_evidence_gated", False))
@@ -110,13 +110,20 @@ class LongestAdvisoryChainDecisionResourceFiringSequentialBondedOrderPowerupEvid
         self.assertEqual(state.board, original_board)
 
         manager = ResourceManager()
+        self.assertEqual(manager.mode, Mode.IDLE)
+        self.assertFalse(manager.can_process("ANALYSE"))
+        manager.set_mode("ANALYSE")
         self.assertEqual(manager.mode, Mode.ANALYSE)
-        self.assertTrue(manager.can_process(Mode.ANALYSE))
+        self.assertTrue(manager.can_process("ANALYSE"))
         with self.assertRaises(PermissionError):
-            manager.can_process(Mode.PLAY)
+            manager.set_mode("PLAY")
+        self.assertFalse(manager.can_process("PLAY"))
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
-        firing = evaluate_firing_target(state, target_colour="red")
+        # Synthetic entry from left side of 2x2 board, direction right
+        entry_cell = (0, 0)
+        direction = "right"
+        firing = evaluate_firing_target(state, entry_cell, direction, shooter_colour="red")
         self.assertIsInstance(firing, dict)
         self.assertIn("found", firing)
         self.assertFalse(firing.get("gameplay_verified", True))
@@ -124,14 +131,24 @@ class LongestAdvisoryChainDecisionResourceFiringSequentialBondedOrderPowerupEvid
         self.assertFalse(firing.get("game_taps_enabled", True))
         self.assertEqual(state.board, original_board)
 
-        sim = simulate(state.board, shooter_colour="red", direction="right", lane=0)
+        # Pure firing simulation requires 35x35 board of colour labels
+        big_board = [["red"] * 35 for _ in range(35)]
+        original_big = [row[:] for row in big_board]
+        sim = simulate(big_board, "left_right", 0, "red", 1)
         self.assertIsInstance(sim, dict)
-        self.assertFalse(sim.get("gameplay_actions_performed", True))
+        self.assertIn("status", sim)
+        self.assertIn("shots_used", sim)
+        # Pure simulation does not claim actions were performed on the original
+        self.assertIsNone(sim.get("gameplay_actions_performed"))
+        self.assertEqual(big_board, original_big)
         self.assertEqual(state.board, original_board)
 
-        seq = simulate_sequence(state.board, [{"colour": "red", "ammo": 1}])
+        # Sequential also requires 35x35
+        seq = simulate_sequence(big_board, [{"colour": "red", "ammo": 1, "direction": "left_right", "lane": 0}])
         self.assertIsInstance(seq, dict)
+        self.assertIn("shooters_simulated", seq)
         self.assertFalse(seq.get("gameplay_actions_performed", True))
+        self.assertEqual(big_board, original_big)
         self.assertEqual(state.board, original_board)
 
         bonded_state = _make_synthetic_bonded_state()
