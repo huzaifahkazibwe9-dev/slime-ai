@@ -5,13 +5,16 @@ Last updated: 2026-12-27
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2639 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the decision-planner + resource-manager + firing-evaluator + sequential-simulator + bonded-group + shooter-order + powerup-evaluator + evidence-coordinator.audit_transition + readiness_coordinator.assess + accessibility_auditor.audit_accessibility + conveyor_consistency_auditor.build_consistency_report + stable_core_auditor.audit_pair + observation_region_audit.audit_observation + colour_mapping_auditor.audit + conveyor_timeline.build_timeline_report + conveyor_geometry.calculate_firing_geometry chain extension.
+- Full unit suite: **Ran 2645 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after the decision-planner + resource-manager + firing-evaluator + sequential-simulator + bonded-group + shooter-order + powerup-evaluator + evidence-coordinator.audit_transition + readiness_coordinator.assess + accessibility_auditor.audit_accessibility + conveyor_consistency_auditor.build_consistency_report + stable_core_auditor.audit_pair + observation_region_audit.audit_observation + colour_mapping_auditor.audit + conveyor_timeline.build_timeline_report + conveyor_geometry.calculate_firing_geometry → conveyor_simulator.create_simulator chain extension.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Synthetic observation_region_audit.audit_observation → colour_mapping_auditor.audit → conveyor_timeline.build_timeline_report → conveyor_geometry.calculate_firing_geometry → conveyor_simulator.create_simulator advisory chain:** Added test_longest_advisory_chain_with_observation_region_colour_mapping_timeline_geometry_simulator.py. Extends the prior pure in-memory advisory chain with pure conveyor simulator construction on synthetic shooter records after firing-geometry calculation. Confirms structural results only (simulation_only/live_taps_enabled remain False; inputs unchanged), no mutation of inputs, fail-closed on malformed inputs (TypeError), and GAME_TAPS_ENABLED remains False. Full suite: 2645 tests, 0 failures, 17 skipped.
+
+Previous:
 **Synthetic observation_region_audit.audit_observation → colour_mapping_auditor.audit → conveyor_timeline.build_timeline_report → conveyor_geometry.calculate_firing_geometry advisory chain:** Added test_longest_advisory_chain_with_observation_region_colour_mapping_timeline_geometry.py. Extends the prior pure in-memory advisory chain with pure firing-geometry calculation on synthetic screen/segment inputs after conveyor timeline construction. Confirms structural results only (direction/first_board_cell/segment present; verified_screen_position/game_taps_enabled remain False; inputs unchanged), no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2639 tests, 0 failures, 17 skipped.
 
 Previous:

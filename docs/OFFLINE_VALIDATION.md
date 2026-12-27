@@ -4,8 +4,9 @@ Branch: reliability-offline-hardening-2026-11
 
 ## Current baseline (2026-12-27)
 
-- Full unit suite: 2639 tests, 0 failures, 17 skipped.
-- Latest additions: synthetic observation_region_audit.audit_observation → colour_mapping_auditor.audit → conveyor_timeline.build_timeline_report → conveyor_geometry.calculate_firing_geometry (pure firing-geometry calculation on synthetic screen/segment inputs after conveyor timeline construction; verified_screen_position/game_taps_enabled remain False; inputs unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2645 tests, 0 failures, 17 skipped.
+- Latest additions: synthetic observation_region_audit.audit_observation → colour_mapping_auditor.audit → conveyor_timeline.build_timeline_report → conveyor_geometry.calculate_firing_geometry → conveyor_simulator.create_simulator (pure conveyor simulator construction on synthetic shooter records after firing-geometry calculation; simulation_only/live_taps_enabled remain False; inputs unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Previous latest: synthetic observation_region_audit.audit_observation → colour_mapping_auditor.audit → conveyor_timeline.build_timeline_report → conveyor_geometry.calculate_firing_geometry (pure firing-geometry calculation on synthetic screen/segment inputs after conveyor timeline construction; verified_screen_position/game_taps_enabled remain False; inputs unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - Previous latest: synthetic observation_region_audit.audit_observation → colour_mapping_auditor.audit → conveyor_timeline.build_timeline_report (pure conveyor timeline construction on synthetic observations after colour-mapping audit; identity_verified/gameplay_taps_enabled remain False; inputs unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - Previous latest: synthetic observation_region_audit.audit_observation → colour_mapping_auditor.audit (pure colour-mapping proximity audit on synthetic board/shooter/mapping data after observation-region audit; gameplay_verified/gameplay_taps_enabled remain False; source inputs unchanged). Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
