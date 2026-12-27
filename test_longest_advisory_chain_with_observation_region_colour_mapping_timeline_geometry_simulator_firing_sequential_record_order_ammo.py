@@ -168,8 +168,8 @@ class TestLongestAdvisoryChainObservationRegionColourMappingTimelineGeometrySimu
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
         shooter_records = [
-            {"id": "s1", "ammo": 2},
-            {"id": "s2", "ammo": 2},
+            {"id": "s1", "group_id": "g1", "ammo": 2},
+            {"id": "s2", "group_id": "g1", "ammo": 2},
         ]
         original_records = copy.deepcopy(shooter_records)
         sim = create_simulator(shooter_records)
@@ -181,7 +181,7 @@ class TestLongestAdvisoryChainObservationRegionColourMappingTimelineGeometrySimu
         self.assertEqual(shooter_records, original_records)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
-        selected = sim.select_group("s1")
+        selected = sim.select_group("g1")
         self.assertTrue(selected)
         ticked = sim.tick()
         self.assertTrue(ticked)
@@ -234,7 +234,11 @@ class TestLongestAdvisoryChainObservationRegionColourMappingTimelineGeometrySimu
         original_seq_shooters = copy.deepcopy(seq_shooters)
         seq_result = simulate_sequence(seq_board, seq_shooters)
         self.assertIsInstance(seq_result, dict)
-        self.assertIn("status", seq_result)
+        self.assertEqual(seq_result.get("shooters_simulated"), 2)
+        self.assertGreater(seq_result.get("total_shots_used", 0), 0)
+        self.assertGreater(seq_result.get("total_pixels_removed", 0), 0)
+        self.assertTrue(seq_result.get("original_board_unchanged", False))
+        self.assertFalse(seq_result.get("gameplay_actions_performed", True))
         self.assertEqual(seq_board, original_seq_board)
         self.assertEqual(seq_shooters, original_seq_shooters)
         self.assertFalse(main.GAME_TAPS_ENABLED)
