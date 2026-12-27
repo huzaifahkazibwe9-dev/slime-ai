@@ -1,1 +1,212 @@
-PLACEHOLDER
+#!/usr/bin/env python3
+"""Synthetic offline advisory-chain extension:
+... → observation_region_audit.audit_observation → colour_mapping_auditor.audit
+→ conveyor_timeline.build_timeline_report → conveyor_geometry.calculate_firing_geometry.
+
+Extends the longest pure in-memory advisory chain with pure firing-geometry
+calculation on synthetic screen/segment inputs after conveyor timeline construction.
+Confirms structural results only (direction/first_board_cell/segment present;
+verified_screen_position/game_taps_enabled remain False; inputs unchanged),
+no mutation of inputs, fail-closed on malformed inputs (TypeError/ValueError),
+and GAME_TAPS_ENABLED remains False.
+
+Offline/advisory only. No private fixtures or fabricated evidence.
+"""
+
+import copy
+import unittest
+
+from observation_region_audit import audit_observation
+from colour_mapping_auditor import audit
+from conveyor_timeline import build_timeline_report
+from conveyor_geometry import calculate_firing_geometry
+import main
+
+
+def _make_synthetic_observation():
+    board = [["red", "cyan"], ["red", "cyan"]]
+    rgb = [[[255, 0, 0], [0, 255, 255]], [[255, 0, 0], [0, 255, 255]]]
+    counts = {"red": 2, "cyan": 2}
+    digest = "a" * 64
+    return {
+        "snapshot_id": "sha256:" + digest,
+        "board_snapshot_id": "sha256:" + digest,
+        "source_sha256": digest,
+        "grid_size": [2, 2],
+        "image_size": [200, 200],
+        "bounds": [10, 10, 190, 190],
+        "board": board,
+        "raw_rgb": rgb,
+        "counts": counts,
+        "gameplay_verified": False,
+        "vision_classification_verified": False,
+        "game_taps_enabled": False,
+    }
+
+
+def _make_colour_mapping_inputs():
+    """Minimal valid synthetic board, shooters and mappings for colour audit."""
+    board_data = {
+        "grid_size": [2, 2],
+        "board": [
+            ["red", "cyan"],
+            ["red", "cyan"],
+        ],
+        "raw_rgb": [
+            [[200, 20, 20], [20, 200, 200]],
+            [[200, 20, 20], [20, 200, 200]],
+        ],
+    }
+    shooter_data = {
+        "visible_shooters": [
+            {"id": "synth-s1", "color": {"name": "red", "rgb": [195, 25, 25]}},
+            {"id": "synth-s2", "color": {"name": "cyan", "rgb": [25, 195, 195]}},
+        ]
+    }
+    mapping_data = {
+        "mappings": {
+            "synth-s1": {"board_colour": "red", "status": "visual_candidate"},
+            "synth-s2": {"board_colour": "cyan", "status": "visual_candidate"},
+        }
+    }
+    return board_data, shooter_data, mapping_data
+
+
+def _make_timeline_observations():
+    return {
+        "bottom_1": {"ammo": 2, "colour": "white"},
+        "right_2": {"ammo": 2, "colour": "white"},
+        "top_2": {"ammo": 1, "colour": "white"},
+        "left_1": {"ammo": 1, "colour": "white"},
+        "bottom_2": {"ammo": 3, "colour": "blue"},
+        "right_1": {"ammo": 2, "colour": "blue"},
+        "top_1": {"ammo": 1, "colour": "blue"},
+        "left_2": {"ammo": 0, "colour": "blue"},
+    }
+
+
+class TestLongestAdvisoryChainObservationRegionColourMappingTimelineGeometry(
+    unittest.TestCase
+):
+    def test_observation_region_colour_mapping_timeline_geometry_extension(self):
+        # Prior: pure observation region audit on synthetic data
+        obs = _make_synthetic_observation()
+        original_obs = copy.deepcopy(obs)
+        region_result = audit_observation(obs)
+        self.assertIsInstance(region_result, dict)
+        self.assertIn("region_count", region_result)
+        self.assertIn("colour_counts", region_result)
+        self.assertFalse(region_result.get("colour_truth_verified", True))
+        self.assertFalse(region_result.get("gameplay_verified", True))
+        self.assertFalse(region_result.get("game_taps_enabled", True))
+        self.assertEqual(obs, original_obs)
+
+        # Prior: pure colour-mapping proximity audit on independent data
+        board_data, shooter_data, mapping_data = _make_colour_mapping_inputs()
+        original_board = copy.deepcopy(board_data)
+        original_shooters = copy.deepcopy(shooter_data)
+        original_mappings = copy.deepcopy(mapping_data)
+        report = audit(board_data, shooter_data, mapping_data)
+        self.assertIsInstance(report, dict)
+        self.assertIn("method", report)
+        self.assertIn("results", report)
+        self.assertIn("board_colour_profiles", report)
+        self.assertFalse(report.get("gameplay_verified", True))
+        self.assertFalse(report.get("gameplay_taps_enabled", True))
+        self.assertTrue(all(not item.get("verified", True) for item in report["results"]))
+        self.assertEqual(board_data, original_board)
+        self.assertEqual(shooter_data, original_shooters)
+        self.assertEqual(mapping_data, original_mappings)
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+        # Prior: pure conveyor timeline construction on independent synthetic observations
+        observations = _make_timeline_observations()
+        original_observations = copy.deepcopy(observations)
+        timeline_report = build_timeline_report(observations)
+        self.assertIsInstance(timeline_report, dict)
+        self.assertIn("sequence", timeline_report)
+        self.assertEqual(timeline_report.get("sequence"), ["bottom", "right", "top", "left"])
+        self.assertIn("snapshots", timeline_report)
+        self.assertEqual(len(timeline_report["snapshots"]), 4)
+        self.assertIn("candidate_tracks", timeline_report)
+        self.assertFalse(timeline_report.get("identity_verified", True))
+        self.assertFalse(timeline_report.get("gameplay_taps_enabled", True))
+        self.assertEqual(observations, original_observations)
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+        # New extension: pure firing-geometry calculation on synthetic screen inputs
+        screen_center = (540, 1110)
+        segment = "bottom"
+        image_size = (1080, 2220)
+        board_bounds = (201, 431, 881, 1113)
+        grid_size = (35, 35)
+        original_center = copy.deepcopy(screen_center)
+        original_size = copy.deepcopy(image_size)
+        original_bounds = copy.deepcopy(board_bounds)
+        original_grid = copy.deepcopy(grid_size)
+
+        geometry = calculate_firing_geometry(
+            screen_center=screen_center,
+            segment=segment,
+            image_size=image_size,
+            board_bounds=board_bounds,
+            grid_size=grid_size,
+            position_verified=False,
+        )
+        self.assertIsInstance(geometry, dict)
+        self.assertIn("direction", geometry)
+        self.assertIn("first_board_cell", geometry)
+        self.assertIn("segment", geometry)
+        self.assertEqual(geometry["segment"], segment)
+        self.assertIn(geometry["direction"], ("up", "down", "left", "right"))
+        self.assertFalse(geometry.get("verified_screen_position", True))
+        self.assertFalse(geometry.get("game_taps_enabled", True))
+        self.assertNotIn("actual_firing_verified", geometry)
+        self.assertNotIn("gameplay_access_enabled", geometry)
+
+        # Inputs unchanged
+        self.assertEqual(screen_center, original_center)
+        self.assertEqual(image_size, original_size)
+        self.assertEqual(board_bounds, original_bounds)
+        self.assertEqual(grid_size, original_grid)
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+    def test_geometry_fail_closed_on_malformed(self):
+        valid_center = (540, 1110)
+        valid_size = (1080, 2220)
+        original_center = copy.deepcopy(valid_center)
+        original_size = copy.deepcopy(valid_size)
+
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(valid_center, 123, valid_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry("not-a-pair", "bottom", valid_size)
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(valid_center, "bottom", (1080,))
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry(valid_center, "bottom", valid_size, board_bounds=(1, 2, 3))
+        with self.assertRaises(TypeError):
+            calculate_firing_geometry((540, True), "bottom", valid_size)
+        with self.assertRaises(ValueError):
+            calculate_firing_geometry(valid_center, "diagonal", valid_size)
+
+        self.assertEqual(valid_center, original_center)
+        self.assertEqual(valid_size, original_size)
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+    def test_timeline_fail_closed_still_holds(self):
+        observations = _make_timeline_observations()
+        original_obs = copy.deepcopy(observations)
+        with self.assertRaises(TypeError):
+            build_timeline_report(None)
+        with self.assertRaises(TypeError):
+            build_timeline_report("not-a-dict")
+        with self.assertRaises(ValueError):
+            incomplete = {k: v for k, v in observations.items() if k != "bottom_1"}
+            build_timeline_report(incomplete)
+        self.assertEqual(observations, original_obs)
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+
+if __name__ == "__main__":
+    unittest.main()
