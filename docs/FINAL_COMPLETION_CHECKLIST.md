@@ -1,12 +1,12 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2696 tests, 0 failures, 17 skipped (2026-12-27 after powerup_planner explicit fail-closed flags)
+Baseline: 2696 tests, 0 failures, 17 skipped (2026-12-27 after capacity_aware_evolving_planner explicit fail-closed flags)
 
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
-- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results (including sequential_firing_simulator, ammo_reconciliation, powerup_planner, and shooter_order_planner)
+- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results (including sequential_firing_simulator, ammo_reconciliation, powerup_planner, shooter_order_planner, and capacity_aware_evolving_planner)
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Unit test suite runs cleanly on public data
 - [x] Safety gates prevent gameplay taps / live actions

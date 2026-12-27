@@ -53,7 +53,8 @@ class CapacityAwareEvolvingPlannerAdvisoryChainTests(unittest.TestCase):
             max_nodes=20,
             beam_width=8,
         )
-        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertIs(result.get("game_taps_enabled"), False)
+        self.assertIs(result.get("gameplay_verified"), False)
         self.assertFalse(result.get("evidence_verified", False))
         self.assertFalse(result.get("live_execution_allowed", False))
         self.assertFalse(result.get("live_level_completion_verified", False))

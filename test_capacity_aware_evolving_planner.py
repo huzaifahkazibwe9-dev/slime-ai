@@ -53,6 +53,7 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         self.assertFalse(report["evidence_verified"])
         self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_groups_accessible_at_batch_start_are_packed_together(self):
         state = make_state(second_accessible=True)
@@ -70,6 +71,7 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         )
         self.assertEqual(report["simulated_remaining_pixels"], 0)
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_reuses_precomputed_board_plan_without_searching_again(self):
         state = make_state()
@@ -93,6 +95,7 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         )
         self.assertTrue(report["source_state_unchanged"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_rejects_precomputed_plan_for_different_board(self):
         state = make_state()
@@ -155,6 +158,7 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         self.assertIn("DYNAMIC_ACCESSIBILITY_UNVERIFIED", report["blockers"])
         self.assertIn("B", report["unplanned_group_ids"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_bonded_group_larger_than_conveyor_is_rejected(self):
         state = GameState(
@@ -177,6 +181,7 @@ class CapacityAwareEvolvingPlannerTests(unittest.TestCase):
         self.assertFalse(report["schedule_valid"])
         self.assertFalse(report["full_level_complete"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_invalid_config_type_is_rejected(self):
         for bad in ("not-config", 1, [], {}, object()):

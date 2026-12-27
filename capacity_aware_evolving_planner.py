@@ -242,6 +242,7 @@ def plan_capacity_aware_evolving_schedule(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "limitations": [
             "Consecutive groups share a batch only when all member shooters were accessible at that batch start and conveyor capacity permits.",
             "Conveyor rotation timing is abstract and uncalibrated.",
