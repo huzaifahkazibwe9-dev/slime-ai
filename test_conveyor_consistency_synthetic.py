@@ -56,6 +56,12 @@ class ConveyorConsistencySyntheticTests(unittest.TestCase):
         self.assertEqual(report["sequence"], EXPECTED_ORDER)
         self.assertFalse(report["identity_verified"])
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
         self.assertEqual(report["overall_status"], "CONSISTENT_CANDIDATE_DATA")
         self.assertIn("white", report["candidate_tracks"])
         self.assertIn("blue_cyan", report["candidate_tracks"])
@@ -113,6 +119,12 @@ class ConveyorConsistencySyntheticTests(unittest.TestCase):
         self.assertEqual(report["overall_status"], "INCONSISTENCIES_FOUND")
         self.assertFalse(report["identity_verified"])
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
 
         timeline, original = make_valid_timeline_and_original()
         timeline["snapshots"][0]["white_candidate"]["ammo"] = 1.5
@@ -133,6 +145,12 @@ class ConveyorConsistencySyntheticTests(unittest.TestCase):
         report = build_consistency_report(timeline, original)
         self.assertEqual(report["candidate_tracks"]["white"]["ammunition"][0], 0)
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
 
     def test_inputs_are_not_mutated(self):
         timeline, original = make_valid_timeline_and_original()
@@ -149,6 +167,12 @@ class ConveyorConsistencySyntheticTests(unittest.TestCase):
         self.assertEqual(report["overall_status"], "INCONSISTENCIES_FOUND")
         self.assertFalse(report["identity_verified"])
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
         self.assertFalse(report["sequence_confirmed_by_user"])
 
     def test_missing_snapshots_count_reported_as_error(self):
@@ -158,6 +182,12 @@ class ConveyorConsistencySyntheticTests(unittest.TestCase):
         self.assertTrue(any("Expected 4 timeline snapshots" in e for e in report["errors"]))
         self.assertEqual(report["overall_status"], "INCONSISTENCIES_FOUND")
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
 
 
 if __name__ == "__main__":

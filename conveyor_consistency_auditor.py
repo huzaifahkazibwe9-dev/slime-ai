@@ -201,6 +201,9 @@ def build_consistency_report(timeline, original):
         "timestamps_known": timeline.get("timestamps_known", False),
         "identity_verified": False,
         "gameplay_taps_enabled": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "candidate_tracks": results,
         "checks": {
             "timeline_has_four_stages": len(snapshots) == 4,

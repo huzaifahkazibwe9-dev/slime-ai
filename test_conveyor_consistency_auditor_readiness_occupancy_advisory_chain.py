@@ -109,9 +109,12 @@ class ConveyorConsistencyAuditorReadinessOccupancyAdvisoryChainTests(unittest.Te
         self.assertEqual(report["report_type"], "conveyor_consistency_audit")
         self.assertFalse(report["identity_verified"])
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
         self.assertEqual(report["overall_status"], "CONSISTENT_CANDIDATE_DATA")
         self.assertIn("limitations", report)
-        self.assertFalse(report.get("gameplay_verified", False))
+        # Explicit False is required (stronger than absence).
 
         # Inputs not mutated
         self.assertEqual(self.timeline, self.original_timeline)

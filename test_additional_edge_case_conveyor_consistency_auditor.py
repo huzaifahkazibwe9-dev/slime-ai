@@ -82,6 +82,9 @@ class TestConveyorConsistencyAuditorEdgeCases(unittest.TestCase):
         }
         report = conveyor_consistency_auditor.build_consistency_report(timeline, original)
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
         self.assertFalse(report["identity_verified"])
         self.assertTrue(any("invalid ammunition" in e for e in report["errors"]))
         self.assertEqual(report["overall_status"], "INCONSISTENCIES_FOUND")
@@ -127,6 +130,9 @@ class TestConveyorConsistencyAuditorEdgeCases(unittest.TestCase):
         report = conveyor_consistency_auditor.build_consistency_report(timeline, original)
         self.assertEqual(report["overall_status"], "CONSISTENT_CANDIDATE_DATA")
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
         self.assertFalse(report["identity_verified"])
         self.assertEqual(timeline, tl_copy)
         self.assertEqual(original, orig_copy)
@@ -139,6 +145,9 @@ class TestConveyorConsistencyAuditorEdgeCases(unittest.TestCase):
             {},
         )
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
 
 
 if __name__ == "__main__":
