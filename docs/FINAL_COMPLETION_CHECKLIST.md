@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2693 tests, 0 failures, 17 skipped (2026-12-27 after edge-change guard chain extension, verified after ... → rgb_transition_audit.audit_rgb → edge_change_guard.inspect_edge_changes chain extension)
+Baseline: 2696 tests, 0 failures, 17 skipped (2026-12-27 after board-transition auditor chain extension, verified after ... → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition chain extension)
 
 ## Done (offline-verifiable)
 
@@ -10,7 +10,7 @@ Baseline: 2693 tests, 0 failures, 17 skipped (2026-12-27 after edge-change guard
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Unit test suite runs cleanly on public data
 - [x] Safety gates prevent gameplay taps / live actions
-- [x] Synthetic end-to-end advisory chains (e.g. ... → rgb_transition_audit.audit_rgb → edge_change_guard.inspect_edge_changes)
+- [x] Synthetic end-to-end advisory chains (e.g. ... → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition)
 
 ## Pending / blocked
 
