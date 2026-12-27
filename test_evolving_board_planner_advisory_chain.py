@@ -57,6 +57,7 @@ class EvolvingBoardPlannerAdvisoryChainTests(unittest.TestCase):
         self.assertFalse(result.get("live_execution_allowed", True))
         self.assertFalse(result.get("gameplay_actions_performed", True))
         self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("gameplay_verified", True))
         self.assertIn(result.get("status"), ("BOARD_SEQUENCE_FOUND", "PARTIAL_SEQUENCE"))
         self.assertIsInstance(result.get("sequence"), list)
         self.assertTrue(result.get("source_state_integrity_checked", False))

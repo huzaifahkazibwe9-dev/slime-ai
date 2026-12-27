@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2696 tests, 0 failures, 17 skipped (2026-12-27 after capacity_aware_evolving_planner explicit fail-closed flags)
+Baseline: 2696 tests, 0 failures, 17 skipped (2026-12-27 after evolving_board_planner explicit fail-closed flags)
 
 ## Done (offline-verifiable)
 

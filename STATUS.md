@@ -1,7 +1,7 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-27 (explicit fail-closed flags on capacity_aware_evolving_planner)
+Last updated: 2026-12-27 (explicit fail-closed flags on evolving_board_planner)
 
 ## Current offline verification baseline
 
@@ -12,6 +12,9 @@ Last updated: 2026-12-27 (explicit fail-closed flags on capacity_aware_evolving_
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Explicit fail-closed safety flags on evolving_board_planner:** `plan_evolving_board` now always returns `gameplay_verified: False` (in addition to existing `live_execution_allowed: False`, `game_taps_enabled: False`, and `gameplay_actions_performed: False`). This closes a gap where absence of the key could be misinterpreted. Existing evolving-board advisory-chain and unit tests were updated to require the explicit False flag (stronger than mere absence or None). Inputs remain unmutated; structural counts, checks, and errors are unchanged.
+
+## Previous offline improvement
 **Explicit fail-closed safety flags on capacity_aware_evolving_planner:** `plan_capacity_aware_evolving_schedule` now always returns `gameplay_verified: False` (in addition to existing `live_execution_allowed: False`, `game_taps_enabled: False`, and `gameplay_actions_performed: False`). This closes a gap where absence of the key could be misinterpreted. Existing capacity-aware advisory-chain and unit tests were updated to require the explicit False flag (stronger than mere absence or None). Inputs remain unmutated; structural counts, checks, and errors are unchanged. Full suite: **Ran 2696 tests, 0 failures, 17 skipped**.
 
 ## Previous offline improvement

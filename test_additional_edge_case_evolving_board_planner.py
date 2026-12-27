@@ -26,6 +26,7 @@ class AdditionalEvolvingBoardPlannerEdgeCaseTests(unittest.TestCase):
         report = plan_evolving_board(self.state, max_nodes=10, beam_width=5)
         self.assertIn("status", report)
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["gameplay_actions_performed"])
         self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["evidence_verified"])
@@ -50,6 +51,7 @@ class AdditionalEvolvingBoardPlannerEdgeCaseTests(unittest.TestCase):
             if bad is None:
                 report = plan_evolving_board(self.state, accessibility_resolver=None)
                 self.assertFalse(report["game_taps_enabled"])
+                self.assertFalse(report["gameplay_verified"])
                 continue
             with self.assertRaises(TypeError):
                 plan_evolving_board(self.state, accessibility_resolver=bad)
@@ -73,6 +75,7 @@ class AdditionalEvolvingBoardPlannerEdgeCaseTests(unittest.TestCase):
         # Valid None max_depth is accepted
         report = plan_evolving_board(self.state, max_depth=None)
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_resolver_returning_non_iterable_fails_closed(self):
         def bad_resolver(s):

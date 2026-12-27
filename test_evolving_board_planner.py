@@ -41,6 +41,7 @@ class EvolvingBoardPlannerTests(unittest.TestCase):
         self.assertGreaterEqual(metrics["simulation_seconds"], 0)
         self.assertFalse(report["full_level_complete"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_without_resolver_does_not_invent_new_accessibility(self):
         state = GameState(
@@ -63,6 +64,7 @@ class EvolvingBoardPlannerTests(unittest.TestCase):
         report = plan_evolving_board(state, max_nodes=1, beam_width=1)
         self.assertLessEqual(report["nodes_examined"], 1)
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_rejects_invalid_limits(self):
         state = GameState([["red"]])
@@ -88,6 +90,7 @@ class EvolvingBoardPlannerTests(unittest.TestCase):
         report = plan_evolving_board(state, max_depth=None, max_nodes=10, beam_width=5)
         self.assertIsInstance(report, dict)
         self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertFalse(report.get("gameplay_verified", True))
 
 
 if __name__ == "__main__":

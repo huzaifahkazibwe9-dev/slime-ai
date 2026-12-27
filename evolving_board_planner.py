@@ -259,6 +259,7 @@ def plan_evolving_board(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "limitations": [
             "Accessibility changes are considered only when supplied by an explicit resolver.",
             "Resolver output is a planning assumption, not verified gameplay evidence.",
