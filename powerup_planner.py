@@ -52,15 +52,43 @@ def score_powerup_candidates(state, inventory, result, *,
     if not isinstance(inventory, PowerUpInventory):
         raise TypeError("inventory must be a PowerUpInventory")
     if inventory.validate():
-        return {"eligible": False, "reason": "INVALID_RESOURCE_STATE", "candidates": []}
+        return {
+            "eligible": False,
+            "reason": "INVALID_RESOURCE_STATE",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
     if not isinstance(result, dict) or result.get("eligible") is not True:
-        return {"eligible": False, "reason": "INVALID_CANDIDATE_REPORT", "candidates": []}
+        return {
+            "eligible": False,
+            "reason": "INVALID_CANDIDATE_REPORT",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
     weights = (purchase_cost_weight, last_charge_reserve_penalty, urgency_weight)
     if any(isinstance(x, bool) or not isinstance(x, (int, float)) or x < 0 for x in weights):
-        return {"eligible": False, "reason": "INVALID_SCORING_WEIGHTS", "candidates": []}
+        return {
+            "eligible": False,
+            "reason": "INVALID_SCORING_WEIGHTS",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
     remaining = getattr(state, "remaining_pixels", None)
     if type(remaining) is not int or remaining < 0:
-        return {"eligible": False, "reason": "UNKNOWN_BOARD_REMAINING_COUNT", "candidates": []}
+        return {
+            "eligible": False,
+            "reason": "UNKNOWN_BOARD_REMAINING_COUNT",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
 
     scored = []
     for original in result.get("candidates", []):
@@ -117,6 +145,9 @@ def score_powerup_candidates(state, inventory, result, *,
         },
         "candidates": scored,
         "game_action_performed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 
@@ -133,8 +164,15 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
     if not isinstance(inventory, PowerUpInventory):
         raise TypeError("inventory must be a PowerUpInventory")
     if inventory.validate():
-        return {"eligible": False, "reason": "INVALID_RESOURCE_STATE",
-                "candidates": [], "game_action_performed": False}
+        return {
+            "eligible": False,
+            "reason": "INVALID_RESOURCE_STATE",
+            "candidates": [],
+            "game_action_performed": False,
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
     if hidden_board_circles is not None and not isinstance(hidden_board_circles, list):
         raise TypeError("hidden_board_circles must be a list or None")
     if observed_extra_slots is not None and (
@@ -231,4 +269,7 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
         "inventory_unchanged": True,
         "state_unchanged": True,
         "game_action_performed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }

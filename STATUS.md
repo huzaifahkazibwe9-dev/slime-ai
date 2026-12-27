@@ -1,7 +1,7 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-27 (explicit fail-closed flags on ammo_reconciliation)
+Last updated: 2026-12-27 (explicit fail-closed flags on powerup_planner)
 
 ## Current offline verification baseline
 
@@ -12,13 +12,13 @@ Last updated: 2026-12-27 (explicit fail-closed flags on ammo_reconciliation)
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Explicit fail-closed safety flags on powerup_planner:** Both `evaluate_powerup_candidates` and `score_powerup_candidates` (including all soft-failure return paths) now always return `gameplay_verified: False`, `game_taps_enabled: False`, and `live_execution_allowed: False` (in addition to existing `game_action_performed: False` where present). This closes a gap where absence of the keys could be misinterpreted. Existing powerup edge-case and advisory tests were updated to require the explicit False flags (stronger than mere absence or None). Inputs remain unmutated; structural counts, checks, and errors are unchanged. Full suite: **Ran 2696 tests, 0 failures, 17 skipped**.
+
+## Previous offline improvement
 **Explicit fail-closed safety flags on ammo_reconciliation:** Both `validate_ammo_observation` and `reconcile_simulated_ammo` now always return `gameplay_verified: False`, `game_taps_enabled: False`, and `live_execution_allowed: False`. This closes a gap where absence of the keys could be misinterpreted. Existing ammo edge-case, advisory-chain, and conservation tests were updated to require the explicit False flags (stronger than mere absence or None). Inputs remain unmutated; structural counts, checks, and errors are unchanged. Full suite: **Ran 2696 tests, 0 failures, 17 skipped**.
 
 ## Previous offline improvement
 **Explicit fail-closed safety flags on sequential_firing_simulator.simulate_sequence:** The pure sequential advisory simulator now always returns `gameplay_verified: False`, `game_taps_enabled: False`, and `live_execution_allowed: False` (in addition to the existing `gameplay_actions_performed: False`). This closes a gap where absence of the keys could be misinterpreted. Existing sequential edge-case and advisory-chain tests were updated to require the explicit False flags. Inputs remain unmutated; structural counts and errors are unchanged. Full suite: **Ran 2696 tests, 0 failures, 17 skipped**.
-
-## Previous offline improvement
-**Explicit fail-closed safety flags on board_transition_auditor.audit_transition:** The pure structural auditor now always returns `board_transition_verified: False`, `gameplay_verified: False`, `game_taps_enabled: False`, and `live_execution_allowed: False`. This closes a gap where absence of the keys could be misinterpreted and caused a new longest-chain regression to fail its `.get(..., True)` checks. Existing advisory-chain tests were updated to require the explicit False flags (stronger than mere absence). Inputs remain unmutated; structural counts and errors are unchanged. Full suite: **Ran 2696 tests, 0 failures, 17 skipped**.
 
 ## Safety
 - GAME_TAPS_ENABLED remains False.

@@ -293,6 +293,9 @@ class PowerUpPlannerAdditionalEdgeCaseTests(unittest.TestCase):
         for report in (scored, evaluated):
             if isinstance(report, dict):
                 self.assertFalse(report.get("game_action_performed", False))
+                self.assertFalse(report.get("gameplay_verified", True))
+                self.assertFalse(report.get("game_taps_enabled", True))
+                self.assertFalse(report.get("live_execution_allowed", True))
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
     def test_non_list_hidden_circles_raises(self):

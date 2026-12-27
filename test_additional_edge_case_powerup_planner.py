@@ -5,7 +5,8 @@ Fail-closed TypeError on non-GameState, non-PowerUpInventory inventory,
 non-list hidden_board_circles, and non-int/bool observed_extra_slots.
 Invalid inventory content (validate() errors) remains a soft advisory failure.
 Pure synthetic valid path leaves inputs unmutated with
-game_action_performed=False. GAME_TAPS_ENABLED remains False.
+game_action_performed=False, gameplay_verified=False, game_taps_enabled=False,
+and live_execution_allowed=False. GAME_TAPS_ENABLED remains False.
 Offline/advisory only. No private fixtures. No gameplay taps enabled.
 """
 
@@ -71,6 +72,9 @@ class PowerUpPlannerAdditionalEdgeCases(unittest.TestCase):
         self.assertFalse(result.get("eligible", True))
         self.assertEqual(result.get("reason"), "INVALID_RESOURCE_STATE")
         self.assertFalse(result.get("game_action_performed", True))
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
 
     def test_valid_synthetic_path_unmutated_and_advisory(self):
         state = _valid_state()
@@ -81,6 +85,9 @@ class PowerUpPlannerAdditionalEdgeCases(unittest.TestCase):
         result = evaluate_powerup_candidates(state, inv)
         self.assertIsInstance(result, dict)
         self.assertFalse(result.get("game_action_performed", True))
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
         # Inputs not mutated
         self.assertEqual(state.board, original_board)
         self.assertEqual(inv.gold, original_gold)

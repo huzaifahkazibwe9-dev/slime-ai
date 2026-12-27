@@ -3375,8 +3375,10 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         scored = score_powerup_candidates(state, inventory, good_result)
         self.assertTrue(scored["eligible"])
         self.assertEqual(scored["candidates"], [])
-        # No game action fields are present or true.
-        self.assertNotIn("game_taps_enabled", scored)
+        # Explicit fail-closed safety flags are present and false.
+        self.assertFalse(scored.get("gameplay_verified", True))
+        self.assertFalse(scored.get("game_taps_enabled", True))
+        self.assertFalse(scored.get("live_execution_allowed", True))
         self.assertNotIn("actions_performed", scored)
 
         # Chain with colour topology (advisory).
