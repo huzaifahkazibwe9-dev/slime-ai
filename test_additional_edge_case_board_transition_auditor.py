@@ -79,8 +79,10 @@ class AdditionalBoardTransitionEdgeCaseTests(unittest.TestCase):
 
     def test_no_gameplay_flags_and_taps_disabled(self):
         result = audit_transition(self.before, self.after)
-        for key in ("game_taps_enabled", "gameplay_verified", "live_execution_allowed"):
-            self.assertNotIn(key, result) or self.assertFalse(result.get(key))
+        # Explicit fail-closed flags must be present and False
+        for key in ("game_taps_enabled", "gameplay_verified", "live_execution_allowed", "board_transition_verified"):
+            self.assertIn(key, result)
+            self.assertFalse(result[key])
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 

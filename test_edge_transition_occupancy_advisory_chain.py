@@ -51,7 +51,11 @@ class EdgeTransitionOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertTrue(transition_report["valid"])
         self.assertEqual(transition_report["removed"], 1)
         self.assertEqual(transition_report["added"], 0)
-        self.assertNotIn("gameplay_verified", transition_report)
+        # Explicit fail-closed
+        self.assertIn("gameplay_verified", transition_report)
+        self.assertFalse(transition_report["gameplay_verified"])
+        self.assertIn("board_transition_verified", transition_report)
+        self.assertFalse(transition_report["board_transition_verified"])
 
         occupancy = build_occupancy_mask(self.after)
         self.assertIsInstance(occupancy, dict)

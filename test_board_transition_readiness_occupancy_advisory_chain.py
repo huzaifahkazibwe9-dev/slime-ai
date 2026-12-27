@@ -72,9 +72,13 @@ class BoardTransitionReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(report["removed"], 1)
         self.assertEqual(report["added"], 0)
         self.assertEqual(report["recoloured"], 0)
-        # No gameplay verification claimed
-        self.assertNotIn("gameplay_verified", report)
-        self.assertNotIn("game_taps_enabled", report)
+        # Explicit fail-closed: no gameplay verification claimed
+        self.assertIn("gameplay_verified", report)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertIn("game_taps_enabled", report)
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertIn("board_transition_verified", report)
+        self.assertFalse(report["board_transition_verified"])
         self.assertEqual(self.before, self.original_before)
         self.assertEqual(self.after, self.original_after)
 

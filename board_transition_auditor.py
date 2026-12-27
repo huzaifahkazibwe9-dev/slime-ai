@@ -79,6 +79,11 @@ def audit_transition(before, after):
         "after_occupied": sum(
             x is not None for row in after for x in row
         ),
+        # Explicit fail-closed safety flags: never claim live verification
+        "board_transition_verified": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 

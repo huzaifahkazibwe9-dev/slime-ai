@@ -48,9 +48,13 @@ class BoardTransitionAuditorAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(report["before_occupied"], 35 * 35)
         self.assertEqual(report["after_occupied"], 35 * 35 - 1)
 
-        # No gameplay verification claimed by the auditor
-        self.assertNotIn("gameplay_verified", report)
-        self.assertNotIn("game_taps_enabled", report)
+        # Explicit fail-closed: no gameplay verification claimed
+        self.assertIn("gameplay_verified", report)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertIn("game_taps_enabled", report)
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertIn("board_transition_verified", report)
+        self.assertFalse(report["board_transition_verified"])
         self.assertNotIn("planning_authorized", report)
 
         # Inputs are never mutated

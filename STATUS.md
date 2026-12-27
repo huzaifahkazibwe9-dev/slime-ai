@@ -1,7 +1,7 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-27 (board-transition auditor chain extension)
+Last updated: 2026-12-27 (explicit fail-closed flags on board_transition_auditor)
 
 ## Current offline verification baseline
 
@@ -12,7 +12,7 @@ Last updated: 2026-12-27 (board-transition auditor chain extension)
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-**Synthetic edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition advisory chain:** Added test_longest_advisory_chain_with_observation_region_colour_mapping_timeline_geometry_simulator_firing_sequential_record_order_ammo_evidence_accessibility_occupancy_vision_rgb_edge_board_transition.py. Extends the prior pure in-memory advisory chain with pure board-transition audit on two synthetic colour-label boards after edge-change inspection. Confirms structural results only (valid/errors/counts present; no live transition verification claimed; inputs unchanged), no mutation of the GameState or data, fail-closed on malformed inputs (TypeError/ValueError), and GAME_TAPS_ENABLED remains False. Full suite: 2696 tests, 0 failures, 17 skipped.
+**Explicit fail-closed safety flags on board_transition_auditor.audit_transition:** The pure structural auditor now always returns `board_transition_verified: False`, `gameplay_verified: False`, `game_taps_enabled: False`, and `live_execution_allowed: False`. This closes a gap where absence of the keys could be misinterpreted and caused a new longest-chain regression to fail its `.get(..., True)` checks. Existing advisory-chain tests were updated to require the explicit False flags (stronger than mere absence). Inputs remain unmutated; structural counts and errors are unchanged. Full suite: **Ran 2696 tests, 0 failures, 17 skipped**.
 
 ## Safety
 - GAME_TAPS_ENABLED remains False.

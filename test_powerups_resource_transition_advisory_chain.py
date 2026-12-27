@@ -76,8 +76,13 @@ class PowerUpsResourceTransitionAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(report["errors"], [])
         self.assertEqual(report["removed"], 1)
         self.assertEqual(report["added"], 0)
-        self.assertNotIn("gameplay_verified", report)
-        self.assertNotIn("game_taps_enabled", report)
+        # Explicit fail-closed safety flags
+        self.assertIn("gameplay_verified", report)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertIn("game_taps_enabled", report)
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertIn("board_transition_verified", report)
+        self.assertFalse(report["board_transition_verified"])
 
         # Inputs not mutated
         self.assertEqual(self.inventory.gold, self.original_inventory.gold)
