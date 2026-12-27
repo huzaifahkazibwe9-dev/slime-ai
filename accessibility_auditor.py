@@ -71,6 +71,7 @@ def audit_accessibility(state, observations=None):
         "results": results,
         "source_state_unchanged": True,
         "evidence_verified": False,
+        "gameplay_verified": False,
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,

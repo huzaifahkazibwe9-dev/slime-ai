@@ -107,5 +107,7 @@ def inspect_edge_changes(previous, current):
         "replacement_counts": replacement_counts,
         "changes": changes,
         "board_transition_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
     }

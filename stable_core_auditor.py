@@ -143,6 +143,10 @@ def audit_pair(a, b):
             4
         ),
         "core_exceptions": core_changed[:20],
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
+        "board_transition_verified": False,
     }
 
 def main():

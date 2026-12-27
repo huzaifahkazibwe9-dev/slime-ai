@@ -90,6 +90,7 @@ class AccessibilityAuditorTests(unittest.TestCase):
         )
         self.assertFalse(report["game_taps_enabled"])
         self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_rejects_non_gamestate(self):
         with self.assertRaises(TypeError):

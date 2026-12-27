@@ -49,7 +49,10 @@ class StableCoreAuditorAdvisoryChainTests(unittest.TestCase):
         # Advisory: the pure function does not set gameplay flags; we confirm
         # the caller-style report would keep them false (see module main)
         self.assertFalse(result.get("planning_authorized", False))
-        self.assertFalse(result.get("game_taps_enabled", False))
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["board_transition_verified"])
         self.assertNotIn("stable_core_verified", result)
 
         # Mutated board should show changes

@@ -44,10 +44,10 @@ class EdgeChangeGuardAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(report["edge_changes"], 1)
         self.assertEqual(report["interior_changes"], 0)
         self.assertFalse(report["board_transition_verified"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
-        # Must not claim gameplay verification.
-        self.assertNotIn("gameplay_verified", report)
-        self.assertFalse(report.get("gameplay_verified", False))
+        # Explicit False is required (stronger than absence).
 
         # Inputs are never mutated
         self.assertEqual(previous, self.original_board)

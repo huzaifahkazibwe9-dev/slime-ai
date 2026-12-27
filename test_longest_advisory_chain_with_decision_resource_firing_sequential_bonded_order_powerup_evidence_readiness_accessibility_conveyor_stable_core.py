@@ -258,7 +258,10 @@ class LongestAdvisoryChainDecisionResourceFiringSequentialBondedOrderPowerupEvid
         self.assertIn("perimeter_changed_cells", core_result)
         self.assertIn("core_mean_rgb_difference", core_result)
         self.assertNotIn("stable_core_verified", core_result)
-        self.assertNotIn("game_taps_enabled", core_result)
+        self.assertFalse(core_result["gameplay_verified"])
+        self.assertFalse(core_result["live_execution_allowed"])
+        self.assertFalse(core_result["game_taps_enabled"])
+        self.assertFalse(core_result["board_transition_verified"])
         self.assertNotIn("planning_authorized", core_result)
         # Source arrays must not be mutated
         self.assertTrue(np.array_equal(img_a, original_a))

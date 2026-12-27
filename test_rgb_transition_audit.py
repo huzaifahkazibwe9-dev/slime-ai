@@ -58,6 +58,8 @@ class RGBTransitionTests(unittest.TestCase):
         result = audit_rgb(observation(self.board), observation(changed))
         self.assertFalse(result["visual_transition_verified"])
         self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
     def test_boolean_rgb_channel_raises(self):

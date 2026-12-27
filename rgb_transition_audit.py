@@ -100,6 +100,8 @@ def audit_rgb(previous, current, threshold=THRESHOLD):
         "changes": changes,
         "visual_transition_verified": False,
         "tile_removals_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
     }
 

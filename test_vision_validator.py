@@ -65,6 +65,9 @@ class VisionValidatorTests(unittest.TestCase):
         result = audit_data(self.data)
         self.assertFalse(result["vision_classification_verified"])
         self.assertFalse(result["gameplay_colour_mapping_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["gameplay_taps_enabled"])
 
     def test_actual_level39_data(self):
