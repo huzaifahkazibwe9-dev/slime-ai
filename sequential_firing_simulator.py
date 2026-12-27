@@ -224,6 +224,9 @@ def simulate_sequence(original_board, shooters):
         "final_board": working_board,
         "original_board_unchanged": original_board == original_copy,
         "gameplay_actions_performed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 

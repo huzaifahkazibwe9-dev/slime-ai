@@ -153,8 +153,9 @@ class SequentialFiringSimulatorAdditionalEdgeCaseTests(unittest.TestCase):
         self.assertFalse(result["gameplay_actions_performed"])
         self.assertTrue(result["original_board_unchanged"])
         # No live-execution or verification claims on pure synthetic result.
-        self.assertNotIn("gameplay_verified", result)
-        self.assertNotIn("game_taps_enabled", result)
+        self.assertFalse(result.get("gameplay_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
 
 
 if __name__ == "__main__":

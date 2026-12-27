@@ -75,7 +75,9 @@ class SequentialFiringReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(self.board, self.original_board)
         self.assertEqual(self.shooters, self.original_shooters)
         # Report itself carries no live-gameplay claims
-        self.assertNotIn("game_taps_enabled", report)  # or if present, false
+        self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertFalse(report.get("gameplay_verified", True))
+        self.assertFalse(report.get("live_execution_allowed", True))
         # (module does not set gameplay flags; we simply never claim them)
 
         # 2. Feed a derived incomplete firing dict into readiness (diagnostic only)
