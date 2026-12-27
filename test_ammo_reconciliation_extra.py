@@ -43,8 +43,8 @@ class AmmoReconciliationExtraSafetyTests(unittest.TestCase):
         self.assertEqual(result["status"], "RECONCILED")
         self.assertEqual(result["expected_remaining"], 7)
         # No gameplay or tap flags present or true
-        self.assertNotIn("game_taps_enabled", result)
-        self.assertNotIn("gameplay_verified", result)
+        self.assertIs(result.get("game_taps_enabled"), False)
+        self.assertIs(result.get("gameplay_verified"), False)
 
     def test_reconcile_mismatch_stays_advisory(self):
         result = reconcile_simulated_ammo(10, 3, 6)

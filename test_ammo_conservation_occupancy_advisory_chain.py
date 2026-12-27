@@ -48,8 +48,8 @@ class AmmoConservationOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(recon["status"], "RECONCILED")
         self.assertEqual(recon["expected_remaining"], 3)
         # No gameplay claim
-        self.assertNotIn("gameplay_verified", recon)
-        self.assertNotIn("game_taps_enabled", recon)
+        self.assertIs(recon.get("gameplay_verified"), False)
+        self.assertIs(recon.get("game_taps_enabled"), False)
 
         # Zero-ammo edge
         zero = reconcile_simulated_ammo(0, 0, 0)

@@ -47,6 +47,9 @@ def validate_ammo_observation(position_id, ammo, observations):
         "checks": checks,
         "verified": all(checks.values()),
         "source": "conveyor_visual_observation",
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 
@@ -62,6 +65,9 @@ def reconcile_simulated_ammo(initial_ammo, shots_used, reported_remaining):
             "consistent": False,
             "status": "INVALID_AMMUNITION_COUNTS",
             "expected_remaining": None,
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
         }
 
     expected = initial_ammo - shots_used
@@ -70,4 +76,7 @@ def reconcile_simulated_ammo(initial_ammo, shots_used, reported_remaining):
         "consistent": consistent,
         "status": "RECONCILED" if consistent else "AMMUNITION_DELTA_MISMATCH",
         "expected_remaining": max(0, expected),
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }

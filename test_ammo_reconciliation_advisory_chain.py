@@ -130,7 +130,7 @@ class AmmoReconciliationAdvisoryChainTests(unittest.TestCase):
         self.assertFalse(incomplete["verified"])
         self.assertFalse(incomplete["checks"]["explicit_user_confirmation"])
         self.assertFalse(incomplete["checks"]["capture_session_present"])
-        self.assertIsNone(incomplete.get("game_taps_enabled"))
+        self.assertIs(incomplete.get("game_taps_enabled"), False)
 
         # Mismatched position_id keeps verified False
         mismatch_pos = validate_ammo_observation("other_pos", 5, self.observations)
