@@ -122,6 +122,7 @@ class Build11AETests(unittest.TestCase):
         self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["gameplay_actions_performed"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
 
 
@@ -142,6 +143,7 @@ class Build11AETests(unittest.TestCase):
         )
         self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["simulation_complete"])
         self.assertFalse(report["full_level_complete"])
         self.assertFalse(report["live_level_completion_verified"])
@@ -161,6 +163,7 @@ class Build11AETests(unittest.TestCase):
         self.assertEqual(report["simulated_remaining_pixels"], 0)
         self.assertTrue(report["dynamic_accessibility_resolver_used"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_groups_accessible_at_batch_start_can_share_batch(self):
         state = make_state()
@@ -196,6 +199,7 @@ class Build11AETests(unittest.TestCase):
         )
         self.assertEqual(calls, [2])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_duplicate_group_within_batch_is_rejected(self):
         report = simulate_dynamic_multi_batch(
@@ -209,6 +213,7 @@ class Build11AETests(unittest.TestCase):
         )
         self.assertEqual(report["group_simulations"], [])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_group_cannot_be_scheduled_again_in_later_batch(self):
         report = simulate_dynamic_multi_batch(
@@ -222,6 +227,7 @@ class Build11AETests(unittest.TestCase):
         )
         self.assertEqual(len(report["group_simulations"]), 1)
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_resolver_mapping_result_is_rejected(self):
         with self.assertRaises(TypeError):
@@ -256,6 +262,7 @@ class Build11AETests(unittest.TestCase):
             report["failure"]["reason"], "DYNAMIC_GROUP_SIMULATION_FAILED"
         )
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
 
 if __name__ == "__main__":

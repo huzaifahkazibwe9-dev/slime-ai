@@ -161,6 +161,7 @@ def plan_multi_batch_candidates(
             "live_execution_allowed": False,
             "gameplay_actions_performed": False,
             "game_taps_enabled": False,
+            "gameplay_verified": False,
         }
 
     total_orders = math.factorial(len(groups))
@@ -278,6 +279,7 @@ def plan_multi_batch_candidates(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "limitations": [
             "Only groups currently exposed by the accessibility model are considered.",
             "Conveyor timing remains abstract and uncalibrated.",

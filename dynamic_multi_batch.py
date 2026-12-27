@@ -68,6 +68,7 @@ def simulate_dynamic_multi_batch(
             "live_execution_allowed": False,
             "gameplay_actions_performed": False,
             "game_taps_enabled": False,
+            "gameplay_verified": False,
         }
 
     config = config or SimulatorConfig()
@@ -240,6 +241,7 @@ def simulate_dynamic_multi_batch(
             "live_execution_allowed": False,
             "gameplay_actions_performed": False,
             "game_taps_enabled": False,
+            "gameplay_verified": False,
         }
 
     scheduler_started = time.perf_counter()
@@ -287,6 +289,7 @@ def simulate_dynamic_multi_batch(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "dynamic_accessibility_resolver_used": accessibility_resolver is not None,
         "limitations": [
             "Board shots are calculated from the current simulated board.",

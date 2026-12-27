@@ -195,6 +195,7 @@ class Build11AFTests(unittest.TestCase):
         self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["gameplay_actions_performed"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
 
     def test_invalid_config_type_is_rejected(self):
         state = GameState([[None]])
@@ -210,6 +211,7 @@ class Build11AFTests(unittest.TestCase):
             result = planner.plan_multi_batch_candidates(state, config=None)
         self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
 
 
 if __name__ == "__main__":

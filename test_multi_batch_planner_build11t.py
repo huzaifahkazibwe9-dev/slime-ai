@@ -104,6 +104,8 @@ class Build11TTests(unittest.TestCase):
         )
         self.assertFalse(r["live_execution_allowed"])
         self.assertFalse(r["gameplay_actions_performed"])
+        self.assertFalse(r["game_taps_enabled"])
+        self.assertFalse(r["gameplay_verified"])
 
 
 if __name__ == "__main__":

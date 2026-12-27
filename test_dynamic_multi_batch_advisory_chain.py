@@ -51,6 +51,7 @@ class DynamicMultiBatchAdvisoryChainTests(unittest.TestCase):
         self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["gameplay_actions_performed"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
         self.assertTrue(report["source_state_unchanged"])
         self.assertTrue(report["source_state_integrity_checked"])
         self.assertIn("status", report)
@@ -86,6 +87,7 @@ class DynamicMultiBatchAdvisoryChainTests(unittest.TestCase):
         # Safety
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(report.get("game_taps_enabled", True))
+        self.assertFalse(report.get("gameplay_verified", True))
 
 
 if __name__ == "__main__":

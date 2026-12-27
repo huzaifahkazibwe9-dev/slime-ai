@@ -77,6 +77,7 @@ class DynamicMultiBatchEdgeCaseTests(unittest.TestCase):
         self.assertFalse(result.get("live_execution_allowed"))
         self.assertFalse(result.get("gameplay_actions_performed"))
         self.assertFalse(result.get("game_taps_enabled"))
+        self.assertFalse(result.get("gameplay_verified"))
         # No claim of live verification
         self.assertIn("limitations", result)
 

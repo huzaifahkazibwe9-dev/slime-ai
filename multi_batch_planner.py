@@ -56,6 +56,8 @@ def simulate_batch_schedule(
                 "batch_reports": [],
                 "live_execution_allowed": False,
                 "gameplay_actions_performed": False,
+                "game_taps_enabled": False,
+                "gameplay_verified": False,
             })
             return result
 
@@ -260,6 +262,8 @@ def simulate_batch_schedule(
         "storage_reactivation_enabled": allow_storage_reactivation,
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
+        "game_taps_enabled": False,
+        "gameplay_verified": False,
         "timing_calibrated_to_game": False,
         "limitations": [
             "Shot counts are supplied inputs, not live observations.",

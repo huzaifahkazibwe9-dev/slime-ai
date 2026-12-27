@@ -89,6 +89,7 @@ class MultiBatchCandidatePlannerAdditionalEdgeCases(unittest.TestCase):
         self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["gameplay_actions_performed"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertTrue(result["source_state_unchanged"])
         self.assertEqual(state.board, original)
         self.assertFalse(getattr(main, "GAME_TAPS_ENABLED", True))
@@ -99,6 +100,7 @@ class MultiBatchCandidatePlannerAdditionalEdgeCases(unittest.TestCase):
             result = plan_multi_batch_candidates(state, config=None)
         self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["evidence_verified"])
 
 

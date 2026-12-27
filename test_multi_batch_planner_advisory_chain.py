@@ -41,16 +41,17 @@ class MultiBatchPlannerAdvisoryChainTests(unittest.TestCase):
         """Extend synthetic offline pipeline with simulate_batch_schedule
         chained to occupancy_mask on pure in-memory synthetic data.
         Confirms advisory result (live_execution_allowed, gameplay_actions_performed,
-        game_taps_enabled remain False), inputs not mutated, occupancy provisional,
+        game_taps_enabled, gameplay_verified remain False), inputs not mutated, occupancy provisional,
         and fail-closed TypeError/ValueError on invalid data. No private fixtures.
         Offline/advisory only.
         """
         # Valid synthetic schedule produces advisory result
         result = simulate_batch_schedule(self.records, self.batches)
-        self.assertFalse(result.get("live_execution_allowed", True))
-        self.assertFalse(result.get("gameplay_actions_performed", True))
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_actions_performed"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result.get("timing_calibrated_to_game", True))
-        # game_taps_enabled is not claimed by this module; absence is safe
         self.assertIsInstance(result.get("schedule_valid"), bool)
         self.assertIsInstance(result.get("batch_reports"), list)
         self.assertGreaterEqual(result.get("batches_completed", 0), 0)

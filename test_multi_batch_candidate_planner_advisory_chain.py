@@ -47,17 +47,18 @@ class MultiBatchCandidatePlannerAdvisoryChainTests(unittest.TestCase):
         """Extend synthetic offline pipeline with plan_multi_batch_candidates
         chained to occupancy_mask on pure in-memory synthetic data.
         Confirms advisory result (evidence_verified, live_execution_allowed,
-        gameplay_actions_performed, game_taps_enabled remain False),
+        gameplay_actions_performed, game_taps_enabled, gameplay_verified remain False),
         inputs not mutated, occupancy provisional, and fail-closed
         TypeError/ValueError on invalid data. No private fixtures.
         Offline/advisory only.
         """
         # Valid synthetic plan produces advisory result
         result = plan_multi_batch_candidates(self.state)
-        self.assertFalse(result.get("evidence_verified", True))
-        self.assertFalse(result.get("live_execution_allowed", True))
-        self.assertFalse(result.get("gameplay_actions_performed", True))
-        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result["evidence_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_actions_performed"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertIsInstance(result.get("status"), str)
         self.assertIsInstance(result.get("candidate_count"), int)
         self.assertIsInstance(result.get("best"), (dict, type(None)))

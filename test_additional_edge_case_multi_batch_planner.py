@@ -87,8 +87,10 @@ class MultiBatchPlannerEdgeCaseTests(unittest.TestCase):
         # Source records not mutated
         self.assertEqual(records, original)
         # Advisory / safety flags remain false
-        self.assertFalse(result.get("live_execution_allowed"))
-        self.assertFalse(result.get("gameplay_actions_performed"))
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_actions_performed"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result.get("timing_calibrated_to_game"))
         self.assertIn("limitations", result)
         self.assertFalse(main.GAME_TAPS_ENABLED)
