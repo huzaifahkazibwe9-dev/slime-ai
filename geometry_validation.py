@@ -137,6 +137,9 @@ def validate_calibration(data):
         "all_coordinate_checks_passed": True,
         "actual_firing_verified": False,
         "gameplay_access_enabled": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "results": results,
     }
 

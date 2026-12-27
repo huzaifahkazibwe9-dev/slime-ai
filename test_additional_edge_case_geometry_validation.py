@@ -177,6 +177,9 @@ class AdditionalGeometryValidationEdgeCases(unittest.TestCase):
         self.assertTrue(report["all_coordinate_checks_passed"])
         self.assertFalse(report["actual_firing_verified"])
         self.assertFalse(report["gameplay_access_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
         for item in report["results"]:
             self.assertFalse(item["actual_firing_verified"])
             self.assertFalse(item["gameplay_access_enabled"])

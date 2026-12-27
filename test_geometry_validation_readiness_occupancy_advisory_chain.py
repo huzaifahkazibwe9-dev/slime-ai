@@ -81,6 +81,9 @@ class GeometryValidationReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertTrue(report.get("all_coordinate_checks_passed"))
         self.assertFalse(report.get("actual_firing_verified", True))
         self.assertFalse(report.get("gameplay_access_enabled", True))
+        self.assertFalse(report.get("gameplay_verified", True))
+        self.assertFalse(report.get("live_execution_allowed", True))
+        self.assertFalse(report.get("game_taps_enabled", True))
         self.assertEqual(report.get("shooters_checked"), 8)
 
         # Inputs not mutated
