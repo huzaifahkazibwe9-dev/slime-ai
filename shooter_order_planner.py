@@ -153,6 +153,9 @@ def plan_orders(
             for item in candidates[:5]
         ],
         "gameplay_actions_performed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 

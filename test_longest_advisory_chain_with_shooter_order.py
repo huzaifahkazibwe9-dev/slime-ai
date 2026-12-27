@@ -133,10 +133,10 @@ class LongestAdvisoryChainShooterOrderTests(unittest.TestCase):
         self.assertIn("best_score", sop_result)
         self.assertIn("groups_searched", sop_result)
         # Incomplete synthetic data should not claim verified gameplay or live execution.
-        # The function does not emit these flags; absence means no claim of verification.
-        self.assertNotIn("gameplay_verified", sop_result)
-        self.assertNotIn("game_taps_enabled", sop_result)
-        self.assertNotIn("live_execution_allowed", sop_result)
+        # Explicit False flags ensure absence cannot be misread as verified.
+        self.assertFalse(sop_result["gameplay_verified"])
+        self.assertFalse(sop_result["game_taps_enabled"])
+        self.assertFalse(sop_result["live_execution_allowed"])
 
         # No mutation of source data
         self.assertEqual(synthetic_board, original_synth_board)
