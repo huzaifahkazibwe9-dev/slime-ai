@@ -5,7 +5,8 @@ to readiness_coordinator.assess and occupancy_mask.build_occupancy_mask.
 Uses only temporary synthetic JSON and pure in-memory boards. Does not enable
 gameplay taps, does not invent human labels, and does not depend on private
 Level 39 fixtures. Confirms load_board result remains advisory
-(game_taps_enabled, verified, tile_removals_verified, board_transition_verified
+(game_taps_enabled, live_execution_allowed, gameplay_verified, verified,
+ tile_removals_verified, board_transition_verified
 remain False), readiness diagnostic-only, occupancy provisional, inputs not
 mutated, GAME_TAPS_ENABLED remains False, and fail-closed on malformed inputs.
 Pure synthetic data only. Offline/advisory only.
@@ -119,6 +120,8 @@ class BoardLoaderReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(result["height"], 2)
         self.assertEqual(result["board"], self.loaded_board)
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["verified"])
         self.assertFalse(result["tile_removals_verified"])
         self.assertFalse(result["board_transition_verified"])

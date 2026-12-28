@@ -156,6 +156,8 @@ class BoardLoaderConfidenceTests(unittest.TestCase):
         self.assertFalse(result["tile_removals_verified"])
         self.assertFalse(result["board_transition_verified"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["verified"])
 
     def test_rejects_non_path_inputs(self):

@@ -90,8 +90,9 @@ class BoardLoaderAdvisoryChainTests(unittest.TestCase):
     def test_synthetic_board_loader_advisory_chain(self):
         """Extend synthetic offline pipeline with load_board chained to
         occupancy_mask on pure temporary synthetic JSON.
-        Confirms advisory result (game_taps_enabled, verified,
-        tile_removals_verified, board_transition_verified remaining False),
+        Confirms advisory result (game_taps_enabled, live_execution_allowed,
+        gameplay_verified, verified, tile_removals_verified,
+        board_transition_verified remaining False),
         inputs not mutated, occupancy provisional.
         No private fixtures. Offline/advisory only.
         """
@@ -101,6 +102,8 @@ class BoardLoaderAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(result["height"], 2)
         self.assertEqual(result["board"], self.board)
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["verified"])
         self.assertFalse(result["tile_removals_verified"])
         self.assertFalse(result["board_transition_verified"])

@@ -175,6 +175,8 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
         "tile_removals_verified": False,
         "board_transition_verified": False,
         "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "verified": False
     }
 
