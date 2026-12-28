@@ -128,6 +128,9 @@ class CompareTests(unittest.TestCase):
 
             self.assertEqual(report["changed_cell_count"], 0)
             self.assertFalse(report["actual_firing_verified"])
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_verified"])
             self.assertFalse(report["gameplay_access_enabled"])
             self.assertEqual(report["interpretation"], "candidate_visual_changes_only")
 
@@ -173,6 +176,9 @@ class CompareTests(unittest.TestCase):
 
             self.assertGreater(report["changed_cell_count"], 0)
             self.assertFalse(report["actual_firing_verified"])
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_verified"])
 
     def test_rejects_non_path_inputs(self):
         invalid = [None, 42, 3.14, True, False, [], {}, object()]
@@ -245,5 +251,8 @@ class ScreenshotDiffAdditionalFailClosedTests(unittest.TestCase):
                 screenshot_diff.REFERENCE_SIZE = original_ref
                 screenshot_diff.REFERENCE_BOUNDS = original_bounds
             self.assertFalse(report["actual_firing_verified"])
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_verified"])
             self.assertFalse(report["gameplay_access_enabled"])
             self.assertEqual(report["interpretation"], "candidate_visual_changes_only")

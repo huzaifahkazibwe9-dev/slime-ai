@@ -45,6 +45,9 @@ class ScreenshotDiffAdvisoryChainTests(unittest.TestCase):
 
         self.assertIsInstance(result, dict)
         self.assertFalse(result.get("actual_firing_verified", True))
+        self.assertFalse(result.get("game_taps_enabled", True))
+        self.assertFalse(result.get("live_execution_allowed", True))
+        self.assertFalse(result.get("gameplay_verified", True))
         self.assertFalse(result.get("gameplay_access_enabled", True))
         self.assertEqual(result.get("changed_cell_count"), 0)
         self.assertEqual(result.get("interpretation"), "candidate_visual_changes_only")

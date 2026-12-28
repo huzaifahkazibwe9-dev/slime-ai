@@ -1,7 +1,7 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-28 (added live_execution_allowed: False and gameplay_verified: False to snapshot_sync advisory returns)
+Last updated: 2026-12-29 (added live_execution_allowed: False and gameplay_verified: False to screenshot_diff.compare advisory returns)
 
 ## Current offline verification baseline
 
@@ -12,6 +12,12 @@ Last updated: 2026-12-28 (added live_execution_allowed: False and gameplay_verif
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added explicit live_execution_allowed: False and gameplay_verified: False to screenshot_diff.compare:**  
+- compare now includes game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False on the return path.  
+- test_screenshot_diff.py and advisory-chain tests updated to assert the new flags are present and False. No behavioural change to structural results or input mutation.  
+- GAME_TAPS_ENABLED remains False. Pure offline/advisory only.
+
+## Previous offline improvement
 **Added explicit live_execution_allowed: False and gameplay_verified: False to snapshot_sync advisory returns:**  
 - validate_capture_freshness, synchronise_audit, and synchronise_bundle now include game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False on all return paths.  
 - test_snapshot_sync.py updated to assert the new flags are present and False. No behavioural change to structural results or input mutation.  

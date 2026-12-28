@@ -146,6 +146,9 @@ def compare(before_path, after_path):
         "interpretation": "candidate_visual_changes_only",
         "actual_firing_verified": False,
         "gameplay_access_enabled": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
 
 
