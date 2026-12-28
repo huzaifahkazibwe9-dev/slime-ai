@@ -109,6 +109,8 @@ class ConveyorGeometryTests(unittest.TestCase):
             (540, 1110), "bottom", self.image_size
         )
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertIn("verified_direction", result)
         self.assertIn("verified_screen_position", result)
 
@@ -154,4 +156,5 @@ class ConveyorGeometryAdditionalFailClosedTests(unittest.TestCase):
             (540, 1110), "bottom", self.image_size, position_verified=True
         )
         self.assertFalse(result.get("game_taps_enabled", False))
-        self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])

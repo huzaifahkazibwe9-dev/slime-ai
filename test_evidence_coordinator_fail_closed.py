@@ -37,8 +37,8 @@ class EvidenceCoordinatorFailClosedTests(unittest.TestCase):
         self.assertFalse(report.get("tile_removals_verified", True))
         self.assertFalse(report.get("game_taps_enabled", True))
         # Must not claim gameplay verification.
-        self.assertNotIn("gameplay_verified", report)
-        self.assertNotIn("actions_performed", report)
+        self.assertFalse(report["gameplay_verified"])
+        self.assertNotIn("actions_performed", report)  # audit_transition does not perform actions
 
 
     def test_audit_transition_interior_change_requires_review(self):

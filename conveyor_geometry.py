@@ -104,6 +104,8 @@ def calculate_firing_geometry(
         "first_board_cell": first_cells[direction],
         "verified_direction": True,
         "verified_screen_position": bool(position_verified),
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
     }
 

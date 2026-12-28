@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2700 tests, 0 failures, 17 skipped (2026-12-28 after evidence_coordinator + observation_region_audit explicit fail-closed flags)
+Baseline: 2701 tests, 0 failures, 17 skipped (2026-12-28 after restored full evidence_coordinator + conveyor_geometry explicit flags)
 
 ## Done (offline-verifiable)
 
