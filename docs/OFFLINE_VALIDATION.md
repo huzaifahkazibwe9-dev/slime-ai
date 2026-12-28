@@ -2,10 +2,10 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2026-12-28, after region_lane_mapper explicit flags)
+## Current baseline (2026-12-28, after reachability_auditor explicit flags)
 
 - Full unit suite: 2700 tests, 0 failures, 17 skipped.
-- Latest additions: explicit fail-closed safety flags (`live_execution_allowed: False`) on region_lane_mapper.map_lane_regions (in addition to existing gameplay_verified: False and game_taps_enabled: False). Existing unit and edge-case tests now require the explicit False flag. Previous: occupancy_mask, observation_pipeline, region_graph and color_topology. Pure in-memory only. GAME_TAPS_ENABLED remains False.
+- Latest additions: explicit fail-closed safety flags (`live_execution_allowed: False`) on reachability_auditor.audit (in addition to existing gameplay_verified: False and game_taps_enabled: False). Existing unit and edge-case tests now require the explicit False flag. Previous: region_lane_mapper, occupancy_mask, observation_pipeline, region_graph and color_topology. Pure in-memory only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
