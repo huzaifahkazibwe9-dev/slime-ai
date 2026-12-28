@@ -78,6 +78,8 @@ class PersistentTransitionTests(unittest.TestCase):
         result = persistent_transition(obs(a), obs(b), obs(c))
         self.assertFalse(result["tile_removals_verified"])
         self.assertFalse(result["board_transition_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
 

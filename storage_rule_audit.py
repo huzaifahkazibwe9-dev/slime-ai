@@ -32,6 +32,8 @@ def audit_storage_rules():
         "reactivation_restores_ammo": restores_ammo,
         "reactivation_disabled_by_default": default_disabled,
         "live_execution_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "gameplay_rule_verified": False,
         "reactivation_policy": (
             "UNVERIFIED_KEEP_DISABLED"

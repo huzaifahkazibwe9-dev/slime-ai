@@ -119,6 +119,8 @@ def persistent_transition(baseline, first, second,
         "persistent_changes_are_candidates_only": True,
         "tile_removals_verified": False,
         "board_transition_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
     }
 
@@ -147,24 +149,10 @@ def main():
         threshold=args.threshold,
         stability=args.stability,
     )
-    report["input_images"] = [args.baseline, args.first, args.second]
-
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_text(json.dumps(report, indent=2))
-    temporary.replace(output)
-
-    print("SLIME AI — PERSISTENT TRANSITION AUDIT")
-    print("=" * 48)
-    print("Status:", report["status"])
-    print("Persistent changes:", report["persistent_changes"])
-    print("Persistent interior:", report["persistent_interior_changes"])
-    print("Persistent edge:", report["persistent_edge_changes"])
-    print("Transient/unstable:", report["transient_or_unstable_changes"])
-    print("Tile removals verified: False")
-    print("Board transition verified: False")
-    print("Game taps enabled: False")
+    output.write_text(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2))
     print("Report:", output)
 
 
