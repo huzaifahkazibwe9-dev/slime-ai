@@ -5,7 +5,7 @@ Last updated: 2026-12-28 (explicit live_execution_allowed on screenshot_ingestor
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2706 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after adding explicit live_execution_allowed: False to screenshot_ingestor.ingest, palette_calibration reports, and screenshot_observation_loader audit results. Prior observation_region_audit, reachability_confidence, firing_simulator, persistent_transition, storage_rule_audit, color_matcher, planning_gate, readiness_coordinator, conveyor_geometry, evidence_coordinator, region_lane_mapper, occupancy_mask, observation_pipeline, region_graph/color_topology, edge_confidence, decision_planner, colour_mapping_auditor, and geometry_validation coverage remains intact.
+- Full unit suite: **Ran 2707 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after adding explicit live_execution_allowed: False to screenshot_ingestor.ingest, palette_calibration reports, and screenshot_observation_loader audit results. Prior observation_region_audit, reachability_confidence, firing_simulator, persistent_transition, storage_rule_audit, color_matcher, planning_gate, readiness_coordinator, conveyor_geometry, evidence_coordinator, region_lane_mapper, occupancy_mask, observation_pipeline, region_graph/color_topology, edge_confidence, decision_planner, colour_mapping_auditor, and geometry_validation coverage remains intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
@@ -13,7 +13,7 @@ Last updated: 2026-12-28 (explicit live_execution_allowed on screenshot_ingestor
 
 ## Latest offline improvement
 **Explicit fail-closed safety flags on screenshot ingestion and calibration paths:**  
-- screenshot_ingestor.ingest now always returns live_execution_allowed: False (in addition to existing gameplay_verified: False and game_taps_enabled: False).  
+- screenshot_ingestor.ingest now always returns live_execution_allowed: False (in addition to existing gameplay_verified: False and game_taps_enabled: False) and returns the result dict for verification.  
 - palette_calibration reports now always include live_execution_allowed: False.  
 - screenshot_observation_loader audit results now always include live_execution_allowed: False.  
 - This closes gaps where absence of the standard key could be misinterpreted.  
