@@ -157,6 +157,8 @@ def audit(board_data, shooter_data, mapping_data):
         },
         "results": results,
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "gameplay_taps_enabled": False,
         "warning": (
             "RGB proximity is visual evidence only. It does not prove "

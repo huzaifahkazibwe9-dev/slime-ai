@@ -62,6 +62,8 @@ class ColourMappingAuditorTests(unittest.TestCase):
         result = audit(self.board, self.shooters, self.mappings)
         self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["gameplay_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertTrue(all(not x["verified"] for x in result["results"]))
 
     @unittest.skipUnless(
@@ -85,6 +87,8 @@ class ColourMappingAuditorTests(unittest.TestCase):
         self.assertEqual(result["results"], [])
         self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["gameplay_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertIn("warning", result)
 
 
@@ -382,5 +386,7 @@ class ColourMappingAuditorAuditFilesFailClosedTests(unittest.TestCase):
             written = json.loads(out.read_text())
             self.assertFalse(written["gameplay_verified"])
             self.assertFalse(written["gameplay_taps_enabled"])
+            self.assertFalse(written["live_execution_allowed"])
+            self.assertFalse(written["game_taps_enabled"])
             self.assertEqual(report["gameplay_verified"], False)
             self.assertGreaterEqual(len(written.get("results", [])), 0)

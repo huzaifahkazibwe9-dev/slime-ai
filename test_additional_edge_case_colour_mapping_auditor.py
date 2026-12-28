@@ -5,7 +5,7 @@ Fail-closed TypeError/ValueError on malformed board_data, shooter_data,
 and mapping_data structures (missing keys, wrong types, non-dict shooters,
 bad color dicts, whitespace IDs/names, non-list visible_shooters).
 Pure synthetic valid path leaves inputs unmutated with
-gameplay_verified=False / gameplay_taps_enabled=False.
+gameplay_verified=False, live_execution_allowed=False, game_taps_enabled=False, gameplay_taps_enabled=False.
 GAME_TAPS_ENABLED remains False. Offline/advisory only.
 """
 
@@ -109,6 +109,8 @@ class ColourMappingAuditorAdditionalEdgeCases(unittest.TestCase):
         self.assertEqual(mappings, mappings_copy)
         self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["gameplay_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertEqual(len(result["results"]), 1)
         self.assertFalse(result["results"][0]["verified"])
         self.assertEqual(result["results"][0]["best_candidate"], "white")

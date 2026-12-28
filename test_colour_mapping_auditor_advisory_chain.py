@@ -67,6 +67,8 @@ class ColourMappingAuditorAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(len(report["results"]), 2)
         self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["gameplay_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
         self.assertTrue(all(not item["verified"] for item in report["results"]))
         self.assertIn("warning", report)
 
