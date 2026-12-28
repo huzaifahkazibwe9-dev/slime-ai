@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from screenshot_ingestor import classify_rgb, extract_board
 
@@ -84,6 +84,46 @@ class ScreenshotIngestorAdditionalEdgeCaseTests(unittest.TestCase):
             for row in result["board"]:
                 for cell in row:
                     self.assertIsInstance(cell, str)
+
+    def test_extract_board_rejects_zero_byte_image(self):
+        """Zero-byte file is not a valid image and must fail closed."""
+        with tempfile.TemporaryDirectory() as directory:
+            img_path = Path(directory) / "zero.png"
+            img_path.write_bytes(b"")
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 5, 5]}
+            with self.assertRaises((UnidentifiedImageError, OSError)):
+                extract_board(img_path, calibration)
+
+    def test_extract_board_rejects_non_image_content(self):
+        """Plain text or garbage content must not be accepted as an image."""
+        with tempfile.TemporaryDirectory() as directory:
+            img_path = Path(directory) / "fake.png"
+            img_path.write_text("this is not a PNG or JPEG")
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 5, 5]}
+            with self.assertRaises((UnidentifiedImageError, OSError)):
+                extract_board(img_path, calibration)
+
+    def test_extract_board_rejects_truncated_image(self):
+        """Truncated image data must fail closed rather than produce partial results."""
+        with tempfile.TemporaryDirectory() as directory:
+            good_path = Path(directory) / "good.png"
+            Image.new("RGB", (20, 20), (100, 100, 100)).save(good_path)
+            data = good_path.read_bytes()
+            trunc_path = Path(directory) / "truncated.png"
+            trunc_path.write_bytes(data[: max(1, len(data) // 2)])
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 5, 5]}
+            with self.assertRaises((UnidentifiedImageError, OSError)):
+                extract_board(trunc_path, calibration)
+
+    def test_extract_board_rejects_bounds_outside_image_dimensions(self):
+        """Bounds that exceed image size are rejected."""
+        with tempfile.TemporaryDirectory() as directory:
+            img_path = Path(directory) / "small.png"
+            Image.new("RGB", (10, 10), (128, 128, 128)).save(img_path)
+            # right/bottom beyond width-1 / height-1
+            calibration = {"grid_size": [1, 1], "bounds": [1, 1, 15, 15]}
+            with self.assertRaises(ValueError):
+                extract_board(img_path, calibration)
 
 
 if __name__ == "__main__":
