@@ -63,4 +63,5 @@ def plan_next_decision(
         "gameplay_verified": False,
         "game_taps_enabled": False,
         "actions_performed": False,
+        "live_execution_allowed": False,
     }

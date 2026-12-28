@@ -36,6 +36,7 @@ class UnifiedDecisionPlannerTests(unittest.TestCase):
         self.assertTrue(result["powerup_advice"]["strategic_ranking"]["eligible"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["actions_performed"])
+        self.assertFalse(result["live_execution_allowed"])
 
     def test_without_inventory_keeps_ordinary_planner_output(self):
         with patch("decision_planner.plan_next_move", return_value=None):
@@ -51,6 +52,7 @@ class UnifiedDecisionPlannerTests(unittest.TestCase):
             )
         self.assertFalse(result["powerup_advice"]["eligible"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
 
     def test_rejects_non_gamestate(self):
         with self.assertRaises(TypeError):
@@ -81,6 +83,7 @@ class UnifiedDecisionPlannerTests(unittest.TestCase):
             )
         self.assertIsNone(result["ordinary_move"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
 
 
 if __name__ == "__main__":
@@ -105,6 +108,7 @@ class DecisionPlannerAdditionalEdgeCaseTests(unittest.TestCase):
         self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["actions_performed"])
+        self.assertFalse(result["live_execution_allowed"])
 
     def test_safety_flags_always_false_on_valid_path(self):
         with patch("decision_planner.plan_next_move", return_value={"eligible": True}):
@@ -112,6 +116,7 @@ class DecisionPlannerAdditionalEdgeCaseTests(unittest.TestCase):
         self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["actions_performed"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertTrue(result["ordinary_move_evidence_gated"])
 
     def test_inputs_not_mutated(self):
@@ -134,4 +139,5 @@ class DecisionPlannerAdditionalEdgeCaseTests(unittest.TestCase):
         with patch("decision_planner.plan_next_move", return_value=None):
             result = plan_next_decision(self.state)
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(main.GAME_TAPS_ENABLED)
