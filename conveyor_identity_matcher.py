@@ -152,6 +152,8 @@ def main():
             "candidate_provenance_verified": False,
             "identity_verified": False,
             "gameplay_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
             "note": "Invalid observations rejected; candidate matching skipped.",
         }
         output = DATA / "conveyor_identity_candidates.json"
@@ -162,6 +164,8 @@ def main():
         print("Candidate report:", output)
         print("Identity verified: False")
         print("Gameplay taps enabled: False")
+        print("Live execution allowed: False")
+        print("Gameplay verified: False")
         return report
 
     by_position = {
@@ -193,6 +197,8 @@ def main():
         "checks": {"observations_valid": True},
         "identity_verified": False,
         "gameplay_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "note": "Candidate tracking only; no gameplay identity verification."
     }
 
@@ -324,6 +330,8 @@ def main():
 
     print("\nIdentity verified:", report["identity_verified"])
     print("Gameplay taps enabled:", report["gameplay_taps_enabled"])
+    print("Live execution allowed:", report.get("live_execution_allowed", False))
+    print("Gameplay verified:", report.get("gameplay_verified", False))
     print("Report:", output)
     print("No game actions performed.")
 
