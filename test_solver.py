@@ -16,6 +16,8 @@ class ShotSimulatorTests(unittest.TestCase):
         self.assertEqual(result.position, (1, 0))
         self.assertIsNone(state.board[0][1])
         self.assertEqual(state.shooters["R1"].ammo, 4)
+        self.assertFalse(result.live_execution_allowed)
+        self.assertFalse(result.gameplay_verified)
 
     def test_different_colour_blocks_without_consuming_ammo(self):
         state = GameState(
@@ -28,6 +30,8 @@ class ShotSimulatorTests(unittest.TestCase):
         self.assertEqual(result.position, (0, 0))
         self.assertEqual(state.board[0], ["blue", "red", None])
         self.assertEqual(state.shooters["R1"].ammo, 5)
+        self.assertFalse(result.live_execution_allowed)
+        self.assertFalse(result.gameplay_verified)
 
     def test_successive_shots_remove_newly_exposed_matching_pixels(self):
         state = GameState(

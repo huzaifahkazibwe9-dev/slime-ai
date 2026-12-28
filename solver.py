@@ -8,6 +8,8 @@ class ShotResult:
     removed: bool
     position: tuple = None
     reason: str = ""
+    live_execution_allowed: bool = False
+    gameplay_verified: bool = False
 
 
 def simulate_shot(state, shooter_id):
@@ -90,6 +92,8 @@ def test_simulator():
     assert result.removed
     assert result.position == (1, 0)
     assert state.shooters["R1"].ammo == 4
+    assert result.live_execution_allowed is False
+    assert result.gameplay_verified is False
 
     print("Test 1 passed: matching pixel removed.")
 
