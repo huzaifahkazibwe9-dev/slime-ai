@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2705 tests, 0 failures, 17 skipped (2026-12-28 after observation_region_audit live_execution_allowed flag)
+Baseline: 2707 tests, 0 failures, 17 skipped (2026-12-28 after restoring screenshot_ingestor and screenshot_observation_loader with live_execution_allowed)
 
 ## Done (offline-verifiable)
 

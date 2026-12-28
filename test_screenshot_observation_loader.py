@@ -168,6 +168,7 @@ class ScreenshotObservationLoaderTests(unittest.TestCase):
             "board_transition_verified",
             "gameplay_verified",
             "game_taps_enabled",
+            "live_execution_allowed",
         ):
             self.assertFalse(audit[key])
         self.assertTrue(audit["classification_consistent_with_extractor"])
