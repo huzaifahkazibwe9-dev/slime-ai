@@ -137,6 +137,7 @@ def map_lane_regions(board, graph, reachability, confidence=None):
             "all_mapped_cells_have_region_ids": all_cells_valid,
         },
         "gameplay_verified": False,
+        "live_execution_allowed": False,
         "shooter_identity_verified": False,
         "colour_mapping_verified": False,
         "planning_authorized": False,
@@ -210,6 +211,7 @@ def audit_observation(board_data, calibration, observations):
     report["board_colour_truth_verified"] = False
     report["planning_authorized"] = False
     report["gameplay_verified"] = False
+    report["live_execution_allowed"] = False
     report["game_taps_enabled"] = False
     report["confidence_summary"] = {
         "requires_confirmation": sum(

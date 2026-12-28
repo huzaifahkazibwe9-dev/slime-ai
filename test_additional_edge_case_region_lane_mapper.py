@@ -137,6 +137,7 @@ class AdditionalRegionLaneMapperEdgeCases(unittest.TestCase):
         self.assertIn("positions", report)
         self.assertFalse(report.get("game_taps_enabled", True))
         self.assertFalse(report.get("gameplay_verified", True))
+        self.assertFalse(report.get("live_execution_allowed", True))
         # Confirm GAME_TAPS_ENABLED remains False
         self.assertFalse(main.GAME_TAPS_ENABLED)
 

@@ -137,6 +137,8 @@ class RegionLaneMapperTests(unittest.TestCase):
         )
         self.assertFalse(report["board_colour_truth_verified"])
         self.assertFalse(report["planning_authorized"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
 
     def test_out_of_bounds_cell_rejected(self):
@@ -154,6 +156,7 @@ class RegionLaneMapperTests(unittest.TestCase):
     def test_gameplay_actions_remain_disabled(self):
         report = map_lane_regions(self.board, self.graph, {"results": []})
         self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["planning_authorized"])
         self.assertFalse(report["game_taps_enabled"])
 
