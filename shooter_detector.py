@@ -80,6 +80,8 @@ def assess_color_sample(image, x, y, patch_radius=4, context_radius=8,
         "local_contrast": round(contrast, 2),
         "median_absolute_deviation": round(mad, 2),
         "method": "centre_patch_vs_local_context",
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "thresholds": {
             "minimum_contrast": minimum_contrast,
             "maximum_median_absolute_deviation": maximum_mad,

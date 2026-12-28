@@ -63,6 +63,7 @@ def build_timeline_report(observations):
         "timestamps_known": False,
         "identity_verified": False,
         "gameplay_taps_enabled": False,
+        "live_execution_allowed": False,
         "candidate_tracks": {
             "white": {
                 "candidate_shooter": "top_1",

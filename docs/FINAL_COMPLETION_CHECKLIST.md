@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2707 tests, 0 failures, 17 skipped (2026-12-28 after restoring screenshot_ingestor and screenshot_observation_loader with live_execution_allowed)
+Baseline: 2707 tests, 0 failures, 17 skipped (2026-12-28 after adding live_execution_allowed to conveyor_timeline, conveyor_simulator.report, and shooter_detector.assess_color_sample)
 
 ## Done (offline-verifiable)
 

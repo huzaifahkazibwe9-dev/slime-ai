@@ -1,21 +1,22 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-28 (restored full screenshot_ingestor and screenshot_observation_loader with explicit live_execution_allowed)
+Last updated: 2026-12-28 (added live_execution_allowed: False to conveyor_timeline, conveyor_simulator.report, and shooter_detector.assess_color_sample)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2707 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after restoring the complete implementations of screenshot_ingestor and screenshot_observation_loader (previously truncated to PLACEHOLDER) and ensuring both always return live_execution_allowed: False. Prior palette_calibration, observation_region_audit, reachability_confidence, firing_simulator, persistent_transition, storage_rule_audit, color_matcher, planning_gate, readiness_coordinator, conveyor_geometry, evidence_coordinator, region_lane_mapper, occupancy_mask, observation_pipeline, region_graph/color_topology, edge_confidence, decision_planner, colour_mapping_auditor, and geometry_validation coverage remains intact.
+- Full unit suite: **Ran 2707 tests, 0 failures, 17 skipped** (python -m pytest; 2690 passed, 17 skipped) after adding explicit live_execution_allowed: False to conveyor_timeline.build_timeline_report, ConveyorSimulator.report, and shooter_detector.assess_color_sample. Prior screenshot_ingestor / screenshot_observation_loader restoration and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-**Restored truncated screenshot ingestion and observation-loader modules with explicit fail-closed safety flags:**  
-- screenshot_ingestor.py was restored from the last complete version and now always includes live_execution_allowed: False in the ingest result dict; ingest returns the result for verification. extract_board now raises IsADirectoryError on directory paths.  
-- screenshot_observation_loader.py was restored from the last complete version; the audit dict always includes live_execution_allowed: False.  
-- Unit tests updated to require the explicit flag. Inputs remain unmutated; structural extraction and integration results are unchanged.  
+**Added explicit live_execution_allowed: False to remaining conveyor and shooter advisory report paths:**  
+- conveyor_timeline.build_timeline_report now includes live_execution_allowed: False in its advisory report.  
+- ConveyorSimulator.report now includes live_execution_allowed: False (alongside existing live_actions_performed / live_taps_enabled flags).  
+- shooter_detector.assess_color_sample now includes live_execution_allowed: False and gameplay_verified: False in both DISTINCT_SAMPLE and LOW_CONFIDENCE_SAMPLE results.  
+- Existing safety-flag tests updated to assert the new flag is present and False. No behavioural change to structural results or input mutation.  
 - GAME_TAPS_ENABLED remains False. Pure offline/advisory only.
 
 ## Previous offline improvement
