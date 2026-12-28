@@ -170,6 +170,8 @@ def main():
         "source_cells": 1225,
         "occupancy_mask_used": False,
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "colour_counts": dict(sorted(colour_counts.items())),
         "component_counts": {
             colour: len(items)
