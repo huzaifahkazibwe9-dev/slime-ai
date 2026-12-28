@@ -54,6 +54,9 @@ class SnapshotSyncTests(unittest.TestCase):
             now=now,
         )
         self.assertTrue(result["fresh"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
 
     def test_capture_freshness_rejects_stale_screenshot(self):
         from snapshot_sync import validate_capture_freshness
@@ -89,7 +92,10 @@ class SnapshotSyncTests(unittest.TestCase):
 
     def test_game_taps_always_disabled(self):
         board, observations = self.valid_data()
-        self.assertFalse(synchronise_audit(board, observations)["game_taps_enabled"])
+        result = synchronise_audit(board, observations)
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
 
     def bundle(self):
         captured_at = "2026-11-23T10:00:00+00:00"
@@ -143,6 +149,8 @@ class SnapshotSyncTests(unittest.TestCase):
         self.assertTrue(result["synchronised"])
         self.assertTrue(result["planning_allowed_by_sync"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
 
     def test_bundle_rejects_mixed_screenshot_snapshot(self):
         board, conveyor, identity, candidates, planning = self.bundle()

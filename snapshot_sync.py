@@ -82,6 +82,9 @@ def validate_capture_freshness(board_timestamp, observation_timestamp,
         "timestamp_skew_seconds": skew,
         "max_age_seconds": max_age_seconds,
         "max_skew_seconds": max_skew_seconds,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
 
 
@@ -137,6 +140,8 @@ def synchronise_audit(board, observations):
         "board_capture_session": board_session,
         "observation_capture_session": observation_session,
         "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "warning": (
             "Matching metadata is necessary but does not prove "
             "that visual detection or gameplay interpretation "
@@ -339,6 +344,8 @@ def synchronise_bundle(board, conveyor, identity, candidates, planning=None):
         "timestamp_alignment_limit_seconds": 120,
         "game_taps_enabled": False,
         "actions_performed": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "warning": (
             "Every artifact must explicitly reference the same board snapshot "
             "and capture session. Missing provenance is never inferred."
