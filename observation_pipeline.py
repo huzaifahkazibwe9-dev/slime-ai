@@ -35,6 +35,8 @@ def evaluate_observations(previous, current):
             "changed_cells": 0,
             "transition_verified": False,
             "tile_removals_verified": False,
+            "gameplay_verified": False,
+            "live_execution_allowed": False,
             "game_taps_enabled": False,
         }
 
@@ -47,6 +49,8 @@ def evaluate_observations(previous, current):
             "changed_cells": 0,
             "transition_verified": False,
             "tile_removals_verified": False,
+            "gameplay_verified": False,
+            "live_execution_allowed": False,
             "game_taps_enabled": False,
         }
 
@@ -71,6 +75,8 @@ def evaluate_observations(previous, current):
         "changes": guard["changes"],
         "transition_verified": False,
         "tile_removals_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "note": (
             "Colour changes are observations, not proof of tile removal. "

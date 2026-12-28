@@ -51,6 +51,8 @@ class ObservationPipelineAdditionalEdgeCases(unittest.TestCase):
                 self.assertEqual(result["status"], expected)
                 self.assertFalse(result["transition_verified"])
                 self.assertFalse(result["tile_removals_verified"])
+                self.assertFalse(result["gameplay_verified"])
+                self.assertFalse(result["live_execution_allowed"])
                 self.assertFalse(result["game_taps_enabled"])
 
         # Structural and cell-type issues hit the guard and become INVALID_BOARD
@@ -69,6 +71,8 @@ class ObservationPipelineAdditionalEdgeCases(unittest.TestCase):
                 self.assertEqual(result["status"], "REJECTED_INVALID_BOARD")
                 self.assertFalse(result["transition_verified"])
                 self.assertFalse(result["tile_removals_verified"])
+                self.assertFalse(result["gameplay_verified"])
+                self.assertFalse(result["live_execution_allowed"])
                 self.assertFalse(result["game_taps_enabled"])
                 self.assertGreater(len(result["errors"]), 0)
 
@@ -82,6 +86,8 @@ class ObservationPipelineAdditionalEdgeCases(unittest.TestCase):
         self.assertEqual(result["status"], "NO_BOARD_CHANGE")
         self.assertFalse(result["transition_verified"])
         self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
         # Inputs not mutated
         self.assertEqual(prev, original_prev)

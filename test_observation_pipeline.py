@@ -78,6 +78,8 @@ class ObservationPipelineTests(unittest.TestCase):
         )
         self.assertFalse(result["transition_verified"])
         self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
     def test_incompatible_observation_keeps_safety_flags_false(self):
@@ -87,6 +89,8 @@ class ObservationPipelineTests(unittest.TestCase):
         )
         self.assertFalse(result["transition_verified"])
         self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
 
@@ -109,6 +113,8 @@ class ObservationPipelineTests(unittest.TestCase):
         self.assertEqual(result["status"], "REJECTED_INCOMPATIBLE_OBSERVATIONS")
         self.assertFalse(result["transition_verified"])
         self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
     def test_empty_board_rejected(self):
@@ -118,6 +124,8 @@ class ObservationPipelineTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "REJECTED_INCOMPATIBLE_OBSERVATIONS")
         self.assertIn("Empty board data", result["errors"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
     def test_invalid_cell_type_returns_rejected_invalid_board(self):
@@ -131,6 +139,8 @@ class ObservationPipelineTests(unittest.TestCase):
         self.assertTrue(any("Invalid cell type" in e for e in result["errors"]))
         self.assertFalse(result["transition_verified"])
         self.assertFalse(result["tile_removals_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
     def test_mismatched_row_counts_rejected_invalid_board(self):
@@ -140,6 +150,8 @@ class ObservationPipelineTests(unittest.TestCase):
             observation(shorter),
         )
         self.assertEqual(result["status"], "REJECTED_INVALID_BOARD")
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
 
     def test_inputs_not_mutated_on_valid_path(self):
