@@ -52,6 +52,8 @@ class ReadinessAdditionalEdgeCaseTests(unittest.TestCase):
         original_remaining = state.remaining_pixels
         audit = {"initial_occupancy_user_confirmed": False}
         result = rc.assess(state, audit, {}, {}, {})
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["autonomous_play_ready"])
         self.assertFalse(result.get("actual_game_actions_performed", False))
@@ -69,6 +71,8 @@ class ReadinessAdditionalEdgeCaseTests(unittest.TestCase):
             "shooter_capture_provenance_verified": True,
         }
         result = rc.assess(state, audit, {"shooters": [{}]}, {"identity_verified": True}, {"actual_firing_verified": True})
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["autonomous_play_ready"])
         self.assertIn("live_execution_path_implemented", result["live_execution_blockers"])

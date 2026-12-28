@@ -47,6 +47,8 @@ class ReadinessAssessTests(unittest.TestCase):
     def test_valid_board_is_diagnostic_ready(self):
         result = readiness.assess(make_state(), {}, {}, {}, {})
         self.assertTrue(result["diagnostic_ready"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["autonomous_play_ready"])
 
@@ -148,6 +150,8 @@ class ReadinessAssessTests(unittest.TestCase):
                 "explicit_live_execution_opt_in",
             ],
         )
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["autonomous_play_ready"])
 

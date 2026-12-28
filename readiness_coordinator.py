@@ -122,6 +122,8 @@ def assess(state, audit, calibration, identity, firing):
             and checks["game_state_valid"]
         ),
         # This project deliberately has no live tap pathway.
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "autonomous_play_ready": False,
         "live_execution_blockers": [

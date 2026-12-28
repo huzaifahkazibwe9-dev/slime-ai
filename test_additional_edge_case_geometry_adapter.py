@@ -157,8 +157,8 @@ class AdditionalGeometryAdapterEdgeCases(unittest.TestCase):
         self.assertFalse(original.screen_center_verified)
 
         # No verification claims
-        self.assertNotIn("gameplay_verified", result)
-        self.assertNotIn("live_execution_allowed", result)
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
 
     def test_accessible_forced_false_even_if_preset(self):
         shooter = _make_shooter()
