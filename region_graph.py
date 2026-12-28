@@ -149,6 +149,9 @@ def build_region_graph(board):
             ) == sum(v is not None for row in board for v in row),
         },
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "tile_removals_verified": False,
+        "board_transition_verified": False,
         "game_taps_enabled": False,
     }
 

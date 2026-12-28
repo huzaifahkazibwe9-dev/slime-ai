@@ -91,6 +91,9 @@ def analyze_board(board):
             "four_directional_connectivity": True,
         },
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "tile_removals_verified": False,
+        "board_transition_verified": False,
         "pixel_removal_verified": False,
         "game_taps_enabled": False,
     }
