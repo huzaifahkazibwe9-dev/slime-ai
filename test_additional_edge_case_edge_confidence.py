@@ -26,8 +26,9 @@ class AdditionalEdgeConfidenceEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result["grid_size"][1], 3)
         self.assertGreater(result["boundary_cells"], 0)
         self.assertGreater(result["interior_cells"], 0)
-        self.assertFalse(result.get("game_taps_enabled", False))
-        self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
         # Inputs not mutated
         self.assertEqual(self.board, self.board_orig)
         self.assertFalse(main.GAME_TAPS_ENABLED)
@@ -88,7 +89,9 @@ class AdditionalEdgeConfidenceEdgeCaseTests(unittest.TestCase):
 
     def test_no_gameplay_flags_and_taps_disabled(self):
         result = analyze_board([["red"]])
-        self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 

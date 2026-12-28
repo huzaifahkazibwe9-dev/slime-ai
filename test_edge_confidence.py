@@ -73,6 +73,8 @@ class EdgeConfidenceTests(unittest.TestCase):
         self.assertFalse(self.report["tile_removals_verified"])
         self.assertFalse(self.report["board_transition_verified"])
         self.assertFalse(self.report["game_taps_enabled"])
+        self.assertFalse(self.report["gameplay_verified"])
+        self.assertFalse(self.report["live_execution_allowed"])
 
     def test_rejects_non_string_colour(self):
         with self.assertRaises(TypeError):
@@ -99,6 +101,8 @@ class EdgeConfidenceTests(unittest.TestCase):
         self.assertEqual(report["interior_cells"], 0)
         self.assertEqual(report["cells"][0][0]["confidence"], "requires_confirmation")
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
 
     def test_1x2_board_all_boundary(self):
         report = analyze_board([["red", "blue"]])

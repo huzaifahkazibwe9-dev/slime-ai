@@ -1,7 +1,7 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-28 (explicit fail-closed flags on decision_planner)
+Last updated: 2026-12-28 (explicit fail-closed flags on edge_confidence + longest advisory chain extension)
 
 ## Current offline verification baseline
 
@@ -12,19 +12,15 @@ Last updated: 2026-12-28 (explicit fail-closed flags on decision_planner)
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Explicit fail-closed safety flags on edge_confidence + chain extension:**  
+- `analyze_board` now always returns `gameplay_verified: False` and `live_execution_allowed: False` (in addition to existing `game_taps_enabled: False`, `tile_removals_verified: False`, and `board_transition_verified: False`).  
+This closes a gap where absence of the standard keys could be misinterpreted. Existing unit and edge-case tests were updated to require the explicit False flags (stronger than mere absence or None). Inputs remain unmutated; structural boundary/interior classification is unchanged.  
+- Extended the longest pure in-memory advisory chain with `edge_confidence.analyze_board` after board-transition audit. Confirms structural results, all verification flags remain false, no mutation of boards or GameState, fail-closed on malformed inputs, and `GAME_TAPS_ENABLED` remains False.
+
+## Previous offline improvement
 **Explicit fail-closed safety flags on decision_planner:**  
 - `plan_next_decision` now always returns `live_execution_allowed: False` (in addition to existing `gameplay_verified: False`, `game_taps_enabled: False`, and `actions_performed: False`).  
 This closes a gap where absence of the standard key could be misinterpreted. Existing unit tests were updated to require the explicit False flag (stronger than mere absence or None). Inputs remain unmutated; structural decision composition is unchanged.
-
-## Previous offline improvement
-**Explicit fail-closed safety flags on colour_mapping_auditor:**  
-- `audit` now always returns `live_execution_allowed: False` and `game_taps_enabled: False` (in addition to existing `gameplay_verified: False` and `gameplay_taps_enabled: False`).  
-This closes a gap where absence of the standard keys could be misinterpreted. Existing unit, advisory-chain, and edge-case tests were updated to require the explicit False flags (stronger than mere absence or None). Inputs remain unmutated; structural distance rankings, warnings, and results are unchanged.
-
-## Earlier offline improvement
-**Explicit fail-closed safety flags on geometry_validation:**  
-- `validate_calibration` now always returns `gameplay_verified: False`, `live_execution_allowed: False`, and `game_taps_enabled: False` (in addition to existing `actual_firing_verified: False` and `gameplay_access_enabled: False`).  
-This closes a gap where absence of the standard keys could be misinterpreted. Existing unit, advisory-chain, and edge-case tests were updated to require the explicit False flags (stronger than mere absence or None). Inputs remain unmutated; structural coordinate checks and results are unchanged.
 
 ## Safety
 - GAME_TAPS_ENABLED remains False.

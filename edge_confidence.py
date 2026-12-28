@@ -62,7 +62,9 @@ def analyze_board(board):
         "all_cells_preserved": True,
         "tile_removals_verified": False,
         "board_transition_verified": False,
-        "game_taps_enabled": False
+        "game_taps_enabled": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False
     }
 
 
@@ -93,7 +95,7 @@ def main():
     print(f"All cells preserved: {report['all_cells_preserved']}")
     print(f"Tile removals verified: {report['tile_removals_verified']}")
     print(f"Board transition verified: {report['board_transition_verified']}")
-    print(f"Gameplay taps enabled: {report['game_taps_enabled']}")
+    print(f"Gameplay taps enabled: {report['game_taps_enabled']}\nGameplay verified: {report['gameplay_verified']}\nLive execution allowed: {report['live_execution_allowed']}")
 
 
 if __name__ == "__main__":
