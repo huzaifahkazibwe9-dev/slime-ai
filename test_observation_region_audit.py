@@ -62,6 +62,7 @@ class ObservationRegionAuditTests(unittest.TestCase):
         self.assertFalse(report["shooter_mapping_verified"])
         self.assertFalse(report["planning_authorized"])
         self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
 
     def test_rejects_non_dict_data_with_typeerror(self):
@@ -98,6 +99,7 @@ class ObservationRegionAuditTests(unittest.TestCase):
             self.assertEqual(written["total_cells"], 6)
             self.assertFalse(written["game_taps_enabled"])
             self.assertFalse(written["gameplay_verified"])
+            self.assertFalse(written["live_execution_allowed"])
             self.assertFalse(written["planning_authorized"])
             self.assertEqual(report["snapshot_id"], self.data["snapshot_id"])
 

@@ -98,6 +98,7 @@ class ObservationRegionAuditReadinessOccupancyAdvisoryChainTests(unittest.TestCa
         self.assertFalse(report["shooter_mapping_verified"])
         self.assertFalse(report["planning_authorized"])
         self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
         self.assertTrue(all(report["integrity_checks"].values()))
         self.assertIn("Regions are derived from provisional", report["interpretation"])

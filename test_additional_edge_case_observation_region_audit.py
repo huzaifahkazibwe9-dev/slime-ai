@@ -83,6 +83,7 @@ class AdditionalObservationRegionAuditEdgeCases(unittest.TestCase):
         report = audit_observation(self.valid)
         self.assertEqual(self.valid, original)
         self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["colour_truth_verified"])
         self.assertFalse(report["planning_authorized"])
         self.assertFalse(report["game_taps_enabled"])
@@ -109,6 +110,7 @@ class AdditionalObservationRegionAuditEdgeCases(unittest.TestCase):
             self.assertTrue(out.exists())
             written = json.loads(out.read_text())
             self.assertFalse(written["game_taps_enabled"])
+            self.assertFalse(written["live_execution_allowed"])
 
 
 if __name__ == "__main__":

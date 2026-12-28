@@ -39,6 +39,7 @@ def audit_observation(data):
         "shooter_mapping_verified": False,
         "planning_authorized": False,
         "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "interpretation": (
             "Regions are derived from provisional screenshot colour labels. "
