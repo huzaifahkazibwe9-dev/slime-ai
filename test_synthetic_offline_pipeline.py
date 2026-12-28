@@ -4007,7 +4007,10 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         plan = inv.purchase_plan("unknown")
         self.assertFalse(plan["eligible"])
         self.assertEqual(plan["reason"], "UNKNOWN_POWER_UP")
-        self.assertNotIn("purchase_performed", plan)  # or False if present; check safety
+        self.assertFalse(plan["purchase_performed"])
+        self.assertFalse(plan["live_execution_allowed"])
+        self.assertFalse(plan["gameplay_verified"])
+        self.assertFalse(plan["game_taps_enabled"])
 
         # Invalid resource state
         inv.gold = -5

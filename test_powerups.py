@@ -34,6 +34,9 @@ class PowerUpCatalogTests(unittest.TestCase):
         plan = inventory.purchase_plan("extra_tray")
         self.assertTrue(plan["eligible"])
         self.assertFalse(plan["purchase_performed"])
+        self.assertFalse(plan["live_execution_allowed"])
+        self.assertFalse(plan["gameplay_verified"])
+        self.assertFalse(plan["game_taps_enabled"])
         self.assertEqual(inventory.gold, before)
 
     def test_observed_level_reward_increases_gold(self):
@@ -64,6 +67,9 @@ class PowerUpCatalogTests(unittest.TestCase):
         self.assertTrue(result["eligible"])
         self.assertTrue(result["visibility_bypass"])
         self.assertFalse(result["game_action_performed"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["game_taps_enabled"])
 
     def test_angel_slime_requires_selected_circle_colour(self):
         self.assertIsNone(
@@ -176,8 +182,9 @@ class PowerUpCatalogTests(unittest.TestCase):
         result = describe_power_up_use("dragon_roar", selected_colour="red")
         self.assertTrue(result["eligible"])
         self.assertFalse(result.get("game_action_performed", True))
-        self.assertNotIn("gameplay_verified", result)
-        self.assertNotIn("game_taps_enabled", result)
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
 
 
 if __name__ == "__main__":

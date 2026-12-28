@@ -99,6 +99,8 @@ class ResourceManager:
         return {
             "mode": self.mode.value,
             "game_taps_enabled": self.game_taps_enabled,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
             "background_loop": False,
             "timer_running": False,
             "last_task_seconds": round(self.last_task_duration, 3),

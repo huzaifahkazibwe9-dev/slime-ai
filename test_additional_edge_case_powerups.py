@@ -64,13 +64,16 @@ class AdditionalPowerUpsEdgeCases(unittest.TestCase):
         self.assertTrue(plan["eligible"])
         self.assertFalse(plan["purchase_performed"])
         self.assertEqual(inv.gold, original_gold)
-        self.assertNotIn("gameplay_verified", plan)
-        self.assertNotIn("live_execution_allowed", plan)
+        self.assertFalse(plan["gameplay_verified"])
+        self.assertFalse(plan["live_execution_allowed"])
+        self.assertFalse(plan["game_taps_enabled"])
 
         desc = describe_power_up_use("angel_slime", selected_colour="red")
         self.assertTrue(desc["eligible"])
         self.assertFalse(desc["game_action_performed"])
-        self.assertNotIn("gameplay_verified", desc)
+        self.assertFalse(desc["gameplay_verified"])
+        self.assertFalse(desc["live_execution_allowed"])
+        self.assertFalse(desc["game_taps_enabled"])
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
         # Reward path

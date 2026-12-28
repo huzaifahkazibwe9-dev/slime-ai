@@ -14,6 +14,8 @@ class ResourceManagerTests(unittest.TestCase):
         status = self.manager.status()
         self.assertEqual(status["mode"], "IDLE")
         self.assertFalse(status["game_taps_enabled"])
+        self.assertFalse(status["live_execution_allowed"])
+        self.assertFalse(status["gameplay_verified"])
         self.assertFalse(status["background_loop"])
         self.assertFalse(status["timer_running"])
 

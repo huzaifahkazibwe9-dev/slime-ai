@@ -82,17 +82,41 @@ class PowerUpInventory:
         if not isinstance(name, str):
             raise TypeError("power-up name must be a string")
         if name not in POWER_UPS:
-            return {"eligible": False, "reason": "UNKNOWN_POWER_UP"}
+            return {
+                "eligible": False,
+                "reason": "UNKNOWN_POWER_UP",
+                "purchase_performed": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+                "game_taps_enabled": False,
+            }
         if self.validate():
-            return {"eligible": False, "reason": "INVALID_RESOURCE_STATE"}
+            return {
+                "eligible": False,
+                "reason": "INVALID_RESOURCE_STATE",
+                "purchase_performed": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+                "game_taps_enabled": False,
+            }
         if self.gold is None or name not in self.prices:
-            return {"eligible": None, "reason": "GOLD_OR_PRICE_UNOBSERVED"}
+            return {
+                "eligible": None,
+                "reason": "GOLD_OR_PRICE_UNOBSERVED",
+                "purchase_performed": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+                "game_taps_enabled": False,
+            }
         return {
             "eligible": self.gold >= self.prices[name],
             "reason": "AFFORDABLE" if self.gold >= self.prices[name] else "INSUFFICIENT_GOLD",
             "gold": self.gold,
             "price": self.prices[name],
             "purchase_performed": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
         }
 
 
@@ -101,28 +125,32 @@ def describe_power_up_use(name, *, selected_colour=None, board_circle=None,
     """Describe a candidate effect from observed inputs; do not apply it."""
     if not isinstance(name, str):
         raise TypeError("power-up name must be a string")
+    flags = {
+        "game_action_performed": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+    }
     if name not in POWER_UPS:
-        return {"eligible": False, "reason": "UNKNOWN_POWER_UP"}
+        return {"eligible": False, "reason": "UNKNOWN_POWER_UP", **flags}
     if name == "extra_tray":
         slots = extra_slots
         if type(slots) is not int or slots <= 0:
-            return {"eligible": None, "reason": "SLOT_INCREMENT_UNOBSERVED"}
+            return {"eligible": None, "reason": "SLOT_INCREMENT_UNOBSERVED", **flags}
         return {"eligible": True, "effect": "increase_conveyor_capacity",
-                "slots_added": slots, "game_action_performed": False}
+                "slots_added": slots, **flags}
     if name == "magic_glove":
         if board_circle is None:
-            return {"eligible": None, "reason": "BOARD_CIRCLE_NOT_SELECTED"}
+            return {"eligible": None, "reason": "BOARD_CIRCLE_NOT_SELECTED", **flags}
         return {"eligible": True, "effect": "select_any_board_circle_to_conveyor",
-                "board_circle": board_circle, "visibility_bypass": True,
-                "game_action_performed": False}
+                "board_circle": board_circle, "visibility_bypass": True, **flags}
     if selected_colour is not None and not isinstance(selected_colour, str):
         raise TypeError("selected_colour must be a string or None")
     if selected_colour is not None and not selected_colour.strip():
-        return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED"}
+        return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED", **flags}
 
     if selected_colour is None:
-        return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED"}
+        return {"eligible": None, "reason": "TARGET_COLOUR_UNOBSERVED", **flags}
     effect = POWER_UPS[name]["effect"]
     return {"eligible": True, "effect": effect,
-            "selected_colour": selected_colour,
-            "game_action_performed": False}
+            "selected_colour": selected_colour, **flags}
