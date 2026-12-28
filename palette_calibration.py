@@ -80,6 +80,7 @@ def calibrate_palette(board, rgb, shooters):
             ],
             "provisional": True,
             "gameplay_verified": False,
+            "live_execution_allowed": False,
             "game_taps_enabled": False,
         })
 
