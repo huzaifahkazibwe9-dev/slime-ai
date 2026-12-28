@@ -176,7 +176,10 @@ def analyse():
             "initial_occupancy_user_confirmed": True,
             "colour_classification_verified": False
         },
-        "shooter_palette": palette
+        "shooter_palette": palette,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
 
     OUTPUT_FILE.write_text(json.dumps(output, indent=2))
@@ -195,6 +198,9 @@ def analyse():
     print("Background candidates:", sorted(BACKGROUND_CANDIDATES))
     print("Palette loaded:", palette is not None)
     print("Occupancy verified: False")
+    print("Game taps enabled: False")
+    print("Live execution allowed: False")
+    print("Gameplay verified: False")
     print("\nSaved:", OUTPUT_FILE)
 
 

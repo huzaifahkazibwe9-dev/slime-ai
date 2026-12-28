@@ -2,10 +2,10 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2026-12-29, after adding live_execution_allowed: False and gameplay_verified: False to conveyor_identity_matcher advisory reports)
+## Current baseline (2026-12-29, after adding live_execution_allowed: False and gameplay_verified: False to vision.analyse output)
 
-- Full unit suite: 2707 tests, 0 failures, 17 skipped.
-- Latest additions: conveyor_identity_matcher main() reports (validation-failure and candidate-tracking paths) now include gameplay_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False. Prior: screenshot_diff.compare, snapshot_sync.validate_capture_freshness / synchronise_audit / synchronise_bundle, solver.ShotResult, resource_manager.status() and powerups.purchase_plan / describe_power_up_use, board_loader.load_board, conveyor_timeline, ConveyorSimulator.report, shooter_detector.assess_color_sample, restored complete screenshot_ingestor and screenshot_observation_loader, palette_calibration, observation_region_audit, reachability_confidence, firing_simulator, planning_gate, color_components, and many earlier modules. Pure in-memory / offline artefact staging only. GAME_TAPS_ENABLED remains False.
+- Full unit suite: 2708 tests, 0 failures, 17 skipped.
+- Latest additions: vision.analyse() output now includes game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False. Prior: conveyor_identity_matcher main() reports (validation-failure and candidate-tracking paths), screenshot_diff.compare, snapshot_sync.validate_capture_freshness / synchronise_audit / synchronise_bundle, solver.ShotResult, resource_manager.status() and powerups.purchase_plan / describe_power_up_use, board_loader.load_board, conveyor_timeline, ConveyorSimulator.report, shooter_detector.assess_color_sample, restored complete screenshot_ingestor and screenshot_observation_loader, palette_calibration, observation_region_audit, reachability_confidence, firing_simulator, planning_gate, color_components, and many earlier modules. Pure in-memory / offline artefact staging only. GAME_TAPS_ENABLED remains False.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.

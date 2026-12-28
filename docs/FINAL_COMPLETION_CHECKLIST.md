@@ -1,12 +1,12 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2707 tests, 0 failures, 17 skipped (2026-12-29 after adding live_execution_allowed and gameplay_verified to conveyor_identity_matcher advisory reports)
+Baseline: 2708 tests, 0 failures, 17 skipped (2026-12-29 after adding live_execution_allowed and gameplay_verified to vision.analyse output)
 
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
-- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results (including conveyor_identity_matcher reports, screenshot_diff.compare, snapshot_sync.validate_capture_freshness / synchronise_audit / synchronise_bundle, solver.ShotResult, resource_manager.status, powerups.purchase_plan / describe_power_up_use, board_loader.load_board, observation_region_audit, reachability_confidence, firing_simulator, readiness_coordinator, sequential_firing_simulator, ammo_reconciliation, powerup_planner, shooter_order_planner, capacity_aware_evolving_planner, evolving_board_planner, multi-batch planners, edge_change_guard, rgb_transition_audit, stable_core_auditor, accessibility_auditor, vision_validator, conveyor_consistency_auditor, decision_planner, edge_confidence, region_graph, color_topology, observation_pipeline, occupancy_mask, region_lane_mapper, evidence_coordinator, and conveyor_geometry)
+- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results (including vision.analyse output, conveyor_identity_matcher reports, screenshot_diff.compare, snapshot_sync.validate_capture_freshness / synchronise_audit / synchronise_bundle, solver.ShotResult, resource_manager.status, powerups.purchase_plan / describe_power_up_use, board_loader.load_board, observation_region_audit, reachability_confidence, firing_simulator, readiness_coordinator, sequential_firing_simulator, ammo_reconciliation, powerup_planner, shooter_order_planner, capacity_aware_evolving_planner, evolving_board_planner, multi-batch planners, edge_change_guard, rgb_transition_audit, stable_core_auditor, accessibility_auditor, vision_validator, conveyor_consistency_auditor, decision_planner, edge_confidence, region_graph, color_topology, observation_pipeline, occupancy_mask, region_lane_mapper, evidence_coordinator, and conveyor_geometry)
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Corrupted / truncated / zero-byte image rejection in screenshot_ingestor (fail-closed)
 - [x] Unit test suite runs cleanly on public data
