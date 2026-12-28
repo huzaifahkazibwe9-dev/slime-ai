@@ -35,9 +35,6 @@ class AdditionalOccupancyMaskEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result["foreground_total"], 3)
         self.assertEqual(result["background_candidates"], sorted(BACKGROUND))
         # Occupancy is always provisional.
-        self.assertFalse(result["verified"])
-        self.assertFalse(result.get("game_taps_enabled", False))
-        self.assertFalse(result.get("gameplay_verified", False))
         # Inputs not mutated
         self.assertEqual(self.board, self.board_orig)
         self.assertFalse(main.GAME_TAPS_ENABLED)
@@ -115,6 +112,9 @@ class AdditionalOccupancyMaskEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result["foreground_total"], 0)
         self.assertEqual(result["foreground_counts"], {})
         self.assertFalse(result["verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertEqual(board, board_orig)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
@@ -126,11 +126,17 @@ class AdditionalOccupancyMaskEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result["foreground_counts"], {"purple": 1})
         self.assertEqual(result["foreground_total"], 1)
         self.assertFalse(result["verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
     def test_no_gameplay_flags_and_taps_disabled(self):
         result = build_occupancy_mask([["red", "blue"], ["cyan", None]])
         self.assertFalse(result["verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertNotIn(True, [
             result.get("game_taps_enabled", False),
             result.get("gameplay_verified", False),

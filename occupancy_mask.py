@@ -53,6 +53,9 @@ def build_occupancy_mask(board):
         "foreground_counts": dict(counts),
         "foreground_total": sum(counts.values()),
         "verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
     }
 
 

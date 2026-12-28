@@ -61,6 +61,9 @@ class OccupancyMaskTests(unittest.TestCase):
         self.assertEqual(result["foreground_total"], 4)
         self.assertEqual(result["background_candidates"], sorted(BACKGROUND))
         self.assertFalse(result["verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
 
     def test_all_background_is_empty(self):
         board = [["cyan", "green"], ["green", "cyan"]]
@@ -68,6 +71,9 @@ class OccupancyMaskTests(unittest.TestCase):
         self.assertEqual(result["foreground_total"], 0)
         self.assertEqual(result["mask"], [[0, 0], [0, 0]])
         self.assertFalse(result["verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
 
 
 if __name__ == "__main__":

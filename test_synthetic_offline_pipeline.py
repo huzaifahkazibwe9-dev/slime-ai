@@ -4338,8 +4338,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         board = [["red", None], [None, "blue"]]
         mask = build_occupancy_mask(board)
         self.assertFalse(mask["verified"])
-        self.assertNotIn("game_taps_enabled", mask)
-        self.assertNotIn("gameplay_verified", mask)
+        self.assertFalse(mask["game_taps_enabled"])
+        self.assertFalse(mask["gameplay_verified"])
+        self.assertFalse(mask["live_execution_allowed"])
 
         graph = build_region_graph(board)
         self.assertFalse(graph["gameplay_verified"])

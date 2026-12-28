@@ -38,8 +38,9 @@ class OccupancyMaskAdvisoryChainTests(unittest.TestCase):
             "yellow": 1,
         })
         self.assertFalse(result["verified"])
-        self.assertNotIn("game_taps_enabled", result)
-        self.assertNotIn("gameplay_verified", result)
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertEqual(result["background_candidates"], sorted(BACKGROUND))
 
         # Source board not mutated
@@ -75,11 +76,17 @@ class OccupancyMaskAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(result["mask"], [[1]])
         self.assertEqual(result["foreground_total"], 1)
         self.assertFalse(result["verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
 
         result_none = build_occupancy_mask([[None, None], [None, None]])
         self.assertEqual(result_none["mask"], [[0, 0], [0, 0]])
         self.assertEqual(result_none["foreground_total"], 0)
         self.assertFalse(result_none["verified"])
+        self.assertFalse(result_none["gameplay_verified"])
+        self.assertFalse(result_none["live_execution_allowed"])
+        self.assertFalse(result_none["game_taps_enabled"])
 
         # No mutation on original from setUp
         self.assertEqual(self.board, self.original)
@@ -96,6 +103,9 @@ class OccupancyMaskAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(result["width"], 10)
         self.assertEqual(result["foreground_total"], 2)
         self.assertFalse(result["verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertEqual(board, original)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
