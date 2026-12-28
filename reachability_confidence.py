@@ -108,12 +108,14 @@ def annotate_report(report, confidence_matrix):
             annotated_scenarios > 0 and uncertain_scenarios == 0
         ),
         "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "confidence_verification_enabled": False,
         "source_snapshot_id": None,
         "snapshot_match_verified": False,
     }
     report["gameplay_verified"] = False
+    report["live_execution_allowed"] = False
     report["game_taps_enabled"] = False
     return report
 

@@ -78,8 +78,8 @@ class FiringSimulatorEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result["removed_count"], 3)
         self.assertEqual(result["status"], "AMMO_EXHAUSTED")
         # No verification or live-execution claims on pure synthetic result.
-        self.assertNotIn("gameplay_verified", result)
-        self.assertNotIn("game_taps_enabled", result)
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["game_taps_enabled"])
 
 
 if __name__ == "__main__":

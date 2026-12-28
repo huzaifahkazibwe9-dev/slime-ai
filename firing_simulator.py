@@ -120,6 +120,9 @@ def simulate(board, direction, lane, colour, ammo):
             working[r][c] if 0 <= r < 35 and 0 <= c < 35 else None
         ),
         "simulated_board": working,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
     }
 
 
@@ -285,6 +288,8 @@ def main():
         "version": 1,
         "source": "vision_level39.json",
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "colour_mapping_verified": False,
         "simulation": {
             key: value

@@ -114,9 +114,9 @@ class LongestAdvisoryChainDecisionResourceFiringSimulatorTests(unittest.TestCase
         self.assertEqual(sim_result.get("remaining_ammo"), 0)
         self.assertEqual(sim_result.get("removed_count"), 5)
         self.assertEqual(sim_result.get("status"), "AMMO_EXHAUSTED")
-        self.assertNotIn("gameplay_verified", sim_result)  # not present, defaults handled
+        self.assertFalse(sim_result["gameplay_verified"])
         # Explicitly confirm no gameplay flags are set true
-        self.assertNotIn("game_taps_enabled", sim_result)
+        self.assertFalse(sim_result["game_taps_enabled"])
         # Source board unchanged (simulate works on a private copy)
         self.assertEqual(sim_board, original_sim_board)
         self.assertEqual(state.board, original_state.board)

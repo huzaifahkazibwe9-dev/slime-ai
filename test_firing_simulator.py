@@ -206,5 +206,13 @@ class FiringSimulatorTests(unittest.TestCase):
                 with self.assertRaises(TypeError):
                     simulate(board, "top_down", 0, "cyan", bad)
 
+
+    def test_safety_flags_always_disabled(self):
+        board = _board()
+        result = simulate(board, "top_down", 0, "cyan", 5)
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
+
 if __name__ == "__main__":
     unittest.main()

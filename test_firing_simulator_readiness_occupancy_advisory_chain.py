@@ -61,8 +61,8 @@ class FiringSimulatorReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(result.get("remaining_ammo"), 1)
         self.assertEqual(result.get("removed_count"), 3)
         # Simulation must not claim verification
-        self.assertNotIn("gameplay_verified", result)
-        self.assertNotIn("game_taps_enabled", result)
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result.get("gameplay_verified", False))
         self.assertFalse(result.get("game_taps_enabled", False))
 

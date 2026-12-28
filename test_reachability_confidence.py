@@ -119,6 +119,7 @@ class ReachabilityConfidenceTests(unittest.TestCase):
             {"provisional": 2, "requires_confirmation": 1},
         )
         self.assertFalse(annotated["confidence_audit"]["gameplay_verified"])
+        self.assertFalse(annotated["confidence_audit"]["live_execution_allowed"])
         self.assertFalse(annotated["confidence_audit"]["game_taps_enabled"])
 
     def test_cli_uses_screenshot_board_confidence(self):
@@ -175,6 +176,7 @@ class ReachabilityConfidenceTests(unittest.TestCase):
             self.assertFalse(scenario["confidence_eligible"])
             self.assertFalse(scenario["planning_eligible"])
             self.assertFalse(result["confidence_audit"]["game_taps_enabled"])
+            self.assertFalse(result["confidence_audit"]["live_execution_allowed"])
             self.assertTrue(result["confidence_audit"]["snapshot_match_verified"])
             self.assertEqual(
                 result["confidence_audit"]["source_snapshot_id"],
@@ -231,6 +233,7 @@ class ReachabilityConfidenceTests(unittest.TestCase):
              ["confirmed", "confirmed"]],
         )
         self.assertFalse(report["confidence_audit"]["gameplay_verified"])
+        self.assertFalse(report["confidence_audit"]["live_execution_allowed"])
         self.assertFalse(report["confidence_audit"]["game_taps_enabled"])
 
     def test_observation_confidence_rejects_invalid_colour_labels(self):
