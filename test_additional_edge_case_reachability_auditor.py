@@ -119,6 +119,15 @@ class AdditionalReachabilityAuditorEdgeCaseTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertEqual(self.board, self.board_orig)
 
+    def test_audit_explicit_live_execution_flag(self):
+        board_data = {"board": self.board, "snapshot_id": "test", "timestamp_identified": False}
+        calibration = {"verified_by_user": True, "image_size": [100, 100], "shooters": []}
+        observations = {"observations": [], "timestamp_identified": False, "identity_verified": False, "gameplay_verified": False}
+        report = audit(board_data, calibration, observations)
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["game_taps_enabled"])
+
 
 if __name__ == "__main__":
     unittest.main()

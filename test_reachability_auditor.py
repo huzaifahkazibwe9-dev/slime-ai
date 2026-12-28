@@ -158,6 +158,7 @@ class ReachabilityAuditorTests(unittest.TestCase):
         self.assertFalse(report["same_board_state_confirmed"])
         self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
 
     def test_capture_metadata_is_propagated_to_reachability_report(self):
         board = [["white"] * 35 for _ in range(35)]
@@ -294,6 +295,7 @@ class ReachabilityAuditorTests(unittest.TestCase):
             self.assertEqual(report["planning_ready_positions"], 0)
             self.assertFalse(report["gameplay_verified"])
             self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
             self.assertIn("Board colour truth verified: False", output.getvalue())
 
     @unittest.skipUnless(HAS_LEVEL39_DATA, "Private Level 39 evidence is not included in the public repository")
@@ -335,6 +337,7 @@ class ReachabilityAuditorTests(unittest.TestCase):
 
         self.assertFalse(report["gameplay_verified"])
         self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["conveyor_identity_verified"])
 
     @unittest.skipUnless(HAS_LEVEL39_DATA, "Private Level 39 evidence is not included in the public repository")

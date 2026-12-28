@@ -224,6 +224,7 @@ def _audit_core(board_data, calibration, observations):
         "observation_timestamps_identified":
             observations.get("timestamp_identified", False),
         "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "method": (
             "Read-only straight-line lane tracing. "
@@ -335,6 +336,7 @@ def audit(board_data, calibration, observations):
         item["planning_eligible"] for item in report["results"]
     )
     report["game_taps_enabled"] = False
+    report["live_execution_allowed"] = False
 
     return report
 
