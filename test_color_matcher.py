@@ -78,6 +78,8 @@ class BuildColorMatchReportTests(unittest.TestCase):
         self.assertEqual(len(report["results"]), 1)
         self.assertFalse(report["confirmed_targets"])
         self.assertFalse(report["gameplay_colour_mapping_verified"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
         self.assertIn("Advisory only", report["warning"])
         r0 = report["results"][0]
@@ -99,6 +101,8 @@ class BuildColorMatchReportTests(unittest.TestCase):
         report = build_color_match_report(board, shooters)
         self.assertFalse(report["confirmed_targets"])
         self.assertFalse(report["gameplay_colour_mapping_verified"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
         for r in report["results"]:
             self.assertFalse(r["confirmed_targets"])
@@ -244,6 +248,8 @@ class BuildColorMatchReportTests(unittest.TestCase):
         )
         self.assertEqual(report["results"], [])
         self.assertFalse(report["confirmed_targets"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
 
 

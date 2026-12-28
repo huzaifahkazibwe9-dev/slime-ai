@@ -1,36 +1,30 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-28 (screenshot_ingestor corrupted-image edge cases)
+Last updated: 2026-12-28 (explicit fail-closed flags on color_matcher)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2705 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after adding explicit gameplay_verified: False and live_execution_allowed: False to readiness_coordinator.assess (in addition to existing game_taps_enabled: False). Also updated a geometry_adapter edge-case test that still expected absence of the flags now present on conveyor_geometry results. Prior conveyor_geometry, evidence_coordinator, region_lane_mapper, occupancy_mask, observation_pipeline, region_graph/color_topology, edge_confidence, decision_planner, colour_mapping_auditor, and geometry_validation coverage remains intact.
+- Full unit suite: **Ran 2705 tests, 0 failures, 17 skipped** (python -m unittest discover; OK) after adding explicit gameplay_verified: False and live_execution_allowed: False to color_matcher.build_color_match_report (in addition to existing game_taps_enabled: False and gameplay_colour_mapping_verified: False). Prior planning_gate, screenshot_ingestor edge cases, readiness_coordinator, conveyor_geometry, evidence_coordinator, region_lane_mapper, occupancy_mask, observation_pipeline, region_graph/color_topology, edge_confidence, decision_planner, colour_mapping_auditor, and geometry_validation coverage remains intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
-**Additional fail-closed edge cases for screenshot_ingestor:**
-- Added regression tests that reject zero-byte files, non-image content, truncated image data, and bounds outside image dimensions.
-- All cases raise before producing a board (UnidentifiedImageError or OSError / ValueError).
-- Existing structural success path and safety posture unchanged.
-- Full suite now: Ran 2705 tests, 0 failures, 17 skipped.
-
-## Previous offline improvement
-**Explicit fail-closed safety flags on readiness_coordinator:**  
-- assess() now always returns gameplay_verified: False and live_execution_allowed: False (in addition to existing game_taps_enabled: False and autonomous_play_ready: False).  
+**Explicit fail-closed safety flags on color_matcher:**  
+- build_color_match_report() now always returns gameplay_verified: False and live_execution_allowed: False (in addition to existing game_taps_enabled: False and gameplay_colour_mapping_verified: False).  
 - This closes a gap where absence of the standard keys could be misinterpreted.  
 - Existing unit and edge-case tests updated to require the explicit False flags.  
-- Inputs remain unmutated; structural readiness checks and diagnostic_ready status are unchanged.  
+- Inputs remain unmutated; colour-match candidate structure and advisory-only status are unchanged.  
 - GAME_TAPS_ENABLED remains False. Pure offline/advisory only.
 
 ## Previous offline improvement
-**Restored complete evidence_coordinator and hardened conveyor_geometry:**  
-- Restored the full evidence_coordinator.py (including coordinate, staging/rollback, and CLI) that had been reduced to a partial/placeholder version, breaking imports of coordinate.  
-- audit_transition and coordinate results / observation artefacts always include gameplay_verified: False and live_execution_allowed: False.  
-- conveyor_geometry.calculate_firing_geometry now always returns gameplay_verified: False and live_execution_allowed: False.
+**Explicit fail-closed safety flags on planning_gate:**  
+- evaluate_planning now always returns live_execution_allowed: False (in addition to existing gameplay_verified=False, game_taps_enabled=False, and actions_performed=False).  
+- Existing unit tests updated to require the explicit False flag.  
+- Inputs remain unmutated; structural eligibility counts, decision, and evidence-trace behaviour are unchanged.  
+- Full suite: Ran 2705 tests, 0 failures, 17 skipped.
 
 ## Safety
 - GAME_TAPS_ENABLED remains False.

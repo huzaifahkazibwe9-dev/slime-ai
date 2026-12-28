@@ -133,6 +133,8 @@ def build_color_match_report(board_data, shooter_data, threshold=THRESHOLD):
         "results": results,
         "confirmed_targets": False,
         "gameplay_colour_mapping_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "warning": (
             "Colour similarity does not confirm pixel occupancy "

@@ -6,7 +6,8 @@ malformed raw_rgb (non-list, empty, non-list rows, non-rectangular, invalid RGB 
 including bool/non-finite/wrong length), malformed visible_shooters (non-list, non-dict,
 bad color dict, invalid rgb/name/id/ammo).
 Pure synthetic valid path leaves inputs unmutated with confirmed_targets=False,
-gameplay_colour_mapping_verified=False, game_taps_enabled=False.
+gameplay_colour_mapping_verified=False, gameplay_verified=False,
+live_execution_allowed=False, game_taps_enabled=False.
 GAME_TAPS_ENABLED remains False. Offline/advisory only. No private fixtures. No gameplay taps.
 """
 
@@ -133,6 +134,8 @@ class AdditionalColorMatcherEdgeCases(unittest.TestCase):
         self.assertEqual(len(report["results"]), 1)
         self.assertFalse(report["confirmed_targets"])
         self.assertFalse(report["gameplay_colour_mapping_verified"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
         self.assertIn("warning", report)
         self.assertEqual(report["results"][0]["shooter_id"], "s1")
@@ -140,8 +143,6 @@ class AdditionalColorMatcherEdgeCases(unittest.TestCase):
         # Inputs unmutated
         self.assertEqual(board["raw_rgb"], original_rgb)
         self.assertEqual(shooters["visible_shooters"][0]["id"], original_shooters[0]["id"])
-        self.assertNotIn("gameplay_verified", report)
-        self.assertNotIn("live_execution_allowed", report)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 

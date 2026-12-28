@@ -53,6 +53,8 @@ class ColorMatcherAdvisoryChainTests(unittest.TestCase):
         self.assertEqual(len(report["results"]), 1)
         self.assertFalse(report["confirmed_targets"])
         self.assertFalse(report["gameplay_colour_mapping_verified"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["game_taps_enabled"])
         self.assertIn("warning", report)
         self.assertGreaterEqual(report["results"][0]["matching_cells"], 0)
