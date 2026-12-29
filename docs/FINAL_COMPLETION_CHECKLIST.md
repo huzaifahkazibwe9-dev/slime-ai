@@ -1,7 +1,7 @@
 # Final Completion Checklist
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2711 tests, 0 failures, 17 skipped (2026-12-29 after adding explicit game_taps_enabled: False to conveyor_identity_matcher reports)
+Baseline: 2712 tests, 0 failures, 17 skipped (2026-12-29 after adding explicit game_taps_enabled: False to solver.ShotResult)
 
 ## Done (offline-verifiable)
 
