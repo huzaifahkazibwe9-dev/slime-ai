@@ -243,3 +243,32 @@ class AnnotationValidatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnnotationValidatorReportTests(unittest.TestCase):
+    def test_report_includes_safety_flags_on_valid(self):
+        from annotation_validator import validate_annotation_report
+        report = validate_annotation_report(VALID)
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["errors"], [])
+        self.assertIs(report["game_taps_enabled"], False)
+        self.assertIs(report["live_execution_allowed"], False)
+        self.assertIs(report["gameplay_verified"], False)
+
+    def test_report_includes_safety_flags_on_invalid(self):
+        from annotation_validator import validate_annotation_report
+        data = dict(VALID)
+        data["human_confirmed"] = False
+        report = validate_annotation_report(data)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("human_confirmed" in e for e in report["errors"]))
+        self.assertIs(report["game_taps_enabled"], False)
+        self.assertIs(report["live_execution_allowed"], False)
+        self.assertIs(report["gameplay_verified"], False)
+
+    def test_report_fail_closed_on_bad_input(self):
+        from annotation_validator import validate_annotation_report
+        with self.assertRaises(TypeError):
+            validate_annotation_report(None)
+        with self.assertRaises(TypeError):
+            validate_annotation_report(42)

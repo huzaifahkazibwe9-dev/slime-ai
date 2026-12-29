@@ -89,12 +89,12 @@ def validate_visual_provenance(visual):
         try:
             dt = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
             if dt.tzinfo is None:
-                errors.append("captured_at must be timezone-aware")
+                errors.append("captured_at must include a UTC offset")
         except ValueError:
             errors.append("captured_at must be ISO-8601")
 
     if visual.get("timestamp_identified") is not True:
-        errors.append("timestamp_identified must be True")
+        errors.append("timestamp_identified is not explicitly identified")
 
     return errors
 

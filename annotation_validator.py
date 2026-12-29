@@ -184,3 +184,20 @@ def validate_annotation(data):
 def load_and_validate(path):
     """Convenience wrapper that loads a path and validates."""
     return validate_annotation(path)
+
+
+def validate_annotation_report(data):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_annotation without changing its existing tuple contract.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    """
+    ok, errors = validate_annotation(data)
+    return {
+        "ok": ok,
+        "errors": errors,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
