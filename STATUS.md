@@ -1,17 +1,24 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-29 (added edge_change_guard.inspect_edge_changes_report with safety flags)
+Last updated: 2026-12-29 (added persistent_transition.persistent_transition_report with safety flags)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2770 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding edge_change_guard.inspect_edge_changes_report. Prior occupancy_mask.build_occupancy_mask_report, Prior capture_provenance report wrappers, GameState.validate_report, conveyor_identity_matcher, identity_tracker, execution_engine safety flags, annotation_validator, ShotResult flags, storage_rule_audit, geometry_adapter, and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 2776 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding persistent_transition.persistent_transition_report. Prior edge_change_guard.inspect_edge_changes_report, Prior occupancy_mask.build_occupancy_mask_report, Prior capture_provenance report wrappers, GameState.validate_report, conveyor_identity_matcher, identity_tracker, execution_engine safety flags, annotation_validator, ShotResult flags, storage_rule_audit, geometry_adapter, and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added non-breaking persistent_transition.persistent_transition_report:**  
+- New function wraps existing persistent_transition (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests cover valid no-change, TypeError/ValueError paths, flag presence, and no input mutation.  
+- No change to existing transition logic or verification flags.  
+
+
 **Added non-breaking edge_change_guard.inspect_edge_changes_report:**  
 - New function wraps existing inspect_edge_changes (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
