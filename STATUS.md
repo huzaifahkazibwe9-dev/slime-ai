@@ -1,17 +1,23 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-29 (added colour_mapping_auditor.audit_report with safety flags)
+Last updated: 2026-12-29 (added decision_planner.plan_next_decision_report with safety flags)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2807 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding colour_mapping_auditor.audit_report. Prior ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 2812 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding decision_planner.plan_next_decision_report. Prior colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added non-breaking decision_planner.plan_next_decision_report:**  
+- New function wraps existing plan_next_decision (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests cover valid synthetic GameState (with/without empty PowerUpInventory), TypeError paths (non-GameState, non-dict reports, bad inventory), flag presence, and no input mutation.  
+- No change to existing decision planning logic or verification flags.  
+
 **Added non-breaking colour_mapping_auditor.audit_report:**  
 - New function wraps existing audit (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
@@ -51,3 +57,4 @@ Does not establish live-game colour accuracy, conveyor mechanics, shooter identi
 - Private evidence fixtures for Level 39 and conveyor observations.
 - Human-reviewed labels for shooter identity, colour, ammunition, and bonded groups.
 - Device-side screenshots, timings, and failure modes.
+

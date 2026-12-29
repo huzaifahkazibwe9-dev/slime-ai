@@ -1,12 +1,12 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2807 tests, 0 failures, 17 skipped (2026-12-29 after adding colour_mapping_auditor.audit_report with safety flags)
+Baseline: 2812 tests, 0 failures, 17 skipped (2026-12-29 after adding decision_planner.plan_next_decision_report with safety flags)
 
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
-- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including color_topology.analyze_board_report
+- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including decision_planner.plan_next_decision_report and color_topology.analyze_board_report
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Corrupted / truncated / zero-byte image rejection in screenshot_ingestor (fail-closed)
 - [x] Unit test suite runs cleanly on public data
@@ -22,3 +22,4 @@ Baseline: 2807 tests, 0 failures, 17 skipped (2026-12-29 after adding colour_map
 
 No device results or human-reviewed labels have been fabricated.  
 Gameplay taps remain disabled.
+

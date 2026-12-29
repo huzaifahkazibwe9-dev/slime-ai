@@ -65,3 +65,52 @@ def plan_next_decision(
         "actions_performed": False,
         "live_execution_allowed": False,
     }
+
+
+def plan_next_decision_report(
+    state,
+    *,
+    planning_report=None,
+    identity_audit=None,
+    candidate_report=None,
+    snapshot_report=None,
+    powerup_inventory=None,
+    hidden_board_circles=None,
+    observed_extra_slots=None,
+):
+    """Non-breaking advisory report wrapper around plan_next_decision.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = plan_next_decision(
+            state,
+            planning_report=planning_report,
+            identity_audit=identity_audit,
+            candidate_report=candidate_report,
+            snapshot_report=snapshot_report,
+            powerup_inventory=powerup_inventory,
+            hidden_board_circles=hidden_board_circles,
+            observed_extra_slots=observed_extra_slots,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
