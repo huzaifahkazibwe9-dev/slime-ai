@@ -228,6 +228,8 @@ class ConveyorSimulatorTests(unittest.TestCase):
         self.assertFalse(report["live_actions_performed"])
         self.assertFalse(report["live_taps_enabled"])
         self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
 
 
 

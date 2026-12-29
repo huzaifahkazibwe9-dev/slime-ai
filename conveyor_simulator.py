@@ -303,6 +303,8 @@ class ConveyorSimulator:
             "live_actions_performed": False,
             "live_taps_enabled": False,
             "live_execution_allowed": False,
+            "game_taps_enabled": False,
+            "gameplay_verified": False,
             "timing_calibrated_to_game": False,
             "tick_count": self.tick_count,
             "ticks_per_lap": self.config.ticks_per_lap,
