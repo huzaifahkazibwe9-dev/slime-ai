@@ -398,6 +398,31 @@ class GameState:
 
         return errors
 
+    def validate_report(self):
+        """Non-breaking report wrapper around validate().
+
+        Returns a dict containing ok, errors, and explicit offline safety flags.
+        Does not alter validation logic or enable any live behaviour.
+        """
+        try:
+            errors = self.validate()
+            return {
+                "ok": not errors,
+                "errors": list(errors),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except (TypeError, ValueError) as exc:
+            return {
+                "ok": False,
+                "errors": [str(exc)],
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+
 
 if __name__ == "__main__":
     state = GameState(
