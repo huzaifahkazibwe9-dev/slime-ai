@@ -73,6 +73,27 @@ def validate_observation(position_id, direction, cell, before, after,
     return True, "Observation is consistent with calibrated geometry."
 
 
+def validate_observation_report(position_id, direction, cell, before, after,
+                                directly_observed):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_observation without changing its existing (valid, message)
+    contract. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    Fail-closed: TypeErrors from the wrapped call are re-raised.
+    """
+    valid, message = validate_observation(
+        position_id, direction, cell, before, after, directly_observed
+    )
+    return {
+        "ok": valid,
+        "message": message,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
+
+
 def run_tests():
     tests = [
         ("Valid bottom observation",

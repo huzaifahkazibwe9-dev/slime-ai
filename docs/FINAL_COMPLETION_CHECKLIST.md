@@ -1,7 +1,6 @@
 # Final Completion Checklist
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2734 tests, 0 failures, 17 skipped (2026-12-29 after adding capture_provenance report wrappers with safety flags)
 
 ## Done (offline-verifiable)
 
