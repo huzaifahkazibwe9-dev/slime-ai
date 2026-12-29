@@ -1,7 +1,7 @@
 # Final Completion Checklist
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2755 tests, 0 failures, 17 skipped (2026-12-29 after adding board_transition_auditor.audit_transition_report with safety flags)
+Baseline: 2755 tests, 0 failures, 17 skipped (2026-12-29 after adding occupancy_mask.build_occupancy_mask_report with safety flags)
 
 ## Done (offline-verifiable)
 
