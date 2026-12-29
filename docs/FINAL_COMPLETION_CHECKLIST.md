@@ -1,7 +1,7 @@
-# Final Completion Checklist (offline-completable portion)
+# Final Completion Checklist
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2710 tests, 0 failures, 17 skipped (2026-12-29 after adding explicit game_taps_enabled: False to storage_rule_audit.audit_storage_rules)
+Baseline: 2711 tests, 0 failures, 17 skipped (2026-12-29 after adding explicit game_taps_enabled: False to conveyor_identity_matcher reports)
 
 ## Done (offline-verifiable)
 
