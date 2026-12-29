@@ -60,3 +60,77 @@ def validate_capture_session_id(value):
     ):
         raise ValueError("Invalid capture session ID")
     return value
+
+
+def parse_aware_capture_timestamp_report(value):
+    """Non-breaking advisory report wrapper around parse_aware_capture_timestamp.
+
+    Returns a dict containing the parsed timestamp (or None), an ok flag,
+    any error message, and explicit fail-closed safety flags.
+    Does not mutate inputs. Never claims verification or enables taps.
+    """
+    try:
+        timestamp = parse_aware_capture_timestamp(value)
+        return {
+            "ok": True,
+            "timestamp": timestamp,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "timestamp": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def validate_capture_session_id_report(value):
+    """Non-breaking advisory report wrapper around validate_capture_session_id.
+
+    Returns a dict containing the validated session id (or None), an ok flag,
+    any error message, and explicit fail-closed safety flags.
+    Does not mutate inputs. Never claims verification or enables taps.
+    """
+    try:
+        session_id = validate_capture_session_id(value)
+        return {
+            "ok": True,
+            "session_id": session_id,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "session_id": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def parse_exif_capture_time_report(exif):
+    """Non-breaking advisory report wrapper around parse_exif_capture_time.
+
+    Returns a dict with the ISO timestamp (or None when provenance is absent),
+    an ok flag (True when a timestamp is produced), and explicit safety flags.
+    Never raises; never claims verification or enables taps.
+    """
+    timestamp = parse_exif_capture_time(exif)
+    return {
+        "ok": timestamp is not None,
+        "timestamp": timestamp,
+        "error": None,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
