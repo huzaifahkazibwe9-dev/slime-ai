@@ -17,6 +17,9 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(status["gameplay_ready"])
         self.assertFalse(status["tap_enabled"])
         self.assertFalse(status["touch_injection"])
+        self.assertIs(status["game_taps_enabled"], False)
+        self.assertIs(status["live_execution_allowed"], False)
+        self.assertIs(status["gameplay_verified"], False)
 
     def test_tap_is_always_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -112,6 +115,9 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(status["tap_enabled"])
         self.assertFalse(status["touch_injection"])
         self.assertTrue(status["plan_available"])
+        self.assertIs(status["game_taps_enabled"], False)
+        self.assertIs(status["live_execution_allowed"], False)
+        self.assertIs(status["gameplay_verified"], False)
 
     def test_unknown_command_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

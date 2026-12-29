@@ -55,6 +55,9 @@ class SlimeController:
             "evidence_gate_passed": evidence_gate_passed,
             "touch_injection": False,
             "gameplay_actions_performed": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
         }
 
     def plan(self):
