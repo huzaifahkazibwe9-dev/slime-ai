@@ -1,7 +1,7 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2823 tests, 0 failures, 17 skipped (2026-12-30 after adding observation_pipeline.evaluate_observations_report with safety flags)
+Baseline: 2830 tests, 0 failures, 17 skipped (2026-12-30 after adding region_lane_mapper.map_lane_regions_report with safety flags)
 
 ## Done (offline-verifiable)
 

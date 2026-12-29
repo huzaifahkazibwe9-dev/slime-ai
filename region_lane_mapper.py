@@ -307,3 +307,32 @@ if __name__ == "__main__":
         calibration_path=args.calibration,
         observations_path=args.observations,
     )
+
+
+def map_lane_regions_report(board, graph, reachability, confidence=None):
+    """Non-breaking advisory report wrapper around map_lane_regions.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = map_lane_regions(board, graph, reachability, confidence)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

@@ -1,17 +1,23 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-30 (added observation_pipeline.evaluate_observations_report with safety flags)
+Last updated: 2026-12-30 (added region_lane_mapper.map_lane_regions_report with safety flags)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2823 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding observation_pipeline.evaluate_observations_report. Prior region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 2830 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding region_lane_mapper.map_lane_regions_report. Prior observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact. Prior region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added non-breaking region_lane_mapper.map_lane_regions_report:**  
+- New function wraps existing map_lane_regions (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests cover valid synthetic board/graph/reachability, TypeError paths (non-list board, non-dict graph/reachability), ValueError paths (empty board, invalid region grid), flag presence, and no input mutation.  
+- No change to existing lane mapping logic or verification flags.  
+
 **Added non-breaking observation_pipeline.evaluate_observations_report:**  
 - New function wraps existing evaluate_observations (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
