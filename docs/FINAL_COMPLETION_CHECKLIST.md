@@ -1,7 +1,7 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2801 tests, 0 failures, 17 skipped (2026-12-29 after adding color_topology.analyze_board_report with safety flags)
+Baseline: 2807 tests, 0 failures, 17 skipped (2026-12-29 after adding colour_mapping_auditor.audit_report with safety flags)
 
 ## Done (offline-verifiable)
 
