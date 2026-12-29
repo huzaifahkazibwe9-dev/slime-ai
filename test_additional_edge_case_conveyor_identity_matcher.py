@@ -60,22 +60,24 @@ class TestConveyorIdentityMatcherEdgeCases(unittest.TestCase):
 
     def test_invalid_provenance_fields_are_errors(self):
         visual = {
-            "board_snapshot_id": "not-a-sha",
-            "capture_session_id": None,
+            "board_snapshot_id": "not-a-hash",
+            "capture_session_id": "bad session",
             "captured_at": "not-a-date",
             "timestamp_identified": False,
         }
         errors = conveyor_identity_matcher.validate_visual_provenance(visual)
         self.assertTrue(any("board_snapshot_id" in e for e in errors))
         self.assertTrue(any("capture_session_id" in e for e in errors))
-        self.assertTrue(any("timestamp" in e.lower() for e in errors))
+        self.assertTrue(any("captured_at" in e for e in errors))
+        self.assertTrue(any("timestamp_identified" in e for e in errors))
 
     def test_observation_provenance_conflicts(self):
         observations = [
             {
                 "position_id": "bottom_1",
+                "colour": "white",
+                "ammo": 5,
                 "board_snapshot_id": "sha256:" + "a" * 64,
-                "capture_session_id": "session-1",
             }
         ]
         visual = {
@@ -114,6 +116,14 @@ class TestConveyorIdentityMatcherEdgeCases(unittest.TestCase):
 
     def test_game_taps_remain_disabled(self):
         self.assertFalse(getattr(conveyor_identity_matcher, "GAME_TAPS_ENABLED", False))
+
+    def test_report_dicts_include_explicit_game_taps_enabled_false(self):
+        """Canonical game_taps_enabled: False is present in both report constructions."""
+        import inspect
+        source = inspect.getsource(conveyor_identity_matcher.main)
+        self.assertIn('"game_taps_enabled": False', source)
+        # Both early-failure and success report paths must carry the flag.
+        self.assertGreaterEqual(source.count('"game_taps_enabled": False'), 2)
 
 
 if __name__ == "__main__":
