@@ -5,7 +5,7 @@ Last updated: 2026-12-29 (added firing_observation.validate_observation_report w
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2739 tests, 0 failures, 17 skipped** (python -m unittest discover; OK (skipped=17)) after adding firing_observation.validate_observation_report. Prior capture_provenance report wrappers, GameState.validate_report, identity_tracker.validate_observations_report, execution_engine safety flags, annotation_validator.validate_annotation_report, ShotResult flags, storage_rule_audit, geometry_adapter, and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 2741 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding firing_observation.validate_observation_report. Prior capture_provenance report wrappers, GameState.validate_report, conveyor_identity_matcher, identity_tracker, execution_engine safety flags, annotation_validator, ShotResult flags, storage_rule_audit, geometry_adapter, and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
@@ -13,9 +13,10 @@ Last updated: 2026-12-29 (added firing_observation.validate_observation_report w
 
 ## Latest offline improvement
 **Added non-breaking firing_observation.validate_observation_report:**  
-- New function wraps the existing validate_observation (valid, message) contract and returns a dict with ok, message, game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
-- Unit tests cover valid, invalid direction, unconfirmed, TypeError, and contract-matching paths.  
-- No change to existing validation logic or observation recording behaviour.  
+- New function wraps existing validate_observation ((valid, message) contract unchanged) and returns a dict with ok, message, game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying validator are surfaced as ok=False with the exception message.  
+- Unit tests cover valid, invalid direction, unconfirmed, TypeError paths, and flag presence.  
+- No change to existing validation logic or human-label requirements.
 
 ## Prior offline improvement
 **Added non-breaking report wrappers to capture_provenance:**  
@@ -24,7 +25,7 @@ Last updated: 2026-12-29 (added firing_observation.validate_observation_report w
 - Unit tests cover valid, None, invalid, and TypeError/ValueError paths.  
 - No change to existing helper behaviour or return contracts.  
 
-## Earlier offline improvement
+## Prior offline improvement
 **Added non-breaking GameState.validate_report:**  
 - New method wraps the existing validate() list-of-errors contract and returns a dict with ok, errors, game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
 - Unit tests cover valid, invalid board, empty board, and flag presence paths.  
