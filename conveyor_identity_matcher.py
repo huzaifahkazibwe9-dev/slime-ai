@@ -124,6 +124,58 @@ def validate_observation_provenance(observations, visual):
     return errors
 
 
+
+def validate_visual_observations_report(observations, expected_positions):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_visual_observations without changing its existing list-of-errors contract.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    """
+    errors = validate_visual_observations(observations, expected_positions)
+    return {
+        "ok": not errors,
+        "errors": errors,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
+
+
+def validate_visual_provenance_report(visual):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_visual_provenance without changing its existing list-of-errors contract.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    """
+    errors = validate_visual_provenance(visual)
+    return {
+        "ok": not errors,
+        "errors": errors,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
+
+
+def validate_observation_provenance_report(observations, visual):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_observation_provenance without changing its existing list-of-errors contract.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    """
+    errors = validate_observation_provenance(observations, visual)
+    return {
+        "ok": not errors,
+        "errors": errors,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
+
+
 def main():
     calibration = read("conveyor_calibration.json")
     visual = read("conveyor_visual_observations.json")

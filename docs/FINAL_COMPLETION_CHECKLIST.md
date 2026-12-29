@@ -1,7 +1,7 @@
 # Final Completion Checklist
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2717 tests, 0 failures, 17 skipped (2026-12-29 after adding annotation_validator.validate_annotation_report with safety flags)
+Baseline: 2724 tests, 0 failures, 17 skipped (2026-12-29 after adding conveyor_identity_matcher report wrappers with safety flags)
 
 ## Done (offline-verifiable)
 
