@@ -82,6 +82,7 @@ def assess_color_sample(image, x, y, patch_radius=4, context_radius=8,
         "method": "centre_patch_vs_local_context",
         "live_execution_allowed": False,
         "gameplay_verified": False,
+        "game_taps_enabled": False,
         "thresholds": {
             "minimum_contrast": minimum_contrast,
             "maximum_median_absolute_deviation": maximum_mad,
@@ -130,7 +131,10 @@ def identify_color(rgb):
             round(s*100,1),
             round(v*100,1)
         ],
-        "hue_group": round(hue/15)*15 if s >= 0.16 else None
+        "hue_group": round(hue/15)*15 if s >= 0.16 else None,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
     }
 
 def read_ammunition(image, box, temp):

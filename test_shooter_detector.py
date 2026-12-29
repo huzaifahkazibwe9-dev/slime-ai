@@ -63,6 +63,7 @@ class ShooterDetectorCalibrationTests(unittest.TestCase):
         self.assertEqual(result["median_absolute_deviation"], 0)
         self.assertFalse(result["live_execution_allowed"])
         self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["game_taps_enabled"])
 
     def test_sample_quality_rejects_uniform_background(self):
         image = Image.new("RGB", (40, 40), (35, 35, 35))
@@ -70,6 +71,7 @@ class ShooterDetectorCalibrationTests(unittest.TestCase):
         self.assertEqual(result["status"], "LOW_CONFIDENCE_SAMPLE")
         self.assertEqual(result["local_contrast"], 0)
         self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
 
     def test_sample_quality_rejects_sample_near_image_edge(self):
         image = Image.new("RGB", (40, 40), (35, 35, 35))

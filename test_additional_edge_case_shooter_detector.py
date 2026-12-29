@@ -75,8 +75,9 @@ class AdditionalEdgeCaseShooterDetectorTests(unittest.TestCase):
     def test_identify_color_does_not_claim_verification(self):
         result = identify_color((200, 100, 50))
         self.assertNotIn("verified", result)
-        self.assertNotIn("gameplay_verified", result)
-        self.assertNotIn("game_taps_enabled", result)
+        self.assertFalse(result.get("live_execution_allowed"))
+        self.assertFalse(result.get("gameplay_verified"))
+        self.assertFalse(result.get("game_taps_enabled"))
 
     def test_build_panel_slot_inventory_rejects_non_integers(self):
         for bad in (None, "1536", 1536.0, True, False):
@@ -134,9 +135,11 @@ class AdditionalEdgeCaseShooterDetectorTests(unittest.TestCase):
         self.assertIn("local_contrast", result)
         self.assertIn("method", result)
         self.assertEqual(result["method"], "centre_patch_vs_local_context")
-        # No verification claims
+        # Explicit safety flags remain false
         self.assertNotIn("verified", result)
-        self.assertNotIn("game_taps_enabled", result)
+        self.assertFalse(result.get("live_execution_allowed"))
+        self.assertFalse(result.get("gameplay_verified"))
+        self.assertFalse(result.get("game_taps_enabled"))
 
 
 if __name__ == "__main__":
