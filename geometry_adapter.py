@@ -46,6 +46,12 @@ def apply_geometry(
     # Geometry alone never grants gameplay access.
     shooter.accessible = False
 
+    # Explicit advisory / safety flags: never claim verification or enable taps.
+    # Reaffirm even though calculate_firing_geometry already sets them.
+    result["game_taps_enabled"] = False
+    result["gameplay_verified"] = False
+    result["live_execution_allowed"] = False
+
     return result
 
 

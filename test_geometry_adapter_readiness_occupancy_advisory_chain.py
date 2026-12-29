@@ -97,6 +97,7 @@ class GeometryAdapterReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
         # No verified/gameplay flags claimed on result
         self.assertFalse(result.get("game_taps_enabled", False))
         self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result.get("live_execution_allowed", False))
         self.assertFalse(result.get("actual_firing_verified", False))
 
         # 2. Chain to diagnostic readiness (empty evidence dicts)

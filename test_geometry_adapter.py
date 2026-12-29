@@ -35,6 +35,8 @@ class TestGeometryAdapter(unittest.TestCase):
         self.assertTrue(shooter.screen_center_verified)
         self.assertFalse(shooter.accessible)
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
 
     def test_rejects_unverified_position(self):
         shooter = make_shooter()

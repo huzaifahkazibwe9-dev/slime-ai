@@ -69,6 +69,7 @@ class GeometryAdapterAdvisoryChainTests(unittest.TestCase):
         self.assertFalse(main.GAME_TAPS_ENABLED)
         self.assertFalse(result.get("game_taps_enabled", False))
         self.assertFalse(result.get("gameplay_verified", False))
+        self.assertFalse(result.get("live_execution_allowed", False))
         self.assertFalse(result.get("actual_firing_verified", False))
 
     def test_fail_closed_on_malformed_inputs(self):
