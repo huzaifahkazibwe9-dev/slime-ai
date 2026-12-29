@@ -1,7 +1,7 @@
 # Final Completion Checklist (offline-completable portion)
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2710 tests, 0 failures, 17 skipped (2026-12-29 after adding live_execution_allowed, gameplay_verified, and game_taps_enabled to controller.status)
+Baseline: 2710 tests, 0 failures, 17 skipped (2026-12-29 after adding live_execution_allowed, gameplay_verified, and game_taps_enabled to command_dispatcher.system_status)
 
 ## Done (offline-verifiable)
 

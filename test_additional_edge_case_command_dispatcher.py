@@ -77,7 +77,12 @@ class TestCommandDispatcherEdgeCases(unittest.TestCase):
 
     def test_system_status_prints_disabled(self):
         with patch("builtins.print"):
-            command_dispatcher.system_status()
+            result = command_dispatcher.system_status()
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled"))
+        self.assertFalse(result.get("live_execution_allowed"))
+        self.assertFalse(result.get("gameplay_verified"))
+        self.assertFalse(result.get("tap_enabled"))
         self.assertFalse(command_dispatcher.TAP_ENABLED)
 
     def test_inputs_not_mutated_and_safety_flag_unchanged(self):

@@ -49,7 +49,12 @@ class CommandDispatcherTests(unittest.TestCase):
             self.assertIn("Communication error: boom", self.stdout.getvalue())
 
     def test_system_status_reports_taps_disabled(self):
-        command_dispatcher.system_status()
+        result = command_dispatcher.system_status()
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("game_taps_enabled"))
+        self.assertFalse(result.get("live_execution_allowed"))
+        self.assertFalse(result.get("gameplay_verified"))
+        self.assertFalse(result.get("tap_enabled"))
         output = self.stdout.getvalue()
         self.assertIn("Game tapping: DISABLED", output)
         self.assertIn("Solver: under development", output)

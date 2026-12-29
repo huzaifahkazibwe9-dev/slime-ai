@@ -57,12 +57,23 @@ def send_command(command):
 
 
 def system_status():
+    """Print and return an advisory system status dict.
+
+    Always includes explicit fail-closed safety flags.
+    No behavioural change to command dispatch or TAP_ENABLED.
+    """
     print("\nSLIME AI SYSTEM STATUS")
     print("======================")
     print("Time:", datetime.now().isoformat(timespec="seconds"))
     print("MacroDroid bridge: available for testing")
     print("Game tapping:", "ENABLED" if TAP_ENABLED else "DISABLED")
     print("Solver: under development")
+    return {
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+        "tap_enabled": TAP_ENABLED,
+    }
 
 
 if __name__ == "__main__":
