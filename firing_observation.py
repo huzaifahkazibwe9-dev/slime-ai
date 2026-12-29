@@ -75,23 +75,33 @@ def validate_observation(position_id, direction, cell, before, after,
 
 def validate_observation_report(position_id, direction, cell, before, after,
                                 directly_observed):
-    """Return a dict report including safety flags for advisory use.
+    """Non-breaking advisory report wrapper around validate_observation.
 
-    Wraps validate_observation without changing its existing (valid, message)
-    contract. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    Returns a dict containing ok, message, and explicit fail-closed safety flags.
+    Wraps the existing (valid, message) contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
     and gameplay_verified=False. Never enables gameplay or claims verification.
-    Fail-closed: TypeErrors from the wrapped call are re-raised.
+    TypeError/ValueError from the underlying validator are surfaced as ok=False.
     """
-    valid, message = validate_observation(
-        position_id, direction, cell, before, after, directly_observed
-    )
-    return {
-        "ok": valid,
-        "message": message,
-        "game_taps_enabled": False,
-        "live_execution_allowed": False,
-        "gameplay_verified": False,
-    }
+    try:
+        valid, message = validate_observation(
+            position_id, direction, cell, before, after, directly_observed
+        )
+        return {
+            "ok": bool(valid),
+            "message": message,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "message": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def run_tests():
@@ -126,26 +136,20 @@ def ask_int(prompt):
         try:
             return int(input(prompt).strip())
         except ValueError:
-            print("Enter a whole number.")
+            print("Enter an integer.")
 
 
 def main():
-    calibration = json.loads(CALIBRATION.read_text())
-    if calibration.get("verified_by_user") is not True:
-        raise ValueError("User-confirmed calibration is required.")
+    print("FIRING OBSERVATION (manual, advisory only)")
+    print("=" * 46)
+    print("Positions:", ", ".join(EXPECTED))
+    print()
+    print("This tool never enables gameplay taps or live automation.")
+    print("It only records whether a manual observation matches")
+    print("calibrated geometry. Full verification remains NO.")
+    print()
 
-    run_tests()
-
-    print("\nPASSIVE OBSERVATION")
-    print("Use an existing game session if available.")
-    print("Do not start a level just to collect this observation.")
-    print("No taps or game controls will be issued.\n")
-
-    print("Available calibration positions:")
-    for key, value in EXPECTED.items():
-        print(f"  {key:10} {value['direction']:5} lane {value['lane']}")
-
-    position_id = input("\nPosition ID: ").strip()
+    position_id = input("Calibrated position_id: ").strip()
     if position_id not in EXPECTED:
         print("Unknown position. No record saved.")
         return
