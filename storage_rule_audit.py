@@ -35,6 +35,7 @@ def audit_storage_rules():
         "live_execution_allowed": False,
         "gameplay_verified": False,
         "gameplay_rule_verified": False,
+        "game_taps_enabled": False,
         "reactivation_policy": (
             "UNVERIFIED_KEEP_DISABLED"
             if zero_ammo_only and not restores_ammo

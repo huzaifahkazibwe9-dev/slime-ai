@@ -19,6 +19,7 @@ class Build11WTests(unittest.TestCase):
         self.assertFalse(report["live_execution_enabled"])
         self.assertFalse(report["live_execution_allowed"])
         self.assertFalse(report["gameplay_verified"])
+        self.assertFalse(report["game_taps_enabled"])
 
     def test_reactivation_policy_is_unverified(self):
         report = audit_storage_rules()
