@@ -41,41 +41,91 @@ def simulate_shot(state, shooter_id):
             return ShotResult(False, False, reason="Invalid colour")
 
     dx, dy = DIRECTIONS[shooter.direction]
-    x, y = shooter.x, shooter.y
 
-    while True:
+    x = shooter.x + dx
+    y = shooter.y + dy
+
+    # Check pixels in the shooter's facing direction.
+    # Empty cells allow the shot to pass through.
+    while 0 <= x < state.width and 0 <= y < state.height:
+
+        pixel = state.pixel_at(x, y)
+
+        if pixel is not None:
+            # The first occupied pixel blocks everything behind it.
+            if pixel == shooter.color:
+                state.board[y][x] = None
+                shooter.ammo -= 1
+
+                return ShotResult(
+                    True, True, (x, y), "Matching pixel removed"
+                )
+
+            return ShotResult(
+                False, False, (x, y), "Blocked by another colour"
+            )
+
         x += dx
         y += dy
 
-        if not (0 <= y < len(state.board) and 0 <= x < len(state.board[0])):
-            return ShotResult(False, False, reason="Shot left the board")
-
-        cell = state.board[y][x]
-
-        if cell is None:
-            continue
-
-        if cell == shooter.color:
-            state.board[y][x] = None
-            shooter.ammo -= 1
-            return ShotResult(True, True, position=(x, y))
-
-        return ShotResult(False, False, position=(x, y), reason="Blocked by different colour")
+    return ShotResult(False, False, reason="No reachable pixel")
 
 
-if __name__ == "__main__":
+def test_simulator():
+    # Test 1: A matching pixel is reached through an empty cell.
+    state = GameState(
+        board=[
+            [None, "red", None],
+            [None, None, None],
+            [None, None, None],
+        ],
+        shooters={}
+    )
+
     from game_state import Shooter
 
-    state = GameState(
-        board=[[None, "red", None]],
-        shooters={"R1": Shooter("R1", "red", 5, "right", -1, 0)},
+    state.shooters["R1"] = Shooter(
+        "R1", "red", 5, "right", -1, 0
     )
+
     result = simulate_shot(state, "R1")
-    assert result.fired and result.removed
+
+    assert result.fired is True
+    assert result.removed is True
     assert result.position == (1, 0)
     assert state.board[0][1] is None
     assert state.shooters["R1"].ammo == 4
     assert result.live_execution_allowed is False
     assert result.gameplay_verified is False
     assert result.game_taps_enabled is False
-    print("Shot simulation self-check passed.")
+
+    print("Test 1 passed: matching pixel removed.")
+
+    # Test 2: A different colour blocks the shot without consuming ammo.
+    state = GameState(
+        board=[
+            ["blue", "red", None],
+            [None, None, None],
+            [None, None, None],
+        ],
+        shooters={}
+    )
+    state.shooters["R1"] = Shooter(
+        "R1", "red", 5, "right", -1, 0
+    )
+
+    result = simulate_shot(state, "R1")
+
+    assert result.fired is False
+    assert result.removed is False
+    assert result.position == (0, 0)
+    assert state.board[0] == ["blue", "red", None]
+    assert state.shooters["R1"].ammo == 5
+
+    print("Test 2 passed: blocked by different colour.")
+
+    print("All shot simulator checks passed.")
+
+
+if __name__ == "__main__":
+    test_simulator()
