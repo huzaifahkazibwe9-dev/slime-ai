@@ -216,3 +216,32 @@ def audit_file(source_path="data/vision_level39.json", output_path="data/region_
 
 if __name__ == "__main__":
     audit_file()
+
+
+def build_region_graph_report(board):
+    """Non-breaking advisory report wrapper around build_region_graph.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = build_region_graph(board)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

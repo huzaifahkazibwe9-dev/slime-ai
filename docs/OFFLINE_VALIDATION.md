@@ -2,9 +2,9 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2026-12-29, after adding decision_planner.plan_next_decision_report with safety flags)
+## Current baseline (2026-12-30, after adding region_graph.build_region_graph_report with safety flags)
 
-- Full unit suite: 2812 tests, 0 failures, 17 skipped.
+- Full unit suite: 2819 tests, 0 failures, 17 skipped.
 - GAME_TAPS_ENABLED remains False across all modules.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
