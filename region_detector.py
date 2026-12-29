@@ -73,6 +73,9 @@ def find_connected_regions(board, background="cyan"):
                 "bottom": max(ys),
                 "left": min(xs),
                 "right": max(xs),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
             })
 
     return regions

@@ -42,8 +42,9 @@ class RegionDetectorAdvisoryChainTests(unittest.TestCase):
         # No verification or gameplay flags on any region
         for r in regions:
             self.assertNotIn("verified", r)
-            self.assertNotIn("gameplay_verified", r)
-            self.assertNotIn("game_taps_enabled", r)
+            self.assertFalse(r.get("gameplay_verified"))
+            self.assertFalse(r.get("game_taps_enabled"))
+            self.assertFalse(r.get("live_execution_allowed"))
 
         # Source board not mutated
         self.assertEqual(self.board, self.original)

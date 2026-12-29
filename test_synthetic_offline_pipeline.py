@@ -5561,8 +5561,9 @@ class SyntheticOfflinePipelineTests(unittest.TestCase):
         self.assertGreater(len(regions), 0)
         for r in regions:
             self.assertNotIn("verified", r)
-            self.assertNotIn("gameplay_verified", r)
-            self.assertNotIn("game_taps_enabled", r)
+            self.assertFalse(r.get("gameplay_verified"))
+            self.assertFalse(r.get("game_taps_enabled"))
+            self.assertFalse(r.get("live_execution_allowed"))
             self.assertIn("colour", r)
             self.assertIn("size", r)
 

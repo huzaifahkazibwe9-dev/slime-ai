@@ -59,7 +59,9 @@ class SyntheticFullOfflinePipelineAdvisoryChainTests(unittest.TestCase):
         for region in regions:
             self.assertIsInstance(region, dict)
             self.assertNotIn("verified", region)
-            self.assertNotIn("gameplay_verified", region)
+            self.assertFalse(region.get("gameplay_verified"))
+            self.assertFalse(region.get("game_taps_enabled"))
+            self.assertFalse(region.get("live_execution_allowed"))
 
         # Occupancy: provisional
         occupancy = build_occupancy_mask(self.board)

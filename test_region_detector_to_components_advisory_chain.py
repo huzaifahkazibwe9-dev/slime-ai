@@ -44,8 +44,9 @@ class RegionDetectorToComponentsAdvisoryChainTests(unittest.TestCase):
         # No verification or gameplay flags on regions
         for r in regions:
             self.assertNotIn("verified", r)
-            self.assertNotIn("gameplay_verified", r)
-            self.assertNotIn("game_taps_enabled", r)
+            self.assertFalse(r.get("gameplay_verified"))
+            self.assertFalse(r.get("game_taps_enabled"))
+            self.assertFalse(r.get("live_execution_allowed"))
 
         # Colour components (treat cyan as a colour; find_components accepts it)
         components = find_components(self.board)
