@@ -33,6 +33,9 @@ def load_capture_config(path):
         "panel_bounds": bounds,
         "capture_session_id": session,
         "captured_at": captured_at,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
 
 

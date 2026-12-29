@@ -88,10 +88,10 @@ class CapturePipelineAdditionalEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result["panel_bounds"], original["panel_bounds"])
         self.assertEqual(result["capture_session_id"], original["capture_session_id"])
         self.assertEqual(result["captured_at"], original["captured_at"])
-        # Advisory only: no gameplay verification or tap flags are set by this loader.
-        self.assertNotIn("gameplay_verified", result)
-        self.assertNotIn("game_taps_enabled", result)
-        self.assertNotIn("live_execution_allowed", result)
+        # Advisory only: explicit safety flags are present and false.
+        self.assertIs(result["gameplay_verified"], False)
+        self.assertIs(result["game_taps_enabled"], False)
+        self.assertIs(result["live_execution_allowed"], False)
 
     def test_run_capture_pipeline_rejects_malformed_config_before_subprocess(self):
         with tempfile.TemporaryDirectory() as directory:
