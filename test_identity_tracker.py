@@ -182,3 +182,51 @@ class IdentityTrackerValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class IdentityTrackerReportTests(unittest.TestCase):
+    def setUp(self):
+        self.shooters = {
+            "top_1": {"id": "top_1"},
+            "top_2": {"id": "top_2"},
+        }
+        self.positions = {
+            "top_1": {"id": "top_1"},
+            "top_2": {"id": "top_2"},
+        }
+
+    def _obs(self, frame_id="f1", position_id="top_1", shooter_id="top_1",
+             verified=True):
+        return {
+            "frame_id": frame_id,
+            "position_id": position_id,
+            "shooter_id": shooter_id,
+            "verified": verified,
+        }
+
+    def test_report_valid_observations_includes_safety_flags(self):
+        from identity_tracker import validate_observations_report
+        report = validate_observations_report(
+            [self._obs()], self.shooters, self.positions
+        )
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["errors"], [])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_invalid_observations_includes_safety_flags(self):
+        from identity_tracker import validate_observations_report
+        report = validate_observations_report(
+            [self._obs(verified=False)], self.shooters, self.positions
+        )
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("unverified" in e for e in report["errors"]))
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_type_error_path_still_raises(self):
+        from identity_tracker import validate_observations_report
+        with self.assertRaises(TypeError):
+            validate_observations_report("not a list", self.shooters, self.positions)

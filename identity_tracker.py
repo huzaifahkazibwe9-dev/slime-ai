@@ -99,6 +99,23 @@ def validate_observations(observations, shooters=None, positions=None):
     return errors
 
 
+
+def validate_observations_report(observations, shooters=None, positions=None):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_observations without changing its existing list-of-errors contract.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    """
+    errors = validate_observations(observations, shooters, positions)
+    return {
+        "ok": not errors,
+        "errors": errors,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
+
 def run_tests():
     shooters, positions = load_reference_data()
 
