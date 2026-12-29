@@ -41,15 +41,22 @@ class ValidateObservationReportTests(unittest.TestCase):
         self.assertIn("not confirmed", report["message"])
         self.assertFalse(report["game_taps_enabled"])
 
-    def test_typeerror_is_raised_and_not_swallowed(self):
-        with self.assertRaises(TypeError):
-            validate_observation_report(
-                "", "up", [10, 20], 40, 39, True
-            )
-        with self.assertRaises(TypeError):
-            validate_observation_report(
-                "bottom_1", "up", [10, 20], True, 39, True  # bool rejected
-            )
+    def test_typeerror_is_surfaced_as_ok_false(self):
+        report = validate_observation_report(
+            "", "up", [10, 20], 40, 39, True
+        )
+        self.assertFalse(report["ok"])
+        self.assertIn("position_id", report["message"])
+        self.assertIs(report["game_taps_enabled"], False)
+        self.assertIs(report["live_execution_allowed"], False)
+        self.assertIs(report["gameplay_verified"], False)
+
+        report = validate_observation_report(
+            "bottom_1", "up", [10, 20], True, 39, True  # bool rejected
+        )
+        self.assertFalse(report["ok"])
+        self.assertIn("integer", report["message"].lower())
+        self.assertIs(report["game_taps_enabled"], False)
 
     def test_wrapper_matches_underlying_contract(self):
         valid, message = validate_observation(

@@ -129,3 +129,34 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def audit_transition_report(before, after):
+    """Non-breaking advisory report wrapper around audit_transition.
+
+    Returns a dict containing ok, result (or None), error (or None), and
+    explicit fail-closed safety flags.
+    Wraps the existing dict contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying auditor are surfaced as ok=False.
+    """
+    try:
+        result = audit_transition(before, after)
+        return {
+            "ok": bool(result.get("valid", False)),
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

@@ -1,22 +1,29 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-29 (added firing_observation.validate_observation_report with safety flags)
+Last updated: 2026-12-29 (added board_transition_auditor.audit_transition_report with safety flags)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2741 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding firing_observation.validate_observation_report. Prior capture_provenance report wrappers, GameState.validate_report, conveyor_identity_matcher, identity_tracker, execution_engine safety flags, annotation_validator, ShotResult flags, storage_rule_audit, geometry_adapter, and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 2755 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding board_transition_auditor.audit_transition_report. Prior capture_provenance report wrappers, GameState.validate_report, conveyor_identity_matcher, identity_tracker, execution_engine safety flags, annotation_validator, ShotResult flags, storage_rule_audit, geometry_adapter, and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added non-breaking board_transition_auditor.audit_transition_report:**  
+- New function wraps existing audit_transition (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying auditor are surfaced as ok=False with the exception message.  
+- Unit tests cover valid removal, invalid addition/recolour, TypeError/ValueError paths, flag presence, and no input mutation.  
+- No change to existing transition logic or board mutation behaviour.  
+
+## Prior offline improvement
 **Added non-breaking firing_observation.validate_observation_report:**  
 - New function wraps existing validate_observation ((valid, message) contract unchanged) and returns a dict with ok, message, game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
 - TypeError/ValueError from the underlying validator are surfaced as ok=False with the exception message.  
 - Unit tests cover valid, invalid direction, unconfirmed, TypeError paths, and flag presence.  
-- No change to existing validation logic or human-label requirements.
+- No change to existing validation logic or human-label requirements.  
 
 ## Prior offline improvement
 **Added non-breaking report wrappers to capture_provenance:**  
