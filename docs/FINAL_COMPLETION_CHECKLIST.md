@@ -1,7 +1,7 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2790 tests, 0 failures, 17 skipped (2026-12-29 after adding shooter_loader.load_shooters_report and load_panel_slots_report with safety flags)
+Baseline: 2795 tests, 0 failures, 17 skipped (2026-12-29 after adding shooter_loader.load_shooters_report and load_panel_slots_report with safety flags)
 
 ## Done (offline-verifiable)
 

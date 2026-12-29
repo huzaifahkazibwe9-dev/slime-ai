@@ -80,3 +80,59 @@ def reconcile_simulated_ammo(initial_ammo, shots_used, reported_remaining):
         "game_taps_enabled": False,
         "live_execution_allowed": False,
     }
+
+
+def validate_ammo_observation_report(position_id, ammo, observations):
+    """Non-breaking advisory report wrapper around validate_ammo_observation.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict contract. Offline/advisory only.
+    """
+    try:
+        result = validate_ammo_observation(position_id, ammo, observations)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def reconcile_simulated_ammo_report(initial_ammo, shots_used, reported_remaining):
+    """Non-breaking advisory report wrapper around reconcile_simulated_ammo.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict contract. Offline/advisory only.
+    """
+    try:
+        result = reconcile_simulated_ammo(initial_ammo, shots_used, reported_remaining)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
