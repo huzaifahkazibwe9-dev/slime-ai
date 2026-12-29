@@ -41,11 +41,10 @@ class CalibrateShooterPanelAdvisoryChainTests(unittest.TestCase):
         self.assertIsInstance(result, dict)
         self.assertEqual(result["source_size"], [400, 300])
         self.assertTrue(self.output.is_file())
-        # No gameplay-related claims
-        self.assertFalse(result.get("game_taps_enabled", False))
-        self.assertFalse(result.get("gameplay_verified", False))
-        self.assertFalse(result.get("evidence_verified", False))
-
+        # Explicit advisory safety flags
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
         # Source not mutated
         self.assertEqual(self.source.read_bytes(), source_bytes)
 

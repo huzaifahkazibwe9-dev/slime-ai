@@ -66,6 +66,9 @@ def create_preview(source, output, step=100, max_width=1400):
         "scale": scale,
         "grid_step_source_pixels": step,
         "output": str(output),
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
 
 
@@ -92,6 +95,9 @@ def main():
     print("Saved:", result["output"])
     print("Read LEFT, TOP, RIGHT, BOTTOM from the source-pixel grid.")
     print("This preview does not infer or approve crop bounds.")
+    print("game_taps_enabled:", result["game_taps_enabled"])
+    print("live_execution_allowed:", result["live_execution_allowed"])
+    print("gameplay_verified:", result["gameplay_verified"])
 
 
 if __name__ == "__main__":
