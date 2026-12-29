@@ -2,6 +2,9 @@
 
 Branch: reliability-offline-hardening-2026-11  
 
+Baseline: 2739 tests, 0 failures, 17 skipped (2026-12-29 after adding firing_observation.validate_observation_report with safety flags)
+
+
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
