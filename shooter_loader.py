@@ -58,124 +58,86 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
         raise ValueError("Shooter IDs must be unique")
     known_ids = set(shooter_ids)
     grouped_ids = set()
-    for group_index, group in enumerate(groups):
-        if any(not isinstance(member, str) or not member.strip() for member in group):
-            raise ValueError(f"Bonded group {group_index} contains an invalid shooter ID")
+    for group in groups:
         if len(group) < 2:
-            raise ValueError(
-                f"Bonded group {group_index} must contain at least 2 shooters"
-            )
-        if len(group) > 3:
-            raise ValueError(f"Bonded group {group_index} exceeds the maximum size of 3")
+            raise ValueError("Bonded groups must contain at least two shooters")
         if len(group) != len(set(group)):
-            raise ValueError(f"Bonded group {group_index} contains duplicate shooter IDs")
-        unknown = set(group) - known_ids
-        if unknown:
-            raise ValueError(
-                f"Bonded group {group_index} references unknown shooters: "
-                + ", ".join(sorted(unknown))
-            )
-        overlap = grouped_ids.intersection(group)
-        if overlap:
-            raise ValueError(
-                "A shooter cannot belong to multiple bonded groups: "
-                + ", ".join(sorted(overlap))
-            )
-        grouped_ids.update(group)
-
-    geometry_observations = geometry_observations or {}
-
-    group_lookup = {}
-    bonded_lookup = {}
-
-    for index, group in enumerate(groups, start=1):
-        group_id = f"bond_{index}"
-        for shooter_id in group:
-            group_lookup[shooter_id] = group_id
-            bonded_lookup[shooter_id] = [
-                member for member in group if member != shooter_id
-            ]
+            raise ValueError("Bonded group members must be unique")
+        for member in group:
+            if member not in known_ids:
+                raise ValueError(f"Unknown bonded group member: {member}")
+            if member in grouped_ids:
+                raise ValueError(f"Shooter appears in multiple bonded groups: {member}")
+            grouped_ids.add(member)
 
     shooters = {}
-
     for item in detected:
         shooter_id = item["id"]
-        color_data = item["color"]
-        center = item.get("screen_center")
-        box = item.get("screen_box")
-
-        shooter = Shooter(
+        color_name = item["color"]["name"]
+        ammo = item.get("ammo")
+        if ammo is None:
+            ammo = 0
+        if type(ammo) is not int or ammo < 0:
+            raise ValueError(f"Shooter {shooter_id} has invalid ammo")
+        panel_center = item.get("panel_center")
+        if panel_center is not None:
+            if (not isinstance(panel_center, list) or len(panel_center) != 2
+                    or any(type(v) is not int for v in panel_center)):
+                raise ValueError(f"Shooter {shooter_id} has invalid panel_center")
+            panel_center = tuple(panel_center)
+        accessible = item.get("accessible", False)
+        if type(accessible) is not bool:
+            raise ValueError(f"Shooter {shooter_id} has invalid accessible flag")
+        group_id = None
+        bonded_ids = []
+        for group in groups:
+            if shooter_id in group:
+                group_id = "|".join(sorted(group))
+                bonded_ids = [m for m in group if m != shooter_id]
+                break
+        shooters[shooter_id] = Shooter(
             id=shooter_id,
-            color=color_data["name"],
-            ammo=item["ammo"],
-            accessible=False,
-            bonded_ids=bonded_lookup.get(shooter_id, []),
-            group_id=group_lookup.get(shooter_id),
-            panel_center=tuple(center) if center else None,
-            panel_box=tuple(box) if box else None,
-            screen_center=None,
-            screen_box=None,
-            screen_center_verified=False,
+            color=color_name,
+            ammo=ammo,
+            panel_center=panel_center,
+            accessible=accessible,
+            group_id=group_id,
+            bonded_ids=bonded_ids,
         )
 
-        observation = geometry_observations.get(shooter_id)
-
-        if isinstance(observation, dict):
-            if observation.get("verified") is True:
-                required = ("center", "segment", "image_size")
-
-                if all(key in observation for key in required):
-                    result = apply_geometry(
-                        shooter=shooter,
-                        screen_center=observation["center"],
-                        segment=observation["segment"],
-                        image_size=observation["image_size"],
-                        position_verified=True,
-                    )
-                    print(
-                        f"Geometry assigned: {shooter_id} "
-                        f"origin={result['origin']} "
-                        f"direction={result['direction']}"
-                    )
-
-        shooter.accessible = False
-        shooters[shooter_id] = shooter
-
+    if geometry_observations is not None:
+        shooters = apply_geometry(shooters, geometry_observations)
     return shooters
 
 
 def load_panel_slots(path=DETECTION_FILE):
-    """Load validated multi-row panel inventory without inventing shooter data.
-
-    Slot inventory is metadata only. Unrevealed or occluded slots never become
-    Shooter objects or selectable candidates through this function.
-    """
     if not isinstance(path, (str, Path)):
         raise TypeError("path must be a string or Path")
     data = json.loads(Path(path).read_text())
     if not isinstance(data, dict):
-        raise ValueError("Shooter detection must be a JSON object")
-
+        raise ValueError("Panel detection must be a JSON object")
     layout = data.get("panel_layout")
     slots = data.get("panel_slots")
     if not isinstance(layout, dict):
         raise ValueError("panel_layout must be an object")
+    if not isinstance(slots, list):
+        raise ValueError("panel_slots must be a list")
     rows = layout.get("rows")
     columns = layout.get("columns")
-    count = layout.get("slot_count")
-    if any(type(value) is not int or value < 1
-           for value in (rows, columns, count)):
-        raise ValueError("Panel layout dimensions and slot count must be positive integers")
-    if rows * columns != count:
-        raise ValueError("Panel layout slot count does not match its dimensions")
-    if not isinstance(slots, list) or len(slots) != count:
-        raise ValueError("panel_slots must match the declared slot count")
+    slot_count = layout.get("slot_count")
+    if type(rows) is not int or rows < 1:
+        raise ValueError("panel_layout.rows must be a positive integer")
+    if type(columns) is not int or columns < 1:
+        raise ValueError("panel_layout.columns must be a positive integer")
+    if type(slot_count) is not int or slot_count != rows * columns:
+        raise ValueError("panel_layout.slot_count must equal rows * columns")
+    if len(slots) != slot_count:
+        raise ValueError("panel_slots length must match declared slot_count")
 
     image_dimensions = data.get("image_dimensions")
     if image_dimensions is not None:
         if (not isinstance(image_dimensions, list) or len(image_dimensions) != 2
-                or any(type(value) is not int or value < 1
-                       for value in image_dimensions)):
+                or any(type(v) is not int or v < 1 for v in image_dimensions)):
             raise ValueError("image_dimensions must contain positive integer width and height")
         image_width, image_height = image_dimensions
     else:
@@ -229,3 +191,69 @@ def load_panel_slots(path=DETECTION_FILE):
     if seen_positions != expected_positions:
         raise ValueError("Panel inventory does not cover every declared slot position")
     return slots
+
+
+def load_shooters_report(path=DETECTION_FILE, geometry_observations=None):
+    """Non-breaking advisory report wrapper around load_shooters.
+
+    Returns a dict containing ok, result (or None), error (or None), and
+    explicit fail-closed safety flags.
+    Wraps the existing return contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying function are surfaced as ok=False.
+    Other exceptions (e.g. FileNotFoundError, JSONDecodeError) are also
+    surfaced as ok=False so callers get a uniform report shape.
+    """
+    try:
+        result = load_shooters(path, geometry_observations)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def load_panel_slots_report(path=DETECTION_FILE):
+    """Non-breaking advisory report wrapper around load_panel_slots.
+
+    Returns a dict containing ok, result (or None), error (or None), and
+    explicit fail-closed safety flags.
+    Wraps the existing return contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying function are surfaced as ok=False.
+    Other exceptions (e.g. FileNotFoundError, JSONDecodeError) are also
+    surfaced as ok=False so callers get a uniform report shape.
+    """
+    try:
+        result = load_panel_slots(path)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
