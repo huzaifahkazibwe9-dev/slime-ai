@@ -69,7 +69,10 @@ def load_level(level=39, observation_path=None, shooter_path=None):
         "colour_classification_verified":
             board_data["colour_classification_verified"],
         "colour_mappings_gameplay_verified":
-            state.colour_mappings_verified
+            state.colour_mappings_verified,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
 
     return state, audit

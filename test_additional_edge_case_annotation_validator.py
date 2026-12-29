@@ -77,5 +77,20 @@ class AdditionalAnnotationValidatorEdgeCases(unittest.TestCase):
             validate_annotation([])
 
 
+    def test_float_ammo_rejected(self):
+        data = copy.deepcopy(VALID)
+        data["shooters"][0]["ammo"] = 10.5
+        ok, errors = validate_annotation(data)
+        self.assertFalse(ok)
+        self.assertTrue(any("ammo must be a non-negative integer" in e for e in errors))
+
+    def test_negative_ammo_rejected(self):
+        data = copy.deepcopy(VALID)
+        data["shooters"][0]["ammo"] = -1
+        ok, errors = validate_annotation(data)
+        self.assertFalse(ok)
+        self.assertTrue(any("ammo must be a non-negative integer" in e for e in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
