@@ -156,3 +156,34 @@ def audit_file(source_path="data/vision_level39.json",
 
 if __name__ == "__main__":
     audit_file()
+
+
+def analyze_board_report(board):
+    """Non-breaking advisory report wrapper around analyze_board.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict contract. Offline/advisory only.
+    Does not mutate the input board.
+    """
+    try:
+        # Defensive copy to guarantee no mutation even if future changes occur
+        board_copy = [list(row) for row in board] if isinstance(board, list) else board
+        result = analyze_board(board_copy)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
