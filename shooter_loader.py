@@ -55,19 +55,24 @@ def load_shooters(path=DETECTION_FILE, geometry_observations=None):
             raise ValueError(f"Shooter entry {index} has an invalid colour")
     shooter_ids = [item["id"] for item in detected]
     if len(shooter_ids) != len(set(shooter_ids)):
-        raise ValueError("Duplicate shooter IDs are not allowed")
-
-    known = set(shooter_ids)
+        raise ValueError("Shooter IDs must be unique")
+    known_ids = set(shooter_ids)
     grouped_ids = set()
-    for group in groups:
+    for group_index, group in enumerate(groups):
+        if any(not isinstance(member, str) or not member.strip() for member in group):
+            raise ValueError(f"Bonded group {group_index} contains an invalid shooter ID")
         if len(group) < 2:
-            raise ValueError("A bonded group must contain at least two shooters")
+            raise ValueError(
+                f"Bonded group {group_index} must contain at least 2 shooters"
+            )
+        if len(group) > 3:
+            raise ValueError(f"Bonded group {group_index} exceeds the maximum size of 3")
         if len(group) != len(set(group)):
-            raise ValueError("Bonded group members must be unique")
-        unknown = [member for member in group if member not in known]
+            raise ValueError(f"Bonded group {group_index} contains duplicate shooter IDs")
+        unknown = set(group) - known_ids
         if unknown:
             raise ValueError(
-                "Bonded group references unknown shooters: "
+                f"Bonded group {group_index} references unknown shooters: "
                 + ", ".join(sorted(unknown))
             )
         overlap = grouped_ids.intersection(group)
@@ -155,28 +160,23 @@ def load_panel_slots(path=DETECTION_FILE):
     slots = data.get("panel_slots")
     if not isinstance(layout, dict):
         raise ValueError("panel_layout must be an object")
-    if not isinstance(slots, list):
-        raise ValueError("panel_slots must be a list")
-
     rows = layout.get("rows")
     columns = layout.get("columns")
-    slot_count = layout.get("slot_count")
-    if type(rows) is not int or rows < 1:
-        raise ValueError("panel_layout.rows must be a positive integer")
-    if type(columns) is not int or columns < 1:
-        raise ValueError("panel_layout.columns must be a positive integer")
-    if type(slot_count) is not int or slot_count != rows * columns:
-        raise ValueError("panel_layout.slot_count must equal rows * columns")
-    if len(slots) != slot_count:
-        raise ValueError("panel_slots length must match declared slot_count")
+    count = layout.get("slot_count")
+    if any(type(value) is not int or value < 1
+           for value in (rows, columns, count)):
+        raise ValueError("Panel layout dimensions and slot count must be positive integers")
+    if rows * columns != count:
+        raise ValueError("Panel layout slot count does not match its dimensions")
+    if not isinstance(slots, list) or len(slots) != count:
+        raise ValueError("panel_slots must match the declared slot count")
 
     image_dimensions = data.get("image_dimensions")
     if image_dimensions is not None:
         if (not isinstance(image_dimensions, list) or len(image_dimensions) != 2
-                or any(type(v) is not int or v < 1 for v in image_dimensions)):
-            raise ValueError(
-                "image_dimensions must contain positive integer width and height"
-            )
+                or any(type(value) is not int or value < 1
+                       for value in image_dimensions)):
+            raise ValueError("image_dimensions must contain positive integer width and height")
         image_width, image_height = image_dimensions
     else:
         image_width = image_height = None
@@ -211,9 +211,7 @@ def load_panel_slots(path=DETECTION_FILE):
             raise ValueError(f"Panel slot {slot_id} has an invalid status")
         if image_width is not None and not (
                 center[0] < image_width and center[1] < image_height):
-            raise ValueError(
-                f"Panel slot {slot_id} center is outside image dimensions"
-            )
+            raise ValueError(f"Panel slot {slot_id} center is outside image dimensions")
         if type(selectable) is not bool:
             raise ValueError(f"Panel slot {slot_id} has an invalid selectable flag")
         if status != "readable" and selectable:
