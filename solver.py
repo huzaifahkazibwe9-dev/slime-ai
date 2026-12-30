@@ -129,3 +129,33 @@ def test_simulator():
 
 if __name__ == "__main__":
     test_simulator()
+
+
+def simulate_shot_report(state, shooter_id):
+    """Non-breaking advisory report wrapper around simulate_shot.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError from the underlying function surfaces as ok=False.
+    No change to the existing ShotResult return contract on success.
+    Offline/advisory only. The wrapper itself does not add mutation; any
+    mutation is exactly that of simulate_shot on a successful removal.
+    """
+    try:
+        result = simulate_shot(state, shooter_id)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

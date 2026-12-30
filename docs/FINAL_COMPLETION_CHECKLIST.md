@@ -1,12 +1,12 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2900 tests, 0 failures, 17 skipped (2026-12-30 after adding bonded_group_simulator.simulate_bonded_group_report)
+Baseline: 2908 tests, 0 failures, 17 skipped (2026-12-30 after adding solver.simulate_shot_report)
 
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
-- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including bonded_group_simulator.simulate_bonded_group_report, planning_gate.evaluate_planning_report, edge_confidence.analyze_board_report, rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report, geometry_validation.validate_calibration_report and earlier wrappers
+- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including solver.simulate_shot_report, bonded_group_simulator.simulate_bonded_group_report, planning_gate.evaluate_planning_report, edge_confidence.analyze_board_report, rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report, geometry_validation.validate_calibration_report and earlier wrappers
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Corrupted / truncated / zero-byte image rejection in screenshot_ingestor (fail-closed)
 - [x] Unit test suite runs cleanly on public data
