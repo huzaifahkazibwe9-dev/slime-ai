@@ -300,3 +300,44 @@ def simulate_dynamic_multi_batch(
             "No screenshot observations or live game actions are performed.",
         ],
     }
+
+
+def simulate_dynamic_multi_batch_report(
+    state,
+    batches,
+    config=None,
+    allow_storage_reactivation=False,
+    accessibility_resolver=None,
+):
+    """Non-breaking advisory report wrapper around simulate_dynamic_multi_batch.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = simulate_dynamic_multi_batch(
+            state,
+            batches,
+            config=config,
+            allow_storage_reactivation=allow_storage_reactivation,
+            accessibility_resolver=accessibility_resolver,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

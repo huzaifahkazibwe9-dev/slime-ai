@@ -1,5 +1,24 @@
 # STATUS.md
 ## Latest offline improvement
+**Added non-breaking dynamic_multi_batch.simulate_dynamic_multi_batch_report:**
+- New function wraps existing simulate_dynamic_multi_batch (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (10) cover valid synthetic multi-batch success, TypeError paths (non-GameState, non-list batches, bad config, bad allow_storage_reactivation, bad resolver), ValueError path (invalid empty-board GameState), empty batches success, reactivation incomplete path (ok=True with status), flag presence on success and error, and no input mutation.
+- No change to existing dynamic multi-batch simulation logic or verification flags.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added dynamic_multi_batch.simulate_dynamic_multi_batch_report; prior shooter_order_planner.plan_orders_report with safety flags)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3025 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding dynamic_multi_batch.simulate_dynamic_multi_batch_report. Prior shooter_order_planner.plan_orders_report, palette_calibration.calibrate_palette_report and earlier report wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+# STATUS.md
+## Latest offline improvement
 **Added non-breaking shooter_order_planner.plan_orders_report:**
 - New function wraps existing plan_orders (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
