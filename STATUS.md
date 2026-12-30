@@ -1,1 +1,95 @@
-PLACEHOLDER
+# STATUS.md
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-30 (added firing_simulator.simulate_report with safety flags)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 2920 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding firing_simulator.simulate_report. Prior planning_gate.evaluate_planning_report and earlier report wrappers remain intact. Prior readiness_coordinator.assess_report and earlier report wrappers remain intact. Prior observation_region_audit.audit_observation_report, Prior rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report and earlier report wrappers remain intact. Prior reachability_auditor.audit_report, geometry_validation.validate_calibration_report, evidence_coordinator.audit_transition_report, region_lane_mapper.map_lane_regions_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
+**Added non-breaking firing_simulator.simulate_report:**
+- New function wraps existing simulate (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (12) cover valid synthetic matching shot, TypeError paths (non-list board, bad direction/lane/ammo/colour types), ValueError paths (unknown direction, out-of-range lane, negative ammo, empty colour), flag presence on success and error, and no input mutation on error paths.
+- No change to existing firing simulation logic or verification flags.
+
+**Added non-breaking solver.simulate_shot_report:**  
+- New function wraps existing simulate_shot (ShotResult contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError from the underlying function is surfaced as ok=False with the exception message.  
+- Unit tests (8) cover valid synthetic matching shot, TypeError paths (non-GameState, bad/empty shooter_id), unknown-shooter and no-ammo success paths (ok=True with ShotResult), flag presence on success and error, and no input mutation on error paths.  
+- No change to existing shot simulation logic or verification flags.
+
+**Added non-breaking bonded_group_simulator.simulate_bonded_group_report:**  
+- New function wraps existing simulate_bonded_group (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (5) cover valid synthetic bonded group, TypeError paths (non-GameState, bad shooter_id, bad consume_state), ValueError path (unknown shooter), not-selectable success path, flag presence on success and error, and no input mutation.  
+- No change to existing bonded group simulation logic or verification flags.
+
+**Added non-breaking planning_gate.evaluate_planning_report:**  
+- New function wraps existing evaluate_planning (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (7) cover valid synthetic minimal report, TypeError paths (non-dict report, bad candidate, bad calibration), None optionals allowed, flag presence on success and error, and no input mutation.  
+- No change to existing planning evaluation logic or verification flags.
+
+**Added non-breaking powerups.describe_power_up_use_report:**  
+- New function wraps existing describe_power_up_use (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (9) cover valid synthetic power-up uses (extra_tray, magic_glove, angel_slime), TypeError paths (non-string name, bad selected_colour), unknown power-up (returns dict), unobserved slots, flag presence on success and error, and no input mutation.  
+- No change to existing power-up description logic or verification flags.
+
+**Added non-breaking readiness_coordinator.assess_report:**  
+- New function wraps existing assess (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (8) cover valid synthetic GameState, TypeError paths (non-GameState, non-dict args), flag presence on success and error, and no input mutation.  
+- No change to existing readiness assessment logic or verification flags.  
+
+**Added non-breaking edge_confidence.analyze_board_report:**  
+- New function wraps existing analyze_board (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (7) cover valid synthetic board, TypeError paths (non-list, non-list row), ValueError paths (empty, ragged), flag presence on success and error, and no input mutation.  
+- No change to existing edge confidence logic or verification flags.  
+
+**Added non-breaking observation_region_audit.audit_observation_report:**  
+- New function wraps existing audit_observation (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (5) cover valid synthetic observation, TypeError paths, ValueError path (colour count mismatch), flag presence, and no input mutation.  
+- No change to existing region audit logic or verification flags.  
+
+**Added non-breaking rgb_transition_audit.audit_rgb_report:**  
+- New function wraps existing audit_rgb (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (7) cover valid synthetic unchanged and interior-change boards, TypeError paths, ValueError paths (mismatched dimensions, invalid threshold), flag presence, and no input mutation.  
+- No change to existing RGB transition audit logic or verification flags.  
+
+**Added non-breaking reachability_auditor.audit_report:**  
+- New function wraps existing audit (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests cover fail-closed TypeError/ValueError paths, flag presence on error, and no input mutation.  
+- No change to existing reachability audit logic or verification flags.  
+
+**Added non-breaking geometry_validation.validate_calibration_report:**  
+- New function wraps existing validate_calibration (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests cover valid synthetic calibration (8 shooters matching EXPECTED), TypeError paths (non-dict, malformed image_size, non-list shooters), ValueError paths (unconfirmed, non-positive sizes), empty shooters, flag presence, and no input mutation.  
+- No change to existing geometry validation logic or verification flags.  
+
+## Safety
+- GAME_TAPS_ENABLED remains False.
+- No gameplay taps, live automation, or purchases enabled.
+- No device results or human-reviewed labels fabricated.
+
+## Scope
+
+Offline structural integrity, fail-closed input validation, and advisory simulation only.  
+Does not establish live-game colour accuracy, conveyor mechanics, shooter identity, or Android/Termux readiness.
+
+## Blockers
+
+- Private evidence fixtures for Level 39 and conveyor observations.
+- Human-reviewed labels for shooter identity, colour, ammunition, and bonded groups.
+- Device-side screenshots, timings, and failure modes.
