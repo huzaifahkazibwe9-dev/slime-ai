@@ -154,3 +154,38 @@ def describe_power_up_use(name, *, selected_colour=None, board_circle=None,
     effect = POWER_UPS[name]["effect"]
     return {"eligible": True, "effect": effect,
             "selected_colour": selected_colour, **flags}
+
+
+def describe_power_up_use_report(name, *, selected_colour=None, board_circle=None,
+                                 extra_slots=None):
+    """Non-breaking advisory report wrapper around describe_power_up_use.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = describe_power_up_use(
+            name,
+            selected_colour=selected_colour,
+            board_circle=board_circle,
+            extra_slots=extra_slots,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
