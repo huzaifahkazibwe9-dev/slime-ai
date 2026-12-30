@@ -483,5 +483,35 @@ def main():
     print("Gameplay actions performed: NO")
 
 
+
+def simulate_sequence_report(original_board, shooters):
+    """Non-breaking advisory report wrapper around simulate_sequence.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing simulate_sequence return contract
+    on success. Offline/advisory only. Does not mutate inputs.
+    """
+    try:
+        result = simulate_sequence(original_board, shooters)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 if __name__ == "__main__":
     main()
