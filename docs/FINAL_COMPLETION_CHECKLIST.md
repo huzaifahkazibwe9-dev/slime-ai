@@ -1,7 +1,7 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2844 tests, 0 failures, 17 skipped (2026-12-30 after adding geometry_validation.validate_calibration_report with safety flags)
+Baseline: 2848 tests, 0 failures, 17 skipped (2026-12-30 after adding geometry_validation.validate_calibration_report and fixing evidence_coordinator.audit_transition_report)
 
 ## Done (offline-verifiable)
 
