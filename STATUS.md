@@ -1,5 +1,12 @@
 # STATUS.md
 ## Latest offline improvement
+**Added non-breaking shooter_order_planner.plan_orders_report:**
+- New function wraps existing plan_orders (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (8) cover valid synthetic board+shooters success, TypeError paths (non-list board, non-list shooters), ValueError paths (empty shooters, bad capacity, too many shooters), flag presence on success and error, and no input mutation.
+- No change to existing planning logic or verification flags.
+
+
 **Added non-breaking palette_calibration.calibrate_palette_report:**
 - New function wraps existing calibrate_palette (list-of-reports contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
@@ -7,17 +14,24 @@
 - No change to existing palette calibration logic or verification flags.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-30 (added palette_calibration.calibrate_palette_report with safety flags)
+Last updated: 2026-12-31 (added shooter_order_planner.plan_orders_report; prior palette_calibration.calibrate_palette_report with safety flags)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3007 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding palette_calibration.calibrate_palette_report. Prior planner.plan_next_move_report, powerup_planner.evaluate_powerup_candidates_report, multi_batch_candidate_planner.plan_multi_batch_candidates_report, evolving_board_planner.plan_evolving_board_report, conveyor_simulator.create_simulator_report and earlier report wrappers remain intact. Prior planning_gate.evaluate_planning_report and earlier report wrappers remain intact. Prior readiness_coordinator.assess_report and earlier report wrappers remain intact. Prior observation_region_audit.audit_observation_report, Prior rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report and earlier report wrappers remain intact. Prior reachability_auditor.audit_report, geometry_validation.validate_calibration_report, evidence_coordinator.audit_transition_report, region_lane_mapper.map_lane_regions_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 3015 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding shooter_order_planner.plan_orders_report. Prior palette_calibration.calibrate_palette_report, planner.plan_next_move_report, powerup_planner.evaluate_powerup_candidates_report, multi_batch_candidate_planner.plan_multi_batch_candidates_report, evolving_board_planner.plan_evolving_board_report, conveyor_simulator.create_simulator_report and earlier report wrappers remain intact. Prior planning_gate.evaluate_planning_report and earlier report wrappers remain intact. Prior readiness_coordinator.assess_report and earlier report wrappers remain intact. Prior observation_region_audit.audit_observation_report, Prior rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report and earlier report wrappers remain intact. Prior reachability_auditor.audit_report, geometry_validation.validate_calibration_report, evidence_coordinator.audit_transition_report, region_lane_mapper.map_lane_regions_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added non-breaking shooter_order_planner.plan_orders_report:**
+- New function wraps existing plan_orders (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (8) cover valid synthetic board+shooters success, TypeError paths (non-list board, non-list shooters), ValueError paths (empty shooters, bad capacity, too many shooters), flag presence on success and error, and no input mutation.
+- No change to existing planning logic or verification flags.
+
+
 **Added non-breaking powerup_planner.evaluate_powerup_candidates_report:**
 - New function wraps existing evaluate_powerup_candidates (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
@@ -39,6 +53,13 @@ Last updated: 2026-12-30 (added powerup_planner.evaluate_powerup_candidates_repo
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added non-breaking shooter_order_planner.plan_orders_report:**
+- New function wraps existing plan_orders (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (8) cover valid synthetic board+shooters success, TypeError paths (non-list board, non-list shooters), ValueError paths (empty shooters, bad capacity, too many shooters), flag presence on success and error, and no input mutation.
+- No change to existing planning logic or verification flags.
+
+
 **Added non-breaking multi_batch_planner.simulate_batch_schedule_report:**
 - New function wraps existing simulate_batch_schedule (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
@@ -46,6 +67,13 @@ Last updated: 2026-12-30 (added powerup_planner.evaluate_powerup_candidates_repo
 - No change to existing multi-batch scheduling logic or verification flags.
 
 ## Latest offline improvement
+**Added non-breaking shooter_order_planner.plan_orders_report:**
+- New function wraps existing plan_orders (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (8) cover valid synthetic board+shooters success, TypeError paths (non-list board, non-list shooters), ValueError paths (empty shooters, bad capacity, too many shooters), flag presence on success and error, and no input mutation.
+- No change to existing planning logic or verification flags.
+
+
 **Added non-breaking capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule_report:**
 - New function wraps existing plan_capacity_aware_evolving_schedule (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
@@ -71,6 +99,13 @@ Last updated: 2026-12-30 (added powerup_planner.evaluate_powerup_candidates_repo
 - No change to existing sequential simulation logic or verification flags.
 
 ## Latest offline improvement
+**Added non-breaking shooter_order_planner.plan_orders_report:**
+- New function wraps existing plan_orders (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (8) cover valid synthetic board+shooters success, TypeError paths (non-list board, non-list shooters), ValueError paths (empty shooters, bad capacity, too many shooters), flag presence on success and error, and no input mutation.
+- No change to existing planning logic or verification flags.
+
+
 **Added non-breaking capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule_report:**
 - New function wraps existing plan_capacity_aware_evolving_schedule (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.

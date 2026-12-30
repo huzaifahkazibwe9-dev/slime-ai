@@ -390,3 +390,32 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def plan_orders_report(board, shooters, conveyor_capacity=DEFAULT_CONVEYOR_CAPACITY):
+    """Non-breaking advisory report wrapper around plan_orders.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_orders(board, shooters, conveyor_capacity)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

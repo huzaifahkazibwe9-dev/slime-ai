@@ -2,9 +2,9 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2026-12-30, after adding palette_calibration.calibrate_palette_report)
+## Current baseline (2026-12-31, after adding shooter_order_planner.plan_orders_report)
 
-- Full unit suite: 3007 tests, 0 failures, 17 skipped.
+- Full unit suite: 3015 tests, 0 failures, 17 skipped.
 - GAME_TAPS_ENABLED remains False across all modules.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
