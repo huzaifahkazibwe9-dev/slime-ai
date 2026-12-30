@@ -216,3 +216,84 @@ class Build11AFTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class MultiBatchCandidateReportTests(unittest.TestCase):
+    def test_report_valid_synthetic_success(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            report = planner.plan_multi_batch_candidates_report(state)
+        self.assertTrue(report["ok"])
+        self.assertIsNone(report["error"])
+        self.assertIn("status", report["result"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_type_error_on_non_gamestate(self):
+        report = planner.plan_multi_batch_candidates_report("not-a-state")
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("GameState", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_type_error_on_bad_max_candidates(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            report = planner.plan_multi_batch_candidates_report(state, max_candidates=True)
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("positive integer", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_report_value_error_on_non_positive_max_candidates(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            report = planner.plan_multi_batch_candidates_report(state, max_candidates=0)
+        self.assertFalse(report["ok"])
+        self.assertIn("positive integer", report["error"])
+        self.assertFalse(report["live_execution_allowed"])
+
+    def test_report_type_error_on_bad_config(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            report = planner.plan_multi_batch_candidates_report(state, config="bad")
+        self.assertFalse(report["ok"])
+        self.assertIn("SimulatorConfig", report["error"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_empty_or_no_groups_success(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            report = planner.plan_multi_batch_candidates_report(state)
+        self.assertTrue(report["ok"])
+        self.assertIsNone(report["error"])
+        self.assertEqual(report["result"]["status"], "NO_ACCESSIBLE_GROUPS")
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_no_input_mutation(self):
+        state = GameState([[None]])
+        original_board = [list(row) for row in state.board]
+        with patch.object(GameState, "validate", return_value=[]):
+            report = planner.plan_multi_batch_candidates_report("bad")
+        self.assertFalse(report["ok"])
+        self.assertEqual(state.board, original_board)
+        report = planner.plan_multi_batch_candidates_report(state, max_candidates=-1)
+        self.assertFalse(report["ok"])
+        self.assertEqual(state.board, original_board)
+
+    def test_report_flags_on_success_and_error(self):
+        state = GameState([[None]])
+        with patch.object(GameState, "validate", return_value=[]):
+            good = planner.plan_multi_batch_candidates_report(state)
+        bad = planner.plan_multi_batch_candidates_report(None)
+        for report in (good, bad):
+            self.assertIn("game_taps_enabled", report)
+            self.assertIn("live_execution_allowed", report)
+            self.assertIn("gameplay_verified", report)
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_verified"])
