@@ -1,12 +1,12 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2830 tests, 0 failures, 17 skipped (2026-12-30 after adding region_lane_mapper.map_lane_regions_report with safety flags)
+Baseline: 2837 tests, 0 failures, 17 skipped (2026-12-30 after adding color_components.find_components_report with safety flags)
 
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
-- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report and color_topology.analyze_board_report
+- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including color_components.find_components_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report and color_topology.analyze_board_report
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Corrupted / truncated / zero-byte image rejection in screenshot_ingestor (fail-closed)
 - [x] Unit test suite runs cleanly on public data
