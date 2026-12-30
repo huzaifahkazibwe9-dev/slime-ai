@@ -312,3 +312,93 @@ class PowerUpPlannerAdditionalEdgeCaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PowerUpPlannerReportTests(unittest.TestCase):
+    def setUp(self):
+        self.state = GameState(board=[
+            ["red", "red", "blue"],
+            ["red", None, "green"],
+            ["blue", "blue", "blue"],
+        ])
+        self.inventory = PowerUpInventory(
+            gold=100,
+            prices={name: 10 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+            charges={name: 1 for name in (
+                "extra_tray", "magic_glove", "angel_slime", "dragon_roar"
+            )},
+        )
+
+    def test_report_valid_synthetic_success(self):
+        from powerup_planner import evaluate_powerup_candidates_report
+        report = evaluate_powerup_candidates_report(self.state, self.inventory)
+        self.assertTrue(report["ok"])
+        self.assertIsNone(report["error"])
+        self.assertIsNotNone(report["result"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+        self.assertTrue(report["result"]["eligible"])
+
+    def test_report_type_error_on_non_gamestate(self):
+        from powerup_planner import evaluate_powerup_candidates_report
+        report = evaluate_powerup_candidates_report("not-a-state", self.inventory)
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("GameState", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_type_error_on_non_inventory(self):
+        from powerup_planner import evaluate_powerup_candidates_report
+        report = evaluate_powerup_candidates_report(self.state, "not-inventory")
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("PowerUpInventory", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_report_type_error_on_bad_hidden_circles(self):
+        from powerup_planner import evaluate_powerup_candidates_report
+        report = evaluate_powerup_candidates_report(
+            self.state, self.inventory, hidden_board_circles="not-a-list"
+        )
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("list", report["error"])
+
+    def test_report_type_error_on_bad_extra_slots(self):
+        from powerup_planner import evaluate_powerup_candidates_report
+        report = evaluate_powerup_candidates_report(
+            self.state, self.inventory, observed_extra_slots="not-int"
+        )
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("int", report["error"])
+
+    def test_report_does_not_mutate_inputs(self):
+        from powerup_planner import evaluate_powerup_candidates_report
+        state_copy = deepcopy(self.state)
+        inv_copy = deepcopy(self.inventory)
+        report = evaluate_powerup_candidates_report(self.state, self.inventory)
+        self.assertTrue(report["ok"])
+        self.assertEqual(self.state.board, state_copy.board)
+        self.assertEqual(self.inventory.gold, inv_copy.gold)
+        # Error path also does not mutate
+        report_err = evaluate_powerup_candidates_report("bad", self.inventory)
+        self.assertFalse(report_err["ok"])
+        self.assertEqual(self.inventory.gold, inv_copy.gold)
+
+    def test_report_flags_present_on_error_and_success(self):
+        from powerup_planner import evaluate_powerup_candidates_report
+        success = evaluate_powerup_candidates_report(self.state, self.inventory)
+        error = evaluate_powerup_candidates_report(None, None)
+        for report in (success, error):
+            self.assertIn("game_taps_enabled", report)
+            self.assertIn("live_execution_allowed", report)
+            self.assertIn("gameplay_verified", report)
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_verified"])

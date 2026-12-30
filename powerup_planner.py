@@ -273,3 +273,38 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
         "game_taps_enabled": False,
         "live_execution_allowed": False,
     }
+
+
+def evaluate_powerup_candidates_report(state, inventory, *, hidden_board_circles=None,
+                                       observed_extra_slots=None):
+    """Non-breaking advisory report wrapper around evaluate_powerup_candidates.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = evaluate_powerup_candidates(
+            state,
+            inventory,
+            hidden_board_circles=hidden_board_circles,
+            observed_extra_slots=observed_extra_slots,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
