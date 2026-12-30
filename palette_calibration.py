@@ -118,3 +118,32 @@ def run_from_files(vision_path="data/vision_level39.json", shooter_path="data/sh
 
 if __name__ == "__main__":
     run_from_files()
+
+
+def calibrate_palette_report(board, rgb, shooters):
+    """Non-breaking advisory report wrapper around calibrate_palette.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract (list of reports).
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = calibrate_palette(board, rgb, shooters)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
