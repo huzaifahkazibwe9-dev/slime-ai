@@ -1,17 +1,23 @@
 # STATUS.md
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-12-30 (added edge_confidence.analyze_board_report with safety flags)
+Last updated: 2026-12-30 (added readiness_coordinator.assess_report with safety flags)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2871 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding edge_confidence.analyze_board_report. Prior observation_region_audit.audit_observation_report, Prior rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report and earlier report wrappers remain intact. Prior reachability_auditor.audit_report, geometry_validation.validate_calibration_report, evidence_coordinator.audit_transition_report, region_lane_mapper.map_lane_regions_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 2879 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding readiness_coordinator.assess_report. Prior observation_region_audit.audit_observation_report, Prior rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report and earlier report wrappers remain intact. Prior reachability_auditor.audit_report, geometry_validation.validate_calibration_report, evidence_coordinator.audit_transition_report, region_lane_mapper.map_lane_regions_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Latest offline improvement
+**Added non-breaking readiness_coordinator.assess_report:**  
+- New function wraps existing assess (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
+- Unit tests (8) cover valid synthetic GameState, TypeError paths (non-GameState, non-dict args), flag presence on success and error, and no input mutation.  
+- No change to existing readiness assessment logic or verification flags.  
+
 **Added non-breaking edge_confidence.analyze_board_report:**  
 - New function wraps existing analyze_board (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.  
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.  
