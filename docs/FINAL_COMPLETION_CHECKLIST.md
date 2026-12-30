@@ -1,12 +1,12 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2864 tests, 0 failures, 17 skipped (2026-12-30 after adding observation_region_audit.audit_observation_report)
+Baseline: 2871 tests, 0 failures, 17 skipped (2026-12-30 after adding edge_confidence.analyze_board_report)
 
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
-- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including observation_region_audit.audit_observation_report, rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report, geometry_validation.validate_calibration_report and earlier wrappers
+- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including edge_confidence.analyze_board_report, rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report, geometry_validation.validate_calibration_report and earlier wrappers
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Corrupted / truncated / zero-byte image rejection in screenshot_ingestor (fail-closed)
 - [x] Unit test suite runs cleanly on public data
