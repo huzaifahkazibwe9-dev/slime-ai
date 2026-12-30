@@ -251,3 +251,48 @@ def plan_capacity_aware_evolving_schedule(
             "A complete simulation is not proof of a completed live game level.",
         ],
     }
+
+
+def plan_capacity_aware_evolving_schedule_report(
+    state,
+    accessibility_resolver=None,
+    config=None,
+    max_nodes=500,
+    beam_width=40,
+    max_depth=None,
+    board_plan=None,
+):
+    """Non-breaking advisory report wrapper around plan_capacity_aware_evolving_schedule.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_capacity_aware_evolving_schedule(
+            state,
+            accessibility_resolver=accessibility_resolver,
+            config=config,
+            max_nodes=max_nodes,
+            beam_width=beam_width,
+            max_depth=max_depth,
+            board_plan=board_plan,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
