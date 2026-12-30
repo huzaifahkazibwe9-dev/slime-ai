@@ -285,3 +285,44 @@ if __name__ == "__main__":
     print("Planning gameplay verified:", bool(planning and planning.get("gameplay_verified") is True))
     print("Recommended group:", result)
     print("Game taps enabled: False")
+
+
+def plan_next_move_report(
+    state,
+    planning_report=None,
+    identity_audit=None,
+    candidate_report=None,
+    snapshot_report=None,
+):
+    """Non-breaking advisory report wrapper around plan_next_move.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract (tuple or None).
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_next_move(
+            state,
+            planning_report=planning_report,
+            identity_audit=identity_audit,
+            candidate_report=candidate_report,
+            snapshot_report=snapshot_report,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

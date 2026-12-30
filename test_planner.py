@@ -1,6 +1,6 @@
 import unittest
 from game_state import GameState, Shooter
-from planner import plan_next_move
+from planner import plan_next_move, plan_next_move_report
 
 
 def make_state():
@@ -295,3 +295,74 @@ class PlanNextMoveTypeValidationTests(unittest.TestCase):
                 snapshot_report=None,
             )
         )
+
+
+class PlanNextMoveReportTests(unittest.TestCase):
+    def test_valid_synthetic_returns_ok_with_group(self):
+        planning, identity, candidates, snapshot = make_evidence()
+        report = plan_next_move_report(
+            make_state(),
+            planning_report=planning,
+            identity_audit=identity,
+            candidate_report=candidates,
+            snapshot_report=snapshot,
+        )
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["result"], ("A", "B"))
+        self.assertIsNone(report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_valid_incomplete_evidence_returns_ok_none(self):
+        report = plan_next_move_report(make_state())
+        self.assertTrue(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIsNone(report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_typeerror_on_non_gamestate_surfaces_as_ok_false(self):
+        report = plan_next_move_report(None)
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIsNotNone(report["error"])
+        self.assertIn("GameState", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_typeerror_on_bad_report_type_surfaces_as_ok_false(self):
+        state = make_state()
+        report = plan_next_move_report(state, planning_report="not-a-dict")
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("planning_report", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_flags_present_on_error_and_success(self):
+        for bad in (None, {"board": []}, "bad"):
+            report = plan_next_move_report(bad)
+            self.assertIn("game_taps_enabled", report)
+            self.assertIn("live_execution_allowed", report)
+            self.assertIn("gameplay_verified", report)
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_verified"])
+
+    def test_does_not_mutate_inputs(self):
+        state = make_state()
+        original_board = [row[:] for row in state.board]
+        original_snapshot = state.snapshot_id
+        planning, identity, candidates, snapshot = make_evidence()
+        planning_copy = dict(planning)
+        report = plan_next_move_report(
+            state,
+            planning_report=planning,
+            identity_audit=identity,
+            candidate_report=candidates,
+            snapshot_report=snapshot,
+        )
+        self.assertTrue(report["ok"])
+        self.assertEqual(state.board, original_board)
+        self.assertEqual(state.snapshot_id, original_snapshot)
+        self.assertEqual(planning, planning_copy)
