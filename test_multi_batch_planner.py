@@ -1,5 +1,5 @@
 import unittest
-from multi_batch_planner import simulate_batch_schedule
+from multi_batch_planner import simulate_batch_schedule, simulate_batch_schedule_report
 from conveyor_simulator import SimulatorConfig
 
 
@@ -160,3 +160,93 @@ class MultiBatchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class MultiBatchReportTests(unittest.TestCase):
+    def test_report_valid_synthetic_success(self):
+        records = [
+            {"id": "A", "group_id": "A", "ammo": 1},
+            {"id": "B", "group_id": "B", "ammo": 1},
+        ]
+        batches = [
+            {"groups": ["A"], "shots": {"A": 1}},
+            {"groups": ["B"], "shots": {"B": 1}},
+        ]
+        report = simulate_batch_schedule_report(
+            records, batches,
+            config=SimulatorConfig(conveyor_capacity=1, ticks_per_lap=4),
+        )
+        self.assertTrue(report["ok"])
+        self.assertIsNone(report["error"])
+        self.assertTrue(report["result"]["schedule_valid"])
+        self.assertEqual(report["result"]["batches_completed"], 2)
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_type_error_on_bad_records(self):
+        report = simulate_batch_schedule_report("not-a-list", [])
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("list", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_type_error_on_bad_batches(self):
+        report = simulate_batch_schedule_report([], "not-a-list")
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("list", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_report_type_error_on_bad_storage(self):
+        report = simulate_batch_schedule_report([], [], storage_occupied=-1)
+        self.assertFalse(report["ok"])
+        self.assertIn("non-negative", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_report_type_error_on_bad_config(self):
+        report = simulate_batch_schedule_report([], [], config="bad")
+        self.assertFalse(report["ok"])
+        self.assertIn("SimulatorConfig", report["error"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_value_error_on_bad_id(self):
+        report = simulate_batch_schedule_report([{"id": ""}], [])
+        self.assertFalse(report["ok"])
+        self.assertIn("non-empty", report["error"])
+        self.assertFalse(report["live_execution_allowed"])
+
+    def test_report_empty_inputs_success(self):
+        report = simulate_batch_schedule_report([], [])
+        self.assertTrue(report["ok"])
+        self.assertIsNone(report["error"])
+        self.assertTrue(report["result"]["schedule_valid"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_report_no_input_mutation(self):
+        records = [{"id": "A", "group_id": "A", "ammo": 1}]
+        batches = [{"groups": ["A"], "shots": {"A": 1}}]
+        original_records = [dict(r) for r in records]
+        original_batches = [dict(b) for b in batches]
+        report = simulate_batch_schedule_report("bad", batches)
+        self.assertFalse(report["ok"])
+        self.assertEqual(records, original_records)
+        self.assertEqual(batches, original_batches)
+        report = simulate_batch_schedule_report(records, "bad")
+        self.assertFalse(report["ok"])
+        self.assertEqual(records, original_records)
+        self.assertEqual(batches, original_batches)
+
+    def test_report_flags_on_success_and_error(self):
+        good = simulate_batch_schedule_report([], [])
+        bad = simulate_batch_schedule_report(None, None)
+        for report in (good, bad):
+            self.assertIn("game_taps_enabled", report)
+            self.assertIn("live_execution_allowed", report)
+            self.assertIn("gameplay_verified", report)
+            self.assertFalse(report["game_taps_enabled"])
+            self.assertFalse(report["live_execution_allowed"])
+            self.assertFalse(report["gameplay_verified"])

@@ -274,3 +274,44 @@ def simulate_batch_schedule(
         ],
     })
     return result
+
+
+def simulate_batch_schedule_report(
+    shooter_records,
+    batches,
+    storage_occupied=0,
+    config=None,
+    allow_storage_reactivation=False,
+):
+    """Non-breaking advisory report wrapper around simulate_batch_schedule.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = simulate_batch_schedule(
+            shooter_records,
+            batches,
+            storage_occupied=storage_occupied,
+            config=config,
+            allow_storage_reactivation=allow_storage_reactivation,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

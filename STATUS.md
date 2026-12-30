@@ -5,11 +5,18 @@ Last updated: 2026-12-30 (added capacity_aware_evolving_planner.plan_capacity_aw
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 2968 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule_report. Prior evolving_board_planner.plan_evolving_board_report, conveyor_simulator.create_simulator_report and earlier report wrappers remain intact. Prior planning_gate.evaluate_planning_report and earlier report wrappers remain intact. Prior readiness_coordinator.assess_report and earlier report wrappers remain intact. Prior observation_region_audit.audit_observation_report, Prior rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report and earlier report wrappers remain intact. Prior reachability_auditor.audit_report, geometry_validation.validate_calibration_report, evidence_coordinator.audit_transition_report, region_lane_mapper.map_lane_regions_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
+- Full unit suite: **Ran 2977 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding multi_batch_planner.simulate_batch_schedule_report. Prior evolving_board_planner.plan_evolving_board_report, conveyor_simulator.create_simulator_report and earlier report wrappers remain intact. Prior planning_gate.evaluate_planning_report and earlier report wrappers remain intact. Prior readiness_coordinator.assess_report and earlier report wrappers remain intact. Prior observation_region_audit.audit_observation_report, Prior rgb_transition_audit.audit_rgb_report, reachability_auditor.audit_report and earlier report wrappers remain intact. Prior reachability_auditor.audit_report, geometry_validation.validate_calibration_report, evidence_coordinator.audit_transition_report, region_lane_mapper.map_lane_regions_report, observation_pipeline.evaluate_observations_report, region_graph.build_region_graph_report, decision_planner.plan_next_decision_report, colour_mapping_auditor.audit_report, color_topology.analyze_board_report, ammo_reconciliation report wrappers and all earlier fail-closed hardening remain intact.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
+**Added non-breaking multi_batch_planner.simulate_batch_schedule_report:**
+- New function wraps existing simulate_batch_schedule (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (9) cover valid synthetic multi-batch success, TypeError paths (bad records/batches/storage/config), ValueError path (empty id), empty inputs success, flag presence on success and error, and no input mutation.
+- No change to existing multi-batch scheduling logic or verification flags.
 
 ## Latest offline improvement
 **Added non-breaking capacity_aware_evolving_planner.plan_capacity_aware_evolving_schedule_report:**
