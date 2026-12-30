@@ -1,7 +1,7 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 2871 tests, 0 failures, 17 skipped (2026-12-30 after adding edge_confidence.analyze_board_report)
+Baseline: 2895 tests, 0 failures, 17 skipped (2026-12-30 after adding planning_gate.evaluate_planning_report)
 
 ## Done (offline-verifiable)
 
