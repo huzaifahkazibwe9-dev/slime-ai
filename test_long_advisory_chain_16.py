@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""Originally named: test_longest_advisory_chain_with_observation_region_colour_mapping_timeline_geometry_simulator_firing_sequential_record_order_ammo_evidence_accessibility_occupancy.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain extension:
 ... → accessibility_auditor.audit_accessibility → occupancy_mask.build_occupancy_mask.
 

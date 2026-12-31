@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
+"""Originally named: test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_advisory_chain.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain regression:
 vision.classify_rgb → color_topology.analyze_board → color_components.find_components
 → region_graph.build_region_graph → region_detector.find_connected_regions
 → region_lane_mapper.map_lane_regions → edge_confidence.analyze_board
 → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition
 → colour_mapping_auditor.audit → reachability_auditor.trace_lane
-→ readiness_coordinator.assess → occupancy_mask.
+→ readiness_coordinator.assess → occupancy_mask → ammo_reconciliation.
 
 Pure in-memory RGB classification assembled into a board, topology analyzed
 (advisory only), connected components found (structural only), region graph built
@@ -17,7 +20,8 @@ board transition audited (structural counts only, valid=False on recolour, no ga
 colour mapping audited on synthetic board/shooter/mapping data (advisory only, verified=False),
 reachability lane traced on the same board (structural only, no gameplay flags),
 readiness assessed on a synthetic GameState (diagnostic only),
-then provisional occupancy mask built.
+then provisional occupancy mask built, then synthetic ammo observation validated
+(incomplete provenance keeps verified=False) and simulated ammo conservation checked.
 Confirms no mutation of source boards or state, structural/diagnostic results only,
 fail-closed on malformed inputs, and no gameplay verification or taps claimed.
 GAME_TAPS_ENABLED remains False. No private fixtures or fabricated evidence.
@@ -40,6 +44,7 @@ from colour_mapping_auditor import audit as audit_colour_mapping
 from reachability_auditor import trace_lane
 from readiness_coordinator import assess
 from occupancy_mask import build_occupancy_mask
+from ammo_reconciliation import validate_ammo_observation, reconcile_simulated_ammo
 from game_state import GameState, Shooter
 import main
 
@@ -64,7 +69,7 @@ def _make_synthetic_35_state():
     return state
 
 
-class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
+class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoAdvisoryChainTests(unittest.TestCase):
     def test_synthetic_chain_produces_advisory_results(self):
         samples = [
             (255, 0, 0),
@@ -213,6 +218,31 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         self.assertIn("red", occupancy["foreground_counts"])
         self.assertEqual(board, original_board)
 
+        # Synthetic ammo observation (advisory only; incomplete provenance keeps verified=False).
+        incomplete_obs = {
+            "position_id": "synth-pos-1",
+            "capture_session_id": "synth-capture",
+            "board_snapshot_id": "synth-snapshot",
+            "observed_at": "2026-12-24T00:00:00Z",
+            # missing ammo_verified_by_user=True
+        }
+        ammo_report = validate_ammo_observation("synth-pos-1", 5, incomplete_obs)
+        self.assertIsInstance(ammo_report, dict)
+        self.assertFalse(ammo_report["verified"])
+        self.assertEqual(ammo_report["ammo"], 5)
+        self.assertFalse(ammo_report["checks"]["explicit_user_confirmation"])
+
+        # Conservation check on synthetic numbers (consistent path).
+        recon = reconcile_simulated_ammo(10, 3, 7)
+        self.assertTrue(recon["consistent"])
+        self.assertEqual(recon["status"], "RECONCILED")
+        self.assertEqual(recon["expected_remaining"], 7)
+
+        # Inconsistent path remains non-verified for gameplay.
+        recon_bad = reconcile_simulated_ammo(10, 3, 6)
+        self.assertFalse(recon_bad["consistent"])
+        self.assertEqual(recon_bad["status"], "AMMUNITION_DELTA_MISMATCH")
+
     def test_fail_closed_on_malformed_inputs(self):
         with self.assertRaises((TypeError, ValueError)):
             analyze_board(None)
@@ -238,6 +268,11 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
             build_occupancy_mask("not-a-board")
         with self.assertRaises((TypeError, ValueError)):
             classify_rgb([1, 2])
+        with self.assertRaises((TypeError, ValueError)):
+            validate_ammo_observation(None, 5, {})
+        with self.assertRaises((TypeError, ValueError)):
+            validate_ammo_observation("pos", 5, None)
+        # reconcile_simulated_ammo is pure and returns a dict for bad counts; no raise expected for non-int.
 
     def test_main_taps_still_disabled(self):
         self.assertFalse(main.GAME_TAPS_ENABLED)

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""Originally named: test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_powerup_advisory_chain.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain regression:
 vision.classify_rgb → color_topology.analyze_board → color_components.find_components
 → region_graph.build_region_graph → region_detector.find_connected_regions
@@ -6,7 +9,8 @@ vision.classify_rgb → color_topology.analyze_board → color_components.find_c
 → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition
 → colour_mapping_auditor.audit → reachability_auditor.trace_lane
 → readiness_coordinator.assess → occupancy_mask → ammo_reconciliation → planning_gate.evaluate_planning
-→ conveyor_consistency_auditor.build_consistency_report → decision_planner.plan_next_decision.
+→ conveyor_consistency_auditor.build_consistency_report → decision_planner.plan_next_decision
+→ powerup_planner.evaluate_powerup_candidates.
 
 Pure in-memory RGB classification assembled into a board, topology analyzed
 (advisory only), connected components found (structural only), region graph built
@@ -24,8 +28,10 @@ then planning gate evaluated on incomplete synthetic report (all verified flags 
 then conveyor consistency audited on synthetic incomplete timeline/observations
 (identity_verified=False, overall_status=INCONSISTENCIES_FOUND, gameplay_taps_enabled=False),
 then decision_planner.plan_next_decision on incomplete synthetic report/state
-(ordinary_move=None, all verification flags remain false).
-Confirms no mutation of source boards, state, timeline, observations or report, structural/diagnostic results only,
+(ordinary_move=None, all verification flags remain false),
+then powerup_planner.evaluate_powerup_candidates on synthetic incomplete inventory
+(game_action_performed=False, no purchase or selection performed, all verification flags remain false).
+Confirms no mutation of source boards, state, timeline, observations, report or inventory, structural/diagnostic results only,
 fail-closed on malformed inputs, and no gameplay verification or taps claimed.
 GAME_TAPS_ENABLED remains False. No private fixtures or fabricated evidence.
 Offline/advisory only.
@@ -51,6 +57,8 @@ from ammo_reconciliation import validate_ammo_observation, reconcile_simulated_a
 from planning_gate import evaluate_planning
 from conveyor_consistency_auditor import build_consistency_report
 from decision_planner import plan_next_decision
+from powerup_planner import evaluate_powerup_candidates
+from powerups import PowerUpInventory
 from game_state import GameState, Shooter
 import main
 
@@ -75,7 +83,7 @@ def _make_synthetic_35_state():
     return state
 
 
-class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionAdvisoryChainTests(unittest.TestCase):
+class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionPowerupAdvisoryChainTests(unittest.TestCase):
     def test_synthetic_chain_produces_advisory_results(self):
         samples = [
             (255, 0, 0),
@@ -343,6 +351,22 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         self.assertEqual(decision_state.board, original_decision_state_board)
         self.assertEqual(synthetic_report, original_report)
 
+        # Extend with powerup planner on synthetic incomplete inventory (no purchase or selection performed).
+        powerup_state = _make_synthetic_35_state()
+        original_powerup_state_board = copy.deepcopy(powerup_state.board)
+        inventory = PowerUpInventory()  # all unknown (None)
+        original_inventory = copy.deepcopy(inventory)
+        powerup_result = evaluate_powerup_candidates(powerup_state, inventory)
+        self.assertIsInstance(powerup_result, dict)
+        self.assertFalse(powerup_result.get("game_action_performed", True))
+        self.assertTrue(powerup_result.get("inventory_unchanged", False))
+        self.assertTrue(powerup_result.get("state_unchanged", False))
+        # Candidates may be produced for colour-targeted effects but remain advisory only.
+        for candidate in powerup_result.get("candidates", []):
+            self.assertFalse(candidate.get("game_action_performed", True))
+        self.assertEqual(powerup_state.board, original_powerup_state_board)
+        self.assertEqual(inventory, original_inventory)
+
     def test_fail_closed_on_malformed_inputs(self):
         with self.assertRaises((TypeError, ValueError)):
             analyze_board(None)
@@ -388,6 +412,12 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
             plan_next_decision("not-a-state")
         with self.assertRaises((TypeError, ValueError)):
             plan_next_decision(_make_synthetic_35_state(), planning_report="not-a-dict")
+        with self.assertRaises((TypeError, ValueError)):
+            evaluate_powerup_candidates(None, PowerUpInventory())
+        with self.assertRaises((TypeError, ValueError)):
+            evaluate_powerup_candidates(_make_synthetic_35_state(), "not-an-inventory")
+        with self.assertRaises((TypeError, ValueError)):
+            evaluate_powerup_candidates(_make_synthetic_35_state(), PowerUpInventory(), hidden_board_circles="not-a-list")
         # reconcile_simulated_ammo is pure and returns a dict for bad counts; no raise expected for non-int.
 
     def test_main_taps_still_disabled(self):

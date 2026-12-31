@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
+"""Originally named: test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_sequential_firing_path_advisory_chain.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain extension:
-... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path → firing_simulator.simulate → resource_manager.ResourceManager.
+... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path.
 
-Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing → firing_path → firing_sim)
-with ResourceManager operating-mode guards on synthetic data.
-Confirms IDLE start, PLAY blocked while taps disabled, can_process("PLAY") is False,
-no mutation of prior inputs, fail-closed on malformed mode/task, and GAME_TAPS_ENABLED remains False.
+Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing)
+with firing_evaluator.trace_firing_path on the same synthetic GameState.
+Confirms structural path results only, gameplay flags remain false, no mutation of inputs,
+fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False.
 
 Offline/advisory only. No private fixtures or fabricated evidence.
 """
@@ -17,8 +20,6 @@ from decision_planner import plan_next_decision
 from shooter_order_planner import prepare_groups
 from sequential_firing_simulator import simulate_sequence
 from firing_evaluator import trace_firing_path
-from firing_simulator import simulate as simulate_firing
-from resource_manager import ResourceManager
 from game_state import GameState, Shooter
 import main
 
@@ -62,8 +63,8 @@ def _tiny_board():
     ]
 
 
-class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionShooterOrderSequentialFiringPathFiringSimResourceAdvisoryChainTests(unittest.TestCase):
-    def test_synthetic_chain_extension_with_resource_manager(self):
+class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionShooterOrderSequentialFiringPathAdvisoryChainTests(unittest.TestCase):
+    def test_synthetic_chain_extension_with_firing_path(self):
         state = _make_synthetic_35_state()
         original_state = copy.deepcopy(state)
         planning_report = {"verified": False, "candidates": []}
@@ -96,7 +97,7 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         self.assertTrue(sim_result.get("original_board_unchanged", False))
         self.assertEqual(board, original_board)
 
-        # Prior firing path
+        # Extension: trace_firing_path on synthetic state
         path = trace_firing_path(state, entry_cell=(0, 0), direction="right")
         self.assertIsInstance(path, dict)
         self.assertTrue(path.get("found", False))
@@ -106,64 +107,18 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         self.assertFalse(path.get("live_execution_allowed", True))
         self.assertFalse(path.get("gameplay_actions_performed", True))
         self.assertEqual(state.board, original_state.board)
-
-        # Extension: firing_simulator.simulate on the synthetic 35x35 board
-        # Lane 0 top_down starts at (0,0) red, removes two reds then hits cyan.
-        original_board_35 = copy.deepcopy(state.board)
-        sim = simulate_firing(state.board, direction="top_down", lane=0, colour="red", ammo=5)
-        self.assertIsInstance(sim, dict)
-        self.assertEqual(sim.get("removed_count"), 2)
-        self.assertEqual(sim.get("shots_used"), 2)
-        self.assertEqual(sim.get("status"), "BLOCKED_BY_DIFFERENT_COLOUR")
-        self.assertEqual(sim.get("shooter_colour"), "red")
-        # Caller board is never mutated (internal deep copy).
-        self.assertEqual(state.board, original_board_35)
-        self.assertEqual(state.board, original_state.board)
-
-        # Extension: ResourceManager mode guards (taps remain disabled)
-        manager = ResourceManager()
-        status = manager.status()
-        self.assertEqual(status["mode"], "IDLE")
-        self.assertFalse(status["game_taps_enabled"])
-        self.assertFalse(manager.can_process("PLAY"))
-        self.assertFalse(manager.can_process("ANALYSE"))  # not in ANALYSE mode
-        with self.assertRaises(PermissionError):
-            manager.set_mode("PLAY")
-        # After failed PLAY attempt, still IDLE and taps false
-        self.assertEqual(manager.mode.value, "IDLE")
-        self.assertFalse(manager.game_taps_enabled)
-        # Can enter ANALYSE (advisory only)
-        manager.set_mode("ANALYSE")
-        self.assertTrue(manager.can_process("ANALYSE"))
-        self.assertFalse(manager.can_process("PLAY"))
-        self.assertFalse(main.GAME_TAPS_ENABLED)
-        self.assertEqual(state.board, original_state.board)
-
-    def test_resource_manager_fail_closed_on_malformed(self):
-        manager = ResourceManager()
-        with self.assertRaises(TypeError):
-            manager.set_mode(123)
-        with self.assertRaises(ValueError):
-            manager.set_mode("INVALID_MODE")
-        with self.assertRaises(TypeError):
-            manager.can_process(None)
-        self.assertFalse(manager.game_taps_enabled)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
-    def test_firing_sim_fail_closed_on_malformed(self):
+    def test_trace_firing_path_fail_closed_on_malformed(self):
         state = _make_synthetic_35_state()
         with self.assertRaises(TypeError):
-            simulate_firing(None, "top_down", 0, "red", 1)
+            trace_firing_path(None, (0, 0), "right")
         with self.assertRaises(ValueError):
-            simulate_firing(state.board, "invalid_dir", 0, "red", 1)
-        with self.assertRaises(ValueError):
-            simulate_firing(state.board, "top_down", -1, "red", 1)
+            trace_firing_path(state, (0, 0), "invalid_dir")
         with self.assertRaises(TypeError):
-            simulate_firing(state.board, "top_down", 0, "red", "not_int")
+            trace_firing_path(state, "not_a_cell", "right")
         with self.assertRaises(TypeError):
-            simulate_firing(state.board, "top_down", 0, 123, 1)  # bad colour type
-        with self.assertRaises(ValueError):
-            simulate_firing(state.board, "top_down", 0, "   ", 1)  # whitespace colour
+            trace_firing_path(state, (True, 0), "right")
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 

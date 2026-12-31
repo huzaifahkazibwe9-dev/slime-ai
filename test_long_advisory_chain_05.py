@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""Originally named: test_longest_advisory_chain_with_observation_region_colour_mapping_timeline_geometry_simulator_firing_sequential_record_order_ammo_evidence_accessibility_occupancy_vision_rgb_edge_board_transition_edge_confidence.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain extension:
 ... → vision_validator.audit_data → rgb_transition_audit.audit_rgb
 → edge_change_guard.inspect_edge_changes → board_transition_auditor.audit_transition

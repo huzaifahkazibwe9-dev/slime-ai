@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
+"""Originally named: test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_sequential_firing_path_firing_sim_advisory_chain.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain extension:
-... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path.
+... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path → firing_simulator.simulate.
 
-Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing)
-with firing_evaluator.trace_firing_path on the same synthetic GameState.
-Confirms structural path results only, gameplay flags remain false, no mutation of inputs,
-fail-closed on malformed inputs, and GAME_TAPS_ENABLED remains False.
+Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing → firing_path)
+with firing_simulator.simulate on the same synthetic 35×35 board.
+Confirms structural simulation results only (removed matching cells along lane, original board unchanged),
+all gameplay flags remain false, no mutation of inputs, fail-closed on malformed inputs,
+and GAME_TAPS_ENABLED remains False.
 
 Offline/advisory only. No private fixtures or fabricated evidence.
 """
@@ -17,6 +21,7 @@ from decision_planner import plan_next_decision
 from shooter_order_planner import prepare_groups
 from sequential_firing_simulator import simulate_sequence
 from firing_evaluator import trace_firing_path
+from firing_simulator import simulate as simulate_firing
 from game_state import GameState, Shooter
 import main
 
@@ -60,8 +65,8 @@ def _tiny_board():
     ]
 
 
-class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionShooterOrderSequentialFiringPathAdvisoryChainTests(unittest.TestCase):
-    def test_synthetic_chain_extension_with_firing_path(self):
+class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionShooterOrderSequentialFiringPathFiringSimAdvisoryChainTests(unittest.TestCase):
+    def test_synthetic_chain_extension_with_firing_sim(self):
         state = _make_synthetic_35_state()
         original_state = copy.deepcopy(state)
         planning_report = {"verified": False, "candidates": []}
@@ -94,7 +99,7 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         self.assertTrue(sim_result.get("original_board_unchanged", False))
         self.assertEqual(board, original_board)
 
-        # Extension: trace_firing_path on synthetic state
+        # Prior firing path
         path = trace_firing_path(state, entry_cell=(0, 0), direction="right")
         self.assertIsInstance(path, dict)
         self.assertTrue(path.get("found", False))
@@ -104,18 +109,31 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         self.assertFalse(path.get("live_execution_allowed", True))
         self.assertFalse(path.get("gameplay_actions_performed", True))
         self.assertEqual(state.board, original_state.board)
+
+        # Extension: firing_simulator.simulate on the synthetic 35x35 board
+        # Lane 0 top_down starts at (0,0) red, removes two reds then hits cyan.
+        original_board_35 = copy.deepcopy(state.board)
+        sim = simulate_firing(state.board, direction="top_down", lane=0, colour="red", ammo=5)
+        self.assertIsInstance(sim, dict)
+        self.assertEqual(sim.get("removed_count"), 2)
+        self.assertEqual(sim.get("shots_used"), 2)
+        self.assertEqual(sim.get("status"), "BLOCKED_BY_DIFFERENT_COLOUR")
+        self.assertEqual(sim.get("shooter_colour"), "red")
+        # Caller board is never mutated (internal deep copy).
+        self.assertEqual(state.board, original_board_35)
+        self.assertEqual(state.board, original_state.board)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
-    def test_trace_firing_path_fail_closed_on_malformed(self):
+    def test_firing_sim_fail_closed_on_malformed(self):
         state = _make_synthetic_35_state()
         with self.assertRaises(TypeError):
-            trace_firing_path(None, (0, 0), "right")
+            simulate_firing(None, "top_down", 0, "red", 1)
         with self.assertRaises(ValueError):
-            trace_firing_path(state, (0, 0), "invalid_dir")
+            simulate_firing(state.board, "invalid_dir", 0, "red", 1)
+        with self.assertRaises(ValueError):
+            simulate_firing(state.board, "top_down", -1, "red", 1)
         with self.assertRaises(TypeError):
-            trace_firing_path(state, "not_a_cell", "right")
-        with self.assertRaises(TypeError):
-            trace_firing_path(state, (True, 0), "right")
+            simulate_firing(state.board, "top_down", 0, "red", "not_int")
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 

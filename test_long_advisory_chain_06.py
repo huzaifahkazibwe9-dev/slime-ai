@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""Originally named: test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_sequential_advisory_chain.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain extension:
 ... → shooter_order_planner.prepare_groups → sequential_firing_simulator.simulate_sequence.
 

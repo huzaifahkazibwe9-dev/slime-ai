@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
+"""Originally named: test_vision_classify_topology_components_region_graph_detector_lane_edge_guard_transition_colour_mapping_reachability_readiness_occupancy_ammo_planning_conveyor_decision_shooter_order_sequential_firing_path_firing_sim_resource_advisory_chain.py
+Shortened to avoid CI compileall filename length limits (NAME_MAX/pycache).
+"""
 """Synthetic offline advisory-chain extension:
-... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path → firing_simulator.simulate.
+... → sequential_firing_simulator.simulate_sequence → firing_evaluator.trace_firing_path → firing_simulator.simulate → resource_manager.ResourceManager.
 
-Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing → firing_path)
-with firing_simulator.simulate on the same synthetic 35×35 board.
-Confirms structural simulation results only (removed matching cells along lane, original board unchanged),
-all gameplay flags remain false, no mutation of inputs, fail-closed on malformed inputs,
-and GAME_TAPS_ENABLED remains False.
+Extends the longest pure in-memory advisory chain (vision → ... → sequential_firing → firing_path → firing_sim)
+with ResourceManager operating-mode guards on synthetic data.
+Confirms IDLE start, PLAY blocked while taps disabled, can_process("PLAY") is False,
+no mutation of prior inputs, fail-closed on malformed mode/task, and GAME_TAPS_ENABLED remains False.
 
 Offline/advisory only. No private fixtures or fabricated evidence.
 """
@@ -19,6 +21,7 @@ from shooter_order_planner import prepare_groups
 from sequential_firing_simulator import simulate_sequence
 from firing_evaluator import trace_firing_path
 from firing_simulator import simulate as simulate_firing
+from resource_manager import ResourceManager
 from game_state import GameState, Shooter
 import main
 
@@ -62,8 +65,8 @@ def _tiny_board():
     ]
 
 
-class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionShooterOrderSequentialFiringPathFiringSimAdvisoryChainTests(unittest.TestCase):
-    def test_synthetic_chain_extension_with_firing_sim(self):
+class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransitionColourMappingReachabilityReadinessOccupancyAmmoPlanningConveyorDecisionShooterOrderSequentialFiringPathFiringSimResourceAdvisoryChainTests(unittest.TestCase):
+    def test_synthetic_chain_extension_with_resource_manager(self):
         state = _make_synthetic_35_state()
         original_state = copy.deepcopy(state)
         planning_report = {"verified": False, "candidates": []}
@@ -119,6 +122,35 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
         # Caller board is never mutated (internal deep copy).
         self.assertEqual(state.board, original_board_35)
         self.assertEqual(state.board, original_state.board)
+
+        # Extension: ResourceManager mode guards (taps remain disabled)
+        manager = ResourceManager()
+        status = manager.status()
+        self.assertEqual(status["mode"], "IDLE")
+        self.assertFalse(status["game_taps_enabled"])
+        self.assertFalse(manager.can_process("PLAY"))
+        self.assertFalse(manager.can_process("ANALYSE"))  # not in ANALYSE mode
+        with self.assertRaises(PermissionError):
+            manager.set_mode("PLAY")
+        # After failed PLAY attempt, still IDLE and taps false
+        self.assertEqual(manager.mode.value, "IDLE")
+        self.assertFalse(manager.game_taps_enabled)
+        # Can enter ANALYSE (advisory only)
+        manager.set_mode("ANALYSE")
+        self.assertTrue(manager.can_process("ANALYSE"))
+        self.assertFalse(manager.can_process("PLAY"))
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+        self.assertEqual(state.board, original_state.board)
+
+    def test_resource_manager_fail_closed_on_malformed(self):
+        manager = ResourceManager()
+        with self.assertRaises(TypeError):
+            manager.set_mode(123)
+        with self.assertRaises(ValueError):
+            manager.set_mode("INVALID_MODE")
+        with self.assertRaises(TypeError):
+            manager.can_process(None)
+        self.assertFalse(manager.game_taps_enabled)
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
     def test_firing_sim_fail_closed_on_malformed(self):
@@ -131,6 +163,10 @@ class VisionClassifyTopologyComponentsRegionGraphDetectorLaneEdgeGuardTransition
             simulate_firing(state.board, "top_down", -1, "red", 1)
         with self.assertRaises(TypeError):
             simulate_firing(state.board, "top_down", 0, "red", "not_int")
+        with self.assertRaises(TypeError):
+            simulate_firing(state.board, "top_down", 0, 123, 1)  # bad colour type
+        with self.assertRaises(ValueError):
+            simulate_firing(state.board, "top_down", 0, "   ", 1)  # whitespace colour
         self.assertFalse(main.GAME_TAPS_ENABLED)
 
 

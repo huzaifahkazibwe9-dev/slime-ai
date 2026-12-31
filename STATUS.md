@@ -1,4 +1,23 @@
 ## Latest offline improvement
+**Renamed excessively long test modules to fix CI compileall failure:**
+- 19 test files with names >150 characters (longest 253) caused `python -m compileall` to fail in GitHub Actions with `OSError: [Errno 36] File name too long` when generating `__pycache__` entries.
+- Renamed them to `test_long_advisory_chain_01.py` … `test_long_advisory_chain_19.py`.
+- Preserved full original descriptive names in a leading module docstring note.
+- No test logic, assertions, or coverage changed. Full suite still **Ran 3098 tests, 0 failures, 17 skipped**.
+- `python -m compileall -q .` now succeeds locally.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (renamed long advisory-chain test files for CI compatibility; prior geometry_adapter.apply_geometry_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3098 tests, 0 failures, 17 skipped** (python -m unittest discover) after the rename.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking geometry_adapter.apply_geometry_report:**
 - New function wraps existing apply_geometry (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
