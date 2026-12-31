@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking capture_pipeline.load_capture_config_report:**
+- New function wraps existing load_capture_config (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError/OSError/JSONDecodeError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (6) cover valid synthetic success, TypeError (bad path), ValueError (missing session), OSError (missing file), JSONDecodeError, flag presence, and underlying contract unchanged.
+- No change to existing config loading logic or verification flags. Read-only with respect to source JSON; never enables taps.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added capture_pipeline.load_capture_config_report; prior screenshot_observation_loader.load_observed_level_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3144 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding capture_pipeline.load_capture_config_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking execution_engine.run_dry_simulation_report:**
 - New function wraps existing run_dry_simulation (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
