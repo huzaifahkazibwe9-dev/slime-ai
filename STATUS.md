@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking vision_validator.audit_data_report:**
+- New function wraps existing audit_data (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (7) cover valid synthetic success (2x2 matching board), TypeError paths (non-dict inputs), cases where audit_data returns passed=False (bad grid_size, label mismatch) still ok=True, flag presence on success and error, underlying contract unchanged, and no input mutation.
+- No change to existing vision audit logic or verification flags. Read-only; never enables taps or claims colour accuracy.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added vision_validator.audit_data_report; prior capture_pipeline.load_capture_config_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3151 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding vision_validator.audit_data_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking capture_pipeline.load_capture_config_report:**
 - New function wraps existing load_capture_config (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError/OSError/JSONDecodeError from the underlying function are surfaced as ok=False with the exception message.
@@ -11,6 +29,7 @@ Last updated: 2026-12-31 (added capture_pipeline.load_capture_config_report; pri
 ## Current offline verification baseline
 
 - Full unit suite: **Ran 3144 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding capture_pipeline.load_capture_config_report. Prior wrappers remain intact.
+
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.

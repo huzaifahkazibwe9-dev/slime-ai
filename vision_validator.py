@@ -187,3 +187,34 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def audit_data_report(data):
+    """Non-breaking advisory report wrapper around audit_data.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract (dict on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps. Read-only with respect to input data.
+    """
+    try:
+        result = audit_data(data)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
