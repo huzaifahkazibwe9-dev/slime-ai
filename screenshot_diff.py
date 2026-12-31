@@ -189,3 +189,35 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def compare_report(before_path, after_path):
+    """Non-breaking advisory report wrapper around compare.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. Exceptions from the underlying function (TypeError,
+    ValueError, FileNotFoundError, etc.) surface as ok=False.
+    No change to the existing dict contract of compare.
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = compare(before_path, after_path)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except Exception as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
