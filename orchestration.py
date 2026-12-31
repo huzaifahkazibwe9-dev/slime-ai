@@ -524,6 +524,43 @@ def run_orchestration(data_dir="data", candidate_report_path=None,
     return report
 
 
+def run_orchestration_report(data_dir="data", candidate_report_path=None,
+                             observation_path=None, shooter_path=None):
+    """Non-breaking advisory report wrapper around run_orchestration.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/OSError/JSONDecodeError/FileNotFoundError
+    from the underlying function surface as ok=False. No change to the existing
+    dict contract on success. Offline/advisory only. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and
+    gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = run_orchestration(
+            data_dir=data_dir,
+            candidate_report_path=candidate_report_path,
+            observation_path=observation_path,
+            shooter_path=shooter_path,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, FileNotFoundError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Run evidence-gated, dry-run-only Slime AI orchestration"
