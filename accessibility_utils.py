@@ -33,3 +33,35 @@ def normalize_accessible_ids(observed):
             "accessibility_resolver must return an iterable of shooter IDs"
         ) from error
     return result
+
+
+def normalize_accessible_ids_report(observed):
+    """Non-breaking advisory report wrapper around normalize_accessible_ids.
+
+    Returns a dict containing ok, result (or None), error (or None), and
+    explicit fail-closed safety flags.
+    Wraps the existing set contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying function are surfaced as ok=False.
+    Offline/advisory only.
+    """
+    try:
+        result = normalize_accessible_ids(observed)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
