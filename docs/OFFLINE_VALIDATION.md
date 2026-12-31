@@ -2,14 +2,14 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2026-12-31, after adding calibrate_shooter_panel.create_preview_report)
+## Current baseline (2026-12-31, after adding region_detector.find_connected_regions_report)
 
-- Full unit suite: 3202 tests, 0 failures, 17 skipped.
+- Full unit suite: 3211 tests, 0 failures, 17 skipped.
 - GAME_TAPS_ENABLED remains False across all modules.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
-- Non-breaking `*_report` wrappers provide structured ok/result/error + safety flags for key offline entry points (including the new create_preview_report, prior controller and orchestration wrappers) without altering existing contracts.
+- Non-breaking `*_report` wrappers provide structured ok/result/error + safety flags for key offline entry points (including the new find_connected_regions_report, prior create_preview_report, prior controller and orchestration wrappers) without altering existing contracts.
 
 ## Scope
 

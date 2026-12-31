@@ -111,3 +111,34 @@ def _load_and_report(path="data/vision_level39.json"):
 
 if __name__ == "__main__":
     _load_and_report()
+
+
+def find_connected_regions_report(board, background="cyan"):
+    """Non-breaking advisory report wrapper around find_connected_regions.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing list-of-region-dicts contract.
+    Offline/advisory only. Does not mutate inputs. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and
+    gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = find_connected_regions(board, background)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
