@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking level_loader.load_level_report:**
+- New function wraps existing load_level (tuple of GameState + audit dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError/OSError/JSONDecodeError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (10) cover TypeError paths (non-integer level, bad observation_path, bad shooter_path), ValueError paths (negative/zero level), OSError paths (missing private vision file, nonexistent observation path, directory as path), flag presence on error, and underlying contract unchanged.
+- No change to existing level loading logic or verification flags. Read-only with respect to source files; never enables taps. Success path remains blocked by absent private Level 39 fixtures (consistent with the 17 skipped tests).
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added level_loader.load_level_report; prior board_loader.load_board_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3115 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding level_loader.load_level_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking board_loader.load_board_report:**
 - New function wraps existing load_board (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError/OSError/JSONDecodeError from the underlying function are surfaced as ok=False with the exception message.

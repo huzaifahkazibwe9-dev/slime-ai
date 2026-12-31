@@ -147,3 +147,34 @@ if __name__ == "__main__":
         print("\nLEVEL INTEGRATION PASSED")
         print("All 1,225 starting tiles preserved.")
         print("Unverified colour mappings remain explicitly unverified.")
+
+
+def load_level_report(level=39, observation_path=None, shooter_path=None):
+    """Non-breaking advisory report wrapper around load_level.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/OSError/JSONDecodeError from the
+    underlying function surface as ok=False. No change to the existing
+    return contract (tuple of GameState, audit dict on success). Offline/advisory
+    only. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = load_level(level, observation_path, shooter_path)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
