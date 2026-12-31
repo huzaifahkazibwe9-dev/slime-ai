@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking execution_engine.run_dry_simulation_report:**
+- New function wraps existing run_dry_simulation (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (8) cover valid synthetic success (matching pixels removed), no-legal-batch case, TypeError (non-GameState), ValueError (validation failure on empty board, bad max_candidates bool/zero), source state unchanged, flag presence on success and error, and underlying contract unchanged.
+- No change to existing dry-simulation logic, candidate search, or verification flags. Read-only with respect to the source GameState; never enables taps or performs gameplay actions.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added execution_engine.run_dry_simulation_report; prior screenshot_ingestor.ingest_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3132 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding execution_engine.run_dry_simulation_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking screenshot_ingestor.ingest_report:**
 - New function wraps existing ingest (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError/OSError/JSONDecodeError/UnidentifiedImageError from the underlying function are surfaced as ok=False with the exception message.

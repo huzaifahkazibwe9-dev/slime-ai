@@ -1,12 +1,12 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 3056 tests, 0 failures, 17 skipped (2026-12-31 after adding conveyor_consistency_auditor.build_consistency_report_report)
+Baseline: 3132 tests, 0 failures, 17 skipped (2026-12-31 after adding execution_engine.run_dry_simulation_report)
 
 ## Done (offline-verifiable)
 
 - [x] Extensive fail-closed TypeError/ValueError hardening across advisory modules
-- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including conveyor_consistency_auditor.build_consistency_report_report, vision.classify_rgb_report, conveyor_geometry.calculate_firing_geometry_report, stable_core_auditor.audit_pair_report, dynamic_multi_batch.simulate_dynamic_multi_batch_report, palette_calibration.calibrate_palette_report and earlier wrappers
+- [x] Explicit advisory flags (game_taps_enabled=False, gameplay_verified=False, live_execution_allowed=False, etc.) on results including execution_engine.run_dry_simulation_report, vision.classify_rgb_report, conveyor_geometry.calculate_firing_geometry_report, stable_core_auditor.audit_pair_report, dynamic_multi_batch.simulate_dynamic_multi_batch_report, palette_calibration.calibrate_palette_report and earlier wrappers
 - [x] Synthetic edge-case regression suites for most modules
 - [x] Corrupted / truncated / zero-byte image rejection in screenshot_ingestor (fail-closed)
 - [x] Unit test suite runs cleanly on public data
