@@ -302,3 +302,39 @@ if __name__ == "__main__":
     parser.add_argument("--captured-at", help="Explicit ISO-8601 capture time with UTC offset")
     args = parser.parse_args()
     coordinate(args.screenshot, capture_session_id=args.capture_session_id, captured_at=args.captured_at)
+
+
+def coordinate_report(image_path, baseline_path=BASELINE, capture_session_id=None, captured_at=None):
+    """Non-breaking advisory report wrapper around coordinate.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/OSError/FileNotFoundError/JSONDecodeError
+    from the underlying function surface as ok=False. No change to the existing
+    return contract (dict on success). Offline/advisory only. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and
+    gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = coordinate(
+            image_path,
+            baseline_path=baseline_path,
+            capture_session_id=capture_session_id,
+            captured_at=captured_at,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, FileNotFoundError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
