@@ -80,3 +80,35 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def load_capture_config_report(path):
+    """Non-breaking advisory report wrapper around load_capture_config.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/OSError/JSONDecodeError from the
+    underlying function surface as ok=False. No change to the existing
+    return contract (dict of validated config on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps. Read-only with respect to source JSON.
+    """
+    try:
+        result = load_capture_config(path)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
