@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking conveyor_consistency_auditor.build_consistency_report_report:**
+- New function wraps existing build_consistency_report (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (7) cover valid synthetic success path, TypeError paths (non-dict timeline/original, invalid original item, non-list snapshots), flag presence on success and error, and no input mutation.
+- No change to existing conveyor consistency audit logic or verification flags.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added conveyor_consistency_auditor.build_consistency_report_report; prior vision.classify_rgb_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3056 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding conveyor_consistency_auditor.build_consistency_report_report. Prior vision.classify_rgb_report and earlier report wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking vision.classify_rgb_report:**
 - New function wraps existing classify_rgb (string contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
