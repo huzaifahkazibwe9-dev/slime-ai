@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking firing_adapter.evaluate_lane_target_report:**
+- New function wraps existing evaluate_lane_target (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (7) cover valid synthetic success (MATCH and NO_TARGET), TypeError paths (bad state, non-string direction, non-int lane), ValueError paths (unknown direction, out-of-range lane), flag presence on success and error, and no input mutation.
+- No change to existing lane evaluation logic or verification flags.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added firing_adapter.evaluate_lane_target_report; prior conveyor_consistency_auditor.build_consistency_report_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3063 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding firing_adapter.evaluate_lane_target_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking conveyor_consistency_auditor.build_consistency_report_report:**
 - New function wraps existing build_consistency_report (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
