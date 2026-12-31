@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking geometry_adapter.apply_geometry_report:**
+- New function wraps existing apply_geometry (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (7) cover valid synthetic success, TypeError paths (bad shooter, bad screen_center), ValueError path (unverified position), flag presence on success and error, underlying contract unchanged, and no extra mutation of shooter identity fields (accessible remains False).
+- No change to existing geometry application logic or verification flags. Read-only with respect to gameplay; never enables taps. Underlying function may update shooter screen geometry fields as before.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added geometry_adapter.apply_geometry_report; prior firing_evaluator.evaluate_firing_target_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3098 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding geometry_adapter.apply_geometry_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking firing_evaluator.evaluate_firing_target_report:**
 - New function wraps existing evaluate_firing_target (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.

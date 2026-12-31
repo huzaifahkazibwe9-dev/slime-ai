@@ -98,3 +98,43 @@ def run_tests():
 
 if __name__ == "__main__":
     run_tests()
+
+
+def apply_geometry_report(
+    shooter,
+    screen_center,
+    segment,
+    image_size,
+    position_verified=False,
+):
+    """Non-breaking advisory report wrapper around apply_geometry.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory
+    only. The underlying function may mutate the Shooter object (as documented);
+    the wrapper itself adds no additional mutation. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = apply_geometry(
+            shooter, screen_center, segment, image_size, position_verified
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
