@@ -11,7 +11,7 @@ import numpy as np
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 BASELINE = Path("data/vision_level39.json")
 OUTPUT = Path("data/board_observation_latest.json")
@@ -328,6 +328,40 @@ def ingest(image_path, baseline_path=BASELINE, output_path=OUTPUT, capture_sessi
     print("Gameplay verified: False")
     print("Game taps enabled: False")
     return result
+
+
+def ingest_report(image_path, baseline_path=BASELINE, output_path=OUTPUT, capture_session_id=None, captured_at=None):
+    """Non-breaking advisory report wrapper around ingest.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/OSError/JSONDecodeError/UnidentifiedImageError
+    from the underlying function surface as ok=False. No change to the existing
+    return contract (dict on success). Offline/advisory only. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps. Read-only with respect to source image and baseline;
+    writes only the specified observation output.
+    """
+    try:
+        result = ingest(
+            image_path, baseline_path, output_path, capture_session_id, captured_at
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError, UnidentifiedImageError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def main():
