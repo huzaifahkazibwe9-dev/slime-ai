@@ -7,7 +7,7 @@ so a person can identify the actual panel rectangle in source-image pixels.
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
 
 def create_preview(source, output, step=100, max_width=1400):
@@ -70,6 +70,38 @@ def create_preview(source, output, step=100, max_width=1400):
         "live_execution_allowed": False,
         "gameplay_verified": False,
     }
+
+
+def create_preview_report(source, output, step=100, max_width=1400):
+    """Non-breaking advisory report wrapper around create_preview.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError, ValueError, OSError, FileNotFoundError, and
+    PIL.UnidentifiedImageError from the underlying function surface as
+    ok=False. No change to the existing return contract (dict of preview
+    metadata on success). Offline/advisory only. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and
+    gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = create_preview(source, output, step, max_width)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, FileNotFoundError, UnidentifiedImageError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def main():
