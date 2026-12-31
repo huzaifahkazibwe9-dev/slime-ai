@@ -501,3 +501,38 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def assess_color_sample_report(image, x, y, patch_radius=4, context_radius=8,
+                               minimum_contrast=24.0, maximum_mad=32.0):
+    """Non-breaking advisory report wrapper around assess_color_sample.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict contract of assess_color_sample.
+    Offline/advisory only. Does not mutate inputs. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and
+    gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = assess_color_sample(
+            image, x, y, patch_radius, context_radius,
+            minimum_contrast, maximum_mad
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
