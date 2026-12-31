@@ -158,3 +158,80 @@ class ConveyorGeometryAdditionalFailClosedTests(unittest.TestCase):
         self.assertFalse(result.get("game_taps_enabled", False))
         self.assertFalse(result["gameplay_verified"])
         self.assertFalse(result["live_execution_allowed"])
+
+
+class CalculateFiringGeometryReportTests(unittest.TestCase):
+    def setUp(self):
+        self.image_size = (1080, 2220)
+        self.board_bounds = (201, 431, 881, 1113)
+        self.grid_size = (35, 35)
+        self.valid_center = (540, 1110)
+
+    def test_valid_synthetic_success(self):
+        from conveyor_geometry import calculate_firing_geometry_report
+        report = calculate_firing_geometry_report(
+            self.valid_center, "bottom", self.image_size,
+            board_bounds=self.board_bounds, grid_size=self.grid_size,
+            position_verified=True,
+        )
+        self.assertTrue(report["ok"])
+        self.assertIsNone(report["error"])
+        self.assertIsInstance(report["result"], dict)
+        self.assertEqual(report["result"]["direction"], "up")
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_typeerror_on_bad_segment(self):
+        from conveyor_geometry import calculate_firing_geometry_report
+        report = calculate_firing_geometry_report(
+            self.valid_center, 123, self.image_size
+        )
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("must be a string", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_valueerror_on_unknown_segment(self):
+        from conveyor_geometry import calculate_firing_geometry_report
+        report = calculate_firing_geometry_report(
+            self.valid_center, "diagonal", self.image_size
+        )
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIn("Unknown conveyor segment", report["error"])
+        self.assertFalse(report["game_taps_enabled"])
+
+    def test_typeerror_on_non_numeric_center(self):
+        from conveyor_geometry import calculate_firing_geometry_report
+        report = calculate_firing_geometry_report(
+            ("x", 500), "bottom", self.image_size
+        )
+        self.assertFalse(report["ok"])
+        self.assertIn("must be a number", report["error"])
+
+    def test_valueerror_on_invalid_image_size(self):
+        from conveyor_geometry import calculate_firing_geometry_report
+        report = calculate_firing_geometry_report(
+            self.valid_center, "bottom", (0, 2220)
+        )
+        self.assertFalse(report["ok"])
+        self.assertIn("Invalid screenshot dimensions", report["error"])
+
+    def test_empty_or_edge_success_still_flags(self):
+        from conveyor_geometry import calculate_firing_geometry_report
+        report = calculate_firing_geometry_report(
+            (0, 0), "top", self.image_size, position_verified=False
+        )
+        self.assertTrue(report["ok"])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["gameplay_verified"])
+
+    def test_no_input_mutation(self):
+        from conveyor_geometry import calculate_firing_geometry_report
+        center = [540, 1110]
+        before = center[:]
+        calculate_firing_geometry_report(center, "right", self.image_size)
+        self.assertEqual(center, before)
