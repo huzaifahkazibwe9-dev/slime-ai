@@ -84,6 +84,41 @@ class Learner:
         self.db.commit()
         return success
 
+    def record_report(
+        self,
+        board_hash,
+        rule,
+        predicted,
+        actual,
+        source="gameplay"
+    ):
+        """Non-breaking advisory report wrapper around record.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. TypeError/ValueError from the underlying method surface
+        as ok=False. No change to the existing record return contract on success.
+        Offline/advisory only. Never enables gameplay taps.
+        """
+        try:
+            result = self.record(board_hash, rule, predicted, actual, source)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except (TypeError, ValueError) as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def confidence(self, rule):
         if not isinstance(rule, str):
             raise TypeError("rule must be a string")
