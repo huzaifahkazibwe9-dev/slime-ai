@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking board_loader.load_board_report:**
+- New function wraps existing load_board (dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError/OSError/JSONDecodeError from the underlying function are surfaced as ok=False with the exception message.
+- Unit tests (7) cover valid synthetic success, TypeError paths (bad path, bad confidence path), ValueError path (invalid grid dimensions), malformed board, flag presence on success and error, and underlying contract unchanged.
+- No change to existing board loading logic or verification flags. Read-only with respect to source files; never enables taps.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added board_loader.load_board_report; prior geometry_adapter.apply_geometry_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3105 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding board_loader.load_board_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Renamed excessively long test modules to fix CI compileall failure:**
 - 19 test files with names >150 characters (longest 253) caused `python -m compileall` to fail in GitHub Actions with `OSError: [Errno 36] File name too long` when generating `__pycache__` entries.
 - Renamed them to `test_long_advisory_chain_01.py` … `test_long_advisory_chain_19.py`.
