@@ -1,4 +1,22 @@
 ## Latest offline improvement
+**Added non-breaking resource_manager.set_mode_report:**
+- New function wraps existing ResourceManager.set_mode (status dict contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
+- TypeError/ValueError/PermissionError/RuntimeError from the underlying method are surfaced as ok=False with the exception message.
+- Unit tests (10) cover valid ANALYSE/IDLE success, invalid manager type, TypeError (non-string mode), ValueError (unknown mode), PermissionError (PLAY while taps disabled), RuntimeError (set while PAUSED), flag presence on success and error, no mode-argument mutation, and underlying contract unchanged.
+- No change to existing mode-transition logic or verification flags. PLAY remains blocked when game_taps_enabled is False.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2026-12-31 (added resource_manager.set_mode_report; prior accessibility_utils.normalize_accessible_ids_report remains intact)
+
+## Current offline verification baseline
+
+- Full unit suite: **Ran 3083 tests, 0 failures, 17 skipped** (python -m unittest discover) after adding resource_manager.set_mode_report. Prior wrappers remain intact.
+- The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
+
+- GAME_TAPS_ENABLED remains False across all modules.
+- No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
+
+## Latest offline improvement
 **Added non-breaking accessibility_utils.normalize_accessible_ids_report:**
 - New function wraps existing normalize_accessible_ids (set contract unchanged) and returns a dict with ok, result (or None), error (or None), game_taps_enabled: False, live_execution_allowed: False, and gameplay_verified: False.
 - TypeError/ValueError from the underlying function are surfaced as ok=False with the exception message.

@@ -142,3 +142,43 @@ if __name__ == "__main__":
     print("[PASS] Stop returns to IDLE")
     print("\nFinal status:", manager.status())
     print("\nALL RESOURCE MANAGER TESTS PASSED")
+
+
+def set_mode_report(manager, mode):
+    """Non-breaking advisory report wrapper around ResourceManager.set_mode.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/PermissionError/RuntimeError from the
+    underlying method surface as ok=False. No change to the existing method
+    contract. Offline/advisory only. Does not mutate the mode argument.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(manager, ResourceManager):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "manager must be a ResourceManager instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = manager.set_mode(mode)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, PermissionError, RuntimeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
