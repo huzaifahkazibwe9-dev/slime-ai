@@ -1,12 +1,14 @@
 ## Latest offline improvement
-**Added non-breaking GameState.can_select_group_report wrapper and unit tests:**
-- New advisory report method returns ok/result/error + explicit safety flags (all False).
-- Underlying can_select_group contract is preserved (True only for accessible group not already on conveyor/storage with sufficient free conveyor slots).
-- Eleven synthetic offline tests covering singles, bonded pairs, inaccessible, already-occupied, full/partial conveyor, unknown IDs, contract preservation, safety flags, and no mutation.
-- No change to existing GameState behaviour or safety posture. Offline/advisory only; never enables taps or claims verification.
+**Restored GameState implementation and completed advisory report wrappers:**
+- Recovered the full GameState / Shooter / LifeState definitions that had been overwritten with a PLACEHOLDER on the feature branch.
+- Added colour-label validation inside GameState.validate (rejects non-string, non-None cells with "Invalid board colour label").
+- Added non-breaking report wrappers: remaining_pixels_report, pixel_at_report, can_add_to_conveyor_report, can_return_from_storage_report, can_select_group_report, and validate_report.
+- Each report returns ok/result/error (or errors for validate) plus explicit safety flags (all False).
+- Underlying contracts preserved. Eleven synthetic offline tests for can_select_group_report covering singles, bonded pairs, inaccessible, already-occupied, full/partial conveyor, unknown IDs, contract preservation, safety flags, and no mutation.
+- Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-01 (added can_select_group_report; prior can_return_from_storage_report)
+Last updated: 2027-01-01 (restored GameState + completed report wrappers)
 
 ## Current offline verification baseline
 
