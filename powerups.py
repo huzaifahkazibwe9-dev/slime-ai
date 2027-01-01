@@ -120,6 +120,138 @@ class PowerUpInventory:
         }
 
 
+def validate_report(inventory):
+    """Non-breaking advisory report wrapper around PowerUpInventory.validate.
+
+    Returns ok/result/error + explicit safety flags (all False).
+    result is the list of validation error strings (empty list means valid).
+    TypeError on non-inventory surfaces as ok=False. Does not mutate.
+    Offline/advisory only.
+    """
+    try:
+        if not isinstance(inventory, PowerUpInventory):
+            raise TypeError(
+                f"inventory must be PowerUpInventory, got {type(inventory).__name__}"
+            )
+        result = inventory.validate()
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def can_afford_report(inventory, name):
+    """Non-breaking advisory report wrapper around PowerUpInventory.can_afford.
+
+    Returns ok/result/error + explicit safety flags (all False).
+    result is True/False/None per the underlying contract.
+    TypeError/ValueError surface as ok=False. Does not mutate.
+    Offline/advisory only.
+    """
+    try:
+        if not isinstance(inventory, PowerUpInventory):
+            raise TypeError(
+                f"inventory must be PowerUpInventory, got {type(inventory).__name__}"
+            )
+        result = inventory.can_afford(name)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def purchase_plan_report(inventory, name):
+    """Non-breaking advisory report wrapper around PowerUpInventory.purchase_plan.
+
+    Returns ok/result/error + explicit safety flags (all False).
+    result is the purchase recommendation dict (never performs a purchase).
+    TypeError/ValueError surface as ok=False. Does not mutate.
+    Offline/advisory only.
+    """
+    try:
+        if not isinstance(inventory, PowerUpInventory):
+            raise TypeError(
+                f"inventory must be PowerUpInventory, got {type(inventory).__name__}"
+            )
+        result = inventory.purchase_plan(name)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def record_level_gold_reward_report(inventory, amount):
+    """Non-breaking advisory report wrapper around PowerUpInventory.record_level_gold_reward.
+
+    Returns ok/result/error + explicit safety flags (all False).
+    On success, result is the new gold balance and the inventory is mutated
+    exactly as the underlying method would. On failure, inventory is unchanged
+    and ok=False. Offline/advisory only; never enables purchases or taps.
+    """
+    try:
+        if not isinstance(inventory, PowerUpInventory):
+            raise TypeError(
+                f"inventory must be PowerUpInventory, got {type(inventory).__name__}"
+            )
+        result = inventory.record_level_gold_reward(amount)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def describe_power_up_use(name, *, selected_colour=None, board_circle=None,
                           extra_slots=None):
     """Describe a candidate effect from observed inputs; do not apply it."""
