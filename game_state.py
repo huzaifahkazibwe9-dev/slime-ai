@@ -377,6 +377,59 @@ class GameState:
 
         return True
 
+
+    def transfer_from_storage_report(self, shooter_id):
+        """Non-breaking advisory report for transfer_from_storage.
+
+        Calls the underlying method (which mutates storage/conveyor only on success).
+        Returns the boolean success flag.
+        """
+        try:
+            result = self.transfer_from_storage(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def select_group_report(self, shooter_id):
+        """Non-breaking advisory report for select_group.
+
+        Calls the underlying method (which mutates conveyor and accessible flags only on success).
+        Returns the boolean success flag.
+        """
+        try:
+            result = self.select_group(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def validate(self):
         errors = []
 

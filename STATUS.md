@@ -1,17 +1,17 @@
 ## Latest offline improvement
-**Added non-breaking LifeState report wrappers:**
-- available_report, seconds_until_next_report, update_report
+**Added non-breaking GameState mutation report wrappers:**
+- transfer_from_storage_report, select_group_report
 - Each returns ok/result/error + explicit safety flags (all False).
-- Underlying contracts preserved (non-finite timestamps leave state unchanged / report 0).
-- Thirteen synthetic offline unit tests covering available below/at/no max, seconds-until normal/at-max/non-finite, update no-gain/gain/respects-max/non-finite-noop, safety flags, and contract preservation.
+- Underlying contracts preserved (mutation only on success; False on failure leaves state unchanged).
+- Eleven synthetic offline unit tests covering success/failure paths, mutation effects, capacity boundaries, unknown IDs, and safety flags.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-01 (LifeState reports)
+Last updated: 2027-01-01 (GameState select/transfer reports)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3426 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3413; this change adds 13 tests).
+- Full unit suite: **Ran 3437 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3426; this change adds 11 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
