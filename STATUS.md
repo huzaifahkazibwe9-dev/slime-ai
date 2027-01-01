@@ -1,31 +1,26 @@
 ## Latest offline improvement
-**Added non-breaking ConveyorSimulator method report wrappers:**
-- select_group_report, record_shots_report, tick_report, reactivate_group_report
+**Added non-breaking GameState dimension report wrappers:**
+- height_report, width_report
 - Each returns ok/result/error + explicit safety flags (all False).
-- Underlying contracts preserved (TypeError/ValueError surface as ok=False).
-- Synthetic offline unit tests covering success/failure paths, invalid instances, type errors, and safety flags.
-- Offline/advisory only; never enables taps or claims verification.
-
-
-**Added non-breaking ResourceManager lifecycle report wrappers:**
-- pause_report, resume_report, stop_report, can_process_report, status_report
-- Each returns ok/result/error + explicit safety flags (all False).
-- Underlying contracts preserved (mode transitions only on success paths; can_process TypeError surfaces as ok=False).
-- Thirteen synthetic offline unit tests covering success/failure paths, mode transitions, invalid managers, type errors, and safety flags.
+- Underlying property contracts preserved; exceptions surface as ok=False.
+- Five synthetic offline unit tests covering success paths, empty boards, non-mutation, and safety flags.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (ConveyorSimulator method report wrappers)
+Last updated: 2027-01-02 (GameState dimension reports)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3461 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3450; this change adds 11 tests).
+- Full unit suite: **Ran 3466 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3461; this change adds 5 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking ConveyorSimulator method report wrappers (select_group_report, record_shots_report, tick_report, reactivate_group_report).
+- Added non-breaking PowerUpInventory report wrappers.
+- Added non-breaking ResourceManager lifecycle report wrappers (pause_report, resume_report, stop_report, can_process_report, status_report).
 - Added non-breaking GameState mutation report wrappers (transfer_from_storage_report, select_group_report).
 - Added non-breaking capacity and bonded-group report wrappers to GameState (conveyor_free_report, storage_free_report, active_circle_count_report, accessible_shooters_report, bonded_group_report, bonded_group_id_report).
 - Restored GameState implementation and completed advisory report wrappers (remaining_pixels_report, pixel_at_report, can_add_to_conveyor_report, can_return_from_storage_report, can_select_group_report, validate_report).

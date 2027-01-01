@@ -804,6 +804,66 @@ class GameState:
                 "gameplay_verified": False,
             }
 
+
+    def height_report(self):
+        """Non-breaking advisory report for the height property.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. Exceptions from the underlying property surface as ok=False.
+        No change to the existing property contract. Offline/advisory only.
+        Always includes game_taps_enabled=False, live_execution_allowed=False,
+        and gameplay_verified=False. Never enables gameplay taps.
+        """
+        try:
+            result = self.height
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def width_report(self):
+        """Non-breaking advisory report for the width property.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. Exceptions from the underlying property surface as ok=False.
+        No change to the existing property contract. Offline/advisory only.
+        Always includes game_taps_enabled=False, live_execution_allowed=False,
+        and gameplay_verified=False. Never enables gameplay taps.
+        """
+        try:
+            result = self.width
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+
 if __name__ == "__main__":
     state = GameState(
         board=[
