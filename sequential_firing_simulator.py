@@ -549,3 +549,65 @@ def simulate_shooter_report(board, shooter, shooter_index):
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def validate_board_report(board):
+    """Non-breaking advisory report wrapper around validate_board.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. On success, result is the (rows, width) tuple returned by
+    validate_board. Offline/advisory only. The wrapper itself does not mutate
+    inputs. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False.
+    """
+    try:
+        result = validate_board(board)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def validate_shooter_report(shooter):
+    """Non-breaking advisory report wrapper around validate_shooter.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. On success, result is None (validate_shooter returns None).
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False.
+    """
+    try:
+        validate_shooter(shooter)
+        return {
+            "ok": True,
+            "result": None,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

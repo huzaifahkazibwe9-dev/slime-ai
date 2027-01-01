@@ -1,22 +1,23 @@
 ## Latest offline improvement
-**Added multi-step removal sequence regressions for dynamic_board_simulator:**
-- New synthetic tests covering interleaved empty cells + blocker and region-history tracking across successive removals.
-- Confirms pixels_removed, step reasons, final board state, and occupied-cell decrease in history.
-- Safety flags remain explicitly False; no mutation of source state.
-- Offline/advisory only. No private fixtures. GAME_TAPS_ENABLED remains False.
+**Added non-breaking sequential_firing_simulator.validate_board_report and validate_shooter_report wrappers and unit tests:**
+- New advisory report functions return ok/result/error + explicit safety flags (all False).
+- Underlying validate_board and validate_shooter contracts are preserved (dimensions tuple / None on success).
+- Eighteen synthetic offline tests covering successful validation, contract preservation, TypeError/ValueError fail-closed cases for boards and shooters (including bool rejection, missing fields, unsupported directions, negative ammo), all four cardinal directions, safety flags, and no mutation.
+- No change to existing sequential_firing_simulator behaviour or safety posture. Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-01 (added multi-step dynamic board regressions; prior score_powerup_candidates_report)
+Last updated: 2027-01-01 (added validate_board_report / validate_shooter_report; prior multi-step dynamic board regressions)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3310 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3308; this change adds 2 tests).
+- Full unit suite: **Ran 3328 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3310; this change adds 18 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Multi-step removal sequence regressions for dynamic_board_simulator.
 - Non-breaking powerup_planner.score_powerup_candidates_report wrapper.
 - Non-breaking firing_simulator.validate_board_report wrapper.
 - Non-breaking vision.median_rgb_report wrapper.

@@ -1,7 +1,7 @@
 # FINAL_COMPLETION_CHECKLIST.md
 
 Branch: reliability-offline-hardening-2026-11  
-Baseline: 3308 tests, 0 failures, 17 skipped (2026-01-01 after adding powerup_planner.score_powerup_candidates_report)
+Baseline: 3326 tests, 0 failures, 17 skipped (2026-01-01 after adding sequential_firing_simulator.validate_board_report and validate_shooter_report)
 
 ## Done (offline-verifiable)
 
