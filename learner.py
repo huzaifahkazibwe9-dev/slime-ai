@@ -173,6 +173,34 @@ class Learner:
             LIMIT ?
         """, (limit,)).fetchall()
 
+    def history_report(self, limit=10):
+        """Non-breaking advisory report wrapper around history.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. ValueError from the underlying method surfaces as ok=False.
+        No change to the existing list-of-tuples return contract on success.
+        Offline/advisory only. Never enables gameplay taps.
+        """
+        try:
+            result = self.history(limit=limit)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except ValueError as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def source_counts(self):
         return self.db.execute("""
             SELECT source, COUNT(*)
