@@ -2,14 +2,14 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2026-12-31, after adding color_matcher.build_color_match_candidates_report wrapper)
+## Current baseline (2027-01-01, after adding reachability_confidence.annotate_report_report wrapper)
 
-- Full unit suite: 3237 tests, 0 failures, 17 skipped.
+- Full unit suite: 3337 tests, 0 failures, 17 skipped.
 - GAME_TAPS_ENABLED remains False across all modules.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
 - Synthetic edge-case regressions cover fail-closed TypeError/ValueError behaviour across dozens of modules.
-- Non-breaking `*_report` wrappers provide structured ok/result/error + safety flags for key offline entry points (including the new color_matcher and screenshot_diff wrappers, prior create_preview_report, prior controller and orchestration wrappers) without altering existing contracts.
+- Non-breaking `*_report` wrappers provide structured ok/result/error + safety flags for key offline entry points (including the new reachability_confidence.annotate_report_report, sequential_firing_simulator validate_*_report, powerup_planner.score_powerup_candidates_report, and earlier wrappers) without altering existing contracts.
 
 ## Scope
 
