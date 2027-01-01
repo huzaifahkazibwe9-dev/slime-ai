@@ -535,6 +535,150 @@ class GameState:
             }
 
 
+
+    def conveyor_free_report(self):
+        """Non-breaking advisory report for conveyor_free."""
+        try:
+            result = self.conveyor_free
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def storage_free_report(self):
+        """Non-breaking advisory report for storage_free."""
+        try:
+            result = self.storage_free
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def active_circle_count_report(self):
+        """Non-breaking advisory report for active_circle_count."""
+        try:
+            result = self.active_circle_count
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def accessible_shooters_report(self):
+        """Non-breaking advisory report for accessible_shooters.
+
+        Returns the list of accessible Shooter instances (or empty list).
+        """
+        try:
+            result = self.accessible_shooters()
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def bonded_group_report(self, shooter_id):
+        """Non-breaking advisory report for bonded_group.
+
+        Returns the stable sorted list of member IDs in the bonded component
+        (or empty list if missing/oversized/invalid).
+        """
+        try:
+            result = self.bonded_group(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def bonded_group_id_report(self, shooter_id):
+        """Non-breaking advisory report for bonded_group_id.
+
+        Returns the canonical group ID (explicit or lexicographically smallest
+        member) or None if the component is empty/invalid.
+        """
+        try:
+            result = self.bonded_group_id(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
 if __name__ == "__main__":
     state = GameState(
         board=[

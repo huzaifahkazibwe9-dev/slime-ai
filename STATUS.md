@@ -1,24 +1,26 @@
 ## Latest offline improvement
-**Restored GameState implementation and completed advisory report wrappers:**
-- Recovered the full GameState / Shooter / LifeState definitions that had been overwritten with a PLACEHOLDER on the feature branch.
-- Added colour-label validation inside GameState.validate (rejects non-string, non-None cells with "Invalid board colour label").
-- Added non-breaking report wrappers: remaining_pixels_report, pixel_at_report, can_add_to_conveyor_report, can_return_from_storage_report, can_select_group_report, and validate_report.
-- Each report returns ok/result/error (or errors for validate) plus explicit safety flags (all False).
-- Underlying contracts preserved. Eleven synthetic offline tests for can_select_group_report covering singles, bonded pairs, inaccessible, already-occupied, full/partial conveyor, unknown IDs, contract preservation, safety flags, and no mutation.
+**Added non-breaking capacity and bonded-group report wrappers to GameState:**
+- conveyor_free_report, storage_free_report, active_circle_count_report
+- accessible_shooters_report
+- bonded_group_report, bonded_group_id_report
+- Each returns ok/result/error + explicit safety flags (all False).
+- Underlying contracts preserved (including fail-closed empty list for oversized bonded groups).
+- Seventeen synthetic offline unit tests covering empty/partial/full conveyor and storage, accessible filtering, bonded pairs/singles/unknown/oversized, group ID, safety flags, no mutation, and contract preservation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-01 (restored GameState + completed report wrappers)
+Last updated: 2027-01-01 (capacity + bonded-group reports)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3396 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3385; this change adds 11 tests).
+- Full unit suite: **Ran 3413 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3396; this change adds 17 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Restored GameState implementation and completed advisory report wrappers (remaining_pixels_report, pixel_at_report, can_add_to_conveyor_report, can_return_from_storage_report, can_select_group_report, validate_report).
 - Non-breaking GameState.can_return_from_storage_report wrapper.
 - Non-breaking GameState.can_add_to_conveyor_report wrapper.
 - Non-breaking GameState.pixel_at_report wrapper.
