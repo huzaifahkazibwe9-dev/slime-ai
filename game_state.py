@@ -130,6 +130,78 @@ class LifeState:
         return max(0, LIFE_INTERVAL - int(elapsed % LIFE_INTERVAL))
 
 
+    def available_report(self):
+        """Non-breaking advisory report for available."""
+        try:
+            result = self.available()
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def seconds_until_next_report(self, now=None):
+        """Non-breaking advisory report for seconds_until_next."""
+        try:
+            result = self.seconds_until_next(now)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def update_report(self, now=None):
+        """Non-breaking advisory report for update.
+
+        Calls the underlying update (which may mutate lives/last_regeneration
+        only on valid finite timestamps and when regeneration is due).
+        Returns the post-update lives count.
+        """
+        try:
+            result = self.update(now)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+
 @dataclass
 class GameState:
     board: list

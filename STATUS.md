@@ -1,25 +1,24 @@
 ## Latest offline improvement
-**Added non-breaking capacity and bonded-group report wrappers to GameState:**
-- conveyor_free_report, storage_free_report, active_circle_count_report
-- accessible_shooters_report
-- bonded_group_report, bonded_group_id_report
+**Added non-breaking LifeState report wrappers:**
+- available_report, seconds_until_next_report, update_report
 - Each returns ok/result/error + explicit safety flags (all False).
-- Underlying contracts preserved (including fail-closed empty list for oversized bonded groups).
-- Seventeen synthetic offline unit tests covering empty/partial/full conveyor and storage, accessible filtering, bonded pairs/singles/unknown/oversized, group ID, safety flags, no mutation, and contract preservation.
+- Underlying contracts preserved (non-finite timestamps leave state unchanged / report 0).
+- Thirteen synthetic offline unit tests covering available below/at/no max, seconds-until normal/at-max/non-finite, update no-gain/gain/respects-max/non-finite-noop, safety flags, and contract preservation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-01 (capacity + bonded-group reports)
+Last updated: 2027-01-01 (LifeState reports)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3413 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3396; this change adds 17 tests).
+- Full unit suite: **Ran 3426 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3413; this change adds 13 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking capacity and bonded-group report wrappers to GameState (conveyor_free_report, storage_free_report, active_circle_count_report, accessible_shooters_report, bonded_group_report, bonded_group_id_report).
 - Restored GameState implementation and completed advisory report wrappers (remaining_pixels_report, pixel_at_report, can_add_to_conveyor_report, can_return_from_storage_report, can_select_group_report, validate_report).
 - Non-breaking GameState.can_return_from_storage_report wrapper.
 - Non-breaking GameState.can_add_to_conveyor_report wrapper.
