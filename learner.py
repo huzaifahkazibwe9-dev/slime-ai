@@ -209,6 +209,33 @@ class Learner:
             ORDER BY source
         """).fetchall()
 
+    def source_counts_report(self):
+        """Non-breaking advisory report wrapper around source_counts.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. Currently does not raise; always ok=True with the list of
+        (source, count) tuples. Offline/advisory only. Never enables gameplay taps.
+        """
+        try:
+            result = self.source_counts()
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:  # defensive; method currently does not raise
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def close(self):
         self.db.close()
 
