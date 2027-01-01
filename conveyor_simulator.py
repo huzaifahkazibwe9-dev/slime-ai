@@ -394,3 +394,159 @@ def create_simulator_report(shooter_records, storage_occupied=0, config=None):
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def select_group_report(simulator, group_id):
+    """Non-breaking advisory report wrapper around ConveyorSimulator.select_group.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError from the underlying method surfaces as ok=False.
+    No change to the existing method contract. Offline/advisory only.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(simulator, ConveyorSimulator):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "simulator must be a ConveyorSimulator instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = simulator.select_group(group_id)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def record_shots_report(simulator, shooter_id, shots):
+    """Non-breaking advisory report wrapper around ConveyorSimulator.record_shots.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError from the underlying method surfaces as ok=False.
+    No change to the existing method contract. Offline/advisory only.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(simulator, ConveyorSimulator):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "simulator must be a ConveyorSimulator instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = simulator.record_shots(shooter_id, shots)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def tick_report(simulator, count=1):
+    """Non-breaking advisory report wrapper around ConveyorSimulator.tick.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. ValueError from the underlying method surfaces as ok=False.
+    No change to the existing method contract. Offline/advisory only.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(simulator, ConveyorSimulator):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "simulator must be a ConveyorSimulator instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = simulator.tick(count)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def reactivate_group_report(simulator, group_id):
+    """Non-breaking advisory report wrapper around ConveyorSimulator.reactivate_group.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError from the underlying method surfaces as ok=False.
+    No change to the existing method contract. Offline/advisory only.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(simulator, ConveyorSimulator):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "simulator must be a ConveyorSimulator instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = simulator.reactivate_group(group_id)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

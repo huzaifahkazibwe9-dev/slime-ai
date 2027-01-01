@@ -2,9 +2,9 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2027-01-01, after adding ResourceManager lifecycle report wrappers)
+## Current baseline (2027-01-01, after adding ConveyorSimulator method report wrappers)
 
-- Full unit suite: 3450 tests, 0 failures, 17 skipped.
+- Full unit suite: 3461 tests, 0 failures, 17 skipped.
 - GAME_TAPS_ENABLED remains False across all modules.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
