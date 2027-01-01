@@ -11,7 +11,7 @@ Last updated: 2027-01-02 (GameState dimension reports)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3466 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3461; this change adds 5 tests).
+- Full unit suite: **Ran 3483 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3478; this change adds 5 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
