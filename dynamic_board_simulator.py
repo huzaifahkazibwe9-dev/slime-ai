@@ -167,3 +167,32 @@ def simulate_dynamic_board_report(state, shooter_id, max_shots=None, *, consume_
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def inspect_lane_report(state, shooter_id, graph=None):
+    """Non-breaking advisory report wrapper around inspect_lane.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = inspect_lane(state, shooter_id, graph)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

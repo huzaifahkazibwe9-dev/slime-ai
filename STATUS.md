@@ -1,17 +1,18 @@
 ## Latest offline improvement
-**Added non-breaking GameState dimension report wrappers:**
-- height_report, width_report
-- Each returns ok/result/error + explicit safety flags (all False).
-- Underlying property contracts preserved; exceptions surface as ok=False.
-- Five synthetic offline unit tests covering success paths, empty boards, non-mutation, and safety flags.
+**Added non-breaking dynamic_board_simulator.inspect_lane_report wrapper:**
+- Returns ok/result/error + explicit safety flags (all False).
+- TypeError/ValueError from inspect_lane surface as ok=False.
+- Underlying dict contract on success preserved; no mutation by the wrapper.
+- Six synthetic offline unit tests covering success (exposed/blocked), unknown shooter, invalid state, non-mutation, and contract preservation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (GameState dimension reports)
+Last updated: 2027-01-02 (inspect_lane_report)
+
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3483 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3478; this change adds 5 tests).
+- Full unit suite: **Ran 3489 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3483; this change adds 6 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
