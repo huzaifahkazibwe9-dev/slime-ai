@@ -398,6 +398,34 @@ class GameState:
 
         return errors
 
+    def pixel_at_report(self, x, y):
+        """Non-breaking advisory report wrapper around pixel_at.
+
+        Returns a dict with ok, result (the colour or None), error (or None),
+        and explicit safety flags. Currently does not raise under normal use
+        (returns None for out-of-bounds). Offline/advisory only. Never enables
+        gameplay taps. Does not mutate state.
+        """
+        try:
+            result = self.pixel_at(x, y)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:  # defensive
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def remaining_pixels_report(self):
         """Non-breaking advisory report wrapper around remaining_pixels.
 
