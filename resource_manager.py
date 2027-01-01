@@ -182,3 +182,195 @@ def set_mode_report(manager, mode):
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def pause_report(manager):
+    """Non-breaking advisory report wrapper around ResourceManager.pause.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. No change to the existing method contract. Offline/advisory
+    only. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(manager, ResourceManager):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "manager must be a ResourceManager instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = manager.pause()
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except Exception as exc:  # unexpected; still fail closed
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def resume_report(manager):
+    """Non-breaking advisory report wrapper around ResourceManager.resume.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. No change to the existing method contract. Offline/advisory
+    only. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(manager, ResourceManager):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "manager must be a ResourceManager instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = manager.resume()
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except Exception as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def stop_report(manager):
+    """Non-breaking advisory report wrapper around ResourceManager.stop.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. No change to the existing method contract. Offline/advisory
+    only. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(manager, ResourceManager):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "manager must be a ResourceManager instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = manager.stop()
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except Exception as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def can_process_report(manager, task):
+    """Non-breaking advisory report wrapper around ResourceManager.can_process.
+
+    Returns a dict with ok, result (bool or None), error (or None), and explicit
+    safety flags. TypeError from the underlying method surfaces as ok=False.
+    No change to the existing method contract. Offline/advisory only.
+    Does not mutate the task argument. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False. Never enables
+    gameplay taps.
+    """
+    if not isinstance(manager, ResourceManager):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "manager must be a ResourceManager instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = manager.can_process(task)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except TypeError as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def status_report(manager):
+    """Non-breaking advisory report wrapper around ResourceManager.status.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. No change to the existing method contract. Offline/advisory
+    only. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    if not isinstance(manager, ResourceManager):
+        return {
+            "ok": False,
+            "result": None,
+            "error": "manager must be a ResourceManager instance",
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    try:
+        result = manager.status()
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except Exception as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
