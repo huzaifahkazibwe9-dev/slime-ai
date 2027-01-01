@@ -223,6 +223,33 @@ class GameState:
             and self.conveyor_free >= 1
         )
 
+    def can_return_from_storage_report(self, shooter_id):
+        """Non-breaking advisory report wrapper around can_return_from_storage.
+
+        Returns a dict with ok, result (bool), error (or None),
+        and explicit safety flags. Currently does not raise under normal use.
+        Offline/advisory only. Never enables gameplay taps. Does not mutate state.
+        """
+        try:
+            result = self.can_return_from_storage(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:  # defensive
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def transfer_from_storage(self, shooter_id):
         if not self.can_return_from_storage(shooter_id):
             return False
