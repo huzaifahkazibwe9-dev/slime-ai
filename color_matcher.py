@@ -201,3 +201,32 @@ def build_color_match_candidates_report(board_data, shooter_data, threshold=THRE
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def rgb_distance_report(a, b):
+    """Non-breaking advisory report wrapper around rgb_distance.
+
+    Returns a dict with ok, result (float or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing float return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = rgb_distance(a, b)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

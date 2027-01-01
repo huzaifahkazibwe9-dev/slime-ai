@@ -1,24 +1,25 @@
 ## Latest offline improvement
-**Added non-breaking dynamic_board_simulator.inspect_lane_report wrapper:**
-- Returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError from inspect_lane surface as ok=False.
-- Underlying dict contract on success preserved; no mutation by the wrapper.
-- Six synthetic offline unit tests covering success (exposed/blocked), unknown shooter, invalid state, non-mutation, and contract preservation.
+**Added non-breaking color_matcher.rgb_distance_report and reachability_auditor.trace_lane_report wrappers:**
+- Each returns ok/result/error + explicit safety flags (all False).
+- TypeError/ValueError from the underlying pure functions surface as ok=False.
+- Existing float / dict contracts on success preserved; wrappers do not mutate inputs.
+- Sixteen synthetic offline unit tests covering success paths, contract preservation, TypeError/ValueError fail-closed cases, safety flags, and no mutation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (inspect_lane_report)
+Last updated: 2027-01-02 (rgb_distance_report + trace_lane_report)
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3489 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3483; this change adds 6 tests).
+- Full unit suite: **Ran 3505 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3489; this change adds 16 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking dynamic_board_simulator.inspect_lane_report wrapper.
 - Added non-breaking ConveyorSimulator method report wrappers (select_group_report, record_shots_report, tick_report, reactivate_group_report).
 - Added non-breaking PowerUpInventory report wrappers.
 - Added non-breaking ResourceManager lifecycle report wrappers (pause_report, resume_report, stop_report, can_process_report, status_report).
