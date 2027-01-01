@@ -1,22 +1,23 @@
 ## Latest offline improvement
-**Added non-breaking vision.median_rgb_report wrapper and unit tests:**
+**Added non-breaking firing_simulator.validate_board_report wrapper and unit tests:**
 - New advisory report function returns ok/result/error + explicit safety flags (all False).
-- Underlying median_rgb contract is preserved.
-- Eight synthetic offline tests covering valid 3x3 median, contract preservation, TypeError/ValueError fail-closed cases, flags, and no mutation.
-- No change to existing vision behaviour or safety posture. Offline/advisory only; never enables taps or claims verification.
+- Underlying validate_board contract is preserved (returns None on success).
+- Twelve synthetic offline tests covering valid 35x35 board, contract preservation, TypeError/ValueError fail-closed cases (wrong shape, non-list rows, non-string/bool/empty cells), flags, and no mutation.
+- No change to existing firing_simulator behaviour or safety posture. Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-01-01 (added median_rgb_report; prior remaining_pixels_report)
+Last updated: 2026-01-01 (added validate_board_report; prior median_rgb_report)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3288 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3280; this change adds 8 tests).
+- Full unit suite: **Ran 3300 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3288; this change adds 12 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Non-breaking vision.median_rgb_report wrapper.
 - Non-breaking GameState.remaining_pixels_report wrapper.
 - Expanded Learner.source_counts_report unit tests.
 - Non-breaking Learner.source_counts_report wrapper.

@@ -41,6 +41,38 @@ def validate_board(board):
                 )
 
 
+def validate_board_report(board):
+    """Non-breaking advisory report wrapper around validate_board.
+
+    Returns a dict containing ok, result (None on success since validate_board
+    returns None), error (or None), and explicit fail-closed safety flags.
+    Wraps the existing validate_board contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying function are surfaced as ok=False.
+    Offline/advisory only.
+    """
+    try:
+        validate_board(board)
+        return {
+            "ok": True,
+            "result": None,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def simulate(board, direction, lane, colour, ammo):
     validate_board(board)
 
