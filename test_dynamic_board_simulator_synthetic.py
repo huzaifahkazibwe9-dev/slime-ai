@@ -110,3 +110,40 @@ class DynamicBoardSimulatorSyntheticTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MultiStepRemovalSequenceTests(unittest.TestCase):
+    def make_state(self, board, colour="red", ammo=5, direction="right", x=-1, y=0):
+        return GameState(
+            board=board,
+            shooters={"S1": Shooter("S1", colour, ammo, direction, x, y, accessible=True)}
+        )
+
+    def test_multi_step_removal_with_interleaved_empty_and_blocker(self):
+        # Sequence: red, empty, red, blue (blocker). Should remove two reds.
+        board = [["red", None, "red", "blue"]]
+        r = simulate_dynamic_board(self.make_state(board), "S1")
+        self.assertEqual(r["pixels_removed"], 2)
+        self.assertEqual(r["remaining_ammo"], 3)
+        self.assertEqual(len(r["steps"]), 3)  # third shot blocked
+        self.assertTrue(r["steps"][0]["removed"])
+        self.assertTrue(r["steps"][1]["removed"])
+        self.assertFalse(r["steps"][2]["removed"])
+        self.assertIn("Blocked", r["steps"][2]["reason"])
+        self.assertEqual(r["final_board"][0][0], None)
+        self.assertEqual(r["final_board"][0][2], None)
+        self.assertEqual(r["final_board"][0][3], "blue")
+        self.assertFalse(r["gameplay_verified"])
+        self.assertFalse(r["live_execution_allowed"])
+        self.assertFalse(r["game_taps_enabled"])
+
+    def test_region_history_tracks_multi_step_removals(self):
+        board = [["red", "red", "red"]]
+        r = simulate_dynamic_board(self.make_state(board, ammo=3), "S1")
+        self.assertEqual(r["pixels_removed"], 3)
+        self.assertEqual(len(r["region_history"]), 3)
+        # After each removal, occupied cells decrease
+        self.assertEqual(r["region_history"][0]["occupied_cells"], 2)
+        self.assertEqual(r["region_history"][1]["occupied_cells"], 1)
+        self.assertEqual(r["region_history"][2]["occupied_cells"], 0)
+        self.assertFalse(r["source_state_unchanged"] is False)  # default does not consume

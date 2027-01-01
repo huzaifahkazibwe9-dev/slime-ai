@@ -1,22 +1,23 @@
 ## Latest offline improvement
-**Added non-breaking powerup_planner.score_powerup_candidates_report wrapper and unit tests:**
-- New advisory report function returns ok/result/error + explicit safety flags (all False).
-- Underlying score_powerup_candidates contract is preserved (returns dict with eligible/candidates or ineligible reason).
-- Eight synthetic offline tests covering successful scoring, contract preservation, TypeError fail-closed cases, invalid result/weights paths, safety flags, and no mutation.
-- No change to existing powerup_planner behaviour or safety posture. Offline/advisory only; never enables taps or claims verification.
+**Added multi-step removal sequence regressions for dynamic_board_simulator:**
+- New synthetic tests covering interleaved empty cells + blocker and region-history tracking across successive removals.
+- Confirms pixels_removed, step reasons, final board state, and occupied-cell decrease in history.
+- Safety flags remain explicitly False; no mutation of source state.
+- Offline/advisory only. No private fixtures. GAME_TAPS_ENABLED remains False.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2026-01-01 (added score_powerup_candidates_report; prior validate_board_report)
+Last updated: 2027-01-01 (added multi-step dynamic board regressions; prior score_powerup_candidates_report)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3308 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3300; this change adds 8 tests).
+- Full unit suite: **Ran 3310 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3308; this change adds 2 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Non-breaking powerup_planner.score_powerup_candidates_report wrapper.
 - Non-breaking firing_simulator.validate_board_report wrapper.
 - Non-breaking vision.median_rgb_report wrapper.
 - Non-breaking GameState.remaining_pixels_report wrapper.
