@@ -1,22 +1,23 @@
 ## Latest offline improvement
-**Added non-breaking GameState.pixel_at_report wrapper and unit tests:**
+**Added non-breaking GameState.can_add_to_conveyor_report wrapper and unit tests:**
 - New advisory report method returns ok/result/error + explicit safety flags (all False).
-- Underlying pixel_at contract is preserved (returns colour label or None for out-of-bounds / empty).
-- Seven synthetic offline tests covering in-bounds, empty cell, out-of-bounds, contract preservation, safety flags, and no mutation.
+- Underlying can_add_to_conveyor contract is preserved (True only when count > 0 and count <= free spaces).
+- Ten synthetic offline tests covering empty/partial/full conveyor, zero/negative counts, contract preservation, safety flags, and no mutation.
 - No change to existing GameState behaviour or safety posture. Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-01 (added pixel_at_report; prior trace_firing_path_report)
+Last updated: 2027-01-01 (added can_add_to_conveyor_report; prior pixel_at_report)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3365 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3358; this change adds 7 tests).
+- Full unit suite: **Ran 3375 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3365; this change adds 10 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Non-breaking GameState.pixel_at_report wrapper.
 - Non-breaking firing_evaluator.trace_firing_path_report wrapper.
 - Non-breaking reachability_confidence.observation_confidence_report wrapper.
 - Non-breaking reachability_confidence.annotate_report_report wrapper.
