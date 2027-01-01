@@ -55,6 +55,29 @@ class LearnerSourceCountsReportTests(unittest.TestCase):
         self.assertTrue(report["ok"])
         self.assertEqual(report["result"], direct)
 
+    def test_ordered_by_source(self):
+        self.ai.record("b1", "shooting", "a", "a", source="test")
+        self.ai.record("b2", "shooting", "b", "b", source="gameplay")
+        self.ai.record("b3", "shooting", "c", "c", source="gameplay")
+        report = self.ai.source_counts_report()
+        self.assertTrue(report["ok"])
+        sources = [row[0] for row in report["result"]]
+        self.assertEqual(sources, sorted(sources))
+        counts = dict(report["result"])
+        self.assertEqual(counts["gameplay"], 2)
+        self.assertEqual(counts["test"], 1)
+
+    def test_multiple_records_same_source(self):
+        for i in range(5):
+            self.ai.record(f"b{i}", "shooting", "x", "x", source="gameplay")
+        self.ai.record("b_test", "moving", "y", "y", source="test")
+        report = self.ai.source_counts_report()
+        self.assertTrue(report["ok"])
+        counts = dict(report["result"])
+        self.assertEqual(counts["gameplay"], 5)
+        self.assertEqual(counts["test"], 1)
+        self.assertFalse(report["gameplay_verified"])
+
 
 if __name__ == "__main__":
     unittest.main()
