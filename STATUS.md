@@ -1,18 +1,18 @@
 ## Latest offline improvement
-**Added non-breaking region_lane_mapper.map_cell_report and build_observation_confidence_report wrappers:**
+**Added non-breaking screenshot_diff.board_geometry_report, cell_sample_report, and colour_difference_report wrappers:**
 - Each returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError/AttributeError from the underlying pure functions surface as ok=False.
-- Existing dict / list-of-lists contracts on success preserved; wrappers do not mutate inputs.
-- Nineteen synthetic offline unit tests covering success paths, contract preservation, TypeError/ValueError/AttributeError fail-closed cases, safety flags, and no mutation.
+- TypeError/ValueError from the underlying pure functions surface as ok=False.
+- Existing tuple / float contracts on success preserved; wrappers do not mutate inputs.
+- Twenty-two synthetic offline unit tests covering success paths, contract preservation, TypeError/ValueError fail-closed cases, safety flags, and no mutation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (map_cell_report + build_observation_confidence_report)
+Last updated: 2027-01-02 (screenshot_diff geometry/sample/difference reports)
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3524 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3505; this change adds 19 tests).
+- Full unit suite: **Ran 3546 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3524; this change adds 22 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.

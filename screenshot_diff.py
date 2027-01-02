@@ -221,3 +221,90 @@ def compare_report(before_path, after_path):
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def board_geometry_report(image):
+    """Non-breaking advisory report wrapper around board_geometry.
+
+    Returns a dict with ok, result (tuple or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying pure function surface
+    as ok=False. No change to the existing 4-tuple return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = board_geometry(image)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def cell_sample_report(image, bounds, col, row):
+    """Non-breaking advisory report wrapper around cell_sample.
+
+    Returns a dict with ok, result (RGB tuple or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying pure function surface
+    as ok=False. No change to the existing 3-tuple return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = cell_sample(image, bounds, col, row)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def colour_difference_report(a, b):
+    """Non-breaking advisory report wrapper around colour_difference.
+
+    Returns a dict with ok, result (float or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying pure function surface
+    as ok=False. No change to the existing float return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = colour_difference(a, b)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
