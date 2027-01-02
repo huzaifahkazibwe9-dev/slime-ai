@@ -1,28 +1,34 @@
 ## Latest offline improvement
-**Added non-breaking conveyor_timeline.build_timeline_report_report wrapper:**
+**Added additional synthetic edge-case tests for occupancy_mask.build_occupancy_mask_report:**
+- Single-cell occupied and background success paths.
+- All-None board (zero foreground).
+- Whitespace-only and padded strings fail closed.
+- Nested non-list row TypeError.
+- Large 50×50 synthetic board success with no mutation.
+- Mixed background/foreground count verification.
+- Zero-width row ValueError.
+- All paths keep explicit safety flags False; offline/advisory only.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2027-01-02 (additional occupancy mask report edges)
+
+**Prior: non-breaking conveyor_timeline.build_timeline_report_report wrapper:**
 - Advisory report returns ok/result/error + explicit safety flags (all False).
 - TypeError/ValueError from the pure function surface as ok=False.
 - Existing dict contract preserved; no mutation of inputs.
 - Eight synthetic offline unit tests covering success (including zero ammo), contract preservation, fail-closed paths (type, missing position, invalid ammo, non-dict item), safety flags, and no mutation.
 - Offline/advisory only; GAME_TAPS_ENABLED remains False.
 
-Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (conveyor timeline report wrapper)
-
-**Prior: additional synthetic tests for execution_engine.run_multi_batch_schedule_report:**
-- Covers success with allow_storage_reactivation=True, failure on invalid config type, and success with valid SimulatorConfig.
-- All paths keep safety flags False; no input mutation.
-
-
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3676 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3668; this change adds 8 additional tests for the timeline report wrapper).
+- Full unit suite: **Ran 3684 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3676; this change adds 8 additional tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking conveyor_timeline.build_timeline_report_report wrapper.
 - Added non-breaking screenshot_ingestor.classify_rgb_report and median_rgb_report wrappers.
 - Added non-breaking execution_engine.run_multi_batch_schedule_report wrapper.
 - Added additional report-wrapper safety-flag regression.
