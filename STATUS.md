@@ -1,22 +1,25 @@
 ## Latest offline improvement
-**Added additional report-wrapper safety-flag regression:**
-- New synthetic offline unit test `test_additional_report_safety_flags.py` asserts that further key `*_report` wrappers always return the explicit fail-closed safety flags (`game_taps_enabled`, `live_execution_allowed`, `gameplay_verified` all False) on both success and failure paths.
-- Covers GameState.height_report / width_report, planner.evaluate_group_report, colour_mapping_auditor.distance_report, and evidence_coordinator.is_edge_report.
-- No change to existing contracts. Offline/advisory only; never enables taps or claims verification.
+**Added non-breaking execution_engine.run_multi_batch_schedule_report wrapper:**
+- Advisory report returns ok/result/error + explicit safety flags (all False).
+- TypeError/ValueError from the pure function surface as ok=False.
+- Existing dict contract preserved; no mutation of inputs.
+- Four synthetic offline unit tests covering success (empty batches), fail-closed paths, safety flags, and no mutation.
+- Offline/advisory only; GAME_TAPS_ENABLED remains False.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (additional report-wrapper safety-flag regression)
+Last updated: 2027-01-02 (run_multi_batch_schedule_report wrapper)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3646 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3642; this change adds 4 tests).
+- Full unit suite: **Ran 3650 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3646; this change adds ~4 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
-- Added report-wrapper safety-flag regression covering prepare_groups_report, score_result_report, build_occupancy_mask_report, reconcile_simulated_ammo_report, validate_annotation_report, and validate_calibration_report.
+- Added additional report-wrapper safety-flag regression.
+- Added report-wrapper safety-flag regression and documented clean baseline.
 - Added non-breaking shooter_order_planner.prepare_groups_report and score_result_report wrappers.
 - Added non-breaking snapshot_sync.validate_capture_freshness_report wrapper.
 - Added non-breaking evolving_board_planner.source_state_fingerprint_report wrapper.

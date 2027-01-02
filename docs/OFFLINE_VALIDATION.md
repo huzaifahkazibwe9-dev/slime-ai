@@ -2,9 +2,9 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2027-01-02, after adding additional report-wrapper safety-flag regression)
+## Current baseline (2027-01-02, after adding run_multi_batch_schedule_report wrapper)
 
-- Full unit suite: 3646 tests, 0 failures, 17 skipped (clean environment; prior sandbox I/O note was environment-specific).
+- Full unit suite: 3650 tests, 0 failures, 17 skipped (clean environment; prior sandbox I/O note was environment-specific).
 - GAME_TAPS_ENABLED remains False across all modules.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.
