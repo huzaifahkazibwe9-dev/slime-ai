@@ -1,25 +1,27 @@
 ## Latest offline improvement
-**Added non-breaking snapshot_sync.validate_capture_freshness_report wrapper:**
-- Returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError from the pure freshness function surface as ok=False.
-- Existing dict contract preserved on success; wrapper does not mutate inputs.
-- Seven synthetic offline unit tests covering success, contract preservation, fail-closed, safety flags, no mutation, missing timestamps, and determinism.
+**Added non-breaking shooter_order_planner.prepare_groups_report and score_result_report wrappers:**
+- prepare_groups_report and score_result_report return ok/result/error + explicit safety flags (all False).
+- TypeError/ValueError (and KeyError for scoring) from the pure functions surface as ok=False.
+- Existing contracts preserved on success (dict for groups, tuple for score); wrappers do not mutate inputs.
+- Thirteen synthetic offline unit tests covering success, contract preservation, fail-closed, safety flags, no mutation, duplicates, and missing fields.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (validate_capture_freshness_report)
+Last updated: 2027-01-02 (prepare_groups_report / score_result_report)
 
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3624 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline ~3600; this change adds 7 tests for a measured total of 3624).
+- Full unit suite: **Ran 3637 tests, 1 failure (sandbox I/O restriction on storage_rule_audit report write; unrelated to this change), 17 skipped** (python -m unittest discover) after this addition (prior baseline 3624; this change adds 13 tests for a measured total of 3637).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking snapshot_sync.validate_capture_freshness_report wrapper.
+- Added non-breaking evolving_board_planner.source_state_fingerprint_report wrapper.
 - Added non-breaking planner.available_groups_report wrapper.
 - Added non-breaking planner.evaluate_group_report wrapper.
 - Added non-breaking colour_mapping_auditor.distance_report wrapper.

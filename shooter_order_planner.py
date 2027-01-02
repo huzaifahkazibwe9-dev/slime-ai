@@ -419,3 +419,63 @@ def plan_orders_report(board, shooters, conveyor_capacity=DEFAULT_CONVEYOR_CAPAC
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def prepare_groups_report(shooters, conveyor_capacity=DEFAULT_CONVEYOR_CAPACITY):
+    """Non-breaking advisory report wrapper around prepare_groups.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying pure function
+    surface as ok=False. Existing dict contract preserved on success;
+    wrapper does not mutate inputs. Offline/advisory only.
+    Never enables gameplay taps.
+    """
+    try:
+        result = prepare_groups(shooters, conveyor_capacity)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def score_result_report(result):
+    """Non-breaking advisory report wrapper around score_result.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/KeyError from the pure scoring
+    function surface as ok=False. Existing tuple contract preserved on
+    success; wrapper does not mutate inputs. Offline/advisory only.
+    Never enables gameplay taps.
+    """
+    try:
+        scored = score_result(result)
+        return {
+            "ok": True,
+            "result": scored,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, KeyError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
