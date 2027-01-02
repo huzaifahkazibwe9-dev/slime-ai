@@ -364,6 +364,68 @@ def ingest_report(image_path, baseline_path=BASELINE, output_path=OUTPUT, captur
         }
 
 
+def classify_rgb_report(rgb):
+    """Non-breaking advisory report wrapper around classify_rgb.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the pure function surface as ok=False.
+    Existing str contract preserved on success; no mutation of inputs.
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = classify_rgb(rgb)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def median_rgb_report(img, x, y):
+    """Non-breaking advisory report wrapper around median_rgb.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the pure function surface as ok=False.
+    Existing tuple contract preserved on success; no mutation of inputs.
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = median_rgb(img, x, y)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Extract a board observation from a Slime Loop screenshot"

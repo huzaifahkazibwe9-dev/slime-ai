@@ -1,23 +1,24 @@
 ## Latest offline improvement
-**Added non-breaking execution_engine.run_multi_batch_schedule_report wrapper:**
-- Advisory report returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError from the pure function surface as ok=False.
-- Existing dict contract preserved; no mutation of inputs.
-- Four synthetic offline unit tests covering success (empty batches), fail-closed paths, safety flags, and no mutation.
+**Added non-breaking screenshot_ingestor.classify_rgb_report and median_rgb_report wrappers:**
+- Advisory reports return ok/result/error + explicit safety flags (all False).
+- TypeError/ValueError from the pure functions surface as ok=False.
+- Existing contracts preserved (str for classify, tuple for median); no mutation of inputs.
+- Fifteen synthetic offline unit tests covering success, contract preservation, fail-closed paths, safety flags, and no mutation.
 - Offline/advisory only; GAME_TAPS_ENABLED remains False.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (run_multi_batch_schedule_report wrapper)
+Last updated: 2027-01-02 (screenshot_ingestor RGB report wrappers)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3650 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3646; this change adds ~4 tests).
+- Full unit suite: **Ran 3665 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3650; this change adds ~15 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking execution_engine.run_multi_batch_schedule_report wrapper.
 - Added additional report-wrapper safety-flag regression.
 - Added report-wrapper safety-flag regression and documented clean baseline.
 - Added non-breaking shooter_order_planner.prepare_groups_report and score_result_report wrappers.
