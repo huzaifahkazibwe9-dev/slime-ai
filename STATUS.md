@@ -1,19 +1,20 @@
 ## Latest offline improvement
-**Added non-breaking planner.evaluate_group_report wrapper:**
+**Added non-breaking planner.available_groups_report wrapper:**
+- Collects the generator from available_groups into a list of tuples.
 - Returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError/KeyError/AttributeError from the underlying pure scoring function surface as ok=False.
-- Existing int contract on success preserved; wrapper does not mutate inputs.
-- Ten synthetic offline unit tests covering success paths (colour+ammo, ammo-zero, explicit board_colours, empty group), contract preservation, fail-closed cases (missing shooter, non-iterable group, bad state), safety flags, and no mutation.
+- TypeError/ValueError/AttributeError/KeyError from the underlying function surface as ok=False.
+- Existing generator contract preserved on success by materialising the list; wrapper does not mutate inputs.
+- Nine synthetic offline unit tests covering accessible singles, bonded groups, empty accessible, conveyor-full exclusion, contract preservation, fail-closed (None/object), safety flags, and no mutation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (evaluate_group_report)
+Last updated: 2027-01-02 (available_groups_report)
 
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3584 tests, 0 failures, 17 skipped** (python -m pytest) after this addition (prior actual baseline measured at 3574; this change adds 10 tests for a measured total of 3584).
+- Full unit suite: **Ran 3593 tests, 0 failures, 17 skipped** (python -m pytest) after this addition (prior baseline 3584; this change adds 9 tests for a measured total of 3593).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.

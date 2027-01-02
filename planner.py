@@ -70,6 +70,37 @@ def available_groups(state):
         yield tuple(group)
 
 
+def available_groups_report(state):
+    """Non-breaking advisory report wrapper around available_groups.
+
+    Collects the generator into a list of tuples. Returns a dict with ok,
+    result (list or None), error (or None), and explicit safety flags.
+    TypeError/ValueError/AttributeError from the underlying function surface
+    as ok=False. Existing generator contract on success is preserved by
+    returning the materialised list; wrapper does not mutate inputs.
+    Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = list(available_groups(state))
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, AttributeError, KeyError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def _verified_identity_mapping(state, identity, candidates, snapshot):
     """Derive current shooter positions from independently verified reports."""
     if not all(isinstance(x, dict) for x in (identity, candidates, snapshot)):
