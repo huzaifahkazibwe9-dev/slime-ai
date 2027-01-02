@@ -1,28 +1,29 @@
 ## Latest offline improvement
-**Added non-breaking screenshot_ingestor.classify_rgb_report and median_rgb_report wrappers:**
-- Advisory reports return ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError from the pure functions surface as ok=False.
-- Existing contracts preserved (str for classify, tuple for median); no mutation of inputs.
-- Fifteen synthetic offline unit tests covering success, contract preservation, fail-closed paths, safety flags, and no mutation.
+**Added non-breaking conveyor_timeline.build_timeline_report_report wrapper:**
+- Advisory report returns ok/result/error + explicit safety flags (all False).
+- TypeError/ValueError from the pure function surface as ok=False.
+- Existing dict contract preserved; no mutation of inputs.
+- Eight synthetic offline unit tests covering success (including zero ammo), contract preservation, fail-closed paths (type, missing position, invalid ammo, non-dict item), safety flags, and no mutation.
 - Offline/advisory only; GAME_TAPS_ENABLED remains False.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (additional multi-batch report tests)
+Last updated: 2027-01-02 (conveyor timeline report wrapper)
 
-**Additional synthetic tests for execution_engine.run_multi_batch_schedule_report:**
+**Prior: additional synthetic tests for execution_engine.run_multi_batch_schedule_report:**
 - Covers success with allow_storage_reactivation=True, failure on invalid config type, and success with valid SimulatorConfig.
 - All paths keep safety flags False; no input mutation.
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3668 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3665; this change adds 3 additional tests for multi-batch report).
+- Full unit suite: **Ran 3676 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3668; this change adds 8 additional tests for the timeline report wrapper).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking screenshot_ingestor.classify_rgb_report and median_rgb_report wrappers.
 - Added non-breaking execution_engine.run_multi_batch_schedule_report wrapper.
 - Added additional report-wrapper safety-flag regression.
 - Added report-wrapper safety-flag regression and documented clean baseline.
