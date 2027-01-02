@@ -1,25 +1,25 @@
 ## Latest offline improvement
-**Added non-breaking shooter_detector panel/scale/color report wrappers:**
-- validate_panel_image_size_report, identify_color_report, scale_point_report, scale_box_report
-- Each returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError/IndexError/AttributeError from the underlying pure functions surface as ok=False.
-- Existing bool / dict / tuple contracts on success preserved; wrappers do not mutate inputs.
-- Twenty-five synthetic offline unit tests covering success paths, contract preservation, fail-closed cases, safety flags, and no mutation.
+**Added non-breaking evidence_coordinator.is_edge_report wrapper:**
+- Returns ok/result/error + explicit safety flags (all False).
+- TypeError/ValueError from the underlying pure function surface as ok=False.
+- Existing bool contract on success preserved; wrapper does not mutate inputs.
+- Nine synthetic offline unit tests covering success paths (edge/interior/custom width), contract preservation, ValueError fail-closed cases, safety flags, and no mutation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (shooter_detector panel/scale/color reports)
+Last updated: 2027-01-02 (is_edge_report)
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3571 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3546; this change adds 25 tests).
+- Full unit suite: **Ran 3580 tests, 0 failures, 17 skipped** (python -m pytest) after this addition (prior baseline 3571; this change adds 9 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking shooter_detector panel/scale/color report wrappers (validate_panel_image_size_report, identify_color_report, scale_point_report, scale_box_report).
 - Added non-breaking screenshot_diff.board_geometry_report, cell_sample_report, and colour_difference_report wrappers.
 - Added non-breaking region_lane_mapper.map_cell_report and build_observation_confidence_report wrappers.
 - Added non-breaking color_matcher.rgb_distance_report and reachability_auditor.trace_lane_report wrappers.

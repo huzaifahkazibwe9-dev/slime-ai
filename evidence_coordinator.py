@@ -27,6 +27,35 @@ def is_edge(row, col, rows, cols, width=EDGE_WIDTH):
     )
 
 
+def is_edge_report(row, col, rows, cols, width=EDGE_WIDTH):
+    """Non-breaking advisory report wrapper around is_edge.
+
+    Returns a dict with ok, result (bool or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing bool return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = is_edge(row, col, rows, cols, width)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def audit_transition(previous, current):
     if not isinstance(previous, list) or not isinstance(current, list):
         raise TypeError("Boards must be lists")
