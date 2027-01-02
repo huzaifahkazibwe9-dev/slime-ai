@@ -23,6 +23,36 @@ def distance(a, b):
                 raise ValueError(f"{name}[{i}] must be finite")
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
 
+
+def distance_report(a, b):
+    """Non-breaking advisory report wrapper around distance.
+
+    Returns a dict with ok, result (float or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying pure function surface
+    as ok=False. Existing float contract on success preserved; wrapper does not
+    mutate inputs. Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = distance(a, b)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def _valid_rgb(value):
     """Return True only for a length-3 sequence of finite numbers."""
     if not isinstance(value, (list, tuple)) or len(value) != 3:

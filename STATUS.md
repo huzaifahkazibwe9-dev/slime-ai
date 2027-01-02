@@ -1,18 +1,19 @@
 ## Latest offline improvement
-**Added non-breaking evidence_coordinator.is_edge_report wrapper:**
+**Added non-breaking colour_mapping_auditor.distance_report wrapper:**
 - Returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError from the underlying pure function surface as ok=False.
-- Existing bool contract on success preserved; wrapper does not mutate inputs.
-- Nine synthetic offline unit tests covering success paths (edge/interior/custom width), contract preservation, ValueError fail-closed cases, safety flags, and no mutation.
+- TypeError/ValueError from the underlying pure distance function surface as ok=False.
+- Existing float contract on success preserved; wrapper does not mutate inputs.
+- Eleven synthetic offline unit tests covering success paths (identical/known distance/tuples), contract preservation, TypeError/ValueError fail-closed cases (non-sequence, wrong length, non-numeric, non-finite, bool channel), safety flags, and no mutation.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (is_edge_report)
+Last updated: 2027-01-02 (distance_report)
+
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3580 tests, 0 failures, 17 skipped** (python -m pytest) after this addition (prior baseline 3571; this change adds 9 tests).
+- Full unit suite: **Ran 3574 tests, 0 failures, 17 skipped** (python -m pytest) after this addition (prior actual baseline measured at 3563; this change adds 11 tests for a measured total of 3574).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
