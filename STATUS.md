@@ -7,11 +7,16 @@
 - Offline/advisory only; GAME_TAPS_ENABLED remains False.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (screenshot_ingestor RGB report wrappers)
+Last updated: 2027-01-02 (additional multi-batch report tests)
+
+**Additional synthetic tests for execution_engine.run_multi_batch_schedule_report:**
+- Covers success with allow_storage_reactivation=True, failure on invalid config type, and success with valid SimulatorConfig.
+- All paths keep safety flags False; no input mutation.
+
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3665 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3650; this change adds ~15 tests).
+- Full unit suite: **Ran 3668 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3665; this change adds 3 additional tests for multi-batch report).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
