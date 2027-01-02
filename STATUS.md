@@ -1,5 +1,19 @@
 ## Latest offline improvement
-**Added additional synthetic edge-case tests for occupancy_mask.build_occupancy_mask_report:**
+**Added additional synthetic edge-case tests for conveyor_timeline.build_timeline_report_report:**
+- Empty dict fails with missing observation.
+- Empty-string and whitespace keys raise TypeError.
+- Non-dict observation items raise TypeError.
+- Zero ammo success with non_increasing True.
+- Decreasing ammo sequence sets non_increasing True; increasing sets False.
+- Extra keys are ignored on success path.
+- Large (1e9) ammo success with no input mutation.
+- Negative and bool ammo fail closed.
+- All paths keep explicit safety flags False; offline/advisory only.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2027-01-02 (additional conveyor timeline report edges)
+
+**Prior: additional synthetic edge-case tests for occupancy_mask.build_occupancy_mask_report:**
 - Single-cell occupied and background success paths.
 - All-None board (zero foreground).
 - Whitespace-only and padded strings fail closed.
@@ -9,19 +23,9 @@
 - Zero-width row ValueError.
 - All paths keep explicit safety flags False; offline/advisory only.
 
-Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (additional occupancy mask report edges)
-
-**Prior: non-breaking conveyor_timeline.build_timeline_report_report wrapper:**
-- Advisory report returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError from the pure function surface as ok=False.
-- Existing dict contract preserved; no mutation of inputs.
-- Eight synthetic offline unit tests covering success (including zero ammo), contract preservation, fail-closed paths (type, missing position, invalid ammo, non-dict item), safety flags, and no mutation.
-- Offline/advisory only; GAME_TAPS_ENABLED remains False.
-
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3684 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3676; this change adds 8 additional tests).
+- Full unit suite: **Ran 3695 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3684; this change adds 11 additional tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
