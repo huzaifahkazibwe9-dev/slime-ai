@@ -1,18 +1,18 @@
 ## Latest offline improvement
-**Added additional synthetic edge-case tests for conveyor_timeline.build_timeline_report_report:**
-- Empty dict fails with missing observation.
-- Empty-string and whitespace keys raise TypeError.
-- Non-dict observation items raise TypeError.
-- Zero ammo success with non_increasing True.
-- Decreasing ammo sequence sets non_increasing True; increasing sets False.
-- Extra keys are ignored on success path.
-- Large (1e9) ammo success with no input mutation.
-- Negative and bool ammo fail closed.
+**Added additional synthetic edge-case tests for color_topology.analyze_board_report:**
+- Single-cell board success with edge contact.
+- Uniform colour board yields one component.
+- Large 20×20 synthetic board success with no input mutation.
+- Pure whitespace cells fail closed.
+- None, bool, and bytes cells fail closed.
+- Zero-width and nested non-list fail closed.
+- Multiple components, determinism, and empty-string fail closed.
 - All paths keep explicit safety flags False; offline/advisory only.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (additional conveyor timeline report edges)
+Last updated: 2027-01-02 (additional color topology report edges)
 
+**Prior: additional synthetic edge-case tests for conveyor_timeline.build_timeline_report_report:**
 **Prior: additional synthetic edge-case tests for occupancy_mask.build_occupancy_mask_report:**
 - Single-cell occupied and background success paths.
 - All-None board (zero foreground).
@@ -25,7 +25,7 @@ Last updated: 2027-01-02 (additional conveyor timeline report edges)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3695 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3684; this change adds 11 additional tests).
+- Full unit suite: **Ran 3703 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3695; this change adds 8 additional tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
