@@ -1,17 +1,18 @@
 ## Latest offline improvement
-**Added additional synthetic edge-case tests for color_topology.analyze_board_report:**
-- Single-cell board success with edge contact.
-- Uniform colour board yields one component.
-- Large 20×20 synthetic board success with no input mutation.
-- Pure whitespace cells fail closed.
-- None, bool, and bytes cells fail closed.
-- Zero-width and nested non-list fail closed.
-- Multiple components, determinism, and empty-string fail closed.
+**Added additional synthetic edge-case tests for conveyor_geometry.calculate_firing_geometry_report:**
+- All four valid segments succeed with correct direction and safety flags.
+- None, empty, wrong-length sequences fail closed.
+- Bool, NaN, and Inf components fail closed.
+- Zero and negative image/grid dimensions fail closed.
+- Large synthetic coordinates succeed with no input mutation.
+- Unknown/whitespace segments fail closed; case-insensitive success preserved.
+- Bad board_bounds length or types fail closed.
 - All paths keep explicit safety flags False; offline/advisory only.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (additional color topology report edges)
+Last updated: 2027-01-02 (additional conveyor geometry report edges)
 
+**Prior: additional synthetic edge-case tests for color_topology.analyze_board_report:**
 **Prior: additional synthetic edge-case tests for conveyor_timeline.build_timeline_report_report:**
 **Prior: additional synthetic edge-case tests for occupancy_mask.build_occupancy_mask_report:**
 - Single-cell occupied and background success paths.
@@ -25,7 +26,7 @@ Last updated: 2027-01-02 (additional color topology report edges)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3703 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3695; this change adds 8 additional tests).
+- Full unit suite: **Ran 3710 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3703; this change adds 7 additional tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
