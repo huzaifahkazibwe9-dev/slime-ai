@@ -12,6 +12,8 @@ REPORT = Path("data/observation_transition_latest.json")
 
 
 def evaluate_observations(previous, current):
+    if not isinstance(previous, dict) or not isinstance(current, dict):
+        raise TypeError("previous and current must be observation dicts")
     errors = []
 
     for key in ("image_size", "grid_size", "bounds"):
@@ -33,6 +35,8 @@ def evaluate_observations(previous, current):
             "changed_cells": 0,
             "transition_verified": False,
             "tile_removals_verified": False,
+            "gameplay_verified": False,
+            "live_execution_allowed": False,
             "game_taps_enabled": False,
         }
 
@@ -45,6 +49,8 @@ def evaluate_observations(previous, current):
             "changed_cells": 0,
             "transition_verified": False,
             "tile_removals_verified": False,
+            "gameplay_verified": False,
+            "live_execution_allowed": False,
             "game_taps_enabled": False,
         }
 
@@ -69,6 +75,8 @@ def evaluate_observations(previous, current):
         "changes": guard["changes"],
         "transition_verified": False,
         "tile_removals_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "note": (
             "Colour changes are observations, not proof of tile removal. "
@@ -77,7 +85,45 @@ def evaluate_observations(previous, current):
     }
 
 
+def evaluate_observations_report(previous, current):
+    """Non-breaking advisory report wrapper around evaluate_observations.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = evaluate_observations(previous, current)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def load_observation(path, calibration):
+    """Load a board observation from an image path and calibration.
+
+    Fail closed: path must be str or Path; calibration must be a dict.
+    Type checks run before any filesystem access. Never enables gameplay taps.
+    """
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
+    if not isinstance(calibration, dict):
+        raise TypeError("calibration must be a dict")
     path = Path(path).expanduser().resolve()
     extracted = extract_board(path, calibration)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -116,12 +162,8 @@ def main():
 
     print("SLIME AI — SCREENSHOT TRANSITION PIPELINE")
     print("=" * 52)
-    print("Previous:", Path(args.previous).name)
-    print("Current:", Path(args.current).name)
     print("Status:", result["status"])
     print("Changed cells:", result["changed_cells"])
-    print("Edge changes:", result.get("edge_changes", 0))
-    print("Interior changes:", result.get("interior_changes", 0))
     print("Transition verified:", result["transition_verified"])
     print("Tile removals verified:", result["tile_removals_verified"])
     print("Game taps enabled:", result["game_taps_enabled"])

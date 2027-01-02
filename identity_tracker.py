@@ -26,6 +26,13 @@ def load_reference_data():
 
 
 def validate_observations(observations, shooters=None, positions=None):
+    if not isinstance(observations, list):
+        raise TypeError("observations must be a list")
+    if shooters is not None and not isinstance(shooters, dict):
+        raise TypeError("shooters must be a dict or None")
+    if positions is not None and not isinstance(positions, dict):
+        raise TypeError("positions must be a dict or None")
+
     if shooters is None or positions is None:
         shooters, positions = load_reference_data()
 
@@ -33,13 +40,25 @@ def validate_observations(observations, shooters=None, positions=None):
     frames = {}
 
     for index, observation in enumerate(observations):
+        if not isinstance(observation, dict):
+            raise TypeError(f"Observation {index} must be a dict")
         frame_id = observation.get("frame_id")
         position_id = observation.get("position_id")
         shooter_id = observation.get("shooter_id")
 
-        if not frame_id:
-            errors.append(f"Observation {index}: missing frame_id")
-            continue
+        for name, value in (
+            ("frame_id", frame_id),
+            ("position_id", position_id),
+            ("shooter_id", shooter_id),
+        ):
+            if not isinstance(value, str):
+                raise TypeError(
+                    f"Observation {index}: {name} must be a non-empty string"
+                )
+            if not value.strip():
+                raise ValueError(
+                    f"Observation {index}: {name} must be a non-empty string"
+                )
 
         if position_id not in positions:
             errors.append(
@@ -79,6 +98,23 @@ def validate_observations(observations, shooters=None, positions=None):
 
     return errors
 
+
+
+def validate_observations_report(observations, shooters=None, positions=None):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_observations without changing its existing list-of-errors contract.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    """
+    errors = validate_observations(observations, shooters, positions)
+    return {
+        "ok": not errors,
+        "errors": errors,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+    }
 
 def run_tests():
     shooters, positions = load_reference_data()

@@ -6,35 +6,38 @@ OBSERVED = Path("data/board_observation_latest.json")
 OUTPUT = Path("data/board_transition_report.json")
 
 
-def audit_transition(before, after):
-    empty = {
-        "valid": False,
-        "errors": [],
-        "removed": 0,
-        "unchanged": 0,
-        "added": 0,
-        "recoloured": 0,
-    }
 
+def audit_transition(before, after):
     if not isinstance(before, list) or not isinstance(after, list):
-        empty["errors"].append("Boards must be lists")
-        return empty
+        raise TypeError("Boards must be lists of rows")
 
     if not before or len(before) != len(after):
-        empty["errors"].append("Board row counts differ or are empty")
-        return empty
+        raise ValueError("Board row counts differ or are empty")
 
-    if not all(isinstance(row, list) for row in before + after):
-        empty["errors"].append("Every board row must be a list")
-        return empty
+    for board_name, board in (("before", before), ("after", after)):
+        for row_index, row in enumerate(board):
+            if not isinstance(row, list):
+                raise TypeError(f"{board_name} board row {row_index} must be a list")
 
     width = len(before[0])
+    if width == 0 or any(len(row) != width for row in before + after):
+        raise ValueError("Boards must be rectangular")
 
-    if width == 0 or any(
-        len(row) != width for row in before + after
-    ):
-        empty["errors"].append("Boards must be rectangular")
-        return empty
+    for board_name, board in (("before", before), ("after", after)):
+        for r, row in enumerate(board):
+            for c, value in enumerate(row):
+                if value is None:
+                    continue
+                if type(value) is not str:
+                    raise TypeError(
+                        f"Invalid cell type at ({r},{c}) in {board_name}: "
+                        "must be None or a string"
+                    )
+                if not value.strip():
+                    raise ValueError(
+                        f"Invalid cell value at ({r},{c}) in {board_name}: "
+                        "must be None or a non-empty non-whitespace string"
+                    )
 
     removed = unchanged = added = recoloured = 0
 
@@ -76,6 +79,11 @@ def audit_transition(before, after):
         "after_occupied": sum(
             x is not None for row in after for x in row
         ),
+        # Explicit fail-closed safety flags: never claim live verification
+        "board_transition_verified": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 
@@ -121,3 +129,34 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def audit_transition_report(before, after):
+    """Non-breaking advisory report wrapper around audit_transition.
+
+    Returns a dict containing ok, result (or None), error (or None), and
+    explicit fail-closed safety flags.
+    Wraps the existing dict contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying auditor are surfaced as ok=False.
+    """
+    try:
+        result = audit_transition(before, after)
+        return {
+            "ok": bool(result.get("valid", False)),
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

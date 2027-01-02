@@ -58,6 +58,9 @@ class Learner:
     ):
         allowed_sources = {"gameplay", "test"}
 
+        if not all(isinstance(value, str) for value in (board_hash, rule, predicted, actual, source)):
+            raise TypeError("board_hash, rule, predicted, actual, and source must be strings")
+
         if source not in allowed_sources:
             raise ValueError("Invalid observation source")
 
@@ -81,7 +84,44 @@ class Learner:
         self.db.commit()
         return success
 
+    def record_report(
+        self,
+        board_hash,
+        rule,
+        predicted,
+        actual,
+        source="gameplay"
+    ):
+        """Non-breaking advisory report wrapper around record.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. TypeError/ValueError from the underlying method surface
+        as ok=False. No change to the existing record return contract on success.
+        Offline/advisory only. Never enables gameplay taps.
+        """
+        try:
+            result = self.record(board_hash, rule, predicted, actual, source)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except (TypeError, ValueError) as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def confidence(self, rule):
+        if not isinstance(rule, str):
+            raise TypeError("rule must be a string")
         row = self.db.execute("""
             SELECT COUNT(*), COALESCE(SUM(success), 0)
             FROM observations
@@ -92,7 +132,39 @@ class Learner:
         total, correct = row
         return correct / total if total else 0.0
 
+    def confidence_report(self, rule):
+        """Non-breaking advisory report wrapper around confidence.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. TypeError from the underlying method surfaces as ok=False.
+        No change to the existing float return contract on success.
+        Offline/advisory only. Never enables gameplay taps.
+        """
+        try:
+            result = self.confidence(rule)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except TypeError as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def history(self, limit=10):
+        if limit is not None and (not isinstance(limit, int) or isinstance(limit, bool) or limit < 1):
+            raise ValueError("limit must be a positive integer or None")
+        if limit is None:
+            limit = 10**9  # effectively unlimited for practical purposes
         return self.db.execute("""
             SELECT rule, predicted, actual, success
             FROM observations
@@ -101,6 +173,34 @@ class Learner:
             LIMIT ?
         """, (limit,)).fetchall()
 
+    def history_report(self, limit=10):
+        """Non-breaking advisory report wrapper around history.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. ValueError from the underlying method surfaces as ok=False.
+        No change to the existing list-of-tuples return contract on success.
+        Offline/advisory only. Never enables gameplay taps.
+        """
+        try:
+            result = self.history(limit=limit)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except ValueError as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def source_counts(self):
         return self.db.execute("""
             SELECT source, COUNT(*)
@@ -108,6 +208,33 @@ class Learner:
             GROUP BY source
             ORDER BY source
         """).fetchall()
+
+    def source_counts_report(self):
+        """Non-breaking advisory report wrapper around source_counts.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. Currently does not raise; always ok=True with the list of
+        (source, count) tuples. Offline/advisory only. Never enables gameplay taps.
+        """
+        try:
+            result = self.source_counts()
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:  # defensive; method currently does not raise
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
 
     def close(self):
         self.db.close()

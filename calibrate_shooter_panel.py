@@ -7,14 +7,22 @@ so a person can identify the actual panel rectangle in source-image pixels.
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
 
 def create_preview(source, output, step=100, max_width=1400):
-    if type(step) is not int or step < 10:
+    if not isinstance(step, int) or isinstance(step, bool):
+        raise TypeError("Grid step must be an integer")
+    if step < 10:
         raise ValueError("Grid step must be an integer of at least 10 pixels")
-    if type(max_width) is not int or max_width < 200:
+    if not isinstance(max_width, int) or isinstance(max_width, bool):
+        raise TypeError("Preview width must be an integer")
+    if max_width < 200:
         raise ValueError("Preview width must be an integer of at least 200 pixels")
+    if not isinstance(source, (str, Path)):
+        raise TypeError("source must be a string or Path")
+    if not isinstance(output, (str, Path)):
+        raise TypeError("output must be a string or Path")
 
     source = Path(source)
     output = Path(output)
@@ -58,7 +66,42 @@ def create_preview(source, output, step=100, max_width=1400):
         "scale": scale,
         "grid_step_source_pixels": step,
         "output": str(output),
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
+
+
+def create_preview_report(source, output, step=100, max_width=1400):
+    """Non-breaking advisory report wrapper around create_preview.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError, ValueError, OSError, FileNotFoundError, and
+    PIL.UnidentifiedImageError from the underlying function surface as
+    ok=False. No change to the existing return contract (dict of preview
+    metadata on success). Offline/advisory only. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and
+    gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = create_preview(source, output, step, max_width)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, FileNotFoundError, UnidentifiedImageError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def main():
@@ -84,6 +127,9 @@ def main():
     print("Saved:", result["output"])
     print("Read LEFT, TOP, RIGHT, BOTTOM from the source-pixel grid.")
     print("This preview does not infer or approve crop bounds.")
+    print("game_taps_enabled:", result["game_taps_enabled"])
+    print("live_execution_allowed:", result["live_execution_allowed"])
+    print("gameplay_verified:", result["gameplay_verified"])
 
 
 if __name__ == "__main__":

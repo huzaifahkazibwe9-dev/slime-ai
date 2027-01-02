@@ -18,14 +18,14 @@ DEFAULT_CONVEYOR_CAPACITY = 5
 
 
 def prepare_groups(shooters, conveyor_capacity=DEFAULT_CONVEYOR_CAPACITY):
-    if not isinstance(shooters, list) or not shooters:
+    if not isinstance(shooters, list):
+        raise TypeError("shooters must be a list of shooter dicts")
+    if not shooters:
         raise ValueError("Supply a non-empty list of shooters.")
 
-    if (
-        not isinstance(conveyor_capacity, int)
-        or isinstance(conveyor_capacity, bool)
-        or conveyor_capacity < 1
-    ):
+    if not isinstance(conveyor_capacity, int) or isinstance(conveyor_capacity, bool):
+        raise TypeError("conveyor_capacity must be a positive integer")
+    if conveyor_capacity < 1:
         raise ValueError("Conveyor capacity must be a positive integer.")
 
     if len(shooters) > conveyor_capacity:
@@ -85,6 +85,17 @@ def plan_orders(
 ):
     """Search group orders; members of a bonded group stay together."""
 
+    if not isinstance(board, list):
+        raise TypeError("board must be a list of rows")
+    if not isinstance(shooters, list):
+        raise TypeError("shooters must be a list of shooter dicts")
+    if (
+        not isinstance(conveyor_capacity, int)
+        or isinstance(conveyor_capacity, bool)
+        or conveyor_capacity < 1
+    ):
+        raise TypeError("conveyor_capacity must be a positive integer")
+
     groups = prepare_groups(shooters, conveyor_capacity)
     group_keys = list(groups)
 
@@ -142,6 +153,9 @@ def plan_orders(
             for item in candidates[:5]
         ],
         "gameplay_actions_performed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 
@@ -376,3 +390,92 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def plan_orders_report(board, shooters, conveyor_capacity=DEFAULT_CONVEYOR_CAPACITY):
+    """Non-breaking advisory report wrapper around plan_orders.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_orders(board, shooters, conveyor_capacity)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def prepare_groups_report(shooters, conveyor_capacity=DEFAULT_CONVEYOR_CAPACITY):
+    """Non-breaking advisory report wrapper around prepare_groups.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying pure function
+    surface as ok=False. Existing dict contract preserved on success;
+    wrapper does not mutate inputs. Offline/advisory only.
+    Never enables gameplay taps.
+    """
+    try:
+        result = prepare_groups(shooters, conveyor_capacity)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def score_result_report(result):
+    """Non-breaking advisory report wrapper around score_result.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/KeyError from the pure scoring
+    function surface as ok=False. Existing tuple contract preserved on
+    success; wrapper does not mutate inputs. Offline/advisory only.
+    Never enables gameplay taps.
+    """
+    try:
+        scored = score_result(result)
+        return {
+            "ok": True,
+            "result": scored,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, KeyError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

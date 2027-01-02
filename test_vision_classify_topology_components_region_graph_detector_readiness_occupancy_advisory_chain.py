@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Synthetic offline advisory-chain regression:
+vision.classify_rgb → color_topology.analyze_board → color_components.find_components
+→ region_graph.build_region_graph → region_detector.find_connected_regions
+→ readiness_coordinator.assess → occupancy_mask.
+
+Pure in-memory RGB classification assembled into a board, topology analyzed
+(advisory only), connected components found (structural only), region graph built
+(regions, adjacency, checks remain advisory), connected regions detected
+(structural only), readiness assessed on a synthetic GameState (diagnostic only),
+then provisional occupancy mask built.
+Confirms no mutation of source board or state, structural/diagnostic results only,
+fail-closed on malformed inputs, and no gameplay verification or taps claimed.
+GAME_TAPS_ENABLED remains False. No private fixtures or fabricated evidence.
+Offline/advisory only.
+"""
+
+import copy
+import unittest
+
+from vision import classify_rgb
+from color_topology import analyze_board
+from color_components import find_components
+from region_graph import build_region_graph
+from region_detector import find_connected_regions
+from readiness_coordinator import assess
+from occupancy_mask import build_occupancy_mask
+from game_state import GameState, Shooter
+import main
+
+
+def _make_synthetic_35_state():
+    """Minimal valid 35x35 GameState for readiness assessment."""
+    board = [["cyan"] * 35 for _ in range(35)]
+    for r in range(2):
+        for c in range(3):
+            board[r][c] = "red"
+    shooter = Shooter(
+        id="synth-chain-1",
+        color="red",
+        ammo=3,
+        direction="right",
+        x=-1,
+        y=0,
+        accessible=True,
+    )
+    state = GameState(board=board, shooters={shooter.id: shooter})
+    state.colour_mappings_verified = False
+    return state
+
+
+class VisionClassifyTopologyComponentsRegionGraphDetectorReadinessOccupancyAdvisoryChainTests(unittest.TestCase):
+    def test_synthetic_chain_produces_advisory_results(self):
+        # Pure synthetic RGB samples.
+        samples = [
+            (255, 0, 0),    # red
+            (255, 0, 0),    # red (adjacent)
+            (0, 255, 0),    # green
+            (0, 0, 255),    # blue
+        ]
+        labels = [classify_rgb(rgb) for rgb in samples]
+        self.assertEqual(labels, ["red", "red", "green", "blue"])
+
+        # Assemble 2x2 board for structural analysis.
+        board = [
+            [labels[0], labels[1]],
+            [labels[2], labels[3]],
+        ]
+        original_board = copy.deepcopy(board)
+
+        topology = analyze_board(board)
+        self.assertIsInstance(topology, dict)
+        self.assertFalse(topology.get("gameplay_verified", False))
+        self.assertFalse(topology.get("pixel_removal_verified", False))
+        self.assertFalse(topology.get("game_taps_enabled", False))
+        self.assertIn("components", topology)
+        self.assertGreaterEqual(len(topology["components"]), 1)
+        self.assertEqual(board, original_board)
+
+        components = find_components(board)
+        self.assertIsInstance(components, dict)
+        self.assertIn("red", components)
+        self.assertEqual(components["red"][0]["size"], 2)
+        self.assertEqual(board, original_board)
+
+        graph = build_region_graph(board)
+        self.assertIsInstance(graph, dict)
+        self.assertEqual(graph["total_cells"], 4)
+        self.assertEqual(graph["region_count"], 3)
+        self.assertTrue(graph["checks"]["all_occupied_cells_assigned"])
+        self.assertFalse(graph.get("gameplay_verified", False))
+        self.assertFalse(graph.get("game_taps_enabled", False))
+        self.assertEqual(board, original_board)
+
+        regions = find_connected_regions(board, background="cyan")
+        self.assertIsInstance(regions, list)
+        self.assertGreaterEqual(len(regions), 1)
+        for region in regions:
+            self.assertIn("colour", region)
+            self.assertIn("size", region)
+            self.assertGreater(region["size"], 0)
+        self.assertEqual(board, original_board)
+
+        # Readiness on separate synthetic 35x35 state (diagnostic only).
+        state = _make_synthetic_35_state()
+        original_state_board = copy.deepcopy(state.board)
+        readiness = assess(state, {}, {}, {}, {})
+        self.assertIsInstance(readiness, dict)
+        self.assertFalse(readiness.get("game_taps_enabled", True))
+        self.assertFalse(readiness.get("autonomous_play_ready", True))
+        self.assertFalse(readiness["checks"].get("actual_firing_verified", True))
+        self.assertFalse(readiness["checks"].get("colour_mappings_gameplay_verified", True))
+        self.assertEqual(state.board, original_state_board)
+        self.assertFalse(state.colour_mappings_verified)
+
+        # Occupancy on the small board.
+        occupancy = build_occupancy_mask(board)
+        self.assertEqual(occupancy["verified"], False)
+        self.assertEqual(occupancy["foreground_total"], 3)
+        self.assertIn("red", occupancy["foreground_counts"])
+        self.assertEqual(board, original_board)
+
+    def test_fail_closed_on_malformed_inputs(self):
+        with self.assertRaises((TypeError, ValueError)):
+            analyze_board(None)
+        with self.assertRaises((TypeError, ValueError)):
+            find_components([["red"], "not-a-list"])
+        with self.assertRaises((TypeError, ValueError)):
+            build_region_graph(None)
+        with self.assertRaises((TypeError, ValueError)):
+            find_connected_regions(None)
+        with self.assertRaises((TypeError, ValueError)):
+            assess("not-a-state", {}, {}, {}, {})
+        with self.assertRaises((TypeError, ValueError)):
+            build_occupancy_mask("not-a-board")
+        with self.assertRaises((TypeError, ValueError)):
+            classify_rgb([1, 2])
+
+    def test_main_taps_still_disabled(self):
+        self.assertFalse(main.GAME_TAPS_ENABLED)
+
+
+if __name__ == "__main__":
+    unittest.main()

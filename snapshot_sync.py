@@ -9,10 +9,18 @@ OUTPUT = Path("data/snapshot_sync_report.json")
 
 
 def _parse_aware_timestamp(value):
-    if not isinstance(value, str) or not value.strip():
+    """Return a UTC datetime for a valid aware ISO timestamp, or None for missing/invalid.
+    
+    Raises TypeError on non-string, non-None inputs (fail-closed consistency).
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise TypeError("Capture timestamp must be a string or None")
+    if not value.strip():
         return None
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     except ValueError:
         return None
     if parsed.tzinfo is None or parsed.utcoffset() is None:
@@ -74,12 +82,15 @@ def validate_capture_freshness(board_timestamp, observation_timestamp,
         "timestamp_skew_seconds": skew,
         "max_age_seconds": max_age_seconds,
         "max_skew_seconds": max_skew_seconds,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
     }
 
 
 def synchronise_audit(board, observations):
     if not isinstance(board, dict) or not isinstance(observations, dict):
-        raise ValueError("Board and observation metadata must be JSON objects")
+        raise TypeError("board and observations must be dicts")
     board_id = board.get("snapshot_id")
     observation_board_id = observations.get("board_snapshot_id")
 
@@ -129,6 +140,8 @@ def synchronise_audit(board, observations):
         "board_capture_session": board_session,
         "observation_capture_session": observation_session,
         "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "warning": (
             "Matching metadata is necessary but does not prove "
             "that visual detection or gameplay interpretation "
@@ -331,6 +344,8 @@ def synchronise_bundle(board, conveyor, identity, candidates, planning=None):
         "timestamp_alignment_limit_seconds": 120,
         "game_taps_enabled": False,
         "actions_performed": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "warning": (
             "Every artifact must explicitly reference the same board snapshot "
             "and capture session. Missing provenance is never inferred."
@@ -360,3 +375,104 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def synchronise_audit_report(board, observations):
+    """Non-breaking advisory report wrapper around synchronise_audit.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface as
+    ok=False. No change to the existing return contract (dict on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = synchronise_audit(board, observations)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def synchronise_bundle_report(board, conveyor, identity, candidates, planning=None):
+    """Non-breaking advisory report wrapper around synchronise_bundle.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface as
+    ok=False. No change to the existing return contract (dict on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = synchronise_bundle(
+            board, conveyor, identity, candidates, planning=planning
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def validate_capture_freshness_report(
+    board_timestamp, observation_timestamp,
+    now=None, max_age_seconds=300, max_skew_seconds=120
+):
+    """Non-breaking advisory report wrapper around validate_capture_freshness.
+
+    Returns a dict with ok, result (freshness dict or None), error (or None),
+    and explicit safety flags (all False). TypeError/ValueError from the
+    underlying pure function surface as ok=False. Existing dict contract
+    preserved on success; wrapper does not mutate inputs.
+    Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = validate_capture_freshness(
+            board_timestamp, observation_timestamp,
+            now=now, max_age_seconds=max_age_seconds,
+            max_skew_seconds=max_skew_seconds,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

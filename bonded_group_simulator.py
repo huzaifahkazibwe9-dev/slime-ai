@@ -9,6 +9,8 @@ def simulate_bonded_group(state, shooter_id, *, consume_state=False):
     """Dry-run one complete legal bonded group on an isolated state copy."""
     if not isinstance(state, GameState):
         raise TypeError("Expected a GameState")
+    if type(shooter_id) is bool or not isinstance(shooter_id, str) or not shooter_id.strip():
+        raise TypeError("shooter_id must be a non-empty string")
 
     errors = state.validate()
     if errors:
@@ -101,3 +103,32 @@ def simulate_bonded_group(state, shooter_id, *, consume_state=False):
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
     }
+
+
+def simulate_bonded_group_report(state, shooter_id, *, consume_state=False):
+    """Non-breaking advisory report wrapper around simulate_bonded_group.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = simulate_bonded_group(state, shooter_id, consume_state=consume_state)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

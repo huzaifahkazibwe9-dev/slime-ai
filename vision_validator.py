@@ -1,4 +1,5 @@
 import json
+import math
 import colorsys
 from collections import Counter
 from pathlib import Path
@@ -7,6 +8,16 @@ VISION_FILE = Path("data/vision_level39.json")
 REPORT_FILE = Path("data/vision_validation_report.json")
 
 def classify_rgb(rgb):
+    """Classify an RGB triple into a colour label. Fail closed on invalid inputs."""
+    if not isinstance(rgb, (list, tuple)):
+        raise TypeError("rgb must be a length-3 sequence")
+    if len(rgb) != 3:
+        raise ValueError("rgb must be a length-3 sequence")
+    for i, channel in enumerate(rgb):
+        if type(channel) is bool or not isinstance(channel, (int, float)):
+            raise TypeError(f"rgb[{i}] must be a finite number")
+        if not math.isfinite(channel):
+            raise ValueError(f"rgb[{i}] must be finite")
     r, g, b = [v / 255 for v in rgb]
     hue, saturation, value = colorsys.rgb_to_hsv(r, g, b)
     degrees = hue * 360
@@ -32,6 +43,8 @@ def classify_rgb(rgb):
     return "pink"
 
 def audit_data(data):
+    if not isinstance(data, dict):
+        raise TypeError("data must be a dict")
     errors = []
     warnings = []
 
@@ -129,6 +142,9 @@ def audit_data(data):
         "initial_occupancy_user_confirmed": occupancy_confirmed,
         "vision_classification_verified": False,
         "gameplay_colour_mapping_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "gameplay_taps_enabled": False,
         "errors": errors,
         "warnings": warnings,
@@ -171,3 +187,34 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def audit_data_report(data):
+    """Non-breaking advisory report wrapper around audit_data.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract (dict on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps. Read-only with respect to input data.
+    """
+    try:
+        result = audit_data(data)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

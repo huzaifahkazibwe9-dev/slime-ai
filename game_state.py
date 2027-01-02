@@ -35,6 +35,10 @@ class Shooter:
     panel_box: Optional[tuple] = None
 
     def valid(self):
+        # Reject empty or whitespace-only IDs.
+        if not isinstance(self.id, str) or not self.id.strip():
+            return False
+
         # bool is a subclass of int in Python; reject it as malformed ammo.
         if self.ammo is not None and type(self.ammo) is not int:
             return False
@@ -54,6 +58,9 @@ class Shooter:
 
         if self.revealed:
             if self.color is None or self.ammo is None:
+                return False
+            # Reject empty or whitespace-only colour when revealed.
+            if not isinstance(self.color, str) or not self.color.strip():
                 return False
 
         if self.id in self.bonded_ids:
@@ -79,6 +86,15 @@ class LifeState:
     def update(self, now=None):
         now = time.time() if now is None else now
 
+        # Reject non-finite timestamps or non-finite last_regeneration; leave state unchanged.
+        if (
+            not isinstance(now, (int, float))
+            or not math.isfinite(now)
+            or not isinstance(self.last_regeneration, (int, float))
+            or not math.isfinite(self.last_regeneration)
+        ):
+            return self.lives
+
         if self.maximum is not None and self.lives >= self.maximum:
             return self.lives
 
@@ -98,11 +114,92 @@ class LifeState:
     def seconds_until_next(self, now=None):
         now = time.time() if now is None else now
 
+        # Non-finite now or last_regeneration → report 0 (no reliable next time).
+        if (
+            not isinstance(now, (int, float))
+            or not math.isfinite(now)
+            or not isinstance(self.last_regeneration, (int, float))
+            or not math.isfinite(self.last_regeneration)
+        ):
+            return 0
+
         if self.maximum is not None and self.lives >= self.maximum:
             return 0
 
         elapsed = max(0, now - self.last_regeneration)
         return max(0, LIFE_INTERVAL - int(elapsed % LIFE_INTERVAL))
+
+
+    def available_report(self):
+        """Non-breaking advisory report for available."""
+        try:
+            result = self.available()
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def seconds_until_next_report(self, now=None):
+        """Non-breaking advisory report for seconds_until_next."""
+        try:
+            result = self.seconds_until_next(now)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def update_report(self, now=None):
+        """Non-breaking advisory report for update.
+
+        Calls the underlying update (which may mutate lives/last_regeneration
+        only on valid finite timestamps and when regeneration is due).
+        Returns the post-update lives count.
+        """
+        try:
+            result = self.update(now)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
 
 
 @dataclass
@@ -117,6 +214,30 @@ class GameState:
     accelerated_mode: Optional[bool] = None
     rotation_speed: Optional[float] = None
     observed_remaining_shooters: Optional[int] = None
+
+    def __post_init__(self):
+        if not isinstance(self.board, list):
+            raise TypeError("board must be a list")
+        for i, row in enumerate(self.board):
+            if not isinstance(row, list):
+                raise TypeError(f"board row {i} must be a list")
+        if not isinstance(self.shooters, dict):
+            raise TypeError("shooters must be a dict")
+        for key, value in self.shooters.items():
+            if not isinstance(key, str):
+                raise TypeError("shooter keys must be strings")
+            if not isinstance(value, Shooter):
+                raise TypeError(f"shooter {key!r} must be a Shooter instance")
+        if not isinstance(self.conveyor, list):
+            raise TypeError("conveyor must be a list")
+        for entry in self.conveyor:
+            if not isinstance(entry, str):
+                raise TypeError("conveyor entries must be strings")
+        if not isinstance(self.storage, list):
+            raise TypeError("storage must be a list")
+        for entry in self.storage:
+            if not isinstance(entry, str):
+                raise TypeError("storage entries must be strings")
 
     @property
     def height(self):
@@ -231,6 +352,10 @@ class GameState:
         if not group:
             return False
 
+        # Atomic groups are limited to size 3.
+        if len(group) > 3:
+            return False
+
         if not self.shooters[shooter_id].accessible:
             return False
 
@@ -252,6 +377,59 @@ class GameState:
 
         return True
 
+
+    def transfer_from_storage_report(self, shooter_id):
+        """Non-breaking advisory report for transfer_from_storage.
+
+        Calls the underlying method (which mutates storage/conveyor only on success).
+        Returns the boolean success flag.
+        """
+        try:
+            result = self.transfer_from_storage(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def select_group_report(self, shooter_id):
+        """Non-breaking advisory report for select_group.
+
+        Calls the underlying method (which mutates conveyor and accessible flags only on success).
+        Returns the boolean success flag.
+        """
+        try:
+            result = self.select_group(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
     def validate(self):
         errors = []
 
@@ -259,6 +437,16 @@ class GameState:
             errors.append("Board is empty")
         elif any(len(row) != self.width for row in self.board):
             errors.append("Board rows have different widths")
+        else:
+            # Reject non-string, empty, whitespace-only, or boolean cell values.
+            for y, row in enumerate(self.board):
+                for x, cell in enumerate(row):
+                    if cell is None:
+                        continue
+                    if not isinstance(cell, str) or not cell.strip() or isinstance(cell, bool):
+                        errors.append(
+                            f"Invalid board colour label at ({x},{y}): {cell!r}"
+                        )
 
         if len(self.conveyor) > CONVEYOR_LIMIT:
             errors.append("Conveyor capacity exceeded")
@@ -283,33 +471,42 @@ class GameState:
                         f"Asymmetric bond: {shooter_id} and {member}"
                     )
 
-        # A bonded component is one atomic selectable unit. Validate the
-        # whole connected component, not just each shooter's direct links.
-        checked_groups = set()
-        for shooter_id in self.shooters:
-            if shooter_id in checked_groups:
+        # Detect oversized bonded components even when bonded_group
+        # fail-closes and returns [] for size > 3.
+        visited_size = set()
+        for start in list(self.shooters):
+            if start in visited_size:
                 continue
-            group = self.bonded_group(shooter_id)
-            if not group:
-                # Missing references and oversized components are already
-                # reported by the per-edge checks below / above.
-                continue
-            checked_groups.update(group)
-            if len(group) > 3:
+            pending = [start]
+            component = []
+            while pending:
+                current = pending.pop(0)
+                if current in visited_size:
+                    continue
+                shooter = self.shooters.get(current)
+                if shooter is None:
+                    break
+                visited_size.add(current)
+                component.append(current)
+                for member in getattr(shooter, "bonded_ids", ()):
+                    if member in self.shooters and member not in visited_size and member not in pending:
+                        pending.append(member)
+            if len(component) > 3:
                 errors.append(
                     "Bonded group exceeds maximum size of 3: "
-                    + ", ".join(group)
+                    + ", ".join(sorted(component))
                 )
-            explicit_ids = {
-                str(self.shooters[member].group_id)
-                for member in group
-                if self.shooters[member].group_id is not None
-            }
-            if len(explicit_ids) > 1:
-                errors.append(
-                    "Inconsistent group_id values in bonded component: "
-                    + ", ".join(group)
-                )
+            else:
+                explicit_ids = {
+                    str(self.shooters[member].group_id)
+                    for member in component
+                    if self.shooters[member].group_id is not None
+                }
+                if len(explicit_ids) > 1:
+                    errors.append(
+                        "Inconsistent group_id values in bonded component: "
+                        + ", ".join(sorted(component))
+                    )
 
         occupied = self.conveyor + self.storage
 
@@ -321,6 +518,350 @@ class GameState:
             errors.append("A shooter occupies multiple positions")
 
         return errors
+
+    def remaining_pixels_report(self):
+        """Non-breaking advisory report for remaining_pixels."""
+        try:
+            result = self.remaining_pixels
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def pixel_at_report(self, x, y):
+        """Non-breaking advisory report for pixel_at."""
+        try:
+            result = self.pixel_at(x, y)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def can_add_to_conveyor_report(self, count=1):
+        """Non-breaking advisory report for can_add_to_conveyor."""
+        try:
+            result = self.can_add_to_conveyor(count)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def can_return_from_storage_report(self, shooter_id):
+        """Non-breaking advisory report for can_return_from_storage."""
+        try:
+            result = self.can_return_from_storage(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def can_select_group_report(self, shooter_id):
+        """Non-breaking advisory report for can_select_group.
+
+        True only for an accessible group that is not already on the
+        conveyor or in storage and for which the conveyor has sufficient
+        free slots.
+        """
+        try:
+            result = self.can_select_group(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def validate_report(self):
+        """Non-breaking advisory report for validate.
+
+        Returns ok=True only when the error list is empty.
+        """
+        try:
+            errors = self.validate()
+            return {
+                "ok": len(errors) == 0,
+                "errors": errors,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "errors": [],
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+
+
+    def conveyor_free_report(self):
+        """Non-breaking advisory report for conveyor_free."""
+        try:
+            result = self.conveyor_free
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def storage_free_report(self):
+        """Non-breaking advisory report for storage_free."""
+        try:
+            result = self.storage_free
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def active_circle_count_report(self):
+        """Non-breaking advisory report for active_circle_count."""
+        try:
+            result = self.active_circle_count
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def accessible_shooters_report(self):
+        """Non-breaking advisory report for accessible_shooters.
+
+        Returns the list of accessible Shooter instances (or empty list).
+        """
+        try:
+            result = self.accessible_shooters()
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def bonded_group_report(self, shooter_id):
+        """Non-breaking advisory report for bonded_group.
+
+        Returns the stable sorted list of member IDs in the bonded component
+        (or empty list if missing/oversized/invalid).
+        """
+        try:
+            result = self.bonded_group(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def bonded_group_id_report(self, shooter_id):
+        """Non-breaking advisory report for bonded_group_id.
+
+        Returns the canonical group ID (explicit or lexicographically smallest
+        member) or None if the component is empty/invalid.
+        """
+        try:
+            result = self.bonded_group_id(shooter_id)
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+
+    def height_report(self):
+        """Non-breaking advisory report for the height property.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. Exceptions from the underlying property surface as ok=False.
+        No change to the existing property contract. Offline/advisory only.
+        Always includes game_taps_enabled=False, live_execution_allowed=False,
+        and gameplay_verified=False. Never enables gameplay taps.
+        """
+        try:
+            result = self.height
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+
+    def width_report(self):
+        """Non-breaking advisory report for the width property.
+
+        Returns a dict with ok, result (or None), error (or None), and explicit
+        safety flags. Exceptions from the underlying property surface as ok=False.
+        No change to the existing property contract. Offline/advisory only.
+        Always includes game_taps_enabled=False, live_execution_allowed=False,
+        and gameplay_verified=False. Never enables gameplay taps.
+        """
+        try:
+            result = self.width
+            return {
+                "ok": True,
+                "result": result,
+                "error": None,
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "result": None,
+                "error": str(exc),
+                "game_taps_enabled": False,
+                "live_execution_allowed": False,
+                "gameplay_verified": False,
+            }
 
 
 if __name__ == "__main__":

@@ -15,6 +15,8 @@ REPORT = DATA_DIR / "orchestration_latest.json"
 
 class SlimeController:
     def __init__(self, data_dir=None):
+        if data_dir is not None and not isinstance(data_dir, (str, Path)):
+            raise TypeError("data_dir must be a string or Path or None")
         self.data_dir = Path(data_dir) if data_dir else DATA_DIR
         self.report_path = self.data_dir / "orchestration_latest.json"
         self.paused = False
@@ -53,6 +55,9 @@ class SlimeController:
             "evidence_gate_passed": evidence_gate_passed,
             "touch_injection": False,
             "gameplay_actions_performed": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
         }
 
     def plan(self):
@@ -111,7 +116,22 @@ class SlimeController:
             }
 
     def execute(self, command):
-        command = str(command).strip().upper()
+        # Fail closed on non-string or empty commands (consistent with command_dispatcher).
+        if not isinstance(command, str):
+            return {
+                "accepted": False,
+                "reason": "Command must be a string.",
+                "touch_events_sent": False,
+                "live_execution_allowed": False,
+            }
+        command = command.strip().upper()
+        if not command:
+            return {
+                "accepted": False,
+                "reason": "Empty command.",
+                "touch_events_sent": False,
+                "live_execution_allowed": False,
+            }
 
         if command == "STATUS":
             return self.status()
@@ -140,4 +160,36 @@ class SlimeController:
             "reason": "Unknown command.",
             "touch_events_sent": False,
             "live_execution_allowed": False,
+        }
+
+
+def controller_status_report(controller):
+    """Non-breaking advisory report wrapper around SlimeController.status.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying method surface
+    as ok=False. No change to the existing return contract. Offline/advisory
+    only. Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        if not isinstance(controller, SlimeController):
+            raise TypeError("controller must be a SlimeController instance")
+        result = controller.status()
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
         }

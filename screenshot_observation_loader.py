@@ -21,7 +21,7 @@ DEFAULT_SHOOTERS = Path("data/shooter_detection.json")
 
 def _require_grid(data):
     if not isinstance(data, dict):
-        raise ValueError("Observation must be a JSON object")
+        raise TypeError("Observation must be a JSON object (dict)")
 
     grid = data.get("grid_size")
     image = data.get("image_size")
@@ -29,16 +29,25 @@ def _require_grid(data):
     board = data.get("board")
     rgb = data.get("raw_rgb")
 
-    if (not isinstance(grid, list) or len(grid) != 2
-            or any(type(v) is not int or v < 1 for v in grid)):
+    if not isinstance(grid, list) or len(grid) != 2:
+        raise TypeError("grid_size must be a list of two integers")
+    if any(type(v) is not int or isinstance(v, bool) for v in grid):
+        raise TypeError("grid_size elements must be integers (not bool)")
+    if any(v < 1 for v in grid):
         raise ValueError("Invalid grid_size; expected positive [columns, rows]")
-    if (not isinstance(image, list) or len(image) != 2
-            or any(type(v) is not int or v < 1 for v in image)):
+
+    if not isinstance(image, list) or len(image) != 2:
+        raise TypeError("image_size must be a list of two integers")
+    if any(type(v) is not int or isinstance(v, bool) for v in image):
+        raise TypeError("image_size elements must be integers (not bool)")
+    if any(v < 1 for v in image):
         raise ValueError("Invalid image_size")
-    if (not isinstance(bounds, list) or len(bounds) != 4
-            or any(type(v) not in (int, float) or not math.isfinite(v)
-                   for v in bounds)):
-        raise ValueError("Invalid board bounds")
+
+    if not isinstance(bounds, list) or len(bounds) != 4:
+        raise TypeError("bounds must be a list of four numbers")
+    if any(type(v) not in (int, float) or isinstance(v, bool) or not math.isfinite(v)
+           for v in bounds):
+        raise TypeError("bounds elements must be finite numbers (not bool)")
 
     width, height = grid
     image_width, image_height = image
@@ -47,25 +56,37 @@ def _require_grid(data):
             or right > image_width - 1 or bottom > image_height - 1):
         raise ValueError("Board bounds are outside the screenshot")
 
-    if not isinstance(board, list) or len(board) != height:
+    if not isinstance(board, list):
+        raise TypeError("board must be a list of rows")
+    if len(board) != height:
         raise ValueError("Board row count does not match grid_size")
-    if not isinstance(rgb, list) or len(rgb) != height:
+    if not isinstance(rgb, list):
+        raise TypeError("raw_rgb must be a list of rows")
+    if len(rgb) != height:
         raise ValueError("RGB row count does not match grid_size")
 
     counts = Counter()
     for y in range(height):
-        if not isinstance(board[y], list) or len(board[y]) != width:
+        if not isinstance(board[y], list):
+            raise TypeError(f"Board row {y} must be a list")
+        if len(board[y]) != width:
             raise ValueError(f"Board row {y} has incorrect width")
-        if not isinstance(rgb[y], list) or len(rgb[y]) != width:
+        if not isinstance(rgb[y], list):
+            raise TypeError(f"RGB row {y} must be a list")
+        if len(rgb[y]) != width:
             raise ValueError(f"RGB row {y} has incorrect width")
         for x in range(width):
             label = board[y][x]
             sample = rgb[y][x]
-            if not isinstance(label, str) or not label:
+            if type(label) is bool or not isinstance(label, str):
+                raise TypeError(f"Invalid colour label type at ({x},{y}): expected non-empty string")
+            if not label.strip():
                 raise ValueError(f"Invalid colour label at ({x},{y})")
-            if (not isinstance(sample, list) or len(sample) != 3
-                    or any(type(v) is not int or v < 0 or v > 255
-                           for v in sample)):
+            if not isinstance(sample, list) or len(sample) != 3:
+                raise TypeError(f"Invalid RGB sample type at ({x},{y}): expected list of three ints")
+            if any(type(v) is not int or isinstance(v, bool) for v in sample):
+                raise TypeError(f"Invalid RGB sample channel type at ({x},{y})")
+            if any(v < 0 or v > 255 for v in sample):
                 raise ValueError(f"Invalid RGB sample at ({x},{y})")
             if classify_rgb(sample) != label:
                 raise ValueError(
@@ -103,6 +124,14 @@ def load_observed_level(
     shooter_path=DEFAULT_SHOOTERS,
     level=39,
 ):
+    if type(level) is not int:
+        raise TypeError("level must be an integer")
+    if level < 1:
+        raise ValueError("level must be a positive integer")
+    if not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path")
+    if not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path")
     observation_path = Path(observation_path)
     shooter_path = Path(shooter_path)
     data = json.loads(observation_path.read_text())
@@ -110,7 +139,7 @@ def load_observed_level(
 
     shooter_data = json.loads(shooter_path.read_text())
     if not isinstance(shooter_data, dict):
-        raise ValueError("Shooter detection must be a JSON object")
+        raise TypeError("Shooter detection must be a JSON object (dict)")
     shooter_provenance = shooter_data.get("capture_provenance", {})
     board_capture_matches = bool(
         isinstance(shooter_provenance, dict)
@@ -165,6 +194,7 @@ def load_observed_level(
         "board_transition_verified": False,
         "gameplay_verified": False,
         "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
     return state, audit
 
@@ -199,3 +229,39 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def load_observed_level_report(
+    observation_path=DEFAULT_OBSERVATION,
+    shooter_path=DEFAULT_SHOOTERS,
+    level=39,
+):
+    """Non-breaking advisory report wrapper around load_observed_level.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/OSError/JSONDecodeError from the
+    underlying function surface as ok=False. No change to the existing
+    return contract (tuple of GameState, audit dict on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps. Read-only with respect to source JSON files.
+    """
+    try:
+        result = load_observed_level(observation_path, shooter_path, level)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

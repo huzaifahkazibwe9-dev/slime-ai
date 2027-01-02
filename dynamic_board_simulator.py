@@ -7,6 +7,10 @@ from region_graph import build_region_graph
 
 
 def inspect_lane(state, shooter_id, graph=None):
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    if type(shooter_id) is bool or not isinstance(shooter_id, str) or not shooter_id.strip():
+        raise TypeError("shooter_id must be a non-empty string")
     shooter = state.shooters.get(shooter_id)
     if shooter is None:
         raise ValueError("Unknown shooter")
@@ -133,3 +137,62 @@ def simulate_dynamic_board(state, shooter_id, max_shots=None, *, consume_state=F
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
     }
+
+
+def simulate_dynamic_board_report(state, shooter_id, max_shots=None, *, consume_state=False):
+    """Non-breaking advisory report wrapper around simulate_dynamic_board.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs; any
+    state mutation is exactly that of simulate_dynamic_board when consume_state=True.
+    """
+    try:
+        result = simulate_dynamic_board(state, shooter_id, max_shots, consume_state=consume_state)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def inspect_lane_report(state, shooter_id, graph=None):
+    """Non-breaking advisory report wrapper around inspect_lane.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = inspect_lane(state, shooter_id, graph)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

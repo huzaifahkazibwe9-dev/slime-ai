@@ -15,11 +15,15 @@ DIRECTION_MAP = {
 
 def evaluate_lane_target(state, simulator_direction, lane, shooter_colour=None):
     """Evaluate the first occupied cell in a simulator-style lane."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    if not isinstance(simulator_direction, str):
+        raise TypeError("simulator_direction must be a string")
     if simulator_direction not in DIRECTION_MAP:
         raise ValueError(f"Unsupported simulator direction: {simulator_direction}")
 
     if not isinstance(lane, int) or isinstance(lane, bool):
-        raise ValueError("Lane must be an integer.")
+        raise TypeError("Lane must be an integer.")
 
     game_direction, entry_function = DIRECTION_MAP[simulator_direction]
 
@@ -40,6 +44,10 @@ def evaluate_lane_target(state, simulator_direction, lane, shooter_colour=None):
     result["simulator_direction"] = simulator_direction
     result["lane"] = lane
     result["entry_cell"] = entry_cell
+    # Explicit advisory / safety flags: never claim verification or enable taps.
+    result["game_taps_enabled"] = False
+    result["gameplay_verified"] = False
+    result["live_execution_allowed"] = False
     return result
 
 
@@ -110,3 +118,35 @@ def run_tests():
 
 if __name__ == "__main__":
     run_tests()
+
+
+def evaluate_lane_target_report(state, simulator_direction, lane, shooter_colour=None):
+    """Non-breaking advisory report wrapper around evaluate_lane_target.
+
+    Returns a dict containing ok, result (or None), error (or None), and
+    explicit fail-closed safety flags.
+    Wraps the existing dict contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying function are surfaced as ok=False.
+    Offline/advisory only.
+    """
+    try:
+        result = evaluate_lane_target(state, simulator_direction, lane, shooter_colour)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

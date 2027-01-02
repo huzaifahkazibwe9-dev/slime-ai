@@ -54,6 +54,7 @@ def _all_known_group_ids(state):
         if (group_id := state.bonded_group_id(shooter_id)) is not None
     }
 
+
 def _pack_batches(ordered_groups, initial_free, config):
     """Pack whole bonded groups without exceeding conveyor capacity."""
     capacity = config.conveyor_capacity
@@ -129,13 +130,13 @@ def plan_multi_batch_candidates(
     if errors:
         raise ValueError("Invalid GameState: " + "; ".join(errors))
 
-    if (
-        not isinstance(max_candidates, int)
-        or isinstance(max_candidates, bool)
-        or max_candidates < 1
-    ):
+    if not isinstance(max_candidates, int) or isinstance(max_candidates, bool):
+        raise TypeError("max_candidates must be a positive integer")
+    if max_candidates < 1:
         raise ValueError("max_candidates must be a positive integer")
 
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
     config = config or SimulatorConfig()
     original = copy.deepcopy(state)
     groups = _collect_groups(state)
@@ -160,6 +161,7 @@ def plan_multi_batch_candidates(
             "live_execution_allowed": False,
             "gameplay_actions_performed": False,
             "game_taps_enabled": False,
+            "gameplay_verified": False,
         }
 
     total_orders = math.factorial(len(groups))
@@ -277,6 +279,7 @@ def plan_multi_batch_candidates(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "limitations": [
             "Only groups currently exposed by the accessibility model are considered.",
             "Conveyor timing remains abstract and uncalibrated.",
@@ -286,3 +289,40 @@ def plan_multi_batch_candidates(
             "A valid simulation does not authorize game taps.",
         ],
     }
+
+
+def plan_multi_batch_candidates_report(
+    state,
+    max_candidates=2000,
+    config=None,
+):
+    """Non-breaking advisory report wrapper around plan_multi_batch_candidates.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_multi_batch_candidates(
+            state,
+            max_candidates=max_candidates,
+            config=config,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

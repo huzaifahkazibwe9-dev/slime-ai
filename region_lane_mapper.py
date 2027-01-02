@@ -34,6 +34,16 @@ def map_cell(cell, region_grid, confidence=None):
 
 
 def map_lane_regions(board, graph, reachability, confidence=None):
+    if not isinstance(board, list):
+        raise TypeError("board must be a list")
+    if not isinstance(graph, dict):
+        raise TypeError("graph must be a dict")
+    if not isinstance(reachability, dict):
+        raise TypeError("reachability must be a dict")
+    if confidence is not None and not isinstance(confidence, list):
+        raise TypeError("confidence must be a list or None")
+    if not board or not isinstance(board[0], list):
+        raise ValueError("board must be a non-empty rectangular list of lists")
     h, w = len(board), len(board[0])
     region_grid = graph.get("cell_region_ids")
 
@@ -127,6 +137,7 @@ def map_lane_regions(board, graph, reachability, confidence=None):
             "all_mapped_cells_have_region_ids": all_cells_valid,
         },
         "gameplay_verified": False,
+        "live_execution_allowed": False,
         "shooter_identity_verified": False,
         "colour_mapping_verified": False,
         "planning_authorized": False,
@@ -143,15 +154,36 @@ def map_lane_regions(board, graph, reachability, confidence=None):
 
 
 def build_observation_confidence(board):
-    """Mark screenshot-derived cells provisional; never mark them confirmed."""
-    if not isinstance(board, list) or not board:
+    """Mark screenshot-derived cells provisional; never mark them confirmed.
+
+    Screenshot boards are expected to contain non-empty colour labels.
+    Non-list rows and non-string cells raise TypeError (fail-closed).
+    Empty/whitespace-only strings raise ValueError.
+    Provisional confidence is never derived from invalid cell content.
+    """
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list")
+    if not board:
         raise ValueError("Board must be a non-empty list")
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
     height = len(board)
-    width = len(board[0]) if isinstance(board[0], list) else 0
-    if width < 1 or any(
-        not isinstance(row, list) or len(row) != width for row in board
-    ):
-        raise ValueError("Board must be rectangular")
+    width = len(board[0])
+    if width < 1 or any(len(row) != width for row in board):
+        raise ValueError("Board must be a non-empty rectangular grid")
+    for row_index, row in enumerate(board):
+        for col_index, colour in enumerate(row):
+            if not isinstance(colour, str):
+                raise TypeError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected a string."
+                )
+            if not colour.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected a non-empty string."
+                )
     return [
         [
             "requires_confirmation"
@@ -179,6 +211,7 @@ def audit_observation(board_data, calibration, observations):
     report["board_colour_truth_verified"] = False
     report["planning_authorized"] = False
     report["gameplay_verified"] = False
+    report["live_execution_allowed"] = False
     report["game_taps_enabled"] = False
     report["confidence_summary"] = {
         "requires_confirmation": sum(
@@ -198,8 +231,18 @@ def audit_observation(board_data, calibration, observations):
 
 def audit_files(board_path=None, calibration_path=CALIBRATION_FILE,
                 observations_path=OBSERVATIONS_FILE):
+    if not isinstance(calibration_path, (str, Path)):
+        raise TypeError("calibration_path must be a string or Path")
+    if not isinstance(observations_path, (str, Path)):
+        raise TypeError("observations_path must be a string or Path")
+    if board_path is not None and not isinstance(board_path, (str, Path)):
+        raise TypeError("board_path must be a string or Path or None")
     calibration = json.loads(Path(calibration_path).read_text())
+    if not isinstance(calibration, dict):
+        raise ValueError("calibration JSON must be an object")
     observations = json.loads(Path(observations_path).read_text())
+    if not isinstance(observations, dict):
+        raise ValueError("observations JSON must be an object")
 
     if board_path is not None:
         source = json.loads(Path(board_path).read_text())
@@ -264,3 +307,91 @@ if __name__ == "__main__":
         calibration_path=args.calibration,
         observations_path=args.observations,
     )
+
+
+def map_lane_regions_report(board, graph, reachability, confidence=None):
+    """Non-breaking advisory report wrapper around map_lane_regions.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = map_lane_regions(board, graph, reachability, confidence)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def map_cell_report(cell, region_grid, confidence=None):
+    """Non-breaking advisory report wrapper around map_cell.
+
+    Returns a dict with ok, result (dict or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/AttributeError from the underlying
+    function surface as ok=False. No change to the existing dict return contract
+    on success. Offline/advisory only. Never enables gameplay taps. Does not
+    mutate inputs.
+    """
+    try:
+        result = map_cell(cell, region_grid, confidence)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, AttributeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def build_observation_confidence_report(board):
+    """Non-breaking advisory report wrapper around build_observation_confidence.
+
+    Returns a dict with ok, result (list or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing list-of-lists return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = build_observation_confidence(board)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

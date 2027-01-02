@@ -12,6 +12,8 @@ DEFAULT_OUTPUT = Path("data/observation_regions_latest.json")
 
 
 def audit_observation(data):
+    if not isinstance(data, dict):
+        raise TypeError("data must be a dict")
     width, height, board, counts = _require_grid(data)
     graph = analyze_board(board)
 
@@ -37,6 +39,7 @@ def audit_observation(data):
         "shooter_mapping_verified": False,
         "planning_authorized": False,
         "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "interpretation": (
             "Regions are derived from provisional screenshot colour labels. "
@@ -46,18 +49,26 @@ def audit_observation(data):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Audit provisional colour regions in a screenshot observation"
-    )
-    parser.add_argument("--input", default=str(DEFAULT_INPUT))
-    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
-    args = parser.parse_args()
+def audit_file(input_path=DEFAULT_INPUT, output_path=DEFAULT_OUTPUT):
+    """Load a screenshot observation, audit regions, and write the report.
 
-    data = json.loads(Path(args.input).read_text())
+    Fail closed: input_path and output_path must be str or Path.
+    Type checks and JSON object validation run before any filesystem write.
+    Never enables gameplay taps.
+    """
+    if not isinstance(input_path, (str, Path)):
+        raise TypeError("input_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
+
+    raw = Path(input_path).read_text()
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise ValueError("source JSON must be an object")
+
     report = audit_observation(data)
 
-    output = Path(args.output)
+    output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     temporary.write_text(json.dumps(report, indent=2))
@@ -82,7 +93,47 @@ def main():
     print("Planning authorized: False")
     print("Game taps enabled: False")
     print("Report:", output)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Audit provisional colour regions in a screenshot observation"
+    )
+    parser.add_argument("--input", default=str(DEFAULT_INPUT))
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
+    args = parser.parse_args()
+    audit_file(args.input, args.output)
 
 
 if __name__ == "__main__":
     main()
+
+
+def audit_observation_report(data):
+    """Non-breaking advisory report wrapper around audit_observation.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = audit_observation(data)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

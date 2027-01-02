@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 
 from conveyor_geometry import calculate_firing_geometry
+from game_state import Shooter
 
 CALIBRATION_FILE = Path("data/conveyor_calibration.json")
 
@@ -15,6 +16,18 @@ def apply_geometry(
     image_size,
     position_verified=False,
 ):
+    if not isinstance(shooter, Shooter):
+        raise TypeError("shooter must be a Shooter instance")
+    if not isinstance(segment, str):
+        raise TypeError("segment must be a string")
+    if not isinstance(screen_center, (list, tuple)) or len(screen_center) != 2:
+        raise TypeError("screen_center must be a sequence of two numbers")
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in screen_center):
+        raise TypeError("screen_center must be a sequence of two numbers")
+    if not isinstance(image_size, (list, tuple)) or len(image_size) != 2:
+        raise TypeError("image_size must be a sequence of two numbers")
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in image_size):
+        raise TypeError("image_size must be a sequence of two numbers")
     if position_verified is not True:
         raise ValueError("Conveyor position must be explicitly verified")
 
@@ -33,12 +46,16 @@ def apply_geometry(
     # Geometry alone never grants gameplay access.
     shooter.accessible = False
 
+    # Explicit advisory / safety flags: never claim verification or enable taps.
+    # Reaffirm even though calculate_firing_geometry already sets them.
+    result["game_taps_enabled"] = False
+    result["gameplay_verified"] = False
+    result["live_execution_allowed"] = False
+
     return result
 
 
 def run_tests():
-    from game_state import Shooter
-
     data = json.loads(CALIBRATION_FILE.read_text())
     image_size = tuple(data["image_size"])
 
@@ -81,3 +98,43 @@ def run_tests():
 
 if __name__ == "__main__":
     run_tests()
+
+
+def apply_geometry_report(
+    shooter,
+    screen_center,
+    segment,
+    image_size,
+    position_verified=False,
+):
+    """Non-breaking advisory report wrapper around apply_geometry.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory
+    only. The underlying function may mutate the Shooter object (as documented);
+    the wrapper itself adds no additional mutation. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = apply_geometry(
+            shooter, screen_center, segment, image_size, position_verified
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

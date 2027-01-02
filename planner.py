@@ -28,6 +28,35 @@ def evaluate_group(state, group, board_colours=None):
     return score
 
 
+def evaluate_group_report(state, group, board_colours=None):
+    """Non-breaking advisory report wrapper around evaluate_group.
+
+    Returns a dict with ok, result (int or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/KeyError/AttributeError from the underlying
+    function surface as ok=False. Existing int contract on success preserved;
+    wrapper does not mutate inputs. Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = evaluate_group(state, group, board_colours=board_colours)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, KeyError, AttributeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def available_groups(state):
     seen = set()
     for shooter in state.accessible_shooters():
@@ -39,6 +68,37 @@ def available_groups(state):
             continue
         seen.add(key)
         yield tuple(group)
+
+
+def available_groups_report(state):
+    """Non-breaking advisory report wrapper around available_groups.
+
+    Collects the generator into a list of tuples. Returns a dict with ok,
+    result (list or None), error (or None), and explicit safety flags.
+    TypeError/ValueError/AttributeError from the underlying function surface
+    as ok=False. Existing generator contract on success is preserved by
+    returning the materialised list; wrapper does not mutate inputs.
+    Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = list(available_groups(state))
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, AttributeError, KeyError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def _verified_identity_mapping(state, identity, candidates, snapshot):
@@ -217,6 +277,16 @@ def plan_next_move(
     snapshot_report=None,
 ):
     """Return a group only when independent, synchronized evidence agrees."""
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    for name, value in (
+        ("planning_report", planning_report),
+        ("identity_audit", identity_audit),
+        ("candidate_report", candidate_report),
+        ("snapshot_report", snapshot_report),
+    ):
+        if value is not None and not isinstance(value, dict):
+            raise TypeError(f"{name} must be a dict or None")
     if state.validate():
         return None
     if getattr(state, "shooter_capture_provenance_verified", False) is not True:
@@ -275,3 +345,44 @@ if __name__ == "__main__":
     print("Planning gameplay verified:", bool(planning and planning.get("gameplay_verified") is True))
     print("Recommended group:", result)
     print("Game taps enabled: False")
+
+
+def plan_next_move_report(
+    state,
+    planning_report=None,
+    identity_audit=None,
+    candidate_report=None,
+    snapshot_report=None,
+):
+    """Non-breaking advisory report wrapper around plan_next_move.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract (tuple or None).
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_next_move(
+            state,
+            planning_report=planning_report,
+            identity_audit=identity_audit,
+            candidate_report=candidate_report,
+            snapshot_report=snapshot_report,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

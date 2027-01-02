@@ -65,6 +65,9 @@ class VisionValidatorTests(unittest.TestCase):
         result = audit_data(self.data)
         self.assertFalse(result["vision_classification_verified"])
         self.assertFalse(result["gameplay_colour_mapping_verified"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["game_taps_enabled"])
         self.assertFalse(result["gameplay_taps_enabled"])
 
     def test_actual_level39_data(self):
@@ -77,6 +80,33 @@ class VisionValidatorTests(unittest.TestCase):
         self.assertEqual(result["valid_rgb_samples"], 1225)
         self.assertEqual(result["classification_mismatch_count"], 0)
         self.assertTrue(result["saved_counts_match"])
+
+    def test_rejects_non_dict_data(self):
+        for bad in (None, [], "string", 42, 3.14, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    audit_data(bad)
+
+
+
+    def test_classify_rgb_fail_closed(self):
+        from vision_validator import classify_rgb
+        with self.assertRaises(TypeError):
+            classify_rgb("red")
+        with self.assertRaises(TypeError):
+            classify_rgb(None)
+        with self.assertRaises(TypeError):
+            classify_rgb(42)
+        with self.assertRaises(ValueError):
+            classify_rgb([255, 0])
+        with self.assertRaises(TypeError):
+            classify_rgb([True, 0, 0])
+        with self.assertRaises(TypeError):
+            classify_rgb([255, "0", 0])
+        with self.assertRaises(ValueError):
+            classify_rgb([float("nan"), 0, 0])
+        self.assertEqual(classify_rgb([255, 0, 0]), "red")
+        self.assertEqual(classify_rgb([0, 255, 0]), "green")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

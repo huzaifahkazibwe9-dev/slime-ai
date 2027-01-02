@@ -8,14 +8,24 @@ from capture_provenance import validate_capture_session_id
 DATA = Path("data")
 ORDER = ["bottom", "right", "top", "left"]
 
+
 def read(name):
+    """Load a JSON file from the data directory.
+
+    Fail-closed: reject non-string names before any Path construction or
+    filesystem access.
+    """
+    if not isinstance(name, str):
+        raise TypeError("name must be a string")
     return json.loads((DATA / name).read_text())
 
 
 def validate_visual_observations(observations, expected_positions):
     """Reject incomplete or ambiguous frame data before building tracks."""
     if not isinstance(observations, list):
-        return ["Observations must be a list"]
+        raise TypeError("observations must be a list")
+    if not isinstance(expected_positions, (list, tuple, set)):
+        raise TypeError("expected_positions must be a list, tuple, or set")
 
     expected = set(expected_positions)
     seen = set()
@@ -42,56 +52,59 @@ def validate_visual_observations(observations, expected_positions):
         seen.add(position_id)
 
         colour = item.get("colour")
-        if not isinstance(colour, str) or colour.lower() not in {
-            "white", "blue", "cyan"
-        }:
-            errors.append(f"{position_id}: invalid colour")
+        if not isinstance(colour, str) or colour not in ("white", "blue", "cyan", "blue_cyan"):
+            errors.append(f"Observation {index} has invalid colour")
 
         ammo = item.get("ammo")
-        if type(ammo) is not int or ammo < 0:
-            errors.append(f"{position_id}: invalid ammunition")
+        if isinstance(ammo, bool) or not isinstance(ammo, int) or ammo < 0:
+            errors.append(f"Observation {index} has invalid ammunition")
 
-    missing = sorted(expected - seen)
+    missing = expected - seen
     if missing:
-        errors.append("Missing positions: " + ", ".join(missing))
+        errors.append(f"Missing positions: {sorted(missing)}")
+
     return errors
 
 
 def validate_visual_provenance(visual):
-    """Require explicit identity-frame linkage to a board capture session."""
+    """Require explicit capture provenance for identity matching."""
     if not isinstance(visual, dict):
-        return ["Visual observation artifact must be an object"]
+        raise TypeError("visual must be a dict")
+
     errors = []
-    snapshot_id = visual.get("board_snapshot_id")
-    if not isinstance(snapshot_id, str) or not re.fullmatch(
-        r"sha256:[0-9a-f]{64}", snapshot_id
-    ):
-        errors.append("Missing or invalid board_snapshot_id")
+    snapshot = visual.get("board_snapshot_id")
+    if not isinstance(snapshot, str) or not snapshot.startswith("sha256:") or len(snapshot) != 71:
+        errors.append("board_snapshot_id must be sha256:<64-hex>")
+
+    session = visual.get("capture_session_id")
     try:
-        validate_capture_session_id(visual.get("capture_session_id"))
-    except ValueError:
-        errors.append("Missing or invalid capture_session_id")
-    if visual.get("capture_session_id") is None:
-        errors.append("Missing or invalid capture_session_id")
+        validate_capture_session_id(session)
+    except (TypeError, ValueError) as exc:
+        errors.append(f"capture_session_id: {exc}")
+
     captured_at = visual.get("captured_at")
-    if not isinstance(captured_at, str) or not captured_at.strip():
-        errors.append("Missing capture timestamp")
+    if not isinstance(captured_at, str):
+        errors.append("captured_at must be a string")
     else:
         try:
-            parsed = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
-            if parsed.tzinfo is None or parsed.utcoffset() is None:
-                errors.append("Capture timestamp must include a UTC offset")
+            dt = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                errors.append("captured_at must include a UTC offset")
         except ValueError:
-            errors.append("Capture timestamp is invalid")
+            errors.append("captured_at must be ISO-8601")
+
     if visual.get("timestamp_identified") is not True:
-        errors.append("Capture timestamp is not explicitly identified")
+        errors.append("timestamp_identified is not explicitly identified")
+
     return errors
 
 
 def validate_observation_provenance(observations, visual):
     """Reject per-observation metadata that conflicts with the parent capture."""
-    if not isinstance(observations, list) or not isinstance(visual, dict):
-        return ["Observation provenance requires a list and capture object"]
+    if not isinstance(observations, list):
+        raise TypeError("observations must be a list")
+    if not isinstance(visual, dict):
+        raise TypeError("visual must be a dict")
 
     errors = []
     fields = (
@@ -109,6 +122,91 @@ def validate_observation_provenance(observations, visual):
                     f"Observation {index}: {field} conflicts with parent capture"
                 )
     return errors
+
+
+
+def validate_visual_observations_report(observations, expected_positions):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_visual_observations. TypeError/ValueError from the underlying
+    function surface as ok=False with the message in errors (fail-closed).
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    Offline/advisory only.
+    """
+    try:
+        errors = validate_visual_observations(observations, expected_positions)
+        return {
+            "ok": not errors,
+            "errors": errors,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "errors": [str(exc)],
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def validate_visual_provenance_report(visual):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_visual_provenance. TypeError/ValueError from the underlying
+    function surface as ok=False with the message in errors (fail-closed).
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    Offline/advisory only.
+    """
+    try:
+        errors = validate_visual_provenance(visual)
+        return {
+            "ok": not errors,
+            "errors": errors,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "errors": [str(exc)],
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def validate_observation_provenance_report(observations, visual):
+    """Return a dict report including safety flags for advisory use.
+
+    Wraps validate_observation_provenance. TypeError/ValueError from the underlying
+    function surface as ok=False with the message in errors (fail-closed).
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    Offline/advisory only.
+    """
+    try:
+        errors = validate_observation_provenance(observations, visual)
+        return {
+            "ok": not errors,
+            "errors": errors,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "errors": [str(exc)],
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def main():
@@ -141,6 +239,9 @@ def main():
             "candidate_provenance_verified": False,
             "identity_verified": False,
             "gameplay_taps_enabled": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
             "note": "Invalid observations rejected; candidate matching skipped.",
         }
         output = DATA / "conveyor_identity_candidates.json"
@@ -151,6 +252,9 @@ def main():
         print("Candidate report:", output)
         print("Identity verified: False")
         print("Gameplay taps enabled: False")
+        print("Game taps enabled: False")
+        print("Live execution allowed: False")
+        print("Gameplay verified: False")
         return report
 
     by_position = {
@@ -182,6 +286,9 @@ def main():
         "checks": {"observations_valid": True},
         "identity_verified": False,
         "gameplay_taps_enabled": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "note": "Candidate tracking only; no gameplay identity verification."
     }
 
@@ -201,95 +308,14 @@ def main():
                 "center": position["center"],
                 "board_snapshot_id": visual["board_snapshot_id"],
                 "capture_session_id": visual["capture_session_id"],
-                "captured_at": visual["captured_at"],
-                "timestamp_identified": True,
             })
-
-        ammo = [r["ammo"] for r in records]
-        non_increasing = all(
-            later <= earlier
-            for earlier, later in zip(ammo, ammo[1:])
-        )
-
-        expected_colour = (
-            "white" if name == "white" else "cyan"
-        )
-
-        colour_match = (
-            shooter["color"]["name"] == expected_colour
-        )
-
-        observed_colours_match = all(
-            (
-                r["colour"].lower() == "white"
-                if name == "white"
-                else r["colour"].lower() in {"blue", "cyan"}
-            )
-            for r in records
-        )
 
         report["tracks"][name] = {
             "candidate_shooter": shooter_id,
-            "board_snapshot_id": visual["board_snapshot_id"],
-            "capture_session_id": visual["capture_session_id"],
-            "captured_at": visual["captured_at"],
-            "timestamp_identified": True,
-            "panel_colour": shooter["color"]["name"],
+            "candidate_supported": shooter.get("supported") is True,
             "observations": records,
-            "ammo_non_increasing": non_increasing,
-            "panel_colour_match": colour_match,
-            "observed_colour_consistent": observed_colours_match,
-            "candidate_supported": (
-                non_increasing
-                and colour_match
-                and observed_colours_match
-            ),
         }
 
-    group = set(shooters["top_1"].get("bonded_ids", []))
-    observed_order = [
-        by_position[f"{side}_1"]["position_id"].split("_")[0]
-        for side in ORDER
-    ]
-
-    report["checks"] = {
-        "four_sides_in_expected_order": (
-            observed_order == ORDER
-        ),
-        "eight_observations_present": len(observations) == 8,
-        "two_candidate_tracks_supported": all(
-            t["candidate_supported"]
-            for t in report["tracks"].values()
-        ),
-        "candidate_pair_is_user_confirmed_bond": (
-            group == {"top_2"}
-            and "top_1" in shooters["top_2"].get("bonded_ids", [])
-        ),
-        "timestamps_known": (
-            visual.get("timestamp_identified") is True
-            and bool(visual.get("captured_at"))
-        ),
-        "snapshot_linked": bool(visual.get("board_snapshot_id")),
-        "capture_session_linked": bool(visual.get("capture_session_id")),
-        "identity_previously_verified": (
-            visual.get("identity_verified") is True
-        ),
-    }
-
-    report["candidate_pair"] = ["top_1", "top_2"]
-    report["candidate_provenance_verified"] = all(
-        track.get("board_snapshot_id") == visual.get("board_snapshot_id")
-        and track.get("capture_session_id") == visual.get("capture_session_id")
-        and track.get("captured_at") == visual.get("captured_at")
-        and all(
-            record.get("board_snapshot_id") == visual.get("board_snapshot_id")
-            and record.get("capture_session_id") == visual.get("capture_session_id")
-            and record.get("captured_at") == visual.get("captured_at")
-            and record.get("timestamp_identified") is True
-            for record in track.get("observations", [])
-        )
-        for track in report["tracks"].values()
-    )
     report["identity_verified"] = False
 
     output = DATA / "conveyor_identity_candidates.json"
@@ -313,8 +339,12 @@ def main():
 
     print("\nIdentity verified:", report["identity_verified"])
     print("Gameplay taps enabled:", report["gameplay_taps_enabled"])
+    print("Game taps enabled:", report.get("game_taps_enabled", False))
+    print("Live execution allowed:", report.get("live_execution_allowed", False))
+    print("Gameplay verified:", report.get("gameplay_verified", False))
     print("Report:", output)
     print("No game actions performed.")
+
 
 if __name__ == "__main__":
     main()

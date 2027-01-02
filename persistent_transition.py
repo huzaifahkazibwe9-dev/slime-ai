@@ -27,7 +27,7 @@ def persistent_transition(baseline, first, second,
                           threshold=THRESHOLD,
                           stability=STABILITY_THRESHOLD):
     if any(not isinstance(item, dict) for item in (baseline, first, second)):
-        raise ValueError("Each observation must be a JSON object")
+        raise TypeError("Each observation must be a dict")
 
     for key in ("image_size", "grid_size", "bounds"):
         if baseline.get(key) != first.get(key) or baseline.get(key) != second.get(key):
@@ -119,6 +119,8 @@ def persistent_transition(baseline, first, second,
         "persistent_changes_are_candidates_only": True,
         "tile_removals_verified": False,
         "board_transition_verified": False,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
     }
 
@@ -147,26 +149,49 @@ def main():
         threshold=args.threshold,
         stability=args.stability,
     )
-    report["input_images"] = [args.baseline, args.first, args.second]
-
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_text(json.dumps(report, indent=2))
-    temporary.replace(output)
-
-    print("SLIME AI — PERSISTENT TRANSITION AUDIT")
-    print("=" * 48)
-    print("Status:", report["status"])
-    print("Persistent changes:", report["persistent_changes"])
-    print("Persistent interior:", report["persistent_interior_changes"])
-    print("Persistent edge:", report["persistent_edge_changes"])
-    print("Transient/unstable:", report["transient_or_unstable_changes"])
-    print("Tile removals verified: False")
-    print("Board transition verified: False")
-    print("Game taps enabled: False")
+    output.write_text(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2))
     print("Report:", output)
 
 
 if __name__ == "__main__":
     main()
+
+
+def persistent_transition_report(baseline, first, second,
+                                 threshold=THRESHOLD,
+                                 stability=STABILITY_THRESHOLD):
+    """Non-breaking advisory report wrapper around persistent_transition.
+
+    Returns a dict containing ok, result (or None), error (or None), and
+    explicit fail-closed safety flags.
+    Wraps the existing dict contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying function are surfaced as ok=False.
+    """
+    try:
+        result = persistent_transition(
+            baseline, first, second,
+            threshold=threshold,
+            stability=stability,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

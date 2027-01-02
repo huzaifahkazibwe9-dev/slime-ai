@@ -22,7 +22,9 @@ SHOOTERS = [
 ]
 
 def validate_panel_image_size(width, height, tolerance=0.02):
-    if type(width) is not int or type(height) is not int or width < 1 or height < 1:
+    if type(width) is not int or type(height) is not int:
+        raise TypeError("Shooter panel image dimensions must be integers")
+    if width < 1 or height < 1:
         raise ValueError("Shooter panel image dimensions must be positive integers")
     expected_ratio = REF_W / REF_H
     actual_ratio = width / height
@@ -47,7 +49,7 @@ def assess_color_sample(image, x, y, patch_radius=4, context_radius=8,
     This is a quality flag, not a shooter identity or colour verification.
     """
     if any(type(v) is not int for v in (x, y, patch_radius, context_radius)):
-        raise ValueError("Sample coordinates and radii must be integers")
+        raise TypeError("Sample coordinates and radii must be integers")
     if patch_radius < 1 or context_radius <= patch_radius:
         raise ValueError("Sample radii are invalid")
     if not (context_radius <= x < image.width - context_radius
@@ -78,6 +80,9 @@ def assess_color_sample(image, x, y, patch_radius=4, context_radius=8,
         "local_contrast": round(contrast, 2),
         "median_absolute_deviation": round(mad, 2),
         "method": "centre_patch_vs_local_context",
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
         "thresholds": {
             "minimum_contrast": minimum_contrast,
             "maximum_median_absolute_deviation": maximum_mad,
@@ -126,7 +131,10 @@ def identify_color(rgb):
             round(s*100,1),
             round(v*100,1)
         ],
-        "hue_group": round(hue/15)*15 if s >= 0.16 else None
+        "hue_group": round(hue/15)*15 if s >= 0.16 else None,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
     }
 
 def read_ammunition(image, box, temp):
@@ -162,9 +170,13 @@ def verify_panel_crop(source_path, panel_path, bounds, mean_tolerance=14, percen
     The crop's aspect ratio must remain calibrated, and pixel differences are
     bounded using robust mean and 99th-percentile thresholds.
     """
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(panel_path, (str, Path)):
+        raise TypeError("panel_path must be a string or Path")
     if (not isinstance(bounds, (list, tuple)) or len(bounds) != 4
             or any(type(v) is not int for v in bounds)):
-        raise ValueError("Panel bounds must be four integer coordinates")
+        raise TypeError("Panel bounds must be four integer coordinates")
     left, top, right, bottom = bounds
     with Image.open(source_path) as source, Image.open(panel_path) as panel:
         source = source.convert("RGB")
@@ -196,9 +208,13 @@ def verify_panel_crop(source_path, panel_path, bounds, mean_tolerance=14, percen
 
 def extract_panel_crop(source_path, bounds, output_path=IMAGE):
     """Create the calibrated shooter panel image from a full screenshot."""
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
     if (not isinstance(bounds, (list, tuple)) or len(bounds) != 4
             or any(type(v) is not int for v in bounds)):
-        raise ValueError("Panel bounds must be four integer coordinates")
+        raise TypeError("Panel bounds must be four integer coordinates")
     left, top, right, bottom = bounds
     with Image.open(source_path) as source:
         source = source.convert("RGB")
@@ -218,6 +234,8 @@ def extract_panel_crop(source_path, bounds, output_path=IMAGE):
 
 def load_user_confirmed_bonded_groups(path, shooter_ids):
     """Load bonds only from an explicit, user-confirmed local config."""
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
     path = Path(path)
     if not path.is_file():
         return [], "not_configured"
@@ -266,8 +284,9 @@ def build_panel_slot_inventory(image_width, image_height):
     never promoted to selectable shooters until a dedicated detector verifies
     their contents.
     """
-    if (type(image_width) is not int or type(image_height) is not int
-            or image_width < 1 or image_height < 1):
+    if type(image_width) is not int or type(image_height) is not int:
+        raise TypeError("Panel dimensions must be integers")
+    if image_width < 1 or image_height < 1:
         raise ValueError("Panel dimensions must be positive integers")
 
     sx = image_width / REF_W
@@ -482,3 +501,157 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def assess_color_sample_report(image, x, y, patch_radius=4, context_radius=8,
+                               minimum_contrast=24.0, maximum_mad=32.0):
+    """Non-breaking advisory report wrapper around assess_color_sample.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict contract of assess_color_sample.
+    Offline/advisory only. Does not mutate inputs. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and
+    gameplay_verified=False. Never enables gameplay taps.
+    """
+    try:
+        result = assess_color_sample(
+            image, x, y, patch_radius, context_radius,
+            minimum_contrast, maximum_mad
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def validate_panel_image_size_report(width, height, tolerance=0.02):
+    """Non-breaking advisory report wrapper around validate_panel_image_size.
+
+    Returns a dict with ok, result (True or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing bool return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = validate_panel_image_size(width, height, tolerance)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def identify_color_report(rgb):
+    """Non-breaking advisory report wrapper around identify_color.
+
+    Returns a dict with ok, result (dict or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/IndexError/AttributeError from the
+    underlying function surface as ok=False. No change to the existing dict
+    return contract on success. Offline/advisory only. Never enables gameplay
+    taps. Does not mutate inputs.
+    """
+    try:
+        result = identify_color(rgb)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, IndexError, AttributeError, ZeroDivisionError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def scale_point_report(p, sx, sy):
+    """Non-breaking advisory report wrapper around scale_point.
+
+    Returns a dict with ok, result (tuple or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/IndexError/AttributeError from the
+    underlying function surface as ok=False. No change to the existing tuple
+    return contract on success. Offline/advisory only. Never enables gameplay
+    taps. Does not mutate inputs.
+    """
+    try:
+        result = scale_point(p, sx, sy)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, IndexError, AttributeError, ZeroDivisionError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def scale_box_report(b, sx, sy):
+    """Non-breaking advisory report wrapper around scale_box.
+
+    Returns a dict with ok, result (tuple or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/IndexError/AttributeError from the
+    underlying function surface as ok=False. No change to the existing tuple
+    return contract on success. Offline/advisory only. Never enables gameplay
+    taps. Does not mutate inputs.
+    """
+    try:
+        result = scale_box(b, sx, sy)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, IndexError, AttributeError, ZeroDivisionError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

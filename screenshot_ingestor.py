@@ -11,13 +11,23 @@ import numpy as np
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 BASELINE = Path("data/vision_level39.json")
 OUTPUT = Path("data/board_observation_latest.json")
 
 
 def classify_rgb(rgb):
+    """Classify an RGB triple into a colour label. Fail closed on invalid inputs."""
+    if not isinstance(rgb, (list, tuple)):
+        raise TypeError("rgb must be a length-3 sequence")
+    if len(rgb) != 3:
+        raise ValueError("rgb must be a length-3 sequence")
+    for i, channel in enumerate(rgb):
+        if type(channel) is bool or not isinstance(channel, (int, float)):
+            raise TypeError(f"rgb[{i}] must be a finite number")
+        if not math.isfinite(channel):
+            raise ValueError(f"rgb[{i}] must be finite")
     r, g, b = [v / 255 for v in rgb]
     hue, saturation, value = colorsys.rgb_to_hsv(r, g, b)
     degrees = hue * 360
@@ -44,6 +54,21 @@ def classify_rgb(rgb):
 
 
 def median_rgb(img, x, y):
+    """Return the median RGB of a 3x3 neighborhood. Fail closed on invalid inputs."""
+    if not hasattr(img, "getpixel") or not hasattr(img, "size"):
+        raise TypeError("img must be a PIL Image-like object with getpixel and size")
+    if type(x) is bool or type(y) is bool or not isinstance(x, int) or not isinstance(y, int):
+        raise TypeError("x and y must be integers")
+    if x < 1 or y < 1:
+        raise ValueError("x and y must be at least 1 to support a 3x3 neighborhood")
+    try:
+        width, height = img.size
+    except Exception as exc:
+        raise TypeError("img.size must be a 2-tuple of positive integers") from exc
+    if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+        raise ValueError("image dimensions must be positive integers")
+    if x + 1 >= width or y + 1 >= height:
+        raise ValueError("3x3 neighborhood exceeds image bounds")
     pixels = [
         img.getpixel((px, py))
         for py in range(y - 1, y + 2)
@@ -57,16 +82,19 @@ def median_rgb(img, x, y):
 
 def extract_board(image_path, calibration):
     started = time.perf_counter()
+    if not isinstance(image_path, (str, Path)):
+        raise TypeError("image_path must be a string or Path")
+    if not isinstance(calibration, dict):
+        raise TypeError("Calibration must be a dict")
     image_path = Path(image_path)
+    if image_path.is_dir():
+        raise IsADirectoryError(image_path)
     if not image_path.is_file():
         raise FileNotFoundError(image_path)
 
     with Image.open(image_path) as original:
         img = original.convert("RGB")
         width, height = img.size
-
-        if not isinstance(calibration, dict):
-            raise ValueError("Calibration must be a JSON object")
         grid_size = calibration.get("grid_size")
         bounds = calibration.get("bounds")
         if not isinstance(grid_size, list) or len(grid_size) != 2:
@@ -190,11 +218,17 @@ def _cached_board_is_valid(cached, digest, calibration_digest, image_size, calib
 
 def ingest(image_path, baseline_path=BASELINE, output_path=OUTPUT, capture_session_id=None, captured_at=None):
     started = time.perf_counter()
+    if not isinstance(image_path, (str, Path)):
+        raise TypeError("image_path must be a string or Path")
+    if not isinstance(baseline_path, (str, Path)):
+        raise TypeError("baseline_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
     image_path = Path(image_path).expanduser().resolve()
     output_path = Path(output_path)
     baseline = json.loads(Path(baseline_path).read_text())
     if not isinstance(baseline, dict):
-        raise ValueError("Calibration must be a JSON object")
+        raise TypeError("Calibration must be a dict")
 
     # Hash exact bytes, not a perceptual approximation. Calibration is
     # fingerprinted separately so any edit invalidates cached extraction.
@@ -266,6 +300,7 @@ def ingest(image_path, baseline_path=BASELINE, output_path=OUTPUT, capture_sessi
         "gameplay_verified": False,
         "vision_classification_verified": False,
         "game_taps_enabled": False,
+        "live_execution_allowed": False,
         "note": (
             "Screenshot-derived visual observation only. "
             "File modification time is not proof of capture time. "
@@ -292,6 +327,103 @@ def ingest(image_path, baseline_path=BASELINE, output_path=OUTPUT, capture_sessi
     print("Saved:", output_path)
     print("Gameplay verified: False")
     print("Game taps enabled: False")
+    return result
+
+
+def ingest_report(image_path, baseline_path=BASELINE, output_path=OUTPUT, capture_session_id=None, captured_at=None):
+    """Non-breaking advisory report wrapper around ingest.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/OSError/JSONDecodeError/UnidentifiedImageError
+    from the underlying function surface as ok=False. No change to the existing
+    return contract (dict on success). Offline/advisory only. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps. Read-only with respect to source image and baseline;
+    writes only the specified observation output.
+    """
+    try:
+        result = ingest(
+            image_path, baseline_path, output_path, capture_session_id, captured_at
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError, UnidentifiedImageError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def classify_rgb_report(rgb):
+    """Non-breaking advisory report wrapper around classify_rgb.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the pure function surface as ok=False.
+    Existing str contract preserved on success; no mutation of inputs.
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = classify_rgb(rgb)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def median_rgb_report(img, x, y):
+    """Non-breaking advisory report wrapper around median_rgb.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the pure function surface as ok=False.
+    Existing tuple contract preserved on success; no mutation of inputs.
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = median_rgb(img, x, y)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def main():

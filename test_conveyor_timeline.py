@@ -52,6 +52,9 @@ class ConveyorTimelineTests(unittest.TestCase):
         self.assertFalse(self.timeline["identity_verified"])
         self.assertFalse(self.timeline["gameplay_taps_enabled"])
         self.assertFalse(self.timeline["timestamps_known"])
+        self.assertFalse(self.timeline["live_execution_allowed"])
+        self.assertFalse(self.timeline["game_taps_enabled"])
+        self.assertFalse(self.timeline["gameplay_verified"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

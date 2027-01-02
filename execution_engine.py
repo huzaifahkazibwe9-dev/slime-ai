@@ -373,6 +373,8 @@ def run_dry_simulation(state, max_candidates=MAX_CANDIDATES):
         "top_candidates": candidates[:5],
         "source_state_unchanged": unchanged,
         "evidence_verified": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "limitations": [
@@ -452,6 +454,8 @@ def _run_multi_batch_schedule_unchecked(state, batches, config=None, allow_stora
         "existing_storage_restored": True,
         "rotation_position_calibrated": False,
         "evidence_verified": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
     })
@@ -540,3 +544,76 @@ def run_multi_batch_schedule(
         )
 
     return result
+
+
+def run_dry_simulation_report(state, max_candidates=MAX_CANDIDATES):
+    """Non-breaking advisory report wrapper around run_dry_simulation.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract (dict on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps. Read-only with respect to the source GameState
+    (underlying function already guarantees source_state_unchanged).
+    """
+    try:
+        result = run_dry_simulation(state, max_candidates)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+def run_multi_batch_schedule_report(
+    state,
+    batches,
+    config=None,
+    allow_storage_reactivation=False
+):
+    """Non-breaking advisory report wrapper around run_multi_batch_schedule.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract (dict on success).
+    Offline/advisory only. Always includes game_taps_enabled=False,
+    live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = run_multi_batch_schedule(
+            state,
+            batches,
+            config=config,
+            allow_storage_reactivation=allow_storage_reactivation
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+

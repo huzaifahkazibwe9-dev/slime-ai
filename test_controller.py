@@ -17,6 +17,9 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(status["gameplay_ready"])
         self.assertFalse(status["tap_enabled"])
         self.assertFalse(status["touch_injection"])
+        self.assertIs(status["game_taps_enabled"], False)
+        self.assertIs(status["live_execution_allowed"], False)
+        self.assertIs(status["gameplay_verified"], False)
 
     def test_tap_is_always_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -112,6 +115,9 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(status["tap_enabled"])
         self.assertFalse(status["touch_injection"])
         self.assertTrue(status["plan_available"])
+        self.assertIs(status["game_taps_enabled"], False)
+        self.assertIs(status["live_execution_allowed"], False)
+        self.assertIs(status["gameplay_verified"], False)
 
     def test_unknown_command_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -119,6 +125,36 @@ class ControllerTests(unittest.TestCase):
 
         self.assertFalse(result["accepted"])
         self.assertFalse(result["touch_events_sent"])
+
+    def test_non_string_commands_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            controller = SlimeController(data_dir=directory)
+            for bad in (None, 1, 3.14, True, False, ["PLAN"], {"cmd": "STATUS"}):
+                with self.subTest(bad=bad):
+                    result = controller.execute(bad)
+                    self.assertFalse(result["accepted"])
+                    self.assertEqual(result["reason"], "Command must be a string.")
+                    self.assertFalse(result["touch_events_sent"])
+                    self.assertFalse(result["live_execution_allowed"])
+
+    def test_empty_and_whitespace_commands_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            controller = SlimeController(data_dir=directory)
+            for bad in ("", "   ", "\t", "\n", " \t \n "):
+                with self.subTest(bad=repr(bad)):
+                    result = controller.execute(bad)
+                    self.assertFalse(result["accepted"])
+                    self.assertEqual(result["reason"], "Empty command.")
+                    self.assertFalse(result["touch_events_sent"])
+                    self.assertFalse(result["live_execution_allowed"])
+
+
+    def test_invalid_data_dir_type_raises_before_path_construction(self):
+        for bad in (123, 3.14, [], {}, object()):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(TypeError) as cm:
+                    SlimeController(data_dir=bad)
+                self.assertIn("data_dir must be a string or Path", str(cm.exception))
 
 
 if __name__ == "__main__":

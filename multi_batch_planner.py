@@ -9,6 +9,30 @@ def simulate_batch_schedule(
     config=None,
     allow_storage_reactivation=False,
 ):
+    """Simulate a multi-batch schedule. Fail-closed on invalid types.
+
+    Offline advisory only. No gameplay actions.
+    """
+    if not isinstance(shooter_records, list):
+        raise TypeError("shooter_records must be a list of dicts")
+    for i, rec in enumerate(shooter_records):
+        if not isinstance(rec, dict):
+            raise TypeError(f"shooter_records[{i}] must be a dict, got {type(rec).__name__}")
+        sid = rec.get("id")
+        if not isinstance(sid, str) or not sid.strip():
+            raise ValueError(f"shooter_records[{i}] must have a non-empty string 'id'")
+    if not isinstance(batches, list):
+        raise TypeError("batches must be a list of dicts")
+    for i, batch in enumerate(batches):
+        if not isinstance(batch, dict):
+            raise TypeError(f"batches[{i}] must be a dict, got {type(batch).__name__}")
+    if not isinstance(storage_occupied, int) or isinstance(storage_occupied, bool) or storage_occupied < 0:
+        raise TypeError("storage_occupied must be a non-negative int")
+    if not isinstance(allow_storage_reactivation, bool):
+        raise TypeError("allow_storage_reactivation must be a bool")
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
+
     config = config or SimulatorConfig()
     records = [dict(item) for item in shooter_records]
     sim = create_simulator(records, storage_occupied, config)
@@ -32,6 +56,8 @@ def simulate_batch_schedule(
                 "batch_reports": [],
                 "live_execution_allowed": False,
                 "gameplay_actions_performed": False,
+                "game_taps_enabled": False,
+                "gameplay_verified": False,
             })
             return result
 
@@ -236,6 +262,8 @@ def simulate_batch_schedule(
         "storage_reactivation_enabled": allow_storage_reactivation,
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
+        "game_taps_enabled": False,
+        "gameplay_verified": False,
         "timing_calibrated_to_game": False,
         "limitations": [
             "Shot counts are supplied inputs, not live observations.",
@@ -246,3 +274,44 @@ def simulate_batch_schedule(
         ],
     })
     return result
+
+
+def simulate_batch_schedule_report(
+    shooter_records,
+    batches,
+    storage_occupied=0,
+    config=None,
+    allow_storage_reactivation=False,
+):
+    """Non-breaking advisory report wrapper around simulate_batch_schedule.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = simulate_batch_schedule(
+            shooter_records,
+            batches,
+            storage_occupied=storage_occupied,
+            config=config,
+            allow_storage_reactivation=allow_storage_reactivation,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

@@ -39,8 +39,27 @@ def load_board():
 
 
 def find_components(board):
+    if not isinstance(board, list):
+        raise TypeError("board must be a list of rows")
+    if not board:
+        return {}
+    if not isinstance(board[0], list):
+        raise TypeError("board rows must be lists")
+    if not board[0]:
+        return {}
+
     height = len(board)
     width = len(board[0])
+    for row in board:
+        if not isinstance(row, list):
+            raise TypeError("board rows must be lists")
+        if len(row) != width:
+            raise ValueError("Board must be rectangular.")
+        for colour in row:
+            if not isinstance(colour, str):
+                raise TypeError("Every board cell must contain a string colour label")
+            if not colour.strip():
+                raise ValueError("Every board cell must contain a non-empty colour label.")
 
     visited = [[False] * width for _ in range(height)]
     components = defaultdict(list)
@@ -100,6 +119,35 @@ def find_components(board):
     return dict(components)
 
 
+def find_components_report(board):
+    """Non-breaking advisory report wrapper around find_components.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = find_components(board)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def run_tests():
     # Diagonal cells must remain separate with 4-directional connectivity.
     diagonal = [
@@ -151,6 +199,8 @@ def main():
         "source_cells": 1225,
         "occupancy_mask_used": False,
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "colour_counts": dict(sorted(colour_counts.items())),
         "component_counts": {
             colour: len(items)

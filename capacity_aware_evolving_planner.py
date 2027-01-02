@@ -28,7 +28,21 @@ def plan_capacity_aware_evolving_schedule(
     errors = state.validate()
     if errors:
         raise ValueError("Invalid GameState: " + "; ".join(errors))
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
     config = config or SimulatorConfig()
+    if accessibility_resolver is not None and not callable(accessibility_resolver):
+        raise TypeError("accessibility_resolver must be callable")
+    for name, value in (("max_nodes", max_nodes), ("beam_width", beam_width)):
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise TypeError(name + " must be a positive integer")
+        if value < 1:
+            raise ValueError(name + " must be a positive integer")
+    if max_depth is not None:
+        if not isinstance(max_depth, int) or isinstance(max_depth, bool):
+            raise TypeError("max_depth must be a positive integer or None")
+        if max_depth < 1:
+            raise ValueError("max_depth must be a positive integer or None")
     original = copy.deepcopy(state)
 
     if board_plan is None:
@@ -39,8 +53,10 @@ def plan_capacity_aware_evolving_schedule(
             beam_width=beam_width,
             max_depth=max_depth,
         )
-    elif not isinstance(board_plan, dict) or not isinstance(board_plan.get("sequence"), list):
-        raise ValueError("Precomputed board_plan must be a valid evolving-board report")
+    elif not isinstance(board_plan, dict):
+        raise TypeError("Precomputed board_plan must be a dict or None")
+    elif not isinstance(board_plan.get("sequence"), list):
+        raise TypeError("Precomputed board_plan.sequence must be a list")
     elif board_plan.get("source_state_unchanged") is not True:
         raise ValueError("Precomputed board_plan must preserve its source state")
     elif board_plan.get("initial_pixels") != state.remaining_pixels:
@@ -226,6 +242,7 @@ def plan_capacity_aware_evolving_schedule(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "limitations": [
             "Consecutive groups share a batch only when all member shooters were accessible at that batch start and conveyor capacity permits.",
             "Conveyor rotation timing is abstract and uncalibrated.",
@@ -234,3 +251,48 @@ def plan_capacity_aware_evolving_schedule(
             "A complete simulation is not proof of a completed live game level.",
         ],
     }
+
+
+def plan_capacity_aware_evolving_schedule_report(
+    state,
+    accessibility_resolver=None,
+    config=None,
+    max_nodes=500,
+    beam_width=40,
+    max_depth=None,
+    board_plan=None,
+):
+    """Non-breaking advisory report wrapper around plan_capacity_aware_evolving_schedule.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_capacity_aware_evolving_schedule(
+            state,
+            accessibility_resolver=accessibility_resolver,
+            config=config,
+            max_nodes=max_nodes,
+            beam_width=beam_width,
+            max_depth=max_depth,
+            board_plan=board_plan,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

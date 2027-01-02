@@ -3,15 +3,37 @@
 All outputs are advisory. This module does not purchase, select, destroy,
 modify a GameState, or issue device input. Unknown stock/prices remain unknown.
 """
+from game_state import GameState
 from powerups import POWER_UPS, PowerUpInventory, describe_power_up_use
 
 
 def _colour_counts(board):
+    """Count non-None colour labels. Fail closed on invalid labels.
+
+    None is treated as an empty cell. Non-list boards/rows and non-string
+    (including bool) colours raise TypeError. Empty or whitespace-only
+    string labels raise ValueError, matching other board analyzers.
+    """
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list of rows")
     counts = {}
-    for row in board:
-        for colour in row:
-            if colour is not None:
-                counts[colour] = counts.get(colour, 0) + 1
+    for row_index, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Board row {row_index} must be a list")
+        for col_index, colour in enumerate(row):
+            if colour is None:
+                continue
+            if type(colour) is bool or not isinstance(colour, str):
+                raise TypeError(
+                    f"Invalid colour type at ({row_index}, {col_index}): "
+                    f"{type(colour).__name__}. Expected str or None."
+                )
+            if not colour.strip():
+                raise ValueError(
+                    f"Invalid colour label at ({row_index}, {col_index}): "
+                    f"{colour!r}. Expected non-empty string or None."
+                )
+            counts[colour] = counts.get(colour, 0) + 1
     return counts
 
 
@@ -25,16 +47,48 @@ def score_powerup_candidates(state, inventory, result, *,
     Use and purchase are scored separately so an owned charge is not confused
     with an affordable shop purchase. Unknown evidence never becomes a score.
     """
-    if not isinstance(inventory, PowerUpInventory) or inventory.validate():
-        return {"eligible": False, "reason": "INVALID_RESOURCE_STATE", "candidates": []}
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    if not isinstance(inventory, PowerUpInventory):
+        raise TypeError("inventory must be a PowerUpInventory")
+    if inventory.validate():
+        return {
+            "eligible": False,
+            "reason": "INVALID_RESOURCE_STATE",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
     if not isinstance(result, dict) or result.get("eligible") is not True:
-        return {"eligible": False, "reason": "INVALID_CANDIDATE_REPORT", "candidates": []}
+        return {
+            "eligible": False,
+            "reason": "INVALID_CANDIDATE_REPORT",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
     weights = (purchase_cost_weight, last_charge_reserve_penalty, urgency_weight)
     if any(isinstance(x, bool) or not isinstance(x, (int, float)) or x < 0 for x in weights):
-        return {"eligible": False, "reason": "INVALID_SCORING_WEIGHTS", "candidates": []}
+        return {
+            "eligible": False,
+            "reason": "INVALID_SCORING_WEIGHTS",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
     remaining = getattr(state, "remaining_pixels", None)
     if type(remaining) is not int or remaining < 0:
-        return {"eligible": False, "reason": "UNKNOWN_BOARD_REMAINING_COUNT", "candidates": []}
+        return {
+            "eligible": False,
+            "reason": "UNKNOWN_BOARD_REMAINING_COUNT",
+            "candidates": [],
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
 
     scored = []
     for original in result.get("candidates", []):
@@ -91,6 +145,9 @@ def score_powerup_candidates(state, inventory, result, *,
         },
         "candidates": scored,
         "game_action_performed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
 
 
@@ -102,12 +159,28 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
     column, colour, and visibility fields. A hidden circle's colour is never
     inferred from unseen pixels.
     """
-    if not isinstance(inventory, PowerUpInventory) or inventory.validate():
-        return {"eligible": False, "reason": "INVALID_RESOURCE_STATE",
-                "candidates": [], "game_action_performed": False}
+    if not isinstance(state, GameState):
+        raise TypeError("Expected a GameState")
+    if not isinstance(inventory, PowerUpInventory):
+        raise TypeError("inventory must be a PowerUpInventory")
+    if inventory.validate():
+        return {
+            "eligible": False,
+            "reason": "INVALID_RESOURCE_STATE",
+            "candidates": [],
+            "game_action_performed": False,
+            "gameplay_verified": False,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+        }
+    if hidden_board_circles is not None and not isinstance(hidden_board_circles, list):
+        raise TypeError("hidden_board_circles must be a list or None")
+    if observed_extra_slots is not None and (
+        type(observed_extra_slots) is bool or not isinstance(observed_extra_slots, int)
+    ):
+        raise TypeError("observed_extra_slots must be an int or None")
     if not hasattr(state, "board") or not isinstance(state.board, list):
-        return {"eligible": False, "reason": "INVALID_GAME_STATE",
-                "candidates": [], "game_action_performed": False}
+        raise TypeError("GameState.board must be a list of rows")
 
     counts = _colour_counts(state.board)
     candidates = []
@@ -196,4 +269,82 @@ def evaluate_powerup_candidates(state, inventory, *, hidden_board_circles=None,
         "inventory_unchanged": True,
         "state_unchanged": True,
         "game_action_performed": False,
+        "gameplay_verified": False,
+        "game_taps_enabled": False,
+        "live_execution_allowed": False,
     }
+
+
+def evaluate_powerup_candidates_report(state, inventory, *, hidden_board_circles=None,
+                                       observed_extra_slots=None):
+    """Non-breaking advisory report wrapper around evaluate_powerup_candidates.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = evaluate_powerup_candidates(
+            state,
+            inventory,
+            hidden_board_circles=hidden_board_circles,
+            observed_extra_slots=observed_extra_slots,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def score_powerup_candidates_report(state, inventory, result, *,
+                                    purchase_cost_weight=0.20,
+                                    last_charge_reserve_penalty=0.10,
+                                    urgency_weight=0.20):
+    """Non-breaking advisory report wrapper around score_powerup_candidates.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        scored = score_powerup_candidates(
+            state,
+            inventory,
+            result,
+            purchase_cost_weight=purchase_cost_weight,
+            last_charge_reserve_penalty=last_charge_reserve_penalty,
+            urgency_weight=urgency_weight,
+        )
+        return {
+            "ok": True,
+            "result": scored,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+

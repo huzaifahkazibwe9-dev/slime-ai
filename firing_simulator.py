@@ -18,31 +18,83 @@ DIRECTIONS = {
 
 
 def validate_board(board):
-    if not isinstance(board, list) or len(board) != 35:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list.")
+    if len(board) != 35:
         raise ValueError("Board must contain exactly 35 rows.")
 
     for row in board:
-        if not isinstance(row, list) or len(row) != 35:
+        if not isinstance(row, list):
+            raise TypeError("Every board row must be a list.")
+        if len(row) != 35:
             raise ValueError("Every board row must contain 35 cells.")
 
-    if any(not isinstance(cell, str) for row in board for cell in row):
-        raise ValueError("Every board cell must contain a colour string.")
+    for r, row in enumerate(board):
+        for c, cell in enumerate(row):
+            if not isinstance(cell, str) or isinstance(cell, bool):
+                raise TypeError(
+                    f"Invalid board colour label type at ({c},{r}): {cell!r}"
+                )
+            if not cell.strip():
+                raise ValueError(
+                    f"Invalid board colour label at ({c},{r}): {cell!r}"
+                )
+
+
+def validate_board_report(board):
+    """Non-breaking advisory report wrapper around validate_board.
+
+    Returns a dict containing ok, result (None on success since validate_board
+    returns None), error (or None), and explicit fail-closed safety flags.
+    Wraps the existing validate_board contract without changing it.
+    Always includes game_taps_enabled=False, live_execution_allowed=False,
+    and gameplay_verified=False. Never enables gameplay or claims verification.
+    TypeError/ValueError from the underlying function are surfaced as ok=False.
+    Offline/advisory only.
+    """
+    try:
+        validate_board(board)
+        return {
+            "ok": True,
+            "result": None,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def simulate(board, direction, lane, colour, ammo):
     validate_board(board)
 
+    if not isinstance(direction, str):
+        raise TypeError("Direction must be a string.")
     if direction not in DIRECTIONS:
         raise ValueError(f"Unknown direction: {direction}")
 
-    if not isinstance(lane, int) or not 0 <= lane < 35:
+    if not isinstance(lane, int) or isinstance(lane, bool):
+        raise TypeError("Lane must be an integer.")
+    if not 0 <= lane < 35:
         raise ValueError("Lane must be an integer from 0 to 34.")
 
-    if not isinstance(ammo, int) or ammo < 0:
+    if not isinstance(ammo, int) or isinstance(ammo, bool):
+        raise TypeError("Ammo must be an integer.")
+    if ammo < 0:
         raise ValueError("Ammo must be a non-negative integer.")
 
-    if not isinstance(colour, str) or not colour:
-        raise ValueError("Shooter colour must be a non-empty string.")
+    if not isinstance(colour, str):
+        raise TypeError("Shooter colour must be a string.")
+    if not colour.strip():
+        raise ValueError("Shooter colour must be a non-empty non-whitespace string.")
 
     # Work only on a private copy.
     working = copy.deepcopy(board)
@@ -100,6 +152,9 @@ def simulate(board, direction, lane, colour, ammo):
             working[r][c] if 0 <= r < 35 and 0 <= c < 35 else None
         ),
         "simulated_board": working,
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
     }
 
 
@@ -265,6 +320,8 @@ def main():
         "version": 1,
         "source": "vision_level39.json",
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "game_taps_enabled": False,
         "colour_mapping_verified": False,
         "simulation": {
             key: value
@@ -297,3 +354,33 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def simulate_report(board, direction, lane, colour, ammo):
+    """Non-breaking advisory report wrapper around simulate.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs; any
+    board mutation is exactly that of simulate (which works on a private copy).
+    """
+    try:
+        result = simulate(board, direction, lane, colour, ammo)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

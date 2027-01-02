@@ -7,36 +7,47 @@ CONFIDENCE_FILE = Path("data/edge_confidence_latest.json")
 
 
 def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
+    if not isinstance(path, (str, Path)):
+        raise TypeError("path must be a string or Path")
+    if not isinstance(confidence_path, (str, Path)):
+        raise TypeError("confidence_path must be a string or Path")
     data = json.loads(Path(path).read_text())
 
     grid_size = data.get("grid_size")
-    if (not isinstance(grid_size, list) or len(grid_size) != 2
-            or any(type(value) is not int or value < 1
-                   for value in grid_size)):
+    if not isinstance(grid_size, list) or len(grid_size) != 2:
+        raise TypeError("grid_size must be a list of two integers")
+    if any(type(value) is not int or isinstance(value, bool) for value in grid_size):
+        raise TypeError("grid_size elements must be integers (not bool)")
+    if any(value < 1 for value in grid_size):
         raise ValueError("Invalid board grid dimensions")
     width, height = grid_size
     source_board = data.get("board")
     if not isinstance(source_board, list):
-        raise ValueError("Invalid board data")
+        raise TypeError("board must be a list of rows")
     occupancy = data.get("occupancy", {})
     if not isinstance(occupancy, dict):
-        raise ValueError("Invalid occupancy metadata")
+        raise TypeError("occupancy must be a dict")
     mask = occupancy.get("mask")
 
     if len(source_board) != height:
         raise ValueError("Incorrect board height")
 
-    if any(not isinstance(row, list) or len(row) != width
-           for row in source_board):
+    if any(not isinstance(row, list) for row in source_board):
+        raise TypeError("board rows must be lists")
+    if any(len(row) != width for row in source_board):
         raise ValueError("Incorrect board width")
 
-    if not isinstance(mask, list) or len(mask) != height:
+    if not isinstance(mask, list):
+        raise TypeError("occupancy mask must be a list")
+    if len(mask) != height:
         raise ValueError("Invalid occupancy mask height")
 
-    if any(not isinstance(row, list) or len(row) != width for row in mask):
+    if any(not isinstance(row, list) for row in mask):
+        raise TypeError("occupancy mask rows must be lists")
+    if any(len(row) != width for row in mask):
         raise ValueError("Invalid occupancy mask width")
 
-    if any(type(value) is not int or value not in (0, 1)
+    if any(type(value) is not int or isinstance(value, bool) or value not in (0, 1)
            for row in mask for value in row):
         raise ValueError("Occupancy mask must contain only integer 0/1 values")
 
@@ -56,9 +67,13 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
         for x in range(width):
             colour = source_board[y][x]
 
-            if not isinstance(colour, str) or not colour:
+            if type(colour) is bool or not isinstance(colour, str):
+                raise TypeError(
+                    f"Invalid tile colour at ({x},{y}): must be a non-empty colour label string"
+                )
+            if not colour.strip():
                 raise ValueError(
-                    f"Invalid tile colour at ({x},{y})"
+                    f"Invalid tile colour at ({x},{y}): must be a non-empty colour label"
                 )
 
             row.append(colour)
@@ -70,7 +85,7 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
         Path(confidence_path).read_text()
     )
     if not isinstance(confidence_data, dict):
-        raise ValueError("Invalid confidence report")
+        raise TypeError("confidence report must be a dict")
 
     if confidence_data.get("grid_size") != [height, width]:
         raise ValueError("Confidence grid dimensions do not match board")
@@ -78,7 +93,7 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
     confidence_cells = confidence_data.get("cells")
 
     if not isinstance(confidence_cells, list):
-        raise ValueError("Invalid confidence cell data")
+        raise TypeError("confidence cells must be a list")
 
     if len(confidence_cells) != height:
         raise ValueError("Incorrect confidence grid height")
@@ -89,7 +104,7 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
 
     for y in range(height):
         if not isinstance(confidence_cells[y], list):
-            raise ValueError("Invalid confidence row")
+            raise TypeError("confidence rows must be lists")
 
         if len(confidence_cells[y]) != width:
             raise ValueError("Incorrect confidence grid width")
@@ -99,7 +114,7 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
         for x in range(width):
             cell = confidence_cells[y][x]
             if not isinstance(cell, dict):
-                raise ValueError(f"Invalid confidence cell at ({x},{y})")
+                raise TypeError(f"Invalid confidence cell at ({x},{y}): must be a dict")
 
             if cell.get("row") != y or cell.get("column") != x:
                 raise ValueError(
@@ -160,6 +175,8 @@ def load_board(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
         "tile_removals_verified": False,
         "board_transition_verified": False,
         "game_taps_enabled": False,
+        "live_execution_allowed": False,
+        "gameplay_verified": False,
         "verified": False
     }
 
@@ -205,3 +222,34 @@ if __name__ == "__main__":
     )
 
     print("\nBUILD 11F BOARD LOADER PASSED")
+
+
+def load_board_report(path=VISION_FILE, confidence_path=CONFIDENCE_FILE):
+    """Non-breaking advisory report wrapper around load_board.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory
+    only. Does not mutate source files. Always includes
+    game_taps_enabled=False, live_execution_allowed=False, and gameplay_verified=False.
+    Never enables gameplay taps.
+    """
+    try:
+        result = load_board(path, confidence_path)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

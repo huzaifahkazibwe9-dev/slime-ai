@@ -54,6 +54,9 @@ class SnapshotSyncTests(unittest.TestCase):
             now=now,
         )
         self.assertTrue(result["fresh"])
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
 
     def test_capture_freshness_rejects_stale_screenshot(self):
         from snapshot_sync import validate_capture_freshness
@@ -89,7 +92,10 @@ class SnapshotSyncTests(unittest.TestCase):
 
     def test_game_taps_always_disabled(self):
         board, observations = self.valid_data()
-        self.assertFalse(synchronise_audit(board, observations)["game_taps_enabled"])
+        result = synchronise_audit(board, observations)
+        self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
 
     def bundle(self):
         captured_at = "2026-11-23T10:00:00+00:00"
@@ -143,6 +149,8 @@ class SnapshotSyncTests(unittest.TestCase):
         self.assertTrue(result["synchronised"])
         self.assertTrue(result["planning_allowed_by_sync"])
         self.assertFalse(result["game_taps_enabled"])
+        self.assertFalse(result["live_execution_allowed"])
+        self.assertFalse(result["gameplay_verified"])
 
     def test_bundle_rejects_mixed_screenshot_snapshot(self):
         board, conveyor, identity, candidates, planning = self.bundle()
@@ -331,10 +339,40 @@ class SnapshotSyncTests(unittest.TestCase):
             validate_capture_freshness("x", "y", now="not-a-datetime")
 
     def test_sync_audit_rejects_non_object_metadata(self):
-        for board, observations in (([], {}), ({}, []), (None, {})):
+        for board, observations in (([], {}), ({}, []), (None, {}), ({}, None), (None, None), ([], []), ("str", {}), ({}, 42)):
             with self.subTest(board=board, observations=observations):
-                with self.assertRaisesRegex(ValueError, "JSON objects"):
+                with self.assertRaises(TypeError):
                     synchronise_audit(board, observations)
+
+
+
+    def test_non_dict_board_raises_type_error(self):
+        _, observations = self.valid_data()
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                synchronise_audit(bad, observations)
+
+    def test_non_dict_observations_raises_type_error(self):
+        board, _ = self.valid_data()
+        for bad in (None, [], "not-a-dict", 42, True):
+            with self.assertRaises(TypeError):
+                synchronise_audit(board, bad)
+
+    def test_both_non_dict_raises_type_error(self):
+        for bad in (None, [], "not-a-dict", 42):
+            with self.assertRaises(TypeError):
+                synchronise_audit(bad, bad)
+
+
+    def test_capture_freshness_rejects_non_string_timestamps(self):
+        from snapshot_sync import validate_capture_freshness
+        now = datetime.now(timezone.utc)
+        for bad in (123, 1.5, True, [], {}, object()):
+            with self.subTest(bad=bad):
+                with self.assertRaises(TypeError):
+                    validate_capture_freshness(bad, None, now=now)
+                with self.assertRaises(TypeError):
+                    validate_capture_freshness(None, bad, now=now)
 
 
 if __name__ == "__main__":

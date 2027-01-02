@@ -45,6 +45,9 @@ class ConsistencyTests(unittest.TestCase):
     def test_safety_flags(self):
         self.assertFalse(self.report["identity_verified"])
         self.assertFalse(self.report["gameplay_taps_enabled"])
+        self.assertFalse(self.report["gameplay_verified"])
+        self.assertFalse(self.report["live_execution_allowed"])
+        self.assertFalse(self.report["game_taps_enabled"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -72,13 +72,15 @@ def plan_evolving_board(
     if errors:
         raise ValueError("Invalid GameState: " + "; ".join(errors))
     for name, value in (("max_nodes", max_nodes), ("beam_width", beam_width)):
-        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise TypeError(name + " must be a positive integer")
+        if value < 1:
             raise ValueError(name + " must be a positive integer")
-    if max_depth is not None and (
-        not isinstance(max_depth, int) or isinstance(max_depth, bool)
-        or max_depth < 1
-    ):
-        raise ValueError("max_depth must be a positive integer or None")
+    if max_depth is not None:
+        if not isinstance(max_depth, int) or isinstance(max_depth, bool):
+            raise TypeError("max_depth must be a positive integer or None")
+        if max_depth < 1:
+            raise ValueError("max_depth must be a positive integer or None")
     if accessibility_resolver is not None and not callable(accessibility_resolver):
         raise TypeError("accessibility_resolver must be callable")
 
@@ -257,6 +259,7 @@ def plan_evolving_board(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "limitations": [
             "Accessibility changes are considered only when supplied by an explicit resolver.",
             "Resolver output is a planning assumption, not verified gameplay evidence.",
@@ -264,3 +267,76 @@ def plan_evolving_board(
             "A cleared board sequence is not a validated complete-level execution plan.",
         ],
     }
+
+
+def plan_evolving_board_report(
+    state,
+    accessibility_resolver=None,
+    max_nodes=500,
+    beam_width=40,
+    max_depth=None,
+):
+    """Non-breaking advisory report wrapper around plan_evolving_board.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict return contract on success.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = plan_evolving_board(
+            state,
+            accessibility_resolver=accessibility_resolver,
+            max_nodes=max_nodes,
+            beam_width=beam_width,
+            max_depth=max_depth,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def source_state_fingerprint_report(state):
+    """Non-breaking advisory report wrapper around source_state_fingerprint.
+
+    Returns a dict with ok, result (hexdigest str or None), error (or None),
+    and explicit safety flags (all False). TypeError/ValueError from the
+    underlying pure function surface as ok=False. Existing str (sha256 hex)
+    contract preserved on success; wrapper does not mutate inputs.
+    Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        if not isinstance(state, GameState):
+            raise TypeError("Expected a GameState")
+        result = source_state_fingerprint(state)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, AttributeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

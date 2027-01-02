@@ -4,13 +4,23 @@ from pathlib import Path
 
 
 def analyze_board(board):
-    if not isinstance(board, list) or not board:
+    if not isinstance(board, list):
+        raise TypeError("Board must be a list")
+    if not board:
         raise ValueError("Board must be a non-empty list.")
     width = len(board[0])
+    if not isinstance(board[0], list):
+        raise TypeError("Board rows must be lists")
     if width == 0 or any(not isinstance(row, list) or len(row) != width for row in board):
         raise ValueError("Board must be rectangular.")
-    if any(not isinstance(colour, str) or not colour for row in board for colour in row):
-        raise ValueError("Every board cell must contain a colour label.")
+    for row in board:
+        if not isinstance(row, list):
+            raise TypeError("Board rows must be lists")
+        for colour in row:
+            if not isinstance(colour, str):
+                raise TypeError("Every board cell must contain a string colour label")
+            if not colour.strip():
+                raise ValueError("Every board cell must contain a non-empty colour label.")
 
     height = len(board)
     visited = set()
@@ -81,6 +91,9 @@ def analyze_board(board):
             "four_directional_connectivity": True,
         },
         "gameplay_verified": False,
+        "live_execution_allowed": False,
+        "tile_removals_verified": False,
+        "board_transition_verified": False,
         "pixel_removal_verified": False,
         "game_taps_enabled": False,
     }
@@ -88,7 +101,13 @@ def analyze_board(board):
 
 def audit_file(source_path="data/vision_level39.json",
                output_path="data/color_topology_latest.json"):
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError("source_path must be a string or Path")
+    if not isinstance(output_path, (str, Path)):
+        raise TypeError("output_path must be a string or Path")
     source = json.loads(Path(source_path).read_text())
+    if not isinstance(source, dict):
+        raise ValueError("source JSON must be an object")
     report = analyze_board(source["board"])
 
     saved_counts = source.get("counts", {})
@@ -137,3 +156,34 @@ def audit_file(source_path="data/vision_level39.json",
 
 if __name__ == "__main__":
     audit_file()
+
+
+def analyze_board_report(board):
+    """Non-breaking advisory report wrapper around analyze_board.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing dict contract. Offline/advisory only.
+    Does not mutate the input board.
+    """
+    try:
+        # Defensive copy to guarantee no mutation even if future changes occur
+        board_copy = [list(row) for row in board] if isinstance(board, list) else board
+        result = analyze_board(board_copy)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

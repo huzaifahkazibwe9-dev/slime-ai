@@ -1,3 +1,4 @@
+from game_state import GameState
 """Slime AI integration and readiness coordinator.
 
 Read-only with respect to gameplay, MacroDroid and learning data.
@@ -17,6 +18,8 @@ DATA = ROOT / "data"
 REPORT = DATA / "readiness_report.json"
 
 def read_json(name, default=None):
+    if not isinstance(name, str):
+        raise TypeError("name must be a string")
     path = DATA / name
     if not path.exists():
         return default
@@ -54,6 +57,16 @@ def learning_summary():
         return {"available": False, "error": str(error)}
 
 def assess(state, audit, calibration, identity, firing):
+    if not isinstance(state, GameState):
+        raise TypeError("state must be a GameState instance")
+    if not isinstance(audit, dict):
+        raise TypeError("audit must be a dict")
+    if not isinstance(calibration, dict):
+        raise TypeError("calibration must be a dict")
+    if not isinstance(identity, dict):
+        raise TypeError("identity must be a dict")
+    if not isinstance(firing, dict):
+        raise TypeError("firing must be a dict")
     errors = state.validate()
     mapping_verified = bool(state.colour_mappings_verified)
     accessible = len(state.accessible_shooters())
@@ -109,6 +122,8 @@ def assess(state, audit, calibration, identity, firing):
             and checks["game_state_valid"]
         ),
         # This project deliberately has no live tap pathway.
+        "gameplay_verified": False,
+        "live_execution_allowed": False,
         "game_taps_enabled": False,
         "autonomous_play_ready": False,
         "live_execution_blockers": [
@@ -122,6 +137,16 @@ def assess(state, audit, calibration, identity, firing):
     }
 
 def main(observation_path=None, shooter_path=None):
+    """Offline readiness diagnostic.
+
+    Fail-closed: reject non-path observation_path / shooter_path before any
+    load_level or filesystem work. Never enables gameplay taps.
+    """
+    if observation_path is not None and not isinstance(observation_path, (str, Path)):
+        raise TypeError("observation_path must be a string or Path")
+    if shooter_path is not None and not isinstance(shooter_path, (str, Path)):
+        raise TypeError("shooter_path must be a string or Path")
+
     print("=" * 55)
     print("SLIME AI — READINESS COORDINATOR")
     print("=" * 55)
@@ -252,3 +277,32 @@ if __name__ == "__main__":
         observation_path=args.observation,
         shooter_path=args.shooters if args.observation else None,
     )
+
+
+def assess_report(state, audit, calibration, identity, firing):
+    """Non-breaking advisory report wrapper around assess.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract. Offline/advisory only.
+    Does not mutate inputs.
+    """
+    try:
+        result = assess(state, audit, calibration, identity, firing)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }

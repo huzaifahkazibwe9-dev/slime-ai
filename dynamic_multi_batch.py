@@ -36,6 +36,10 @@ def simulate_dynamic_multi_batch(
         raise ValueError("Invalid GameState: " + "; ".join(errors))
     if not isinstance(batches, list):
         raise TypeError("batches must be a list")
+    if config is not None and not isinstance(config, SimulatorConfig):
+        raise TypeError("config must be a SimulatorConfig or None")
+    if type(allow_storage_reactivation) is not bool:
+        raise TypeError("allow_storage_reactivation must be a bool")
     if accessibility_resolver is not None and not callable(accessibility_resolver):
         raise TypeError("accessibility_resolver must be callable")
 
@@ -64,6 +68,7 @@ def simulate_dynamic_multi_batch(
             "live_execution_allowed": False,
             "gameplay_actions_performed": False,
             "game_taps_enabled": False,
+            "gameplay_verified": False,
         }
 
     config = config or SimulatorConfig()
@@ -236,6 +241,7 @@ def simulate_dynamic_multi_batch(
             "live_execution_allowed": False,
             "gameplay_actions_performed": False,
             "game_taps_enabled": False,
+            "gameplay_verified": False,
         }
 
     scheduler_started = time.perf_counter()
@@ -283,6 +289,7 @@ def simulate_dynamic_multi_batch(
         "live_execution_allowed": False,
         "gameplay_actions_performed": False,
         "game_taps_enabled": False,
+        "gameplay_verified": False,
         "dynamic_accessibility_resolver_used": accessibility_resolver is not None,
         "limitations": [
             "Board shots are calculated from the current simulated board.",
@@ -293,3 +300,44 @@ def simulate_dynamic_multi_batch(
             "No screenshot observations or live game actions are performed.",
         ],
     }
+
+
+def simulate_dynamic_multi_batch_report(
+    state,
+    batches,
+    config=None,
+    allow_storage_reactivation=False,
+    accessibility_resolver=None,
+):
+    """Non-breaking advisory report wrapper around simulate_dynamic_multi_batch.
+
+    Returns a dict with ok, result (or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing return contract.
+    Offline/advisory only. The wrapper itself does not mutate inputs.
+    """
+    try:
+        result = simulate_dynamic_multi_batch(
+            state,
+            batches,
+            config=config,
+            allow_storage_reactivation=allow_storage_reactivation,
+            accessibility_resolver=accessibility_resolver,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
