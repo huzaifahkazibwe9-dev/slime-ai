@@ -7,6 +7,7 @@ import unittest
 
 from execution_engine import run_multi_batch_schedule_report
 from game_state import GameState
+from conveyor_simulator import SimulatorConfig
 
 
 class TestRunMultiBatchScheduleReport(unittest.TestCase):
@@ -48,6 +49,38 @@ class TestRunMultiBatchScheduleReport(unittest.TestCase):
         report = run_multi_batch_schedule_report(state, batches=[])
         self.assertEqual(state.board, original_board)
         self._assert_common_safety(report)
+
+    def test_success_with_reactivation_flag(self):
+        state = GameState(board=[[None]], shooters={})
+        report = run_multi_batch_schedule_report(
+            state, batches=[], allow_storage_reactivation=True
+        )
+        self._assert_common_safety(report)
+        self.assertTrue(report["ok"])
+        self.assertIsInstance(report["result"], dict)
+        self.assertIsNone(report["error"])
+
+    def test_failure_bad_config(self):
+        state = GameState(board=[[None]], shooters={})
+        # Bad config that should raise TypeError or ValueError from underlying
+        class BadConfig:
+            pass
+        report = run_multi_batch_schedule_report(
+            state, batches=[], config=BadConfig()
+        )
+        self._assert_common_safety(report)
+        self.assertFalse(report["ok"])
+        self.assertIsNone(report["result"])
+        self.assertIsNotNone(report["error"])
+
+    def test_success_with_valid_config(self):
+        state = GameState(board=[[None]], shooters={})
+        config = SimulatorConfig(ticks_per_lap=10)
+        report = run_multi_batch_schedule_report(state, batches=[], config=config)
+        self._assert_common_safety(report)
+        self.assertTrue(report["ok"])
+        self.assertIsInstance(report["result"], dict)
+        self.assertIsNone(report["error"])
 
 
 if __name__ == "__main__":
