@@ -336,3 +336,62 @@ def map_lane_regions_report(board, graph, reachability, confidence=None):
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def map_cell_report(cell, region_grid, confidence=None):
+    """Non-breaking advisory report wrapper around map_cell.
+
+    Returns a dict with ok, result (dict or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/AttributeError from the underlying
+    function surface as ok=False. No change to the existing dict return contract
+    on success. Offline/advisory only. Never enables gameplay taps. Does not
+    mutate inputs.
+    """
+    try:
+        result = map_cell(cell, region_grid, confidence)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, AttributeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
+def build_observation_confidence_report(board):
+    """Non-breaking advisory report wrapper around build_observation_confidence.
+
+    Returns a dict with ok, result (list or None), error (or None), and explicit
+    safety flags. TypeError/ValueError from the underlying function surface
+    as ok=False. No change to the existing list-of-lists return contract on success.
+    Offline/advisory only. Never enables gameplay taps. Does not mutate inputs.
+    """
+    try:
+        result = build_observation_confidence(board)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
