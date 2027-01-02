@@ -128,52 +128,85 @@ def validate_observation_provenance(observations, visual):
 def validate_visual_observations_report(observations, expected_positions):
     """Return a dict report including safety flags for advisory use.
 
-    Wraps validate_visual_observations without changing its existing list-of-errors contract.
+    Wraps validate_visual_observations. TypeError/ValueError from the underlying
+    function surface as ok=False with the message in errors (fail-closed).
     Always includes game_taps_enabled=False, live_execution_allowed=False,
     and gameplay_verified=False. Never enables gameplay or claims verification.
+    Offline/advisory only.
     """
-    errors = validate_visual_observations(observations, expected_positions)
-    return {
-        "ok": not errors,
-        "errors": errors,
-        "game_taps_enabled": False,
-        "live_execution_allowed": False,
-        "gameplay_verified": False,
-    }
+    try:
+        errors = validate_visual_observations(observations, expected_positions)
+        return {
+            "ok": not errors,
+            "errors": errors,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "errors": [str(exc)],
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def validate_visual_provenance_report(visual):
     """Return a dict report including safety flags for advisory use.
 
-    Wraps validate_visual_provenance without changing its existing list-of-errors contract.
+    Wraps validate_visual_provenance. TypeError/ValueError from the underlying
+    function surface as ok=False with the message in errors (fail-closed).
     Always includes game_taps_enabled=False, live_execution_allowed=False,
     and gameplay_verified=False. Never enables gameplay or claims verification.
+    Offline/advisory only.
     """
-    errors = validate_visual_provenance(visual)
-    return {
-        "ok": not errors,
-        "errors": errors,
-        "game_taps_enabled": False,
-        "live_execution_allowed": False,
-        "gameplay_verified": False,
-    }
+    try:
+        errors = validate_visual_provenance(visual)
+        return {
+            "ok": not errors,
+            "errors": errors,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "errors": [str(exc)],
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def validate_observation_provenance_report(observations, visual):
     """Return a dict report including safety flags for advisory use.
 
-    Wraps validate_observation_provenance without changing its existing list-of-errors contract.
+    Wraps validate_observation_provenance. TypeError/ValueError from the underlying
+    function surface as ok=False with the message in errors (fail-closed).
     Always includes game_taps_enabled=False, live_execution_allowed=False,
     and gameplay_verified=False. Never enables gameplay or claims verification.
+    Offline/advisory only.
     """
-    errors = validate_observation_provenance(observations, visual)
-    return {
-        "ok": not errors,
-        "errors": errors,
-        "game_taps_enabled": False,
-        "live_execution_allowed": False,
-        "gameplay_verified": False,
-    }
+    try:
+        errors = validate_observation_provenance(observations, visual)
+        return {
+            "ok": not errors,
+            "errors": errors,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "errors": [str(exc)],
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
 
 
 def main():

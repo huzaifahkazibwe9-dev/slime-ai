@@ -41,8 +41,12 @@ class ConveyorIdentityMatcherReportWrapperTests(unittest.TestCase):
         self.assertFalse(report["gameplay_verified"])
 
     def test_visual_observations_report_type_error(self):
-        with self.assertRaises(TypeError):
-            validate_visual_observations_report("not a list", ["a"])
+        report = validate_visual_observations_report("not a list", ["a"])
+        self.assertFalse(report["ok"])
+        self.assertIn("must be a list", report["errors"][0])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_visual_provenance_report_valid(self):
         visual = {
@@ -60,8 +64,12 @@ class ConveyorIdentityMatcherReportWrapperTests(unittest.TestCase):
         self.assertFalse(report["gameplay_verified"])
 
     def test_visual_provenance_report_type_error(self):
-        with self.assertRaises(TypeError):
-            validate_visual_provenance_report("not a dict")
+        report = validate_visual_provenance_report("not a dict")
+        self.assertFalse(report["ok"])
+        self.assertIn("must be a dict", report["errors"][0])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
 
     def test_observation_provenance_report_valid(self):
         observations = [{"position_id": "bottom_1"}]
@@ -73,8 +81,12 @@ class ConveyorIdentityMatcherReportWrapperTests(unittest.TestCase):
         self.assertFalse(report["gameplay_verified"])
 
     def test_observation_provenance_report_type_error(self):
-        with self.assertRaises(TypeError):
-            validate_observation_provenance_report("not a list", {})
+        report = validate_observation_provenance_report("not a list", {})
+        self.assertFalse(report["ok"])
+        self.assertIn("must be a list", report["errors"][0])
+        self.assertFalse(report["game_taps_enabled"])
+        self.assertFalse(report["live_execution_allowed"])
+        self.assertFalse(report["gameplay_verified"])
 
 
 if __name__ == "__main__":

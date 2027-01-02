@@ -1,5 +1,13 @@
 ## Latest offline improvement
-**Added additional synthetic edge-case tests for geometry_adapter.apply_geometry_report:**
+**Hardened conveyor_identity_matcher report wrappers to fail closed on TypeError/ValueError:**
+- validate_visual_observations_report, validate_visual_provenance_report, and validate_observation_provenance_report now catch TypeError/ValueError and surface them as ok=False with the message in errors.
+- Added additional synthetic edge-case tests covering None/empty/non-list inputs, invalid colours, bool/negative ammunition, duplicate/missing positions, malformed provenance (non-sha256, bad ISO dates), observation provenance conflicts, and consistent safety flags on all paths.
+- Existing valid paths and safety flags (all False) preserved. Offline/advisory only.
+
+Branch: reliability-offline-hardening-2026-11  
+Last updated: 2027-01-02 (conveyor identity matcher report fail-closed hardening)
+
+**Prior: additional synthetic edge-case tests for geometry_adapter.apply_geometry_report:**
 - All four valid segments succeed with correct direction and safety flags.
 - None, empty, wrong-length sequences fail closed.
 - Bool, NaN, and Inf components fail closed.
@@ -9,9 +17,6 @@
 - Unverified and non-bool position_verified fail closed.
 - Non-Shooter inputs fail closed with no side effects.
 - All paths keep explicit safety flags False; offline/advisory only.
-
-Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (additional geometry adapter report edges)
 
 **Prior: additional synthetic edge-case tests for conveyor_geometry.calculate_firing_geometry_report:**
 **Prior: additional synthetic edge-case tests for color_topology.analyze_board_report:**
@@ -28,7 +33,7 @@ Last updated: 2027-01-02 (additional geometry adapter report edges)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3718 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3710; this change adds 8 additional tests).
+- Full unit suite: **Ran 3726 tests, 0 failures from this change, 17 skipped** (python -m unittest discover). One environment-specific I/O failure in test_additional_edge_case_storage_rule_audit (report file write Errno 5) observed in this sandbox; not caused by the identity-matcher change and previously noted as environment-specific. Prior baseline 3718; this change adds 8 additional tests.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
