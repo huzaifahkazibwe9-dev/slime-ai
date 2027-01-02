@@ -28,6 +28,35 @@ def evaluate_group(state, group, board_colours=None):
     return score
 
 
+def evaluate_group_report(state, group, board_colours=None):
+    """Non-breaking advisory report wrapper around evaluate_group.
+
+    Returns a dict with ok, result (int or None), error (or None), and explicit
+    safety flags. TypeError/ValueError/KeyError/AttributeError from the underlying
+    function surface as ok=False. Existing int contract on success preserved;
+    wrapper does not mutate inputs. Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = evaluate_group(state, group, board_colours=board_colours)
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError, KeyError, AttributeError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+
+
 def available_groups(state):
     seen = set()
     for shooter in state.accessible_shooters():
