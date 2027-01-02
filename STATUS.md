@@ -1,25 +1,22 @@
 ## Latest offline improvement
-**Added non-breaking shooter_order_planner.prepare_groups_report and score_result_report wrappers:**
-- prepare_groups_report and score_result_report return ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError (and KeyError for scoring) from the pure functions surface as ok=False.
-- Existing contracts preserved on success (dict for groups, tuple for score); wrappers do not mutate inputs.
-- Thirteen synthetic offline unit tests covering success, contract preservation, fail-closed, safety flags, no mutation, duplicates, and missing fields.
-- Offline/advisory only; never enables taps or claims verification.
+**Added report-wrapper safety-flag regression and documented clean baseline:**
+- New synthetic offline unit test `test_report_wrapper_safety_flags_regression.py` asserts that key `*_report` wrappers always return the explicit fail-closed safety flags (`game_taps_enabled`, `live_execution_allowed`, `gameplay_verified` all False) on both success and failure paths.
+- Covers prepare_groups_report, score_result_report, build_occupancy_mask_report, reconcile_simulated_ammo_report, validate_annotation_report, and validate_calibration_report.
+- No change to existing contracts. Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (prepare_groups_report / score_result_report)
-
-
+Last updated: 2027-01-02 (report-wrapper safety-flag regression)
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3637 tests, 1 failure (sandbox I/O restriction on storage_rule_audit report write; unrelated to this change), 17 skipped** (python -m unittest discover) after this addition (prior baseline 3624; this change adds 13 tests for a measured total of 3637).
+- Full unit suite: **Ran 3642 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline 3637; this change adds 5 tests).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.
 - No synthetic or advisory path claims gameplay_verified, live execution, or human-reviewed accuracy.
 
 ## Prior recent offline improvements (retained)
+- Added non-breaking shooter_order_planner.prepare_groups_report and score_result_report wrappers.
 - Added non-breaking snapshot_sync.validate_capture_freshness_report wrapper.
 - Added non-breaking evolving_board_planner.source_state_fingerprint_report wrapper.
 - Added non-breaking planner.available_groups_report wrapper.
