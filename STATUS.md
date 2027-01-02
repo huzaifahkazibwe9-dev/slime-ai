@@ -1,18 +1,19 @@
 ## Latest offline improvement
-**Added non-breaking evolving_board_planner.source_state_fingerprint_report wrapper:**
+**Added non-breaking snapshot_sync.validate_capture_freshness_report wrapper:**
 - Returns ok/result/error + explicit safety flags (all False).
-- TypeError/ValueError/AttributeError from the pure fingerprint function surface as ok=False.
-- Existing str (sha256 hex) contract preserved on success; wrapper does not mutate inputs.
-- Seven synthetic offline unit tests covering success, contract preservation, fail-closed, safety flags, no mutation, and determinism.
+- TypeError/ValueError from the pure freshness function surface as ok=False.
+- Existing dict contract preserved on success; wrapper does not mutate inputs.
+- Seven synthetic offline unit tests covering success, contract preservation, fail-closed, safety flags, no mutation, missing timestamps, and determinism.
 - Offline/advisory only; never enables taps or claims verification.
 
 Branch: reliability-offline-hardening-2026-11  
-Last updated: 2027-01-02 (source_state_fingerprint_report)
+Last updated: 2027-01-02 (validate_capture_freshness_report)
+
 
 
 ## Current offline verification baseline
 
-- Full unit suite: **Ran 3600 tests, 0 failures, 17 skipped** (python -m pytest) after this addition (prior baseline 3593; this change adds 7 tests for a measured total of 3600).
+- Full unit suite: **Ran 3624 tests, 0 failures, 17 skipped** (python -m unittest discover) after this addition (prior baseline ~3600; this change adds 7 tests for a measured total of 3624).
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 
 - GAME_TAPS_ENABLED remains False across all modules.

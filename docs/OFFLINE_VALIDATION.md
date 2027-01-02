@@ -2,9 +2,9 @@
 
 Branch: reliability-offline-hardening-2026-11
 
-## Current baseline (2027-01-02, after adding evolving_board_planner.source_state_fingerprint_report wrapper)
+## Current baseline (2027-01-02, after adding snapshot_sync.validate_capture_freshness_report wrapper)
 
-- Full unit suite: 3600 tests, 0 failures, 17 skipped.
+- Full unit suite: 3624 tests, 0 failures, 17 skipped.
 - GAME_TAPS_ENABLED remains False across all modules.
 - The 17 skipped tests require private Level 39 / conveyor fixtures not present in the public repository.
 - All advisory and diagnostic paths keep GAME_TAPS_ENABLED = False, gameplay_verified = False, and live_execution_allowed = False.

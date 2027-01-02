@@ -439,3 +439,40 @@ def synchronise_bundle_report(board, conveyor, identity, candidates, planning=No
             "live_execution_allowed": False,
             "gameplay_verified": False,
         }
+
+
+def validate_capture_freshness_report(
+    board_timestamp, observation_timestamp,
+    now=None, max_age_seconds=300, max_skew_seconds=120
+):
+    """Non-breaking advisory report wrapper around validate_capture_freshness.
+
+    Returns a dict with ok, result (freshness dict or None), error (or None),
+    and explicit safety flags (all False). TypeError/ValueError from the
+    underlying pure function surface as ok=False. Existing dict contract
+    preserved on success; wrapper does not mutate inputs.
+    Offline/advisory only. Never enables gameplay taps.
+    """
+    try:
+        result = validate_capture_freshness(
+            board_timestamp, observation_timestamp,
+            now=now, max_age_seconds=max_age_seconds,
+            max_skew_seconds=max_skew_seconds,
+        )
+        return {
+            "ok": True,
+            "result": result,
+            "error": None,
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
+    except (TypeError, ValueError) as exc:
+        return {
+            "ok": False,
+            "result": None,
+            "error": str(exc),
+            "game_taps_enabled": False,
+            "live_execution_allowed": False,
+            "gameplay_verified": False,
+        }
